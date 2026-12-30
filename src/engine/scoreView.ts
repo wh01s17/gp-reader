@@ -1,4 +1,6 @@
 import type * as alphaTab from '@coderline/alphatab';
+import { MIN_FRETS } from '../domain/fretboard';
+import { instrumentName } from '../domain/instruments';
 import type { ScoreInfo, TrackKind, TrackView } from '../domain/types';
 import type { Notation } from '../domain/view';
 
@@ -14,6 +16,23 @@ function channelsOf(track: Track): number[] {
   return [track.playbackInfo.primaryChannel, track.playbackInfo.secondaryChannel];
 }
 
+/** Alcance de la pista: hasta qué traste y entre qué notas se mueve. */
+function extentOf(track: Track): Pick<TrackView, 'fretCount' | 'range'> {
+  let fretCount = MIN_FRETS;
+  let low = Number.POSITIVE_INFINITY;
+  let high = Number.NEGATIVE_INFINITY;
+  for (const staff of track.staves)
+    for (const bar of staff.bars)
+      for (const voice of bar.voices)
+        for (const beat of voice.beats)
+          for (const note of beat.notes) {
+            if (note.isStringed) fretCount = Math.max(fretCount, note.fret + staff.capo);
+            low = Math.min(low, note.realValue);
+            high = Math.max(high, note.realValue);
+          }
+  return { fretCount, range: low <= high ? { low, high } : null };
+}
+
 /** Copias planas: el Score nunca sale del motor. */
 export function describeTracks(score: alphaTab.model.Score): TrackView[] {
   return score.tracks.map((track) => {
@@ -24,6 +43,8 @@ export function describeTracks(score: alphaTab.model.Score): TrackView[] {
       index: track.index,
       name: track.name.trim() || `Pista ${track.index + 1}`,
       kind,
+      instrument: kind === 'percussion' ? 'Batería' : instrumentName(track.playbackInfo.program),
+      ...extentOf(track),
       tuning: kind === 'stringed' && staff ? [...staff.tuning] : [],
       capo: staff?.capo ?? 0,
       balance: track.playbackInfo.balance / 16,

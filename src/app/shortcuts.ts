@@ -1,12 +1,19 @@
+import { toggleNotation } from '../domain/view';
 import type { Session } from './session';
 
 const isTyping = (target: EventTarget | null) =>
   target instanceof HTMLElement &&
-  target.matches('input:not([type=range]), select, textarea, [contenteditable]');
+  target.matches(
+    'input:not([type=range], [type=radio], [type=checkbox]), select, textarea, [contenteditable]',
+  );
+
+const isChoice = (target: EventTarget | null) =>
+  target instanceof HTMLInputElement && (target.type === 'radio' || target.type === 'checkbox');
 
 /** Lee event.key, no la posición física, para que - y + sirvan en cualquier teclado. */
 export function handleShortcut(event: KeyboardEvent, session: Session): boolean {
   if (event.metaKey || event.altKey || isTyping(event.target)) return false;
+  if (isChoice(event.target) && event.key.startsWith('Arrow')) return false;
   // Un deslizador con foco de teclado usa sus propias teclas.
   if (
     event.target instanceof HTMLInputElement &&
@@ -24,6 +31,7 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
     case ' ':
       // Con foco de teclado en un botón, Espacio pertenece a ese botón.
       if (event.target instanceof HTMLButtonElement && !event.shiftKey) return false;
+      if (isChoice(event.target)) return false;
       if (event.repeat) return true;
       if (event.shiftKey) session.toStart();
       session.togglePlay();
@@ -53,6 +61,15 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
     case 'm':
       session.toggleMix(store.track, 'mute');
       return true;
+    case 'p':
+      session.setPreferences({ notation: toggleNotation(store.notation, 'score') });
+      return true;
+    case 'f':
+      session.setPreferences({ neck: !store.neck });
+      return true;
+    case 'k':
+      session.setPreferences({ keyboard: !store.keyboard });
+      return true;
     case 'n':
       session.setPreferences({ metronome: !store.metronome });
       return true;
@@ -71,10 +88,11 @@ export function installShortcuts(session: Session): () => void {
     if (session.store.info && handleShortcut(event, session)) event.preventDefault();
   };
   // Tras un clic de ratón el botón suelta el foco; si no, Espacio lo repetiría en vez de dar play.
-  const onClick = (event: MouseEvent) => {
+  const onClick = (event: PointerEvent) => {
     // Se mira el foco y no event.target: el icono pulsado puede haber salido ya del documento.
     const focused = document.activeElement;
     if (event.detail > 0 && focused instanceof HTMLButtonElement) focused.blur();
+    if (event.isTrusted && event.pointerType && isChoice(focused)) (focused as HTMLElement).blur();
   };
   window.addEventListener('keydown', onKeydown);
   window.addEventListener('click', onClick);

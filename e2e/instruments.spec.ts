@@ -1,0 +1,145 @@
+import { readFileSync } from 'node:fs';
+import { expect, type Page, test } from '@playwright/test';
+
+const exercise = readFileSync('public/ejercicio.alphatex');
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+const neck = (page: Page) => page.getByRole('img', { name: /^Mástil/ });
+const keyboard = (page: Page) => page.getByRole('img', { name: /^Teclado/ });
+const notes = (page: Page) => page.getByTestId('neck-note');
+
+async function open(page: Page, tex: string | Buffer = exercise) {
+  await page.goto('/');
+  await page
+    .getByTestId('file')
+    .setInputFiles({ name: 'mi-tab.alphatex', mimeType: 'text/plain', buffer: Buffer.from(tex) });
+  await expect(button(page, 'Reproducir')).toBeEnabled({ timeout: 15_000 });
+}
+
+test('the neck and the keyboard show the note under the cursor', async ({ page }) => {
+  await open(page);
+  await expect(neck(page)).toHaveAccessibleName('Mástil: cuerda 6, traste 0');
+  await page.keyboard.press('k');
+  await expect(keyboard(page)).toHaveAccessibleName('Teclado: E2');
+  await page.keyboard.press('ArrowRight');
+  await expect(neck(page)).toHaveAccessibleName('Mástil: cuerda 6, traste 3');
+  await expect(keyboard(page)).toHaveAccessibleName('Teclado: G2');
+
+  // El acorde final, y luego la misma posición en el bajo.
+  await page.keyboard.press('End');
+  for (let i = 0; i < 8; i++) await page.keyboard.press('Control+ArrowRight');
+  await expect(notes(page)).toHaveCount(3);
+  await expect(keyboard(page)).toHaveAccessibleName('Teclado: E2, B2, E3');
+  await page.getByRole('button', { name: /^Bajo/ }).click();
+  await expect(neck(page)).toHaveAccessibleName('Mástil: cuerda 4, traste 0');
+  await expect(keyboard(page)).toHaveAccessibleName('Teclado: E1');
+
+  await page.keyboard.press('f');
+  await expect(neck(page)).toHaveCount(0);
+});
+
+test('during playback the neck stays in step with the music, even on a muted track', async ({
+  page,
+}) => {
+  await open(page);
+  await button(page, 'Silenciar: Guitarra').click();
+  // Cada cambio del mástil, con el tick de ese momento.
+  await page.evaluate(() => {
+    const seen: [number, string][] = [];
+    Object.assign(window, { seen });
+    const read = () => {
+      const circle = document.querySelector('[data-testid=neck-note] circle');
+      const tick = Number(document.querySelector('[data-testid=time]')?.getAttribute('data-tick'));
+      const at = `${circle?.getAttribute('cx')}/${circle?.getAttribute('cy')}`;
+      if (circle && at !== seen.at(-1)?.[1]) seen.push([tick, at]);
+      requestAnimationFrame(read);
+    };
+    read();
+  });
+  await button(page, 'Reproducir').click();
+  await page.waitForTimeout(3500);
+  await button(page, 'Pausar').click();
+  const seen = await page.evaluate(() => (window as unknown as { seen: [number, string][] }).seen);
+  expect(seen.length).toBeGreaterThan(8);
+  // Corcheas de 480 ticks: cada nota aparece cerca de su inicio.
+  const late = seen.slice(1).map(([tick]) => ((tick + 240) % 480) - 240);
+  for (const ticks of late) expect(Math.abs(ticks), late.join(' ')).toBeLessThan(170);
+  // La posición informada va hasta 107 ticks atrás: si el mástil la esperara, la mediana sería ~50.
+  late.sort((a, b) => a - b);
+  expect(late[late.length >> 1], late.join(' ')).toBeLessThan(15);
+});
+
+test('a capo shifts the neck and high frets extend it', async ({ page }) => {
+  await open(page, '\\title "Cejilla" . \\track "G" \\staff {tabs} \\capo 2 :4 0.1 3.2 26.1 r');
+  await expect(neck(page)).toHaveAccessibleName('Mástil: cuerda 1, traste 2');
+  await page.keyboard.press('ArrowRight');
+  await expect(neck(page)).toHaveAccessibleName('Mástil: cuerda 2, traste 5');
+  await page.keyboard.press('ArrowRight');
+  await expect(neck(page)).toHaveAccessibleName('Mástil: cuerda 1, traste 28');
+  const box = await neck(page).boundingBox();
+  const dot = await notes(page).boundingBox();
+  if (!box || !dot) throw new Error('nothing drawn');
+  expect(dot.x + dot.width).toBeLessThanOrEqual(box.x + box.width + 1);
+  await page.keyboard.press('ArrowRight');
+  await expect(neck(page)).toHaveAccessibleName('Mástil: silencio');
+});
+
+test('the options change the drawing and are remembered', async ({ page }) => {
+  await open(page);
+  const x = async () => (await notes(page).boundingBox())?.x ?? 0;
+  const right = await x();
+  await button(page, 'Opciones del mástil y el teclado').click();
+  await page.getByRole('radio', { name: 'Y la nota siguiente' }).check();
+  await expect(page.locator('.neck .next')).toHaveCount(1);
+  await page.getByRole('radio', { name: 'Y el resto del compás' }).check();
+  await expect(page.locator('.neck .bar')).toHaveCount(5);
+  await page.getByRole('radio', { name: 'Do Re Mi' }).check();
+  await expect(notes(page)).toHaveText('Mi');
+  await page.getByRole('checkbox', { name: 'Mástil para zurdos' }).check();
+  await expect.poll(x).toBeGreaterThan(right + 400);
+  // El espacio reproduce aunque el foco venga de una opción pulsada con el ratón.
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Space');
+  await expect(button(page, 'Pausar')).toBeVisible();
+
+  await open(page);
+  await expect(notes(page)).toHaveText('Mi');
+  expect(await x()).toBeGreaterThan(right + 400);
+  await neck(page).hover({ position: { x: 5, y: 5 } });
+  await expect(page.locator('.neck .pointed')).toHaveText('Mi6');
+});
+
+test('percussion says why there is nothing to show', async ({ page }) => {
+  await open(page, '\\title "B" . \\track "Bat" \\instrument percussion :4 36 38 36 38');
+  await expect(page.getByText('La percusión no se muestra')).toBeVisible();
+  await expect(neck(page)).toHaveCount(0);
+});
+
+test('dragging the handle resizes the neck', async ({ page }) => {
+  await open(page);
+  const height = async () => (await neck(page).boundingBox())?.height ?? 0;
+  const before = await height();
+  const handle = page.getByRole('separator', { name: 'Tamaño del mástil y el teclado' });
+  const box = await handle.boundingBox();
+  if (!box) throw new Error('no handle');
+  await page.mouse.move(box.x + box.width / 2, box.y + 6);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y - 54, { steps: 5 });
+  await page.mouse.up();
+  expect(await height()).toBeGreaterThan(before + 40);
+  await handle.dblclick();
+  expect(await height()).toBeCloseTo(before, 0);
+});
+
+test('in a short window the sheet and the speed come before the neck', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 480 });
+  await open(page);
+  await expect(neck(page)).toBeHidden();
+  await expect(button(page, 'Reproducir')).toBeInViewport({ ratio: 1 });
+  await page.setViewportSize({ width: 1000, height: 530 });
+  await expect(page.getByText('No hay espacio para el mástil')).toBeVisible();
+  await page.setViewportSize({ width: 1000, height: 640 });
+  await expect(neck(page)).toBeVisible();
+  const sheet = await page.locator('.viewport').boundingBox();
+  expect(sheet?.height).toBeGreaterThanOrEqual(175);
+  await expect(button(page, 'Reproducir')).toBeInViewport({ ratio: 1 });
+});

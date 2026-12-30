@@ -4,9 +4,14 @@ export interface TrackView {
   index: number;
   name: string;
   kind: TrackKind;
+  instrument: string;
   /** MIDI de cada cuerda. Índice 0 = cuerda más aguda. */
   tuning: number[];
   capo: number;
+  /** Al menos 24, o hasta el traste más alto que usa. Cuenta desde la cejuela, no desde la cejilla. */
+  fretCount: number;
+  /** Notas más grave y más aguda, en MIDI. `null` si no tiene. */
+  range: { low: number; high: number } | null;
   /** Paneo que trae la canción: 0 izquierda, 0.5 centro, 1 derecha. */
   balance: number;
   /** Otras pistas que comparten su canal MIDI: solo y mute las afectan juntas. */
@@ -35,6 +40,25 @@ export interface TrackMix {
   volume: number;
   /** Como `TrackView.balance`. `null` deja el de la canción. */
   balance: number | null;
+}
+
+export interface ActiveNote {
+  /** 1 = cuerda más aguda (convención de guitarrista). `null` si no hay cuerdas. */
+  string: number | null;
+  /** Posición física: traste de la tablatura más la cejilla. */
+  fret: number | null;
+  /** Altura MIDI que suena, con cejilla y armónicos. */
+  midi: number;
+  isDead: boolean;
+}
+
+/** Lo que muestran el mástil y el teclado en un momento dado. */
+export interface InstrumentView {
+  current: ActiveNote[];
+  /** Las próximas notas, saltando silencios. */
+  next: ActiveNote[];
+  /** Todas las del compás, sin repetir. */
+  bar: ActiveNote[];
 }
 
 export type LoadErrorKind = 'unsupported-format' | 'corrupt-file' | 'soundfont' | 'unknown';

@@ -7,8 +7,13 @@ import MiniSlider from '../../ui/MiniSlider.vue';
 const session = useSession();
 const { store } = session;
 
-const details = (track: TrackView) =>
-  tuningLabel(track.tuning) + (track.capo ? `, cejilla ${track.capo}` : '');
+/** La afinación dice más que el instrumento; sin cuerdas, el instrumento. */
+const details = (track: TrackView) => {
+  if (!track.tuning.length) return track.instrument;
+  return (
+    tuningLabel(track.tuning, store.latinNames) + (track.capo ? `, cejilla ${track.capo}` : '')
+  );
+};
 const isShown = (track: TrackView) => store.shown.includes(track.index);
 const balanceOf = (track: TrackView) => store.mixes[track.index]?.balance ?? track.balance;
 
@@ -50,12 +55,12 @@ const sharedWith = (track: TrackView) =>
         <button
           type="button"
           class="select"
-          :title="track.name"
+          :title="`${track.name}: ${track.instrument}`"
           :aria-current="track.index === store.track ? 'true' : undefined"
           @click="session.selectTrack(track.index)"
         >
           <span class="name">{{ track.name }}</span>
-          <span v-if="track.tuning.length" class="details">{{ details(track) }}</span>
+          <span class="details">{{ details(track) }}</span>
         </button>
         <button
           type="button"

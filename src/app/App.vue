@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, provide, useTemplateRef, watchEffect } from 'vue';
+import InstrumentPanel from '../features/instruments/InstrumentPanel.vue';
 import SoundPanel from '../features/mixer/SoundPanel.vue';
 import ScoreView from '../features/score-view/ScoreView.vue';
 import AppHeader from '../features/shell/AppHeader.vue';
@@ -58,7 +59,10 @@ onBeforeUnmount(() => {
         <TrackList class="list" />
         <SoundPanel />
       </div>
-      <ScoreView />
+      <div class="main">
+        <ScoreView class="sheet-area" />
+        <InstrumentPanel class="panel" v-if="store.info && (store.neck || store.keyboard)" />
+      </div>
       <EmptyState
         v-if="!store.info"
         :loading="store.loading"
@@ -95,6 +99,35 @@ onBeforeUnmount(() => {
   flex-direction: column;
 }
 
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (min-width: 761px) {
+  .main {
+    container: main / size;
+  }
+
+  .sheet-area {
+    min-height: 11rem;
+  }
+
+  /* Sin lugar ni para un mástil mínimo, todo es para la hoja. */
+  @container main (height < 14rem) {
+    .sheet-area {
+      min-height: 0;
+    }
+
+    .panel {
+      display: none;
+    }
+  }
+}
+
 .list {
   flex: 1;
   min-height: 0;
@@ -105,6 +138,17 @@ onBeforeUnmount(() => {
   .stage {
     flex-direction: column;
     min-height: 24rem;
+  }
+
+  .stage:has(.panel) {
+    min-height: fit-content;
+  }
+
+  /* Alto propio: si creciera con la canción, el mástil quedaría al final de todo. */
+  .sheet-area:not(:last-child) {
+    flex: none;
+    height: 45dvh;
+    min-height: 15rem;
   }
 
   .side {

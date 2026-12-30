@@ -3,18 +3,27 @@ import { normalizeRange, rangeContains } from '../domain/bars';
 import { songId } from '../domain/songId';
 import { clampSpeed, stepSpeed } from '../domain/speed';
 import { DEFAULT_TRAINER, normalizeTrainer, speedAfterLaps } from '../domain/trainer';
-import { type BarRange, LoadError, type TrackMix, type TrainerConfig } from '../domain/types';
+import {
+  type BarRange,
+  type InstrumentView,
+  LoadError,
+  type TrackMix,
+  type TrainerConfig,
+} from '../domain/types';
 import type { EngineEvents, ScoreEngine } from '../engine/types';
 import { type Preferences, readPreferences, writePreferences } from '../storage/preferences';
 import { readSongSettings, writeSongSettings } from '../storage/songSettings';
 import { usePracticeStore } from '../store/practice';
 
 type PositionListener = (position: EngineEvents['position']) => void;
+type InstrumentListener = (view: InstrumentView) => void;
 
 /** Une el motor con el store. Es el único lugar que decide qué pasa con cada acción. */
 export function createSession() {
   const store = usePracticeStore();
   const positionListeners = new Set<PositionListener>();
+  const instrumentListeners = new Set<InstrumentListener>();
+  let lastInstrumentView: InstrumentView | null = null;
   let engine: ScoreEngine | null = null;
   let resolveEngine: (engine: ScoreEngine) => void = () => {};
   let engineReady = new Promise<ScoreEngine>((resolve) => {
@@ -36,6 +45,10 @@ export function createSession() {
       store.bar = position.barIndex;
       if (position.tempo > 0) store.tempo = position.tempo;
       for (const fn of positionListeners) fn(position);
+    });
+    engine.on('instrumentView', (view) => {
+      lastInstrumentView = view;
+      for (const fn of instrumentListeners) fn(view);
     });
     engine.on('beatClicked', ({ barIndex, tick }) => {
       if (store.loopOn && store.loop && !rangeContains(store.loop, barIndex)) setLoopOn(false);
@@ -105,6 +118,7 @@ export function createSession() {
       store.mixes.forEach((mix, i) => {
         if (mix.volume !== 1 || mix.balance !== null) target.setTrackMix(i, { ...mix });
       });
+      target.setActiveTrack(track);
       target.setSpeed(store.speed);
       target.setLoop(store.loopOn ? loop : null);
       target.seekBar(bar);
@@ -144,7 +158,7 @@ export function createSession() {
   /** Sonando salta de compás en compás: una nota sería demasiado poco para notarlo. */
   function step(direction: 1 | -1, byBar = false): void {
     setFollowing(true);
-    engine?.step(byBar || store.playing ? 'bar' : 'beat', direction, store.track);
+    engine?.step(byBar || store.playing ? 'bar' : 'beat', direction);
   }
 
   let lastSought = -1;
@@ -205,8 +219,13 @@ export function createSession() {
 
   function selectTrack(index: number): void {
     if (!store.tracks[index] || index === store.track) return;
-    store.track = index;
+    setActiveTrack(index);
     if (!store.shown.includes(index)) showTracks([index]);
+  }
+
+  function setActiveTrack(index: number): void {
+    store.track = index;
+    engine?.setActiveTrack(index);
   }
 
   function showTracks(indexes: number[]): void {
@@ -222,7 +241,7 @@ export function createSession() {
       : [...store.shown, index].sort((a, b) => a - b);
     const [first] = shown;
     if (first === undefined) return;
-    if (!shown.includes(store.track)) store.track = first;
+    if (!shown.includes(store.track)) setActiveTrack(first);
     showTracks(shown);
   }
 
@@ -247,16 +266,7 @@ export function createSession() {
     if (change.masterVolume !== undefined) engine.setMasterVolume(store.masterVolume);
     engine.setMetronome(store.metronome ? store.clickVolume : 0);
     engine.setCountIn(store.countIn ? store.clickVolume : 0);
-    const { notation, zoom, singleLine, metronome, countIn, clickVolume, masterVolume } = store;
-    writePreferences({
-      notation,
-      zoom,
-      singleLine,
-      metronome,
-      countIn,
-      clickVolume,
-      masterVolume,
-    });
+    writePreferences(store);
   }
 
   function setFollowing(following: boolean): void {
@@ -328,6 +338,12 @@ export function createSession() {
     setTrackBalance: (index: number, balance: number | null) => setMix(index, { balance }),
     setPreferences,
     setFollowing,
+    /** Avisa de inmediato con lo último, para quien se monta con la canción en pausa. */
+    onInstrumentView(fn: InstrumentListener): () => void {
+      instrumentListeners.add(fn);
+      if (lastInstrumentView) fn(lastInstrumentView);
+      return () => instrumentListeners.delete(fn);
+    },
     onPosition(fn: PositionListener): () => void {
       positionListeners.add(fn);
       return () => positionListeners.delete(fn);

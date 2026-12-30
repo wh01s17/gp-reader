@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useSession } from '../../app/session';
 import { MAX_ZOOM, MIN_ZOOM, stepZoom, toggleNotation } from '../../domain/view';
+import InstrumentOptions from '../instruments/InstrumentOptions.vue';
 
 const session = useSession();
 const { store } = session;
@@ -17,6 +18,15 @@ const changeZoom = (direction: 1 | -1) =>
 
 <template>
   <div class="view">
+    <div class="group" role="group" aria-label="Instrumentos">
+      <button type="button" :aria-pressed="store.neck" title="Mostrar el mástil (F)" @click="session.setPreferences({ neck: !store.neck })">
+        Mástil
+      </button>
+      <button type="button" :aria-pressed="store.keyboard" title="Mostrar el teclado (K)" @click="session.setPreferences({ keyboard: !store.keyboard })">
+        Teclado
+      </button>
+      <InstrumentOptions />
+    </div>
     <div class="group" role="group" aria-label="Notación">
       <button type="button" :disabled="!stringed" :aria-pressed="stringed && store.notation !== 'score'" @click="toggle('tab')">
         Tablatura

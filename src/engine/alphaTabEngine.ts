@@ -2,7 +2,9 @@ import * as alphaTab from '@coderline/alphatab';
 import { nextStart } from '../domain/steps';
 import { type BarRange, LoadError, type TrackMix } from '../domain/types';
 import type { Notation } from '../domain/view';
+import { TrackTimeline } from './frames';
 import { toLoadError } from './loadError';
+import { Playhead } from './playhead';
 import { applyNotation, describeScore, describeTracks, separateDrums } from './scoreView';
 import { SHEET_COLORS } from './theme';
 import type { EngineEvents, ScoreEngine } from './types';
@@ -66,6 +68,7 @@ export class AlphaTabEngine implements ScoreEngine {
     position: new Set(),
     state: new Set(),
     ready: new Set(),
+    instrumentView: new Set(),
     beatClicked: new Set(),
     barsSelected: new Set(),
     loopCompleted: new Set(),
@@ -81,6 +84,12 @@ export class AlphaTabEngine implements ScoreEngine {
   /** Destino de la última búsqueda: el sintetizador tarda en confirmarla. */
   #seekTarget: number | null = null;
   #notation: Notation = 'tab';
+  #activeTrack = 0;
+  /** Se arma al pedirla y se descarta al cambiar de canción o de pista. */
+  #timeline: TrackTimeline | null = null;
+  #frame = -1;
+  readonly #playhead = new Playhead();
+  #animation = 0;
   /** Tras redibujar por zoom, notación o canción nueva, el cursor debe quedar a la vista. */
   #revealAfterRender = false;
   #drag: { from: Beat; to: Beat } | null = null;
@@ -91,6 +100,7 @@ export class AlphaTabEngine implements ScoreEngine {
 
     api.midiLoaded.on(() => {
       this.#midiReady = true;
+      this.#timeline = null;
       this.#applyPlayback();
       this.#announceReady();
     });
@@ -98,6 +108,9 @@ export class AlphaTabEngine implements ScoreEngine {
     api.playerStateChanged.on((e) => {
       const playing = e.state === alphaTab.synth.PlayerState.Playing;
       this.#emit('state', playing ? 'playing' : e.stopped ? 'stopped' : 'paused');
+      cancelAnimationFrame(this.#animation);
+      if (playing) this.#animate();
+      else this.#showFrame(this.#activeTimeline().indexAt(api.tickPosition));
     });
     api.playerPositionChanged.on((e) => {
       if (!e.isSeek || Math.abs(e.currentTick - (this.#seekTarget ?? 0)) <= 1)
@@ -110,7 +123,14 @@ export class AlphaTabEngine implements ScoreEngine {
         barIndex: this.barAt(e.currentTick).barIndex,
         tempo: e.originalTempo,
       });
-      if (e.isSeek) this.#revealTick(e.currentTick);
+      if (!e.isSeek) {
+        const ticksPerMs = (e.modifiedTempo * QUARTER_TICKS) / 60_000;
+        this.#playhead.report(e.currentTick, ticksPerMs, performance.now());
+        return;
+      }
+      this.#playhead.reset(e.currentTick);
+      this.#revealTick(e.currentTick);
+      this.#showFrame(this.#activeTimeline().indexAt(e.currentTick));
     });
     api.postRenderFinished.on(() => {
       if (!this.#revealAfterRender) return;
@@ -138,6 +158,7 @@ export class AlphaTabEngine implements ScoreEngine {
   }
 
   destroy(): void {
+    cancelAnimationFrame(this.#animation);
     for (const set of Object.values(this.#listeners)) set.clear();
     this.#api.destroy();
   }
@@ -154,6 +175,7 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#pendingBar = null;
     this.#pendingTick = null;
     this.#seekTarget = null;
+    this.#timeline = null;
 
     const shown = trackIndexes.filter((index) => score.tracks[index]);
     this.#revealAfterRender = true;
@@ -166,6 +188,35 @@ export class AlphaTabEngine implements ScoreEngine {
     if (!tracks?.length) return;
     this.#revealAfterRender = true;
     this.#api.renderTracks(tracks);
+  }
+
+  setActiveTrack(index: number): void {
+    this.#activeTrack = index;
+    this.#timeline = null;
+    if (!this.#midiReady) return;
+    this.#frame = -1;
+    this.#showFrame(this.#activeTimeline().indexAt(this.#api.tickPosition));
+  }
+
+  #activeTimeline(): TrackTimeline {
+    this.#timeline ??= new TrackTimeline(this.#api.tickCache?.masterBars ?? [], this.#activeTrack);
+    return this.#timeline;
+  }
+
+  /** Mientras suena, el mástil y el teclado cambian en el cuadro en que toca, no al llegar el informe. */
+  #animate(): void {
+    this.#animation = requestAnimationFrame(() => {
+      const end = this.#api.isLooping ? this.#api.playbackRange?.endTick : undefined;
+      const tick = this.#playhead.tickAt(performance.now());
+      this.#showFrame(this.#activeTimeline().indexAt(Math.min(tick, (end ?? Infinity) - 1)));
+      this.#animate();
+    });
+  }
+
+  #showFrame(index: number): void {
+    if (index === this.#frame) return;
+    this.#frame = index;
+    this.#emit('instrumentView', this.#activeTimeline().view(index));
   }
 
   play(): void {
@@ -218,10 +269,10 @@ export class AlphaTabEngine implements ScoreEngine {
     if (beat) this.#api.scrollToBeat(beat);
   }
 
-  step(unit: 'beat' | 'bar', direction: 1 | -1, trackIndex: number): void {
+  step(unit: 'beat' | 'bar', direction: 1 | -1): void {
     if (!this.#midiReady) return;
     const range = this.#api.isLooping ? this.#api.playbackRange : null;
-    const starts = (unit === 'bar' ? this.#barStarts() : this.#beatStarts(trackIndex)).filter(
+    const starts = (unit === 'bar' ? this.#barStarts() : this.#activeTimeline().starts).filter(
       (start) => !range || (start >= range.startTick && start < range.endTick),
     );
     // Sonando, el compás actual ya avanzó al pulsar la tecla: una negra de margen permite seguir atrás.
@@ -310,7 +361,10 @@ export class AlphaTabEngine implements ScoreEngine {
 
   /** Las notas y los sonidos cargan por separado y en cualquier orden: hacen falta ambos. */
   #announceReady(): void {
-    if (this.#midiReady && this.#api.isReadyForPlayback) this.#emit('ready', true);
+    if (!this.#midiReady || !this.#api.isReadyForPlayback) return;
+    this.#emit('ready', true);
+    this.#frame = -1;
+    this.#showFrame(this.#activeTimeline().indexAt(this.#seekTarget ?? this.#api.tickPosition));
   }
 
   #applyPlayback(): void {
@@ -341,17 +395,6 @@ export class AlphaTabEngine implements ScoreEngine {
 
   #barStarts(): number[] {
     return this.#api.tickCache?.masterBars.map((bar) => bar.start) ?? [];
-  }
-
-  /** Inicios de las notas y silencios de una pista, en el orden en que suenan. */
-  #beatStarts(trackIndex: number): number[] {
-    const visible = new Set([trackIndex]);
-    const starts: number[] = [];
-    for (const bar of this.#api.tickCache?.masterBars ?? []) {
-      for (let slice = bar.firstBeat; slice; slice = slice.nextBeat)
-        if (slice.getVisibleBeatAtStart(visible)) starts.push(bar.start + slice.start);
-    }
-    return starts;
   }
 
   /** Primera vez que suena el compás, contando repeticiones. */

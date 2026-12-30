@@ -1,5 +1,8 @@
 import { clampVolume, clampZoom, type Notation } from '../domain/view';
 
+export type NoteScope = 'beat' | 'bar' | 'next';
+export type NoteNames = 'none' | 'sounding' | 'all';
+
 /** Lo que vale para todas las canciones. */
 export interface Preferences {
   notation: Notation;
@@ -11,6 +14,18 @@ export interface Preferences {
   /** Volumen del metrónomo y de la cuenta previa. */
   clickVolume: number;
   masterVolume: number;
+  neck: boolean;
+  keyboard: boolean;
+  /** Tamaño del mástil y el teclado; 1 es el normal. */
+  instrumentScale: number;
+  /** Además de lo que suena: nada, el resto del compás o la nota siguiente. */
+  noteScope: NoteScope;
+  noteNames: NoteNames;
+  /** Do Re Mi en vez de C D E. */
+  latinNames: boolean;
+  leftHanded: boolean;
+  /** El teclado muestra solo las octavas que usa la pista. */
+  fitKeyboard: boolean;
 }
 
 export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
@@ -21,32 +36,58 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   countIn: false,
   clickVolume: 0.7,
   masterVolume: 1,
+  // En un teléfono no cabe junto a la hoja y la velocidad.
+  neck: !globalThis.matchMedia?.('(max-width: 760px)').matches,
+  keyboard: false,
+  instrumentScale: 1,
+  noteScope: 'beat',
+  noteNames: 'sounding',
+  latinNames: false,
+  leftHanded: false,
+  fitKeyboard: false,
 };
 
-const KEY = 'gp-reader:preferences';
-const NOTATIONS: unknown[] = ['tab', 'score', 'both'] satisfies Notation[];
+export const clampScale = (scale: number) =>
+  Number.isFinite(scale) ? Math.min(2, Math.max(0.7, scale)) : 1;
 
-export function readPreferences(): Preferences {
-  const preferences = { ...DEFAULT_PREFERENCES };
-  try {
-    const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Partial<Preferences>;
-    if (NOTATIONS.includes(raw.notation)) preferences.notation = raw.notation as Notation;
-    if (typeof raw.zoom === 'number') preferences.zoom = clampZoom(raw.zoom);
-    if (typeof raw.clickVolume === 'number') preferences.clickVolume = clampVolume(raw.clickVolume);
-    if (typeof raw.masterVolume === 'number')
-      preferences.masterVolume = clampVolume(raw.masterVolume);
-    preferences.singleLine = raw.singleLine === true;
-    preferences.metronome = raw.metronome === true;
-    preferences.countIn = raw.countIn === true;
-  } catch {
-    // Dato dañado: valen los valores por defecto.
-  }
-  return preferences;
+const KEY = 'gp-reader:preferences';
+const CHOICES: { [K in keyof Preferences]?: readonly Preferences[K][] } = {
+  notation: ['tab', 'score', 'both'],
+  noteScope: ['beat', 'bar', 'next'],
+  noteNames: ['none', 'sounding', 'all'],
+};
+const CLAMPS: { [K in keyof Preferences]?: (value: number) => number } = {
+  zoom: clampZoom,
+  clickVolume: clampVolume,
+  masterVolume: clampVolume,
+  instrumentScale: clampScale,
+};
+const KEYS = Object.keys(DEFAULT_PREFERENCES) as (keyof Preferences)[];
+
+/** El valor guardado si sirve; si no, el de siempre. */
+function repair(key: keyof Preferences, value: unknown): unknown {
+  const fallback = DEFAULT_PREFERENCES[key];
+  if (typeof value !== typeof fallback) return fallback;
+  if (typeof value === 'number') return CLAMPS[key]?.(value) ?? value;
+  const choices = CHOICES[key] as readonly unknown[] | undefined;
+  return !choices || choices.includes(value) ? value : fallback;
 }
 
-export function writePreferences(preferences: Preferences): void {
+export function readPreferences(): Preferences {
   try {
-    localStorage.setItem(KEY, JSON.stringify(preferences));
+    const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, unknown>;
+    return Object.fromEntries(
+      KEYS.map((key) => [key, repair(key, raw[key])]),
+    ) as unknown as Preferences;
+  } catch {
+    return { ...DEFAULT_PREFERENCES };
+  }
+}
+
+/** Acepta el store entero y guarda solo las preferencias. */
+export function writePreferences(source: Preferences): void {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(source, KEYS));
   } catch {
     // Sin espacio o en modo privado: solo no se recuerda.
   }

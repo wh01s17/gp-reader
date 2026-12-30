@@ -1,4 +1,11 @@
-import type { BarRange, LoadError, ScoreInfo, TrackMix, TrackView } from '../domain/types';
+import type {
+  BarRange,
+  InstrumentView,
+  LoadError,
+  ScoreInfo,
+  TrackMix,
+  TrackView,
+} from '../domain/types';
 import type { Notation } from '../domain/view';
 
 export interface EngineEvents {
@@ -14,6 +21,8 @@ export interface EngineEvents {
   state: 'stopped' | 'playing' | 'paused';
   /** `false` al cambiar de canción; `true` cuando el sintetizador y el MIDI pueden sonar. */
   ready: boolean;
+  /** Cambia con cada nota de la pista activa, suene o no, y al mover el cursor en pausa. */
+  instrumentView: InstrumentView;
   beatClicked: { barIndex: number; tick: number };
   barsSelected: BarRange;
   loopCompleted: undefined;
@@ -26,6 +35,8 @@ export interface ScoreEngine {
   /** Rechaza con LoadError y conserva el documento anterior si el archivo no se puede leer. */
   load(data: Uint8Array, trackIndexes: number[]): Promise<{ info: ScoreInfo; tracks: TrackView[] }>;
   showTracks(indexes: number[]): void;
+  /** La pista que siguen `step` y `instrumentView`. */
+  setActiveTrack(index: number): void;
 
   play(): void;
   pause(): void;
@@ -34,8 +45,8 @@ export interface ScoreEngine {
   /** Compás que suena en ese momento, contando repeticiones, y dónde empieza. */
   barAt(tick: number): { barIndex: number; start: number };
   ticksOf(range: BarRange): { start: number; end: number } | null;
-  /** Avanza o retrocede una nota de esa pista o un compás, sin salir del bucle. */
-  step(unit: 'beat' | 'bar', direction: 1 | -1, trackIndex: number): void;
+  /** Avanza o retrocede una nota de la pista activa o un compás, sin salir del bucle. */
+  step(unit: 'beat' | 'bar', direction: 1 | -1): void;
   /** Se aplica en vivo, sin pausar. */
   setSpeed(multiplier: number): void;
   setLoop(range: BarRange | null): void;

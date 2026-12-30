@@ -59,7 +59,7 @@ defineEmits<{ open: [] }>();
   padding: 0;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 960px) {
   .header {
     flex-wrap: wrap;
   }
