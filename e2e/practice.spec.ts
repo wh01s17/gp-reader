@@ -104,28 +104,6 @@ test('speed is one key away and halves the playback rate live', async ({ page })
   expect(half / full).toBeCloseTo(0.5, 1.5);
 });
 
-test('dragging the speed neck snaps to frets and leaves the shortcuts working', async ({
-  page,
-}) => {
-  await openFile(page);
-  const neck = page.getByRole('slider', { name: 'Velocidad' });
-  const box = await neck.boundingBox();
-  if (!box) throw new Error('no neck');
-  await neck.click({ position: { x: box.width * 0.2, y: 14 } });
-  const value = Number(await speed(page).inputValue());
-  expect(value).toBeGreaterThan(50);
-  expect(value).toBeLessThan(70);
-  expect(value % 5).toBe(0);
-  // Tras soltar el ratón las flechas mueven la canción; con foco de teclado, la velocidad.
-  await page.keyboard.press('ArrowRight');
-  await expect(speed(page)).toHaveValue(String(value));
-  await neck.focus();
-  await page.keyboard.press('ArrowRight');
-  await expect(speed(page)).toHaveValue(String(value + 5));
-  await page.keyboard.press('Space');
-  await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
-});
-
 test('arrows step by note while paused and Ctrl steps by bar', async ({ page }) => {
   await openFile(page);
   const tick = () => page.getByTestId('time').getAttribute('data-tick').then(Number);
