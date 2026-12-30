@@ -1,0 +1,86 @@
+:root {
+  color-scheme: dark;
+  --ground: #121417;
+  --panel: #17191d;
+  --raised: #22262c;
+  --line: #343941;
+  --control-line: #6f7681;
+  --text: #ece7dc;
+  --muted: #a5a9b0;
+  --speed: #e2a94f;
+  --loop: #63c7bd;
+  --danger: #f08a78;
+  --on-accent: #17130a;
+  --radius: 6px;
+  accent-color: var(--speed);
+  scrollbar-color: #7d848f var(--ground);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 100%;
+  line-height: 1.4;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+button:hover:not(:disabled) {
+  background: #2d323a;
+}
+
+input[type="number"] {
+  width: 3.5rem;
+  min-height: 2.25rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--control-line);
+  border-radius: var(--radius);
+  background: var(--ground);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
