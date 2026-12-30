@@ -1,6 +1,10 @@
+<img src="public/icon.svg" width="72" alt="">
+
 # gp-reader
 
 Practica con tus archivos de Guitar Pro en el navegador. La velocidad está siempre a mano y cambia mientras suena.
+
+![Inicio de gp-reader, con un riff que viaja en perspectiva hacia el mástil](docs/inicio.png)
 
 ![gp-reader tocando un ejercicio, con el mástil marcando la nota que suena](docs/captura.png)
 
@@ -59,4 +63,12 @@ pnpm dev
 
 `pnpm check`, `pnpm test` y `pnpm test:e2e`. Para abrir los archivos de prueba de alphaTab en la aplicación: `node tools/fetch-corpus.mjs` y `pnpm test:corpus`. El plan está en [docs/PLAN.md](docs/PLAN.md).
 
-La notación y el sonido son de [alphaTab](https://alphatab.net/) (MPL-2.0). Los colores son los de [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme). Este proyecto no tiene relación con Guitar Pro ni con Arobas Music.
+## Licencia
+
+El código de gp-reader tiene licencia [MIT](LICENSE). Lo que usa de otros conserva la suya:
+
+- Notación y sonido: [alphaTab](https://alphatab.net/) (MPL 2.0), con el banco [GeneralUser GS](https://schristiancollins.com/generaluser.php).
+- Animaciones: [GSAP](https://gsap.com/), gratuita pero no de código abierto.
+- Colores: [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme).
+
+Este proyecto no tiene relación con Guitar Pro ni con Arobas Music.

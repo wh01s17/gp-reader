@@ -34,7 +34,8 @@ El usuario principal es un guitarrista que abre un archivo, elige su pista, la p
 - El audio exige un gesto del usuario antes de empezar.
 
 **Legales**
-- alphaTab 1.10.0 es MPL-2.0: si se modifican *sus* archivos, hay que publicar esos cambios. El código propio puede tener cualquier licencia.
+- alphaTab 1.10.0 es MPL-2.0: si se modifican *sus* archivos, hay que publicar esos cambios. El código propio tiene licencia MIT.
+- GSAP 3.15.1 se usa con su licencia estándar, gratuita también para uso comercial. No es de código abierto: prohíbe usarla en herramientas que compitan con el editor visual de animaciones de Webflow.
 - La marca de alphaTab debe quedar visible. Sus autores anunciaron que una versión futura cambiará a una licencia con cláusula de atribución, así que cada actualización requiere revisar la licencia.
 - No se copia nada de Guitar Pro (ver `AGENTS.md`). El producto no debe llamarse "Guitar Pro" ni imitar su marca.
 

@@ -1,15 +1,16 @@
 # Estado
 
-**Fase actual:** 4 terminada: versión 1.0. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
-**Siguiente tarea:** usar la 1.0 y decidir si hace falta editar (fases 5 a 7).
+**Fase actual:** 4 terminada: versión 1.1. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Siguiente tarea:** ninguna. El usuario dejó el editor (fases 5 a 7) pendiente.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1): 37 pruebas unitarias y 42 de navegador.
+- Versión para practicar (fases 0 y 1): 40 pruebas unitarias y 47 de navegador.
 - Fase 2: metrónomo, cuenta previa, volúmenes, paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
 - Fase 4: biblioteca local, uso sin conexión e instalación, secciones, mapa, ayuda, impresión y exportación a MIDI y WAV.
+- Inicio con un riff en perspectiva que sigue la velocidad elegida y un mástil que responde al puntero, acerca de y animaciones con GSAP.
 - Los 245 archivos GP3 a GP8 de alphaTab abren y quedan listos para reproducir en la aplicación.
 - Plan, arquitectura y referencia funcional.
 - Stack con Vue 3 validado en una app mínima temporal (no está en el repo). Versiones en [ARQUITECTURA.md](ARQUITECTURA.md#stack).
@@ -20,6 +21,8 @@
 - Vue en lugar de React.
 - Práctica primero: la velocidad siempre a mano.
 - Colores de Tokyo Night.
+- Animaciones con GSAP.
+- El editor queda pendiente.
 
 ## Supuestos tomados sin preguntar
 

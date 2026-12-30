@@ -10,6 +10,7 @@ Versiones publicadas en npm el 2026-12-29. Las marcadas con ✔ se probaron junt
 | Build | `vite` 8.4.6 ✔ + `@coderline/alphatab-vite` 1.10.0 ✔ | El plugin resuelve worker, worklet, fuente y SoundFont |
 | UI | `vue` 3.5.48 ✔ + `@vitejs/plugin-vue` 6.1.2 ✔, con `<script setup>` | Preferencia del usuario |
 | Lenguaje | `typescript` 6.0.3 ✔, `strict`, con `vue-tsc` 3.4.5 ✔ | `vue-tsc` falla al arrancar con TypeScript 7.1.2 (`ERR_PACKAGE_PATH_NOT_EXPORTED`) |
+| Animación | `gsap` 3.15.1 ✔ | Solo se importa desde `src/ui/motion.ts` (y `SplitText` en el inicio) |
 | Estado | `pinia` 4.1.1 ✔ | Store oficial de Vue |
 | Estilos | `<style scoped>` + variables CSS | Sin dependencia adicional. Los temas son variables |
 | Persistencia | IndexedDB sin librería para los archivos, `localStorage` para ajustes | Son dos almacenes y cuatro operaciones (`src/storage/library.ts`): `dexie` no aporta |
@@ -43,7 +44,7 @@ src/
   editing/      CommandBus, comandos, cursor (desde la fase 5)
   store/        practice.ts (Pinia)
   storage/      biblioteca y preferencias
-  features/     shell/ view/ score-view/ speed/ transport/ tracks/ mixer/ fretboard/ keyboard/ library/
+  features/     home/ shell/ view/ score-view/ speed/ transport/ tracks/ mixer/ fretboard/ keyboard/ library/
   ui/           botones, deslizadores, paneles
 tests/          unit junto al código; e2e/ y fixtures/ (alphaTex) aquí
 tools/          scripts de desarrollo y spikes
@@ -58,6 +59,9 @@ Los colores son los de Tokyo Night, el tema de VS Code, por elección del usuari
 - La hoja y la velocidad tienen prioridad sobre el mástil y el teclado: en ventanas bajas se encogen y luego se ocultan.
 - Naranja (`--speed`) significa velocidad y lo que suena ahora (cursor, notas en el mástil y el teclado); azul (`--loop`) significa bucle. No usarlos para adornar: lo demás que esté activo va en `--text`.
 - Letra: Sofia Sans Semi Condensed, incluida en el paquete. Tres tamaños de texto, más el número de la velocidad y el título inicial.
+- En el inicio cada cuerda tiene un color de Tokyo Night (`--string-1` a `--string-6`). En la práctica no: ahí el color dice velocidad o bucle.
+- Animar el inicio, la entrada a la práctica y los diálogos. Durante la práctica no se anima nada con GSAP: competiría con el cursor y el mástil. Con `prefers-reduced-motion` todo aparece en su estado final.
+- Un control se puede usar desde el primer cuadro, aunque su entrada siga en curso.
 - Sin cajas para agrupar: se agrupa con espacio.
 - Todos los botones y campos de la barra miden `--control` de alto y comparten línea base. Cada campo lleva su etiqueta arriba y su unidad adentro (`src/ui/NumberField.vue`).
 
