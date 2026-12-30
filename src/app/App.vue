@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
 
 .side {
   display: flex;
-  flex: 0 0 17rem;
+  flex: 0 0 18rem;
   flex-direction: column;
 }
 
@@ -193,7 +193,7 @@ onBeforeUnmount(() => {
 }
 
 .track-area {
-  flex: 1;
+  flex: 0 1 auto;
   min-height: 0;
 }
 

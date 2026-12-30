@@ -32,7 +32,10 @@ const percent = (value: number) => `${Math.round(value * 100)} %`;
 .sound {
   display: grid;
   gap: 0.25rem;
-  padding: 0.75rem 1rem;
+  flex: none;
+  margin: 0.5rem 1rem 0;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--surface-hover);
 }
 
 .toggles {

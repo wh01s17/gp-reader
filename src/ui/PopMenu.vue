@@ -2,7 +2,16 @@
 import { shallowRef, useId, useTemplateRef } from 'vue';
 
 /** Botón con icono que abre un panel anclado a él. El contenido se crea al abrir. */
-defineProps<{ label: string; title?: string; shortcut?: string; disabled?: boolean }>();
+defineProps<{
+  label: string;
+  title?: string;
+  shortcut?: string;
+  disabled?: boolean;
+  /** Botón con texto, del ancho disponible. */
+  text?: boolean;
+  /** El panel se abre al costado del botón y no debajo. */
+  aside?: boolean;
+}>();
 const id = useId();
 const panel = useTemplateRef<HTMLDivElement>('panel');
 const open = shallowRef(false);
@@ -14,6 +23,7 @@ const anchor = `--pop-${id}`;
   <button
     type="button"
     class="trigger"
+    :class="{ text }"
     :style="{ anchorName: anchor }"
     :popovertarget="id"
     :aria-label="label"
@@ -23,7 +33,7 @@ const anchor = `--pop-${id}`;
   >
     <slot name="icon" />
   </button>
-  <div :id="id" ref="panel" popover class="panel" :style="{ positionAnchor: anchor }" @toggle="open = ($event as ToggleEvent).newState === 'open'">
+  <div :id="id" ref="panel" popover class="panel" :class="{ aside }" :style="{ positionAnchor: anchor }" @toggle="open = ($event as ToggleEvent).newState === 'open'">
     <slot :open="open" :close="close" />
   </div>
 </template>
@@ -37,7 +47,16 @@ const anchor = `--pop-${id}`;
   padding: 0;
 }
 
-.trigger :deep(svg) {
+.trigger.text {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: auto;
+  min-height: 2rem;
+  background: none;
+}
+
+.trigger:not(.text) :deep(svg) {
   width: 1.375rem;
   fill: none;
   stroke: currentColor;
@@ -66,6 +85,13 @@ const anchor = `--pop-${id}`;
     margin-top: 0.5rem;
     position-area: bottom span-left;
     position-try-fallbacks: flip-inline;
+  }
+
+  /* Centrado en el botón, y corrido lo justo para no salirse de la ventana. */
+  .panel.aside {
+    margin: 0 0.5rem;
+    position-area: right span-all;
+    position-try-fallbacks: bottom span-all;
   }
 }
 </style>

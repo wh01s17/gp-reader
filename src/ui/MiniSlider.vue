@@ -32,6 +32,7 @@ const fill = computed(() => {
     :title="`${label}: ${text}`"
     :value="percent"
     :style="fill"
+    :class="{ centered: origin === 0.5 }"
     @input="$emit('change', Number(($event.target as HTMLInputElement).value) / 100)"
     @dblclick="$emit('reset')"
     @pointerup="($event.target as HTMLInputElement).blur()"
@@ -55,6 +56,11 @@ const fill = computed(() => {
   background: none;
   appearance: none;
   cursor: pointer;
+}
+
+/* La marca del centro: dice que es un paneo y dónde queda parejo. */
+.centered {
+  background: linear-gradient(var(--line), var(--line)) center / 2px 10px no-repeat;
 }
 
 .mini::-webkit-slider-runnable-track {

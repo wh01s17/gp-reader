@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { fretAt, fretCenter, fretMarkers, fretWire } from './fretboard';
-import { instrumentName } from './instruments';
+import { findInstruments, instrumentName } from './instruments';
 import { fitRange, isBlackKey, keyboardLayout } from './keyboard';
 import { pitchName, pitchNameWithOctave, tuningLabel } from './pitch';
 
@@ -72,4 +72,19 @@ test('knows every General MIDI program', () => {
   expect(instrumentName(33)).toBe('Bajo con dedos');
   expect(instrumentName(127)).toBe('Disparo');
   expect(instrumentName(128)).toBe('Instrumento desconocido');
+});
+
+test('groups the instruments by family and finds them without accents', () => {
+  const all = findInstruments();
+  expect(all).toHaveLength(16);
+  expect(all.flatMap((family) => family.instruments.map((item) => item.program))).toEqual(
+    Array.from({ length: 128 }, (_, i) => i),
+  );
+  const names = (query: string) =>
+    findInstruments(query).flatMap((family) => family.instruments.map((item) => item.name));
+  expect(names('violin')).toEqual(['Violín']);
+  expect(names('ELECTRICO piano')).toHaveLength(3);
+  // El nombre de la familia también sirve.
+  expect(names('órganos')).toContain('Acordeón');
+  expect(names('zzz')).toEqual([]);
 });

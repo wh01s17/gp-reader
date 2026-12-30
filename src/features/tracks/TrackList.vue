@@ -1,19 +1,26 @@
 <script setup lang="ts">
 import { useSession } from '../../app/session';
+import { instrumentIcon, instrumentName } from '../../domain/instruments';
 import { tuningLabel } from '../../domain/pitch';
 import type { TrackView } from '../../domain/types';
 import MiniSlider from '../../ui/MiniSlider.vue';
+import PopMenu from '../../ui/PopMenu.vue';
+import InstrumentIcon from './InstrumentIcon.vue';
+import InstrumentList from './InstrumentList.vue';
 
 const session = useSession();
 const { store } = session;
 
-/** La afinación dice más que el instrumento; sin cuerdas, el instrumento. */
-const details = (track: TrackView) => {
-  if (!track.tuning.length) return track.instrument;
-  return (
-    tuningLabel(track.tuning, store.latinNames) + (track.capo ? `, cejilla ${track.capo}` : '')
-  );
-};
+const isDrums = (track: TrackView) => track.kind === 'percussion';
+const programOf = (track: TrackView) => store.mixes[track.index]?.program ?? track.program;
+const instrumentOf = (track: TrackView) =>
+  isDrums(track) ? 'Batería' : instrumentName(programOf(track));
+const tuningOf = (track: TrackView) => tuningLabel(track.tuning, store.latinNames);
+const instrumentLabel = (track: TrackView) =>
+  [`Instrumento de ${track.name}: ${instrumentOf(track)}`, tuningOf(track)]
+    .filter(Boolean)
+    .join(', ');
+const iconOf = (track: TrackView) => (isDrums(track) ? 'drum' : instrumentIcon(programOf(track)));
 const isShown = (track: TrackView) => store.shown.includes(track.index);
 const balanceOf = (track: TrackView) => store.mixes[track.index]?.balance ?? track.balance;
 
@@ -55,12 +62,11 @@ const sharedWith = (track: TrackView) =>
         <button
           type="button"
           class="select"
-          :title="`${track.name}: ${track.instrument}`"
+          :title="track.name"
           :aria-current="track.index === store.track ? 'true' : undefined"
           @click="session.selectTrack(track.index)"
         >
-          <span class="name">{{ track.name }}</span>
-          <span class="details">{{ details(track) }}</span>
+          {{ track.name }}
         </button>
         <button
           type="button"
@@ -82,6 +88,32 @@ const sharedWith = (track: TrackView) =>
         >
           M
         </button>
+        <!-- El banco de sonidos trae una sola batería: no hay otra que elegir. -->
+        <p v-if="isDrums(track)" class="instrument fixed">
+          <InstrumentIcon :name="iconOf(track)" />
+          <span class="which">{{ instrumentOf(track) }}</span>
+        </p>
+        <div v-else class="sound">
+          <PopMenu text aside :label="instrumentLabel(track)" title="Cambiar el instrumento">
+            <template #icon>
+              <span class="instrument">
+                <InstrumentIcon :name="iconOf(track)" />
+                <span class="line">
+                  <span class="which" :class="{ changed: store.mixes[track.index]?.program !== null }">{{ instrumentOf(track) }}</span>
+                  <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2.5 3.5 3.5-3.5 3.5" /></svg>
+                  <!-- El espacio separa los dos textos para quien los lee sin verlos. -->
+                  {{ ' ' }}<span v-if="track.tuning.length" class="tuning">{{ tuningOf(track) }}</span>
+                </span>
+              </span>
+            </template>
+            <template #default="{ open }">
+              <InstrumentList v-if="open" :program="store.mixes[track.index]?.program ?? null" :original="track.program" @pick="session.setTrackProgram(track.index, $event)" />
+            </template>
+          </PopMenu>
+        </div>
+        <svg class="icon speaker" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+        </svg>
         <MiniSlider
           class="volume"
           :label="`Volumen: ${track.name}`"
@@ -99,6 +131,7 @@ const sharedWith = (track: TrackView) =>
           @change="session.setTrackBalance(track.index, snapToCenter($event))"
           @reset="session.setTrackBalance(track.index, null)"
         />
+        <p v-if="track.capo" class="shared">Cejilla en el traste {{ track.capo }}</p>
         <p v-if="track.sharesChannelWith.length" class="shared">Suena junto con {{ sharedWith(track) }}</p>
       </li>
     </ul>
@@ -120,7 +153,7 @@ const sharedWith = (track: TrackView) =>
   grid-template-columns: 2.25rem minmax(0, 1fr) 2.25rem 2.25rem;
   align-items: center;
   gap: 0 0.25rem;
-  padding: 0.25rem 0.5rem 0.25rem 0;
+  padding: 0.375rem 0.5rem 0.375rem 0;
   border-radius: 8px;
 }
 
@@ -129,40 +162,86 @@ const sharedWith = (track: TrackView) =>
 }
 
 .select {
-  display: grid;
-  align-content: center;
   min-width: 0;
-  height: 2.75rem;
-  padding: 0 0.5rem 0 0.25rem;
+  height: 2.25rem;
+  padding: 0 0.25rem;
+  overflow: hidden;
   background: none;
   text-align: left;
-}
-
-.name {
-  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.active .name {
+.active .select {
   font-weight: 700;
 }
 
-.details {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.sound {
+  grid-column: 1 / -1;
+  min-width: 0;
 }
 
-.details,
+/* A la izquierda, una sola columna de iconos: ver, instrumento y volumen. */
+.instrument {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  color: var(--text-dim);
+  font-size: var(--small);
+  text-align: left;
+}
+
+.instrument > :first-child {
+  justify-self: center;
+}
+
+.fixed {
+  height: 2rem;
+}
+
+.fixed .which {
+  padding-left: 0.5rem;
+}
+
+/* Con Do Re Mi la afinación puede no caber al lado: baja entera, sin cortar el instrumento. */
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-left: 0.5rem;
+}
+
+.changed {
+  color: var(--text);
+}
+
+.arrow {
+  width: 0.75rem;
+  margin-inline: 0.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tuning {
+  margin-left: auto;
+}
+
 .shared {
+  grid-column: 2 / -1;
+  padding: 0 0.25rem 0.25rem;
   color: var(--text-dim);
   font-size: var(--small);
 }
 
-.shared {
-  grid-column: 1 / -1;
-  padding: 0 0.5rem 0.5rem;
+.speaker {
+  justify-self: center;
+  color: var(--text-dim);
 }
 
 .eye {
@@ -190,9 +269,8 @@ const sharedWith = (track: TrackView) =>
 }
 
 .volume {
-  grid-column: 1 / 3;
   width: auto;
-  margin-inline: 0.5rem;
+  margin-inline: 0.25rem 0.5rem;
 }
 
 .balance {

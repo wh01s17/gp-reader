@@ -114,6 +114,18 @@ test('exports the loop as audio with the current mix', async ({ page }) => {
   expect(seconds(both.data)).toBeLessThan(6);
   expect(peak(both.data)).toBeGreaterThan(0.05);
 
+  // Suena con el instrumento elegido, y al volver al de la canción sale igual que antes.
+  const choose = async (from: string, to: string | RegExp) => {
+    await button(page, `Instrumento de Guitarra: ${from}, E A D G B E`).click();
+    await page.getByRole('radio', { name: to }).check();
+    await page.keyboard.press('Escape');
+  };
+  await choose('Guitarra saturada', 'Flauta dulce');
+  const flute = await save(page, /^Exportar audio/);
+  expect(flute.data.equals(both.data)).toBe(false);
+  await choose('Flauta dulce', /el de la canción/);
+  expect((await save(page, /^Exportar audio/)).data.equals(both.data)).toBe(true);
+
   await button(page, 'Silenciar: Guitarra').click();
   await button(page, 'Silenciar: Bajo').click();
   expect(peak((await save(page, /^Exportar audio/)).data)).toBeLessThan(0.001);

@@ -7,3 +7,50 @@ const NAMES =
 export function instrumentName(program: number): string {
   return NAMES[program] ?? 'Instrumento desconocido';
 }
+
+const FAMILIES = [
+  'Pianos',
+  'Láminas y campanas',
+  'Órganos',
+  'Guitarras',
+  'Bajos',
+  'Cuerdas',
+  'Conjuntos y voces',
+  'Metales',
+  'Cañas',
+  'Flautas',
+  'Sintetizadores',
+  'Fondos',
+  'Efectos',
+  'Del mundo',
+  'Percusión',
+  'Sonidos',
+];
+const FAMILY_SIZE = 8;
+
+export interface InstrumentFamily {
+  name: string;
+  instruments: { program: number; name: string }[];
+}
+
+const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** Los instrumentos por familia. Con texto, los que lo contienen en su nombre o en el de su familia. */
+export function findInstruments(query = ''): InstrumentFamily[] {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  return FAMILIES.map((name, family) => ({
+    name,
+    instruments: NAMES.slice(family * FAMILY_SIZE, (family + 1) * FAMILY_SIZE)
+      .map((instrument, i) => ({ program: family * FAMILY_SIZE + i, name: instrument }))
+      .filter((item) => words.every((word) => plain(`${item.name} ${name}`).includes(word))),
+  })).filter((family) => family.instruments.length);
+}
+
+export type InstrumentIcon = 'keys' | 'guitar' | 'strings' | 'voice' | 'wind' | 'synth' | 'drum';
+
+const ICONS: InstrumentIcon[] = [
+  ...(['keys', 'drum', 'keys', 'guitar', 'guitar', 'strings', 'voice', 'wind'] as const),
+  ...(['wind', 'wind', 'synth', 'synth', 'synth', 'guitar', 'drum', 'synth'] as const),
+];
+export const instrumentIcon = (program: number): InstrumentIcon =>
+  ICONS[Math.floor(program / FAMILY_SIZE)] ?? 'synth';

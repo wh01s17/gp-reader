@@ -15,6 +15,7 @@ test('restores what was saved, per song', () => {
     trainer: DEFAULT_TRAINER,
     volumes: [1, 0.4],
     balances: [null, 0.25],
+    programs: [30, null],
   };
   writeSongSettings('a', settings);
   expect(readSongSettings('a')).toEqual(settings);
@@ -29,4 +30,9 @@ test('ignores damaged entries', () => {
     '{"speed":99,"track":-1,"loop":{"start":"x"},"loopOn":true}',
   );
   expect(readSongSettings('a')).toEqual({ speed: 2, loop: null, loopOn: false });
+});
+
+test('ignores instruments that do not exist', () => {
+  localStorage.setItem('gp-reader:song:a', '{"programs":[24,128,-1,1.5,"x",null]}');
+  expect(readSongSettings('a').programs).toEqual([24, null, null, null, null, null]);
 });

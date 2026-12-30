@@ -74,6 +74,59 @@ test('mute, solo and volume change what is heard', async ({ page }) => {
   expect(await settled(page)).toBeLessThan(full / 100);
 });
 
+/** Parte de la energía sobre 1 kHz: distingue un bajo de un instrumento brillante. */
+const brightness = (page: Page) =>
+  page.evaluate(() => {
+    const { taps } = window as unknown as { taps: AnalyserNode[] };
+    let high = 0;
+    let all = 0;
+    for (const tap of taps) {
+      const bins = new Float32Array(tap.frequencyBinCount);
+      tap.getFloatFrequencyData(bins);
+      const width = tap.context.sampleRate / tap.fftSize;
+      bins.forEach((decibels, i) => {
+        const power = 10 ** (decibels / 10);
+        all += power;
+        if (i * width > 1000) high += power;
+      });
+    }
+    return high / all;
+  });
+
+const instrument = (page: Page, name: string) =>
+  page.getByRole('button', { name: new RegExp(`^${name}, E A D G`) });
+
+test('a track can play with another instrument, live and after reloading', async ({ page }) => {
+  await tapAudio(page);
+  await open(page);
+  await button(page, 'Bucle').click();
+  await button(page, 'Solo: Bajo').click();
+  await button(page, 'Reproducir').click();
+  await settled(page);
+  const bass = await brightness(page);
+
+  await instrument(page, 'Instrumento de Bajo: Bajo con dedos').click();
+  await expect(
+    page.getByRole('radio', { name: 'Bajo con dedos (el de la canción)' }),
+  ).toBeChecked();
+  // Sin tilde también se encuentra, y buscar no dispara los atajos.
+  await page.keyboard.type('clavecin');
+  await expect(page.getByRole('radio')).toHaveCount(1);
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Space');
+  await expect(instrument(page, 'Instrumento de Bajo: Clavecín')).toBeVisible();
+  await expect(button(page, 'Pausar')).toBeVisible();
+  await expect.poll(() => brightness(page), { timeout: 8000 }).toBeGreaterThan(bass * 4);
+
+  await open(page);
+  await instrument(page, 'Instrumento de Bajo: Clavecín').click();
+  await expect(page.getByRole('radio', { name: 'Clavecín' })).toBeChecked();
+  await page.getByRole('radio', { name: 'Bajo con dedos (el de la canción)' }).check();
+  await page.keyboard.press('Escape');
+  await expect(instrument(page, 'Instrumento de Bajo: Bajo con dedos')).toBeVisible();
+  await expect(instrument(page, 'Instrumento de Guitarra: Guitarra saturada')).toBeVisible();
+});
+
 test('the metronome sounds on its own and the count-in delays the start', async ({ page }) => {
   await tapAudio(page);
   await open(page);

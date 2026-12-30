@@ -114,6 +114,7 @@ export function createSession() {
           solo: false,
           volume: saved.volumes?.[i] ?? 1,
           balance: saved.balances?.[i] ?? null,
+          program: saved.programs?.[i] ?? null,
         })),
         track,
         shown: wanted.some((i) => tracks[i]) ? wanted.filter((i) => tracks[i]) : [0],
@@ -128,7 +129,8 @@ export function createSession() {
         laps: 0,
       });
       store.mixes.forEach((mix, i) => {
-        if (mix.volume !== 1 || mix.balance !== null) target.setTrackMix(i, { ...mix });
+        if (mix.volume !== 1 || mix.balance !== null || mix.program !== null)
+          target.setTrackMix(i, { ...mix });
       });
       target.setActiveTrack(track);
       target.setSpeed(store.speed);
@@ -358,13 +360,14 @@ export function createSession() {
       store.loopOn,
       store.trainer,
       store.shown,
-      store.mixes.map((mix) => [mix.volume, mix.balance]),
+      store.mixes.map((mix) => [mix.volume, mix.balance, mix.program]),
     ],
     () => {
       if (!store.songId) return;
       const { speed, track, shown, bar, loop, loopOn, trainer } = store;
       const volumes = store.mixes.map((mix) => mix.volume);
       const balances = store.mixes.map((mix) => mix.balance);
+      const programs = store.mixes.map((mix) => mix.program);
       writeSongSettings(store.songId, {
         speed,
         track,
@@ -375,6 +378,7 @@ export function createSession() {
         trainer,
         volumes,
         balances,
+        programs,
       });
     },
   );
@@ -419,6 +423,7 @@ export function createSession() {
       setMix(index, { [key]: !store.mixes[index]?.[key] }),
     setTrackVolume: (index: number, volume: number) => setMix(index, { volume }),
     setTrackBalance: (index: number, balance: number | null) => setMix(index, { balance }),
+    setTrackProgram: (index: number, program: number | null) => setMix(index, { program }),
     setPreferences,
     setFollowing,
     /** Avisa de inmediato con lo último, para quien se monta con la canción en pausa. */

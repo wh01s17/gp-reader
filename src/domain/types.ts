@@ -4,7 +4,8 @@ export interface TrackView {
   index: number;
   name: string;
   kind: TrackKind;
-  instrument: string;
+  /** Instrumento General MIDI que trae la canción, de 0 a 127. */
+  program: number;
   /** MIDI de cada cuerda. Índice 0 = cuerda más aguda. */
   tuning: number[];
   capo: number;
@@ -56,6 +57,8 @@ export interface TrackMix {
   volume: number;
   /** Como `TrackView.balance`. `null` deja el de la canción. */
   balance: number | null;
+  /** Instrumento General MIDI. `null` deja los de la canción. */
+  program: number | null;
 }
 
 export interface ActiveNote {

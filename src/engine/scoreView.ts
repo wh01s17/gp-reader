@@ -1,6 +1,5 @@
 import type * as alphaTab from '@coderline/alphatab';
 import { MIN_FRETS } from '../domain/fretboard';
-import { instrumentName } from '../domain/instruments';
 import type { ScoreInfo, Section, TrackKind, TrackView } from '../domain/types';
 import type { Notation } from '../domain/view';
 
@@ -50,7 +49,7 @@ export function describeTracks(score: alphaTab.model.Score): TrackView[] {
       index: track.index,
       name: track.name.trim() || `Pista ${track.index + 1}`,
       kind,
-      instrument: kind === 'percussion' ? 'Batería' : instrumentName(track.playbackInfo.program),
+      program: track.playbackInfo.program,
       ...extentOf(track),
       tuning: kind === 'stringed' && staff ? [...staff.tuning] : [],
       capo: staff?.capo ?? 0,

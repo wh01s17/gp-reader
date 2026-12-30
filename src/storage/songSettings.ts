@@ -16,9 +16,13 @@ export interface SongSettings {
   volumes: number[];
   /** Paneo de cada pista; `null` deja el de la canción. */
   balances: (number | null)[];
+  /** Instrumento de cada pista; `null` deja el de la canción. */
+  programs: (number | null)[];
 }
 
 const key = (songId: string) => `gp-reader:song:${songId}`;
+const isProgram = (n: unknown): n is number =>
+  Number.isInteger(n) && (n as number) >= 0 && (n as number) < 128;
 const isBar = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0;
 
 export function readSongSettings(songId: string): Partial<SongSettings> {
@@ -35,6 +39,9 @@ export function readSongSettings(songId: string): Partial<SongSettings> {
       ...(Array.isArray(raw.volumes) && { volumes: raw.volumes.map(clampVolume) }),
       ...(Array.isArray(raw.balances) && {
         balances: raw.balances.map((b) => (typeof b === 'number' ? clampVolume(b) : null)),
+      }),
+      ...(Array.isArray(raw.programs) && {
+        programs: raw.programs.map((p) => (isProgram(p) ? p : null)),
       }),
       ...(raw.trainer && { trainer: normalizeTrainer(raw.trainer) }),
     };
