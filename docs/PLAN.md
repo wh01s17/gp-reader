@@ -28,7 +28,7 @@ El usuario principal es un guitarrista que abre un archivo, elige su pista, la p
 
 **Producto**
 - Página web estática, sin servidor, cuentas ni subida de archivos. Los archivos del usuario no salen de su equipo.
-- Navegadores: las dos últimas versiones de Chrome/Edge, Firefox y Safari. Escritorio primero (1280 px o más). En tableta se puede ver y reproducir. En móvil basta con que no se rompa.
+- Navegadores: las dos últimas versiones de Chrome/Edge, Firefox y Safari. Escritorio primero (1280 px o más). En tableta se puede ver y reproducir. En teléfono, desde la 1.9, todo lo de practicar cabe en una pantalla sin desplazar la página.
 - Fuera de alcance: colaboración en tiempo real, buscador de tablaturas en línea, sonidos RSE y guardar en `.gp3/.gp4/.gp5/.gpx`.
 
 **Técnicas**
@@ -146,6 +146,7 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 - [x] 1.6: cambiar el instrumento de cada pista, sin modificar la canción. Panel lateral ordenado y riff del inicio en las seis cuerdas.
 - [x] 1.7: volumen de la canción aparte del metrónomo, e interfaz de escritorio al 90 %.
 - [x] 1.8: abrir MusicXML, TablEdit y Capella, y nombre visible GP Reader.
+- [x] 1.9: inicio y práctica rehechos para teléfono, de pie y acostado.
 
 ## Fase 5: base del editor
 

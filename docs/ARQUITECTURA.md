@@ -69,6 +69,10 @@ Hay doce temas en `src/domain/themes.ts`, con Tokyo Night por defecto. Ese archi
 - Cada pista de la lista tiene tres filas con sus iconos en una misma columna: nombre, instrumento con su afinación, y volumen con paneo. El panel de instrumentos se abre al costado para no tapar solo ni volumen, y no se cierra al elegir, para ir probando.
 - Metrónomo, cuenta y los volúmenes de canción, clic y general van al pie del panel lateral, por pedido del usuario. El de la canción multiplica el de cada pista sin cambiarlo, y no afecta al audio exportado.
 - Cambiar el instrumento es un ajuste de práctica (`changeTrackProgram`), como el volumen: no toca el `Score`.
+- **Teléfono** es `(max-width: 760px), (max-height: 430px)`: vale de pie y acostado. Está en `src/ui/phone.ts` y repetida en cada `@media` marcada con "Teléfono". Nada se desplaza salvo la hoja: la velocidad nunca queda fuera de la pantalla.
+  - Las pistas y el sonido se abren encima de la hoja desde la cabecera (`TrackSwitch.vue`). Los campos del bucle y del entrenador aparecen al encenderlos.
+  - De pie se abre un panel a la vez, el mástil o el teclado, y se corre hasta la nota que suena (`useFollow.ts`). Acostado no hay paneles.
+  - El inicio usa nueve trastes, con un riff repartido por todo el ancho (`SPREAD`): juntas a un lado, las notas hacían ver ladeado el plano. El camino ocupa lo que quede entre el texto y el mástil.
 - La barra de arriba solo tiene lo que se cambia seguido: notación, mástil y teclado. El resto va en Ajustes (`src/features/settings/`).
 - La hoja y la velocidad tienen prioridad sobre el mástil y el teclado: en ventanas bajas se encogen y luego se ocultan.
 - Naranja (`--speed`) significa velocidad y lo que suena ahora (cursor, notas en el mástil y el teclado); azul (`--loop`) significa bucle. No usarlos para adornar: lo demás que esté activo va en `--text`.
