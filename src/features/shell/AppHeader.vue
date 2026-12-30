@@ -96,8 +96,9 @@ defineEmits<{ open: []; help: []; about: [] }>();
 }
 
 /* Acostado cabe todo en una fila. */
-@media (min-width: 600px) and (max-height: 430px) {
+@media (min-width: 560px) and (max-height: 430px) {
   .header {
+    flex-wrap: nowrap;
     padding-block: 0.25rem;
   }
 
@@ -107,6 +108,17 @@ defineEmits<{ open: []; help: []; about: [] }>();
 
   .menus {
     order: 1;
+  }
+}
+
+@media (max-width: 680px) and (max-height: 430px) {
+  .header {
+    padding-inline: 0.5rem;
+    gap: 0.25rem;
+  }
+
+  .artist {
+    display: none;
   }
 }
 </style>

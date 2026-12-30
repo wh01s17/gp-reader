@@ -103,7 +103,7 @@ const bpm = computed(() => `${effectiveBpm(store.tempo, store.speed)} BPM`);
   }
 }
 
-@media (min-width: 600px) and (max-width: 760px), (min-width: 600px) and (max-height: 430px) {
+@media (min-width: 600px) and (max-width: 760px), (min-width: 560px) and (max-height: 430px) {
   .speed {
     grid-column: span 4;
   }

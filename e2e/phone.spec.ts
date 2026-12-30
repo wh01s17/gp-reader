@@ -21,6 +21,7 @@ test.use({ isMobile: true, hasTouch: true });
 for (const [name, width, height] of [
   ['a small phone', 360, 640],
   ['a phone', 390, 664],
+  ['a small phone on its side', 568, 320],
   ['a phone on its side', 844, 340],
 ] as const)
   test(`${name} shows the home and every practice control without scrolling`, async ({ page }) => {

@@ -109,7 +109,7 @@ const { store } = session;
   }
 }
 
-@media (min-width: 600px) and (max-width: 760px), (min-width: 600px) and (max-height: 430px) {
+@media (min-width: 600px) and (max-width: 760px), (min-width: 560px) and (max-height: 430px) {
   .playback {
     grid-column: span 4;
   }

@@ -376,7 +376,7 @@ onBeforeUnmount(() => {
   }
 
   .board {
-    height: 7.5rem;
+    height: min(7.5rem, 35dvh);
     margin-bottom: 0.5rem;
   }
 }

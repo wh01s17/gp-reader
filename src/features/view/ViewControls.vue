@@ -22,17 +22,35 @@ function toggleBoard(board: 'neck' | 'keyboard') {
   <div class="view">
     <div class="group" role="group" aria-label="Notación">
       <button type="button" :disabled="!stringed" :aria-pressed="stringed && store.notation !== 'score'" @click="toggle('tab')">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 4h20M2 9h3m9 0h8M2 15h8m9 0h3M2 20h20" />
+          <path d="M8 6.5h3L9 9c3.5-.6 2.6 3-1 2.5M16 12.5h-3V15c4-1.5 4 3.5 0 2.5" />
+        </svg>
         Tablatura
       </button>
       <button type="button" :disabled="!stringed" :aria-pressed="!stringed || store.notation !== 'tab'" @click="toggle('score')">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 17.5V5l12-2v12.5M8 9l12-2" />
+          <ellipse cx="5.5" cy="18" rx="2.75" ry="2.25" fill="currentColor" />
+          <ellipse cx="17.5" cy="16" rx="2.75" ry="2.25" fill="currentColor" />
+        </svg>
         Partitura
       </button>
     </div>
     <div class="group boards" role="group" aria-label="Instrumentos">
       <button type="button" :aria-pressed="store.neck" title="Mostrar el mástil (F)" @click="toggleBoard('neck')">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 5h20v14H2zM8 5v14M16 5v14M2 9h20M2 15h20" />
+          <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none" />
+        </svg>
         Mástil
       </button>
       <button type="button" :aria-pressed="store.keyboard" title="Mostrar el teclado (K)" @click="toggleBoard('keyboard')">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="2" />
+          <path d="M7 13v7m5-16v16m5-7v7" />
+          <path fill="currentColor" stroke="none" d="M5 4h4v10H5zM15 4h4v10h-4z" />
+        </svg>
         Teclado
       </button>
     </div>
@@ -51,6 +69,22 @@ function toggleBoard(board: 'neck' | 'keyboard') {
   gap: 0.25rem;
 }
 
+.group > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+svg {
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.75;
+}
+
 /* Teléfono */
 @media (max-width: 760px), (max-height: 430px) {
   .view {
@@ -65,6 +99,20 @@ function toggleBoard(board: 'neck' | 'keyboard') {
   .group > button {
     flex: 1 0 auto;
     padding: 0 0.5rem;
+  }
+}
+
+@media (max-width: 459px), (max-width: 680px) and (max-height: 430px) {
+  .group > button {
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0 0.25rem;
+    font-size: var(--small);
+    line-height: 1;
+  }
+
+  svg {
+    width: 1.125rem;
   }
 }
 

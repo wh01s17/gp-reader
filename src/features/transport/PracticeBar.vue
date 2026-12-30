@@ -99,9 +99,16 @@ import TrainerControl from './TrainerControl.vue';
   }
 }
 
-@media (min-width: 600px) and (max-width: 820px), (min-width: 600px) and (max-height: 430px) {
+@media (min-width: 600px) and (max-width: 820px), (min-width: 560px) and (max-height: 430px) {
   .practice :deep(.mode svg) {
     display: none;
+  }
+}
+
+@media (min-width: 560px) and (max-height: 350px) {
+  .practice {
+    row-gap: 0.25rem;
+    padding-block: 0 0.25rem;
   }
 }
 </style>
