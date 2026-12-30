@@ -147,6 +147,10 @@ test('the neck and the keyboard can trade places', async ({ page }) => {
 });
 
 test('the strings vibrate on any neck, and can be left still', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
   await open(page);
   await button(page, 'Ajustes').click();
   await page.getByRole('tab', { name: 'Mástil' }).click();
@@ -179,6 +183,7 @@ test('the strings vibrate on any neck, and can be left still', async ({ page }) 
   await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(100);
   expect(await shapes()).toEqual(still);
+  expect(errors).toEqual([]);
 });
 
 test('percussion says why there is nothing to show', async ({ page }) => {

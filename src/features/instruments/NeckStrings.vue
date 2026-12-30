@@ -104,7 +104,7 @@ onBeforeUnmount(clear);
       <path :stroke="look.color" :stroke-width="look.width" />
       <path v-if="look.wound" class="winding" :stroke-width="look.width" />
     </g>
-    <circle v-for="(look, i) in animated ? looks : []" :key="`r${i}`" ref="rings" class="ring" :stroke="look.ring" />
+    <circle v-for="(look, i) in animated ? looks : []" :key="`r${i}`" ref="rings" class="ring" cx="0" cy="0" r="0" :stroke="look.ring" />
   </g>
 </template>
 
