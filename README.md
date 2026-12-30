@@ -7,11 +7,11 @@
 Abre tus tablaturas en el navegador y practícalas a la velocidad que quieras.
 
 <p>
-  <a href="https://gp-reader-six.vercel.app"><img src="https://img.shields.io/website?url=https%3A%2F%2Fgp-reader-six.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=ca%C3%ADdo&up_color=ff9e64&style=flat-square&labelColor=1a1b26" alt="Sitio"></a>
-  <a href="https://github.com/wh01s17/gp-reader/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/wh01s17/gp-reader/ci.yml?branch=main&label=pruebas&color=ff9e64&style=flat-square&labelColor=1a1b26" alt="Pruebas"></a>
-  <a href="https://github.com/wh01s17/gp-reader/blob/main/package.json"><img src="https://img.shields.io/github/package-json/v/wh01s17/gp-reader?label=versi%C3%B3n&color=ff9e64&style=flat-square&labelColor=1a1b26" alt="Versión"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/wh01s17/gp-reader?label=licencia&color=ff9e64&style=flat-square&labelColor=1a1b26" alt="Licencia MIT"></a>
-  <a href="https://vuejs.org"><img src="https://img.shields.io/badge/Vue-3.5-ff9e64?logo=vuedotjs&style=flat-square&labelColor=1a1b26" alt="Vue 3.5"></a>
+  <a href="https://gp-reader-six.vercel.app"><img src="https://img.shields.io/website?url=https%3A%2F%2Fgp-reader-six.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=ca%C3%ADdo&up_color=9ece6a&style=flat-square&labelColor=1a1b26" alt="Sitio"></a>
+  <a href="https://github.com/wh01s17/gp-reader/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/wh01s17/gp-reader/ci.yml?branch=main&label=pruebas&style=flat-square&labelColor=1a1b26" alt="Pruebas"></a>
+  <a href="https://github.com/wh01s17/gp-reader/blob/main/package.json"><img src="https://img.shields.io/github/package-json/v/wh01s17/gp-reader?label=versi%C3%B3n&color=7aa2f7&style=flat-square&labelColor=1a1b26" alt="Versión"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/wh01s17/gp-reader?label=licencia&color=bb9af7&style=flat-square&labelColor=1a1b26" alt="Licencia MIT"></a>
+  <a href="https://vuejs.org"><img src="https://img.shields.io/badge/Vue-3.5-4fc08d?logo=vuedotjs&style=flat-square&labelColor=1a1b26" alt="Vue 3.5"></a>
   <a href="https://alphatab.net"><img src="https://img.shields.io/badge/alphaTab-1.10-ff9e64?style=flat-square&labelColor=1a1b26" alt="alphaTab 1.10"></a>
 </p>
 
