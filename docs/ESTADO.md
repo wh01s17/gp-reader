@@ -43,6 +43,10 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
 
+### 2026-12-30 (bloqueo de autoskills)
+
+Se corrigió `skills-lock.json` para `autoskills` 0.5.0: versión 1 y hashes de las 13 skills del registro, comprobados contra los archivos instalados y el índice local. `unslop-ui` sigue como skill externa. `autoskills --dry-run` y `doctor` ya leen el archivo; `check` aún propone instalar `gsap-core`, una recomendación nueva ajena al error del lock. Comprobado con `vue-tsc`, Biome y Vitest (340 pruebas); `pnpm` no arrancó por un bloqueo de escritura en su caché fuera del repositorio.
+
 ### 2026-12-29 (versión para practicar)
 Repositorio público creado y fases 0 y 1 programadas. Interfaz rehecha con las skills de diseño que instaló el usuario. Comprobado con las pruebas y con un `.gp5` real de 4 pistas y 186 compases en Chromium.
 
