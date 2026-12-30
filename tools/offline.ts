@@ -3,8 +3,9 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 
-/** Copias en formatos que ningún navegador compatible pide, y textos. */
-const SKIP = /\.(txt|md|map|eot|otf|woff)$|^font\/.*\.svg$|^soundfont\/sonivox/;
+/** Copias en formatos que ningún navegador compatible pide, textos, y lo que solo leen los buscadores. */
+const SKIP =
+  /^(portada\.png|sitemap\.xml)$|\.(txt|md|map|eot|otf|woff)$|^font\/.*\.svg$|^soundfont\/sonivox/;
 
 /** Escribe `sw.js` con la lista de lo que hace falta para funcionar sin conexión. */
 export function offline(): Plugin {

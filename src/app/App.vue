@@ -76,8 +76,10 @@ function onPick(event: Event) {
   input.value = '';
 }
 
+/** El de index.html, que es el que leen los buscadores. */
+const siteTitle = document.title;
 watchEffect(() => {
-  document.title = store.info?.title || 'GP Reader';
+  document.title = store.info ? store.info.title || 'GP Reader' : siteTitle;
 });
 
 // Antes de que Vue cambie de pantalla, para alcanzar a medir el inicio.

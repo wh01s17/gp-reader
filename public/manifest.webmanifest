@@ -1,7 +1,7 @@
 {
   "name": "GP Reader",
   "short_name": "GP Reader",
-  "description": "Practica tus tablaturas en el navegador: velocidad en vivo, bucles y entrenador.",
+  "description": "Abre archivos de Guitar Pro, MusicXML y TablEdit en el navegador y practícalos a tu velocidad, con bucles, mástil y teclado. Gratis y sin cuentas.",
   "lang": "es",
   "start_url": ".",
   "display": "standalone",
