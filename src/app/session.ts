@@ -1,0 +1,241 @@
+import { type InjectionKey, inject, watch } from 'vue';
+import { normalizeRange, rangeContains } from '../domain/bars';
+import { songId } from '../domain/songId';
+import { clampSpeed, stepSpeed } from '../domain/speed';
+import { DEFAULT_TRAINER, normalizeTrainer, speedAfterLaps } from '../domain/trainer';
+import { LoadError, type TrackMix, type TrainerConfig } from '../domain/types';
+import type { EngineEvents, ScoreEngine } from '../engine/types';
+import { readSongSettings, writeSongSettings } from '../storage/songSettings';
+import { usePracticeStore } from '../store/practice';
+
+type PositionListener = (position: EngineEvents['position']) => void;
+
+/** Une el motor con el store. Es el único lugar que decide qué pasa con cada acción. */
+export function createSession() {
+  const store = usePracticeStore();
+  const positionListeners = new Set<PositionListener>();
+  let engine: ScoreEngine | null = null;
+  let resolveEngine: (engine: ScoreEngine) => void = () => {};
+  let engineReady = new Promise<ScoreEngine>((resolve) => {
+    resolveEngine = resolve;
+  });
+
+  async function mount(host: HTMLElement, scrollParent: HTMLElement): Promise<void> {
+    const { AlphaTabEngine } = await import('../engine/alphaTabEngine');
+    if (!host.isConnected) return;
+    engine = new AlphaTabEngine(host, scrollParent);
+    engine.on('ready', () => {
+      store.ready = true;
+    });
+    engine.on('state', (state) => {
+      store.playing = state === 'playing';
+    });
+    engine.on('position', (position) => {
+      // Solo cambia al pasar de compás o de tempo; el resto se pinta de forma imperativa.
+      store.bar = position.barIndex;
+      if (position.tempo > 0) store.tempo = position.tempo;
+      for (const fn of positionListeners) fn(position);
+    });
+    engine.on('beatClicked', ({ barIndex, tick }) => {
+      if (store.loopOn && store.loop && !rangeContains(store.loop, barIndex)) setLoopOn(false);
+      engine?.seekTick(tick);
+    });
+    engine.on('barsSelected', ({ start, end }) => setLoop(start, end));
+    engine.on('loopCompleted', () => {
+      if (!store.trainerOn) return;
+      store.laps += 1;
+      applySpeed(speedAfterLaps(store.trainer, store.laps));
+    });
+    engine.on('error', (error) => {
+      store.error = error.message;
+    });
+    resolveEngine(engine);
+  }
+
+  function unmount(): void {
+    engine?.destroy();
+    engine = null;
+    engineReady = new Promise((resolve) => {
+      resolveEngine = resolve;
+    });
+  }
+
+  async function open(source: Blob): Promise<void> {
+    store.loading = true;
+    store.error = null;
+    try {
+      const bytes = new Uint8Array(await source.arrayBuffer());
+      const id = songId(bytes);
+      const saved = readSongSettings(id);
+      const target = await engineReady;
+      const { info, tracks } = await target.load(bytes, saved.track ?? 0);
+
+      const loop = saved.loop
+        ? normalizeRange(saved.loop.start, saved.loop.end, info.barCount)
+        : null;
+      const bar = Math.min(saved.bar ?? 0, info.barCount - 1);
+      store.$patch({
+        songId: id,
+        info,
+        tracks,
+        mixes: tracks.map(() => ({ mute: false, solo: false })),
+        track: tracks[saved.track ?? 0] ? (saved.track ?? 0) : 0,
+        ready: false,
+        playing: false,
+        speed: saved.speed ?? 1,
+        tempo: info.tempo,
+        bar,
+        loop,
+        loopOn: Boolean(loop && saved.loopOn),
+        trainer: saved.trainer ?? { ...DEFAULT_TRAINER },
+        trainerOn: false,
+        laps: 0,
+      });
+      target.setSpeed(store.speed);
+      target.setLoop(store.loopOn ? loop : null);
+      target.seekBar(bar);
+    } catch (error) {
+      store.error =
+        error instanceof LoadError
+          ? error.message
+          : 'No se pudo abrir el archivo. Inténtalo otra vez.';
+    } finally {
+      store.loading = false;
+    }
+  }
+
+  async function openExercise(): Promise<void> {
+    try {
+      const response = await fetch(`${import.meta.env.BASE_URL}ejercicio.alphatex`);
+      if (!response.ok) throw new Error(String(response.status));
+      await open(await response.blob());
+    } catch {
+      store.error = 'No se pudo cargar el ejercicio. Revisa tu conexión.';
+    }
+  }
+
+  function togglePlay(): void {
+    if (!engine || !store.ready) return;
+    if (store.playing) engine.pause();
+    else engine.play();
+  }
+
+  function toStart(): void {
+    engine?.seekBar(store.loopOn && store.loop ? store.loop.start : 0);
+  }
+
+  function applySpeed(speed: number): void {
+    store.speed = clampSpeed(speed);
+    engine?.setSpeed(store.speed);
+  }
+
+  /** Cambiar la velocidad a mano siempre gana: detiene el entrenador. */
+  function setSpeed(speed: number): void {
+    store.trainerOn = false;
+    applySpeed(speed);
+  }
+
+  function setLoop(a: number, b: number): void {
+    if (!store.info) return;
+    store.loop = normalizeRange(a, b, store.info.barCount);
+    setLoopOn(true);
+  }
+
+  function setLoopOn(on: boolean): void {
+    if (!store.info) return;
+    if (on && !store.loop) store.loop = { start: store.bar, end: store.bar };
+    store.loopOn = on;
+    if (!on) store.trainerOn = false;
+    engine?.setLoop(on ? store.loop : null);
+    if (on && store.loop && !rangeContains(store.loop, store.bar))
+      engine?.seekBar(store.loop.start);
+  }
+
+  function setTrainerOn(on: boolean): void {
+    if (!store.info) return;
+    if (on) {
+      if (!store.loopOn) setLoopOn(true);
+      store.laps = 0;
+      applySpeed(store.trainer.from);
+    }
+    store.trainerOn = on;
+  }
+
+  function setTrainer(change: Partial<TrainerConfig>): void {
+    store.trainer = normalizeTrainer({ ...store.trainer, ...change });
+    if (!store.trainerOn) return;
+    store.laps = 0;
+    applySpeed(store.trainer.from);
+  }
+
+  function selectTrack(index: number): void {
+    if (!store.tracks[index] || index === store.track) return;
+    store.track = index;
+    engine?.showTrack(index);
+  }
+
+  function toggleMix(index: number, key: keyof TrackMix): void {
+    const mix = store.mixes[index];
+    if (!mix) return;
+    const value = !mix[key];
+    // Las pistas que comparten canal MIDI cambian juntas: los botones deben decir lo que se oye.
+    for (const i of [index, ...(store.tracks[index]?.sharesChannelWith ?? [])]) {
+      const target = store.mixes[i];
+      if (!target) continue;
+      target[key] = value;
+      engine?.setTrackMix(i, { ...target });
+    }
+  }
+
+  const stopSaving = watch(
+    () => [
+      store.songId,
+      store.speed,
+      store.track,
+      store.bar,
+      store.loop,
+      store.loopOn,
+      store.trainer,
+    ],
+    () => {
+      if (!store.songId) return;
+      const { speed, track, bar, loop, loopOn, trainer } = store;
+      writeSongSettings(store.songId, { speed, track, bar, loop, loopOn, trainer });
+    },
+  );
+
+  return {
+    store,
+    mount,
+    unmount,
+    dispose: () => {
+      stopSaving();
+      unmount();
+    },
+    open,
+    openExercise,
+    togglePlay,
+    toStart,
+    setSpeed,
+    nudgeSpeed: (direction: 1 | -1) => setSpeed(stepSpeed(store.speed, direction)),
+    setLoop,
+    toggleLoop: () => setLoopOn(!store.loopOn),
+    toggleTrainer: () => setTrainerOn(!store.trainerOn),
+    setTrainer,
+    selectTrack,
+    toggleMix,
+    onPosition(fn: PositionListener): () => void {
+      positionListeners.add(fn);
+      return () => positionListeners.delete(fn);
+    },
+  };
+}
+
+export type Session = ReturnType<typeof createSession>;
+export const sessionKey: InjectionKey<Session> = Symbol('session');
+
+export function useSession(): Session {
+  const session = inject(sessionKey);
+  if (!session) throw new Error('Session is not provided');
+  return session;
+}
