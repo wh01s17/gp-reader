@@ -22,6 +22,8 @@ El usuario principal es un guitarrista que abre un archivo, elige su pista, la p
 | Temas, tipos de mástil y de teclado, disposiciones | Después de la 1.0 |
 | Cambiar el instrumento de cada pista | Después de la 1.0 |
 | Abrir otros formatos: MusicXML, TablEdit y Capella | Después de la 1.0 |
+| Varias tablaturas abiertas, menú de selección y fragmentos en pestañas nuevas | [Práctica 1.x](#pestañas-y-fragmentos) |
+| Modo práctica a pantalla completa | [Práctica 1.x](#práctica-a-pantalla-completa) |
 | Editar (opcional) | 5 a 7 |
 
 ## Restricciones
@@ -149,6 +151,30 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 - [x] 1.9: inicio y práctica rehechos para teléfono, de pie y acostado.
 - [x] 1.9.1: favicon legible en la pestaña y datos para buscadores y vista previa al compartir.
 - [x] 1.9.2: inicio, logo e iconos en un solo color; el inicio muestra el mástil elegido.
+
+## Próximas mejoras de práctica en la 1.x
+
+Pedidos pendientes. El orden y los detalles de interacción son propuestas para la implementación. El editor de las fases 5 a 7 sigue aplazado. Todas las funciones deben conservar el archivo original y mantener la velocidad junto a reproducir.
+
+### Pestañas y fragmentos
+
+- [ ] **Varias tablaturas abiertas.** Abrir archivos y canciones de la biblioteca en pestañas dentro de GP Reader. Poder cambiar de pestaña y cerrarla con ratón, teclado o pantalla táctil. Al cambiar, pausar la anterior y conservar por pestaña la posición, la velocidad, el bucle, el entrenador, las pistas visibles, la pista activa y la mezcla. Solo suena la activa.
+- [ ] **Menú contextual de compases.** Marcar uno o varios compases completos y hacer clic derecho sobre la selección sin perderla. Ofrecer «Abrir selección en otra pestaña», «Repetir selección» y «Quitar selección». Permitir abrir el mismo menú con teclado y desde un botón en pantallas táctiles. Mantener el gesto actual de arrastrar para repetir.
+- [ ] **Nueva tablatura con la selección.** Crear una pestaña independiente con solo los compases marcados, incluidos ambos extremos. Se propone conservar todas las pistas y la mezcla de partida. Mantener el tempo, el compás, la tonalidad, la afinación y la cejilla vigentes al comenzar, y respetar sus cambios internos. Identificar el fragmento por canción y rango de origen.
+
+**Aceptación**
+
+- Abrir dos canciones, configurar velocidades y bucles distintos, alternar entre ellas y recuperar cada estado. Una apertura fallida deja disponibles las pestañas anteriores.
+- Marcar del compás 9 al 12 y abrir la selección. La pestaña nueva contiene cuatro compases. La hoja, el mapa, la navegación y el audio se limitan a ellos incluso con el bucle apagado. Cambiar su velocidad, comprobar que el original conserva sus ajustes, cerrarlo y seguir practicando el fragmento.
+- Probar un compás aislado, una selección en sentido inverso, un cambio de tempo y cortes en ligaduras y repeticiones. Ningún salto debe salir del fragmento.
+
+**Implementación propuesta.** Separar la identidad de cada pestaña del identificador del archivo para que dos fragmentos no compartan ajustes por accidente. Mantener el modelo de alphaTab dentro del motor. Hoy `barsSelected` activa el bucle directamente en `src/app/session.ts`. Conservar el rango seleccionado al abrir el menú y distinguirlo del estado de repetición. Evaluar `display.startBar` y `display.barCount` para la hoja y comprobar por separado los límites de reproducción y navegación.
+
+### Práctica a pantalla completa
+
+- [ ] **Modo práctica.** Entrar y salir desde un botón y un atajo. Ampliar la hoja ocultando la cabecera, las pestañas y el mezclador. Mantener visibles reproducción, velocidad y bucle, con mástil y teclado opcionales. Permitir salir con `Esc` o con un control visible. Si el navegador impide la pantalla completa, aprovechar la ventana disponible.
+
+**Aceptación.** Entrar mientras suena un bucle, ajustar la velocidad y salir sin interrumpir el audio. Recuperar la pestaña, la disposición y los paneles anteriores. Probar en escritorio y en teléfono en ambas orientaciones, con la marca de alphaTab visible.
 
 ## Fase 5: base del editor
 
