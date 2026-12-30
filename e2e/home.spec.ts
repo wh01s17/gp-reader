@@ -85,3 +85,27 @@ test('help and about open from the start screen and from a song', async ({ page 
   await button(page, 'Acerca de GP Reader').click();
   await expect(about).toBeVisible();
 });
+
+test('the home shows the neck chosen in the settings', async ({ page }) => {
+  await page.goto('/');
+  const fill = (part: string) =>
+    page
+      .locator(`[data-home-neck] ${part}`)
+      .first()
+      .evaluate((el) => getComputedStyle(el).fill);
+  const stroke = (n: number) =>
+    page
+      .locator('[data-home-neck] .string path:first-child')
+      .nth(n)
+      .evaluate((el) => getComputedStyle(el).stroke);
+  // De entrada las cuerdas van de un solo color.
+  await expect(page.locator('[data-home-neck] .string')).toHaveCount(6);
+  expect(await stroke(0)).toBe(await stroke(5));
+
+  await button(page, 'Ajustes').click();
+  await page.getByRole('tab', { name: 'Mástil' }).click();
+  await page.getByRole('radio', { name: 'Azul' }).check();
+  await expect.poll(() => fill('.wood')).toBe('rgb(23, 58, 107)');
+  await page.getByRole('radio', { name: 'De colores' }).check();
+  await expect.poll(async () => (await stroke(0)) === (await stroke(5))).toBe(false);
+});

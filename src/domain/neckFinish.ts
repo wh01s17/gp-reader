@@ -30,8 +30,8 @@ const ELECTRIC = {
 } as const;
 
 /**
- * `strings` y `theme` usan los colores del tema: el primero, con una cuerda de cada color, como
- * el mástil del inicio. Los demás imitan un instrumento.
+ * `strings` y `theme` usan los colores del tema: el primero, con una cuerda de cada
+ * color. Los demás imitan un instrumento.
  */
 export const NECK_FINISHES = {
   theme: null,

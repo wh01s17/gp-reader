@@ -11,7 +11,7 @@ import { stringColor } from './stringColor';
 const props = defineProps<{
   neck: NeckGeometry;
   finish: NeckFinish | null;
-  /** Una de cada color, como en el inicio. */
+  /** Una de cada color. */
   colored?: boolean;
   animated?: boolean;
   struck?: ActiveNote[];

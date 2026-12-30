@@ -2,12 +2,15 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue';
 import { useSession } from '../../app/session';
 import { MIN_FRETS } from '../../domain/fretboard';
+import { finishOf, finishVariables } from '../../domain/neckFinish';
 import { pitchName } from '../../domain/pitch';
+import { themeOf } from '../../domain/themes';
 import { gsap, reducedMotion } from '../../ui/motion';
 import { useSize } from '../../ui/useSize';
 import { VibratingString } from '../../ui/VibratingString';
 import NeckBoard from '../instruments/NeckBoard.vue';
 import { GUTTER, neckGeometry } from '../instruments/neckGeometry';
+import { stringColor } from '../instruments/stringColor';
 import { drawHighway, type Scene, vanishingPoint } from './highway';
 import { notesBetween, RIFF_TEMPO, riff, SHORT_NECK } from './riff';
 
@@ -22,7 +25,7 @@ const root = useTemplateRef<HTMLDivElement>('root');
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas');
 const sky = useTemplateRef<HTMLDivElement>('sky');
 const glow = useTemplateRef<HTMLDivElement>('glow');
-const lines = useTemplateRef<SVGPathElement[]>('lines');
+const lines = useTemplateRef<SVGGElement[]>('lines');
 const marks = useTemplateRef<SVGGElement[]>('marks');
 const { width, height } = useSize(root);
 /** En un teléfono, menos trastes: con más, no se distinguen. */
@@ -39,6 +42,25 @@ const row = computed(() => neck.value.boardHeight / 6);
 /** Con el mástil al revés, los trastes graves son los que quedan lejos del texto. */
 const notes = computed(() =>
   riff(neck.value.frets < MIN_FRETS ? 'spread' : store.leftHanded ? 'low' : 'high'),
+);
+
+/** El mástil elegido en Ajustes. Con «De colores», también las notas llevan el de su cuerda. */
+const finish = computed(() => finishOf(store.neckStyle));
+const colored = computed(() => store.neckStyle === 'strings');
+const colors = computed(() => finishVariables(finish.value, themeOf(store.theme).speed));
+const looks = computed(() =>
+  TUNING.map((_, i) => {
+    const string = i + 1;
+    const wound = finish.value !== null && string >= finish.value.woundFrom;
+    const plain = wound ? 'var(--neck-wound)' : 'var(--neck-plain, var(--text-dim))';
+    return {
+      width: 1 + string * (finish.value ? 0.35 : 0.25),
+      line: colored.value ? stringColor(string).fill : plain,
+      winding: wound ? 'rgb(0 0 0 / 35%)' : 'none',
+      note: colored.value ? stringColor(string).fill : 'var(--speed)',
+      text: colored.value ? stringColor(string).text : 'var(--on-speed)',
+    };
+  }),
 );
 
 let strings: VibratingString[] = [];
@@ -68,7 +90,8 @@ const period = (string: number) => 0.045 + string * 0.006;
 
 /** La nota llega: vibra la cuerda, se marca el traste y late la luz del fondo. */
 function hit(string: number, fret: number) {
-  strings[string - 1]?.release(neck.value.fretX(fret), row.value * 0.32, period(string));
+  if (store.neckMotion)
+    strings[string - 1]?.release(neck.value.fretX(fret), row.value * 0.32, period(string));
   showNote(string, fret);
   emit('hit', string);
   if (reducedMotion() || !glow.value) return;
@@ -154,9 +177,9 @@ function measure() {
     left: host.offsetLeft,
     top: host.offsetTop,
     neck: neck.value,
-    colors: TUNING.map((_, i) => color(`--string-${i + 1}`)),
+    colors: TUNING.map((_, i) => color(colored.value ? `--string-${i + 1}` : '--speed')),
     lane: color('--surface-hover'),
-    inks: TUNING.map((_, i) => color(`--on-string-${i + 1}`)),
+    inks: TUNING.map((_, i) => color(colored.value ? `--on-string-${i + 1}` : '--on-speed')),
     font: styles.fontFamily,
     narrow: !beside(),
     horizon: text ? text.offsetTop + text.offsetHeight : 0,
@@ -228,8 +251,8 @@ watch(
       return;
     }
     strings = lines.value.map(
-      (path, i) =>
-        new VibratingString([path], () => ({
+      (line, i) =>
+        new VibratingString([...line.querySelectorAll('path')], () => ({
           from: neck.value.x(0) + (store.leftHanded ? GUTTER : -GUTTER),
           to: neck.value.x(1),
           y: neck.value.stringY(i + 1),
@@ -291,7 +314,7 @@ function onPointerdown(event: PointerEvent) {
 
 // El lienzo no se entera de que cambian las variables CSS.
 watch(
-  () => store.theme,
+  () => [store.theme, store.neckStyle],
   () => {
     measure();
     paint();
@@ -340,20 +363,16 @@ onBeforeUnmount(() => {
     @pointerleave="onPointerleave"
   >
     <div ref="sky" class="sky"><div ref="glow" class="glow" /></div>
-    <svg v-if="width && height" class="drawing" :viewBox="`0 0 ${width} ${height}`">
-      <NeckBoard :neck="neck" :finish="null" />
-      <path
-        v-for="string in 6"
-        :key="string"
-        ref="lines"
-        class="string"
-        :stroke-width="1 + string * 0.25"
-        :style="{ stroke: `var(--string-${string})` }"
-      />
-      <g v-for="string in 6" :key="string" ref="marks" class="note" :style="{ color: `var(--string-${string})` }">
+    <svg v-if="width && height" class="drawing" :viewBox="`0 0 ${width} ${height}`" :style="colors">
+      <NeckBoard :neck="neck" :finish="finish" />
+      <g v-for="(look, i) in looks" :key="i" ref="lines" class="string" :stroke-width="look.width">
+        <path :stroke="look.line" />
+        <path class="winding" :stroke="look.winding" />
+      </g>
+      <g v-for="(look, i) in looks" :key="i" ref="marks" class="note" :style="{ color: look.note }">
         <circle class="ring" :r="neck.radius" />
         <circle class="dot" :r="neck.radius" />
-        <text class="label" :style="{ fill: `var(--on-string-${string})` }" />
+        <text class="label" :style="{ fill: look.text }" />
       </g>
       <text class="drop" :class="{ shown: dragging }" :x="neck.x(0.5)" :y="neck.boardHeight / 2">Suelta el archivo</text>
     </svg>
@@ -398,12 +417,18 @@ onBeforeUnmount(() => {
   fill: none;
 }
 
+.winding {
+  stroke-dasharray: 1 2;
+}
+
 .note {
   opacity: 0;
 }
 
 .dot {
   fill: currentColor;
+  stroke: var(--neck-ring, none);
+  stroke-width: 2;
 }
 
 .ring {
@@ -420,8 +445,8 @@ onBeforeUnmount(() => {
 }
 
 .drop {
-  fill: var(--text);
-  stroke: var(--well);
+  fill: var(--neck-text, var(--text));
+  stroke: var(--neck-wood, var(--well));
   stroke-width: 12;
   paint-order: stroke;
   font-size: var(--large);

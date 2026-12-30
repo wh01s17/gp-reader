@@ -13,10 +13,10 @@ export interface Scene {
   left: number;
   top: number;
   neck: NeckGeometry;
+  /** Por cuerda, el de sus notas y el del número que llevan. */
   colors: string[];
-  lane: string;
-  /** El color del número, por cuerda. */
   inks: string[];
+  lane: string;
   font: string;
   /** Con poco ancho el texto va encima y no al lado: el camino ocupa todo el ancho bajo él. */
   narrow: boolean;
