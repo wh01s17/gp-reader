@@ -61,6 +61,8 @@ Hay doce temas en `src/domain/themes.ts`, con Tokyo Night por defecto. Ese archi
 - La **velocidad** va siempre a la vista junto a reproducir, en un solo control: `−`, número editable y `+`. Sin una segunda barra: el usuario la encontró de más.
 - Una clase puesta a un componente hijo desde fuera no debe existir dentro del hijo: el CSS `scoped` de ambos se aplica a su raíz. Ya rompió dos veces (`sheet`, `line`).
 - El mástil va sobre la hoja y el teclado debajo, por pedido del usuario; las otras disposiciones están en `src/domain/layout.ts`. En la misma fila comparten el alto y un divisor reparte el ancho; si no caben con su mínimo legible, se apilan. Cada uno guarda su tamaño.
+- Cada pista de la lista tiene tres filas con sus iconos en una misma columna: nombre, instrumento con su afinación, y volumen con paneo. El panel de instrumentos se abre al costado para no tapar solo ni volumen, y no se cierra al elegir, para ir probando.
+- Cambiar el instrumento es un ajuste de práctica (`changeTrackProgram`), como el volumen: no toca el `Score`.
 - La barra de arriba solo tiene lo que se cambia seguido: notación, mástil y teclado. El resto va en Ajustes (`src/features/settings/`).
 - La hoja y la velocidad tienen prioridad sobre el mástil y el teclado: en ventanas bajas se encogen y luego se ocultan.
 - Naranja (`--speed`) significa velocidad y lo que suena ahora (cursor, notas en el mástil y el teclado); azul (`--loop`) significa bucle. No usarlos para adornar: lo demás que esté activo va en `--text`.
@@ -148,7 +150,7 @@ El `CommandBus` pasa cada `execute` y `undo` por `edit()`, que después hace sie
 
 **Bucle:** arrastre en la partitura, tecla `L` o campos numéricos → siempre compases completos. Un clic fuera del bucle lo apaga, pero el rango se recuerda para volver a activarlo.
 
-**Ajustes por canción:** `domain/songId` calcula un hash del contenido → `storage/songSettings` guarda velocidad, pista activa y pistas a la vista, compás, bucle, entrenador, volúmenes y paneos en `localStorage`. Lo que vale para todas las canciones (notación, zoom, metrónomo, volumen general) va en `storage/preferences`.
+**Ajustes por canción:** `domain/songId` calcula un hash del contenido → `storage/songSettings` guarda velocidad, pista activa y pistas a la vista, compás, bucle, entrenador, volúmenes, paneos e instrumentos en `localStorage`. Lo que vale para todas las canciones (notación, zoom, metrónomo, volumen general) va en `storage/preferences`.
 
 **Mástil durante la reproducción:** evento `frames` → filtrar por pista activa → `domain/fretboard` calcula posiciones → se actualizan atributos SVG por ref. En pausa, la fuente es el tiempo seleccionado, por la misma ruta.
 

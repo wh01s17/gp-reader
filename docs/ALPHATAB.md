@@ -31,7 +31,7 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 | Ocultar partitura o tablatura | `staff.showStandardNotation`, `staff.showTablature`, luego `api.render()` |
 | Velocidad, bucle | `api.playbackSpeed`, `api.playbackRange`, `api.isLooping` |
 | Metrónomo, cuenta previa | `api.metronomeVolume`, `api.countInVolume` |
-| Mezcla | `api.changeTrackMute`, `changeTrackSolo`, `changeTrackVolume`, `changeTrackBalance` |
+| Mezcla | `api.changeTrackMute`, `changeTrackSolo`, `changeTrackVolume`, `changeTrackBalance`, `changeTrackProgram` (`null`: como en la canción) |
 | Notas activas | `api.activeBeatsChanged` |
 | Posición | `api.playerPositionChanged` (cada 64 ms aprox.; interpolar para animaciones finas) |
 | Tick a tiempo musical | `api.tickCache` |

@@ -102,6 +102,7 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 - [x] Metrónomo y cuenta previa, con volumen propio (compartido entre ambos).
 - [x] Volumen por pista y volumen general.
 - [x] Paneo por pista.
+- [x] Instrumento por pista, sin modificar la canción.
 - [x] **Pistas que comparten canal MIDI.** En 252 archivos solo ocurre con dos o más baterías; cada una recibe el canal de percusión de otro puerto (9, 25, 41…). Se cambia en el `Score` cargado: al exportar (fase 5) hay que devolver los originales.
 - [x] Sonido de la nota al pulsarla en pausa.
 
