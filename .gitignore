@@ -1,0 +1,17 @@
+node_modules/
+dist/
+test-corpus/
+test-results/
+playwright-report/
+.vite/
+*.log
+.env*
+.DS_Store
+
+# Material de Guitar Pro y tablaturas ajenas: nunca al repositorio
+Guitar pro 5.2/
+*.gp
+*.gp3
+*.gp4
+*.gp5
+*.gpx
