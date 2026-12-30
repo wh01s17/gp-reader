@@ -29,6 +29,11 @@ const bpm = computed(() => `${effectiveBpm(store.tempo, store.speed)} BPM`);
     <button type="button" class="step" aria-label="Subir velocidad 5 %" title="Más rápido (+)" @click="session.nudgeSpeed(1)">
       <svg class="sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" /></svg>
     </button>
+    <button type="button" class="step reset" aria-label="Restablecer velocidad" title="Velocidad original (0)" :disabled="store.speed === 1 && !store.trainerOn" @click="session.setSpeed(1)">
+      <svg class="sign" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 4v6h6M3.5 10a9 9 0 1 1 1.2 7" />
+      </svg>
+    </button>
   </div>
 </template>
 
@@ -36,7 +41,7 @@ const bpm = computed(() => `${effectiveBpm(store.tempo, store.speed)} BPM`);
 .speed {
   display: flex;
   align-items: end;
-  gap: 0.5rem;
+  gap: var(--key-gap);
 }
 
 .step {
@@ -52,14 +57,16 @@ const bpm = computed(() => `${effectiveBpm(store.tempo, store.speed)} BPM`);
   stroke: currentColor;
   stroke-width: 2.25;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .percent {
-  --field-width: 6rem;
+  --field-width: clamp(4.75rem, 7vw, 6.5rem);
   text-align: center;
 }
 
 .percent :deep(.box) {
+  border-color: color-mix(in srgb, var(--speed) 70%, var(--ground));
   font-size: var(--large);
   font-weight: 700;
 }
@@ -67,6 +74,11 @@ const bpm = computed(() => `${effectiveBpm(store.tempo, store.speed)} BPM`);
 .percent :deep(.input),
 .percent :deep(.unit) {
   color: var(--speed);
+}
+
+.percent :deep(.box:focus-within) {
+  border-color: var(--speed);
+  outline: 1px solid var(--speed);
 }
 
 /* Teléfono */
@@ -78,6 +90,10 @@ const bpm = computed(() => `${effectiveBpm(store.tempo, store.speed)} BPM`);
 
   .step {
     flex: none;
+  }
+
+  .reset {
+    display: none;
   }
 
   .percent {

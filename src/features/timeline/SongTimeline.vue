@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 import { useSession } from '../../app/session';
 import PositionBar from './PositionBar.vue';
 import SectionStrip from './SectionStrip.vue';
@@ -8,13 +8,35 @@ import TrackMap from './TrackMap.vue';
 const session = useSession();
 const { store } = session;
 const bars = computed(() => (store.ready ? session.playedBars() : []));
+const time = useTemplateRef<HTMLSpanElement>('time');
+const total = useTemplateRef<HTMLSpanElement>('total');
+
+function clock(ms: number): string {
+  const seconds = Math.max(0, Math.floor(ms / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+let stop = () => {};
+onMounted(() => {
+  stop = session.onPosition(({ tick, timeMs, endMs }) => {
+    if (!time.value || !total.value) return;
+    time.value.dataset.tick = String(tick);
+    const elapsed = clock(timeMs);
+    const duration = clock(endMs);
+    if (time.value.textContent !== elapsed) time.value.textContent = elapsed;
+    if (total.value.textContent !== duration) total.value.textContent = duration;
+  });
+});
+onBeforeUnmount(() => stop());
 </script>
 
 <template>
   <div class="timeline">
     <SectionStrip v-if="store.info?.sections.length" class="inset" :bars="bars" />
     <TrackMap v-if="store.map" class="inset" :bars="bars" />
-    <PositionBar class="seek-row" />
+    <span ref="time" class="elapsed" data-testid="time">0:00</span>
+    <PositionBar />
+    <span ref="total" class="duration">0:00</span>
     <button type="button" class="toggle" :aria-pressed="store.map" aria-label="Mapa de la canción" title="Mapa de la canción (G)" @click="session.setPreferences({ map: !store.map })">
       <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h6M12 5h5M3 10h3M9 10h8M3 15h9M15 15h2" /></svg>
     </button>
@@ -24,28 +46,46 @@ const bars = computed(() => (store.ready ? session.playedBars() : []));
 <style scoped>
 .timeline {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 0.25rem 0.75rem;
+  gap: 0.25rem 0.625rem;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Alineado con el recorrido del punto de la barra de posición. */
 .inset {
-  grid-column: 1;
+  grid-column: 2;
   margin: 0 7px;
 }
 
-.seek-row {
+.elapsed {
   grid-column: 1;
+  min-width: 2.75rem;
+  text-align: right;
+  font-weight: 600;
+}
+
+.duration {
+  color: var(--text-dim);
 }
 
 .toggle {
   display: grid;
-  grid-column: 2;
   place-items: center;
   width: var(--control);
   height: 1.75rem;
   padding: 0;
+}
+
+@media (max-width: 760px), (max-height: 430px) {
+  .timeline {
+    column-gap: 0.25rem;
+    font-size: var(--small);
+  }
+
+  .elapsed {
+    min-width: 2rem;
+  }
 }
 
 .icon {

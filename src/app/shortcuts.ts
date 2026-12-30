@@ -79,8 +79,8 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
         return false;
       if (isChoice(event.target)) return false;
       if (event.repeat) return true;
-      if (event.shiftKey || event.ctrlKey) session.toStart();
-      session.togglePlay();
+      if (event.shiftKey || event.ctrlKey) session.playFromStart();
+      else session.togglePlay();
       return true;
     case 'Home':
       session.toStart();

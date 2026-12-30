@@ -70,3 +70,20 @@ test('on a phone one board opens at a time and follows the notes', async ({ page
   await expect(board.locator('.current')).toBeInViewport({ ratio: 0.9 });
   expect(await sheetHeight(page)).toBeGreaterThan(110);
 });
+
+test('a phone can jump and step by bar, play and stop by touch', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await practice(page);
+  await button(page, 'Compás 1 de 8').tap();
+  await page.getByRole('spinbutton', { name: 'Ir al compás' }).fill('5');
+  await button(page, 'Confirmar salto').tap();
+  await expect(button(page, 'Compás 5 de 8')).toBeVisible();
+  await button(page, 'Compás anterior').tap();
+  await expect(button(page, 'Compás 4 de 8')).toBeVisible();
+  await button(page, 'Compás siguiente').tap();
+  await expect(button(page, 'Compás 5 de 8')).toBeVisible();
+  await button(page, 'Reproducir').tap();
+  await expect(button(page, 'Pausar')).toBeVisible();
+  await button(page, 'Detener').tap();
+  await expect(button(page, 'Compás 1 de 8')).toBeVisible();
+});

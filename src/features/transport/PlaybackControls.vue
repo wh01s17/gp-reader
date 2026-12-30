@@ -1,75 +1,77 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 import { useSession } from '../../app/session';
+import BarJump from './BarJump.vue';
 
 const session = useSession();
 const { store } = session;
-const time = useTemplateRef<HTMLSpanElement>('time');
-const total = useTemplateRef<HTMLSpanElement>('total');
-
-const clock = (ms: number) => {
-  const seconds = Math.max(0, Math.floor(ms / 1000));
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-};
-
-// Llega varias veces por segundo: se escribe en el DOM sin pasar por la reactividad.
-let stop = () => {};
-onMounted(() => {
-  stop = session.onPosition(({ tick, timeMs, endMs }) => {
-    if (!time.value) return;
-    time.value.textContent = clock(timeMs);
-    if (total.value) total.value.textContent = ` de ${clock(endMs)}`;
-    time.value.dataset.tick = String(tick);
-  });
-});
-onBeforeUnmount(() => stop());
 </script>
 
 <template>
   <div class="playback" role="group" aria-label="Reproducción">
-    <button type="button" class="start" aria-label="Volver al inicio" title="Volver al inicio (Inicio)" @click="session.toStart()">
-      <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h2.5v12H4zM16 4v12l-8.5-6z" /></svg>
-    </button>
-    <button
-      type="button"
-      class="play"
-      :aria-label="store.playing ? 'Pausar' : 'Reproducir'"
-      title="Reproducir o pausar (Espacio)"
-      :disabled="!store.ready"
-      @click="session.togglePlay()"
-    >
-      <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
-        <path v-if="store.playing" d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z" />
-        <path v-else d="M6 3.5v13l10.5-6.5z" />
-      </svg>
-    </button>
-    <p class="position">
-      <span class="bar">Compás {{ store.bar + 1 }} de {{ store.info?.barCount }}</span>
-      <span class="time"><span ref="time" data-testid="time">0:00</span><span ref="total" class="total" /></span>
-    </p>
+    <BarJump :key="store.songId ?? undefined" />
+    <div class="transport">
+      <button type="button" class="edge" aria-label="Volver al inicio" title="Volver al inicio (Inicio)" :disabled="!store.ready" @click="session.toStart()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2.5v14H4zM20 5v14L9 12z" /></svg>
+      </button>
+      <button type="button" aria-label="Compás anterior" title="Compás anterior (Ctrl + ←)" :disabled="!store.ready" @click="session.step(-1, true)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14L2 12zM22 5v14l-10-7z" /></svg>
+      </button>
+      <button
+        type="button"
+        class="play"
+        :aria-label="store.playing ? 'Pausar' : 'Reproducir'"
+        title="Reproducir o pausar (Espacio)"
+        :disabled="!store.ready"
+        @click="session.togglePlay()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path v-if="store.playing" d="M5 4h5v16H5zM14 4h5v16h-5z" />
+          <path v-else d="M6 4.8a1 1 0 0 1 1.5-.87l12.5 7.2a1 1 0 0 1 0 1.74l-12.5 7.2A1 1 0 0 1 6 19.2z" />
+        </svg>
+      </button>
+      <button type="button" aria-label="Detener" title="Detener y volver al inicio" :disabled="!store.ready" @click="session.stopPlayback()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1.5" /></svg>
+      </button>
+      <button type="button" aria-label="Compás siguiente" title="Compás siguiente (Ctrl + →)" :disabled="!store.ready" @click="session.step(1, true)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5v14l10-7zM12 5v14l10-7z" /></svg>
+      </button>
+      <button type="button" class="edge" aria-label="Ir al último compás" title="Ir al último compás (Fin)" :disabled="!store.ready" @click="session.toEnd()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 5H20v14h-2.5zM4 5v14l11-7z" /></svg>
+      </button>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .playback {
-  display: flex;
-  align-items: end;
-  gap: 0.5rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
 }
 
-.start,
-.play {
+.transport {
+  display: flex;
+  gap: var(--key-gap);
+}
+
+.transport button {
   display: grid;
   place-items: center;
+  width: var(--control);
   padding: 0;
 }
 
-.start {
-  width: var(--control);
+.transport svg {
+  width: 1.375rem;
+  fill: currentColor;
 }
 
-.play {
-  width: 4rem;
+.transport .play {
+  width: 4.25rem;
+}
+
+.play svg {
+  width: 1.625rem;
 }
 
 .play:not(:disabled) {
@@ -83,54 +85,27 @@ onBeforeUnmount(() => stop());
   }
 }
 
-.icon {
-  width: 1.25rem;
-  fill: currentColor;
-}
-
-.position {
-  display: grid;
-  align-content: space-between;
-  height: var(--control);
-  min-width: 8.5rem;
-  line-height: 1.15;
-  margin-left: 0.5rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.time {
-  color: var(--text-dim);
-  font-size: var(--small);
-}
-
-/* Teléfono: la posición va sobre los botones, a la altura de los BPM. */
+/* Teléfono: atrás, reproducir, detener y avanzar en la misma fila que la velocidad. */
 @media (max-width: 760px), (max-height: 430px) {
   .playback {
-    flex-wrap: wrap;
     grid-column: span 6;
-    gap: 0.25rem;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .position {
-    display: flex;
-    flex: 1 0 100%;
-    justify-content: space-between;
-    order: -1;
-    height: auto;
-    min-width: 0;
-    margin: 0;
-    color: var(--text-dim);
-    font-size: var(--small);
-    line-height: 1;
-    white-space: nowrap;
+  .transport {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr 1fr 1fr;
+    width: 100%;
+    gap: 0.2rem;
   }
 
-  .total {
+  .transport button,
+  .transport .play {
+    width: 100%;
+  }
+
+  .transport .edge {
     display: none;
-  }
-
-  .play {
-    flex: 1;
   }
 }
 

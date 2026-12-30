@@ -15,7 +15,10 @@ const setLast = (bar: number) => session.setLoop(Math.min(bar, first.value) - 1,
 
 <template>
   <div class="loop" :class="{ on: store.loopOn }" role="group" aria-label="Bucle">
-    <button type="button" class="toggle" :aria-pressed="store.loopOn" title="Repetir compases (L)" @click="session.toggleLoop()">
+    <button type="button" class="mode" :aria-pressed="store.loopOn" title="Repetir compases (L)" @click="session.toggleLoop()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 11V9a4 4 0 0 1 4-4h12m-3-3 3 3-3 3M21 13v2a4 4 0 0 1-4 4H5m3 3-3-3 3-3" />
+      </svg>
       Bucle
     </button>
     <NumberField class="bound" caption="Del compás" label="Primer compás del bucle" :value="first" :min="1" :max="bars" @commit="setFirst" />
@@ -25,17 +28,13 @@ const setLast = (bar: number) => session.setLoop(Math.min(bar, first.value) - 1,
 
 <style scoped>
 .loop {
-  --field-width: 4.5rem;
+  --field-width: clamp(3.75rem, 5vw, 4.75rem);
   display: flex;
   align-items: end;
-  gap: 0.5rem;
+  gap: var(--key-gap);
 }
 
-.toggle {
-  width: 6.5rem;
-}
-
-.toggle[aria-pressed="true"] {
+.mode[aria-pressed="true"] {
   background: var(--loop);
   color: var(--on-loop);
 }
@@ -46,10 +45,9 @@ const setLast = (bar: number) => session.setLoop(Math.min(bar, first.value) - 1,
     display: contents;
   }
 
-  .toggle {
+  .mode {
     grid-column: span 6;
     order: 1;
-    width: auto;
   }
 
   .bound {
@@ -65,9 +63,8 @@ const setLast = (bar: number) => session.setLoop(Math.min(bar, first.value) - 1,
 }
 
 @media (min-width: 600px) and (max-width: 760px), (min-width: 600px) and (max-height: 430px) {
-  .toggle {
+  .mode {
     grid-column: span 2;
-    padding: 0;
   }
 
   .bound {

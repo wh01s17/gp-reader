@@ -179,7 +179,21 @@ export function createSession() {
   }
 
   function toStart(): void {
+    setFollowing(true);
     engine?.seekBar(store.loopOn && store.loop ? store.loop.start : 0);
+  }
+
+  function playFromStart(): void {
+    if (!engine || !store.ready) return;
+    toStart();
+    if (!store.playing) engine.play();
+  }
+
+  /** A diferencia de la pausa, detener deja preparado el inicio del tramo. */
+  function stopPlayback(): void {
+    if (!engine || !store.ready) return;
+    if (store.playing) engine.pause();
+    toStart();
   }
 
   /** Sonando salta de compás en compás: una nota sería demasiado poco para notarlo. */
@@ -205,7 +219,17 @@ export function createSession() {
 
   function toEnd(): void {
     if (!store.info) return;
+    setFollowing(true);
     engine?.seekBar(store.loopOn && store.loop ? store.loop.end : store.info.barCount - 1);
+  }
+
+  function goToBar(barIndex: number, tick?: number): void {
+    if (!engine || !store.ready || !store.info) return;
+    if (!Number.isInteger(barIndex) || barIndex < 0 || barIndex >= store.info.barCount) return;
+    setFollowing(true);
+    if (store.loopOn && store.loop && !rangeContains(store.loop, barIndex)) setLoopOn(false);
+    if (tick === undefined) engine.seekBar(barIndex);
+    else engine.seekTick(tick);
   }
 
   let lastSought = -1;
@@ -215,9 +239,7 @@ export function createSession() {
     const { barIndex, start } = engine.barAt(tick);
     if (start === lastSought && barIndex === store.bar) return;
     lastSought = start;
-    setFollowing(true);
-    if (store.loopOn && store.loop && !rangeContains(store.loop, barIndex)) setLoopOn(false);
-    engine.seekTick(start);
+    goToBar(barIndex, start);
   }
 
   function applySpeed(speed: number): void {
@@ -406,6 +428,9 @@ export function createSession() {
       store.error = null;
     },
     togglePlay,
+    playFromStart,
+    stopPlayback,
+    goToBar,
     toStart,
     step,
     setSpeed,
