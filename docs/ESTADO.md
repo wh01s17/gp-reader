@@ -1,7 +1,7 @@
 # Estado
 
 **Fase actual:** 4 terminada: versión 1.9.2. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
-**Siguiente tarea:** ninguna fijada: la 1.x crece con lo que pide el usuario. El editor (fases 5 a 7) quedó pendiente por decisión suya: no empezarlo sin que lo pida.
+**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Se propone empezar por las pestañas para poder abrir una selección de compases en otra pestaña. El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
 **Bloqueos:** ninguno.
 
 ## Hecho
@@ -32,6 +32,9 @@
 - Un volumen de la canción aparte del metrónomo; los volúmenes generales, al pie del panel lateral junto a Metrónomo y Cuenta.
 - Textos breves y sin frases de relleno. Sin controles repetidos ni porcentaje en el título de la página.
 - Nombre visible "GP Reader"; repositorio y dirección siguen como `gp-reader`.
+- Incorporar al plan de práctica las pestañas, el menú contextual para crear fragmentos y la pantalla completa.
+- Planificar el afinador con micrófono, afinaciones alternativas, transposición, escalas en el mástil, intervalos, identificación y diagramas de acordes.
+- Planificar las subdivisiones y los acentos del metrónomo, la carga de SoundFonts propios y el botón EQ por pista.
 - El editor queda pendiente.
 
 ## Supuestos tomados sin preguntar
@@ -52,6 +55,10 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-30 (plan de práctica)
+
+Se incorporaron los pedidos de práctica a [PLAN.md](PLAN.md#próximas-mejoras-de-práctica-en-la-1x) con criterios de aceptación. Se separaron las herramientas de práctica de los cambios permanentes en la partitura. Todas las tareas nuevas quedan pendientes. Antes de diseñar el EQ hay que comprobar cómo aislar el audio de cada pista con alphaTab.
 
 ### 2026-12-30 (revisión de la 1.9.2)
 

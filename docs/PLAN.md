@@ -24,6 +24,9 @@ El usuario principal es un guitarrista que abre un archivo, elige su pista, la p
 | Abrir otros formatos: MusicXML, TablEdit y Capella | Después de la 1.0 |
 | Varias tablaturas abiertas, menú de selección y fragmentos en pestañas nuevas | [Práctica 1.x](#pestañas-y-fragmentos) |
 | Modo práctica a pantalla completa | [Práctica 1.x](#práctica-a-pantalla-completa) |
+| Afinador con micrófono, afinaciones alternativas y transposición | [Práctica 1.x](#afinación-y-transposición) |
+| Escalas en el mástil, intervalos, identificación y diagramas de acordes | [Práctica 1.x](#escalas-intervalos-y-acordes) |
+| Metrónomo con subdivisiones y acentos, SoundFonts propios y EQ por pista | [Práctica 1.x](#metrónomo-y-sonido) |
 | Editar (opcional) | 5 a 7 |
 
 ## Restricciones
@@ -35,7 +38,7 @@ El usuario principal es un guitarrista que abre un archivo, elige su pista, la p
 
 **Técnicas**
 - Se guarda siempre en `.gp` (formato de Guitar Pro 7/8). Es el único formato Guitar Pro que alphaTab exporta. Guitar Pro 5 no puede abrirlo, y la interfaz debe decirlo.
-- Los sonidos son General MIDI con el SoundFont de alphaTab (4,3 MB). No sonará como el RSE.
+- El banco predeterminado es el SoundFont General MIDI de alphaTab (4,3 MB). Se prevé admitir bancos locales del usuario.
 - El audio exige un gesto del usuario antes de empezar.
 
 **Legales**
@@ -176,6 +179,41 @@ Pedidos pendientes. El orden y los detalles de interacción son propuestas para 
 
 **Aceptación.** Entrar mientras suena un bucle, ajustar la velocidad y salir sin interrumpir el audio. Recuperar la pestaña, la disposición y los paneles anteriores. Probar en escritorio y en teléfono en ambas orientaciones, con la marca de alphaTab visible.
 
+### Afinación y transposición
+
+- [ ] **Afinador con micrófono.** Pedir permiso al activarlo. Mostrar la nota detectada, la cuerda objetivo y la desviación en cents, indicando si hay que subir o bajar. Procesar el audio localmente, sin grabarlo, y liberar el micrófono al cerrar el afinador. Si se deniega el permiso, explicar cómo recuperarlo y permitir seguir practicando.
+- [ ] **Afinaciones alternativas.** Elegir una afinación predefinida o ajustar cada cuerda de la pista activa. Usar la misma afinación en el afinador, el mástil y los diagramas. Para la reproducción se propone conservar los trastes y cambiar las alturas de las cuerdas afectadas. Poder restaurar la afinación del archivo.
+- [ ] **Transposición.** Subir o bajar por semitonos la canción o una pista melódica. Indicar el desplazamiento y permitir volver a cero. Mantener la percusión sin cambios. Distinguir la digitación escrita de las alturas que se oyen al mostrar notas, intervalos y acordes.
+
+**Aceptación**
+
+- Probar el afinador con una señal de 440 Hz y otras por encima y por debajo. Verificar también silencio, permiso denegado y apagado del micrófono.
+- Pasar de afinación estándar a Drop D en una guitarra de seis cuerdas. La sexta al aire baja de Mi a Re y las demás conservan su altura. Verificar cejilla y orientación para zurdos.
+- Transponer dos semitonos, comprobar el audio y los nombres de las notas, y volver a cero. Probar con batería y con dos pistas que comparten canal MIDI.
+
+### Escalas, intervalos y acordes
+
+- [ ] **Escalas en el mástil.** Elegir tónica y escala, destacar la tónica y mostrar las posiciones de las notas en todas las cuerdas. La nota que suena debe seguir distinguiéndose.
+- [ ] **Visualizador de intervalos.** Elegir una nota de referencia y alternar entre nombres de notas e intervalos en el mástil. Distinguir, por ejemplo, tercera menor y tercera mayor.
+- [ ] **Identificador de acordes.** Analizar las notas simultáneas de la pista activa en el tiempo seleccionado o en reproducción. Mostrar el nombre y el bajo en las inversiones. Ante una combinación ambigua, mostrar alternativas o indicar que faltan notas.
+- [ ] **Diagramas de acordes.** Mostrar la digitación del acorde con cuerdas al aire, silenciadas y pisadas, traste de inicio y cejilla cuando corresponda. Adaptar el dibujo a la afinación y a la orientación del mástil.
+
+**Aceptación.** En Do mayor, destacar Do, mostrar Mi como tercera mayor y Sol como quinta justa. Identificar Do mayor y su primera inversión a partir de las notas de un ejercicio propio. Comparar el diagrama con los trastes de la tablatura. Repetir con otra afinación, con la pista silenciada y en modo zurdo.
+
+### Metrónomo y sonido
+
+- [ ] **Metrónomo con subdivisiones y acentos.** Elegir la subdivisión del pulso y marcar qué pulsos se acentúan. Se proponen corcheas, tresillos y semicorcheas. Seguir los cambios de compás, tempo y velocidad, la cuenta previa y los reinicios del bucle. Conservar el control de volumen del clic.
+- [ ] **SoundFonts propios.** Cargar un banco local, mostrar el banco activo y poder volver al incluido. Probar archivos `.sf2` y `.sf3` con alphaTab antes de anunciar compatibilidad. Si falla la carga, recuperar el banco anterior y mostrar un error útil.
+- [ ] **Botón EQ por pista.** Abrir desde el mezclador un ecualizador que identifique la pista y permita ajustar sus bandas mientras suena, desactivar el efecto y restablecer los valores. Conservar los ajustes por canción y pista.
+
+**Aceptación**
+
+- Medir los clics y sus acentos en 4/4 y 6/8, al cambiar de velocidad y durante varias vueltas de un bucle. Comprobar que el volumen de la canción sigue siendo independiente.
+- Probar un banco válido, uno dañado y la vuelta al predeterminado. Comprobar el sonido en reproducción y verificar qué banco usa la exportación WAV.
+- Con dos pistas sonando, medir que ajustar una banda afecta solo a la pista elegida. Comprobar que la otra pista y el metrónomo conservan su sonido y que desactivar el EQ recupera la señal inicial.
+
+**Pruebas técnicas previas.** Evaluar `changeTrackTranspositionPitch` y `loadSoundFont` en el motor. Para el EQ, comprobar primero si se puede procesar el audio de cada pista por separado antes de la mezcla final. Un filtro sobre la salida general afectaría también a las demás pistas. Medir latencia y consumo, y documentar qué ajustes se aplican al WAV.
+
 ## Fase 5: base del editor
 
 **Pendiente por decisión del usuario.** Las fases 5 a 7 no se empiezan sin que las pida. Se parte por la infraestructura: sin ella no se añade ninguna herramienta de edición.
@@ -194,9 +232,9 @@ Pedidos pendientes. El orden y los detalles de interacción son propuestas para 
 
 - [ ] Efectos: bend (editor de curva), slide, hammer/pull, vibrato, palm mute, let ring, nota muerta y fantasma, armónicos, apoyatura, trino, tapping, slap/pop, rasgueos, acentos y dinámica.
 - [ ] Compases: insertar, borrar, compás, tonalidad, repeticiones, finales alternativos, tempo y triplet feel.
-- [ ] Pistas: crear, borrar, reordenar, afinación (conservar trastes o conservar notas), cejilla e instrumento.
+- [ ] Pistas: crear, borrar, reordenar, editar la afinación del archivo (conservar trastes o conservar notas), cejilla e instrumento.
 - [ ] Selección múltiple, copiar, cortar y pegar entre pistas. Voces 1 y 2 (hasta 4).
-- [ ] Partitura nueva desde cero. Transponer. Texto, letra y marcadores.
+- [ ] Partitura nueva desde cero. Transponer las notas del documento con deshacer. Texto, letra y marcadores.
 
 **Aceptación:** cada comando pasa la prueba genérica de deshacer y conserva su efecto tras guardar y reabrir.
 
@@ -204,9 +242,9 @@ Pedidos pendientes. El orden y los detalles de interacción son propuestas para 
 
 Orden según interés del usuario:
 
-- [ ] Acordes: diagramas, reconocimiento y construcción.
-- [ ] Escalas sobre mástil y teclado (nombre, intervalo, grado) y buscador de escala de un pasaje.
-- [ ] Digitación automática y afinador con micrófono.
+- [ ] Construir acordes e insertarlos en la partitura.
+- [ ] Escalas sobre el teclado y buscador de escala de un pasaje.
+- [ ] Digitación automática.
 - [ ] Sincronizar con una grabación de audio (alphaTab ya trae pista de fondo y puntos de sincronía).
 - [ ] Entrada por MIDI (Web MIDI). Editor de percusión.
 - [ ] Importar archivos MIDI (alphaTab no los lee, y no dicen cuerda ni traste). MusicXML, TablEdit y Capella ya abren desde la 1.8.
