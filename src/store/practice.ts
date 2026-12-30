@@ -1,8 +1,9 @@
 import { defineStore } from 'pinia';
 import { DEFAULT_TRAINER } from '../domain/trainer';
 import type { BarRange, ScoreInfo, TrackMix, TrackView, TrainerConfig } from '../domain/types';
+import { DEFAULT_PREFERENCES, type Preferences } from '../storage/preferences';
 
-interface PracticeState {
+interface PracticeState extends Preferences {
   songId: string | null;
   info: ScoreInfo | null;
   tracks: TrackView[];
@@ -12,6 +13,8 @@ interface PracticeState {
   loading: boolean;
   ready: boolean;
   playing: boolean;
+  /** `false` cuando el usuario desplazó la hoja a mano durante la reproducción. */
+  following: boolean;
   error: string | null;
 
   speed: number;
@@ -28,6 +31,7 @@ interface PracticeState {
 /** Solo datos serializables. El Score y la API de alphaTab nunca entran aquí. */
 export const usePracticeStore = defineStore('practice', {
   state: (): PracticeState => ({
+    ...DEFAULT_PREFERENCES,
     songId: null,
     info: null,
     tracks: [],
@@ -36,6 +40,7 @@ export const usePracticeStore = defineStore('practice', {
     loading: false,
     ready: false,
     playing: false,
+    following: true,
     error: null,
     speed: 1,
     tempo: 120,

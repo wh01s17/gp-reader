@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, provide, useTemplateRef, watchEffect } from 'vue';
+import SoundPanel from '../features/mixer/SoundPanel.vue';
 import ScoreView from '../features/score-view/ScoreView.vue';
 import AppHeader from '../features/shell/AppHeader.vue';
 import EmptyState from '../features/shell/EmptyState.vue';
@@ -53,7 +54,10 @@ onBeforeUnmount(() => {
     <AppHeader v-if="store.info" :info="store.info" @open="pickFile" />
     <ErrorNotice v-if="store.error" :message="store.error" @open="pickFile" @close="session.dismissError()" />
     <main class="stage">
-      <TrackList v-if="store.info" />
+      <div v-if="store.info" class="side">
+        <TrackList class="list" />
+        <SoundPanel />
+      </div>
       <ScoreView />
       <EmptyState
         v-if="!store.info"
@@ -85,9 +89,29 @@ onBeforeUnmount(() => {
   min-height: 0;
 }
 
+.side {
+  display: flex;
+  flex: 0 0 15rem;
+  flex-direction: column;
+}
+
+.list {
+  flex: 1;
+  min-height: 0;
+}
+
 @media (max-width: 760px) {
+  /* Si no cabe todo, se desplaza la página: la hoja nunca desaparece. */
   .stage {
     flex-direction: column;
+    min-height: 24rem;
+  }
+
+  .side {
+    display: block;
+    flex: none;
+    max-height: 9rem;
+    overflow: auto;
   }
 }
 </style>

@@ -1,0 +1,156 @@
+import { readFileSync } from 'node:fs';
+import { expect, type Page, test } from '@playwright/test';
+
+const exercise = readFileSync('public/ejercicio.alphatex');
+
+/** Escucha lo que la aplicación manda a los parlantes. */
+async function tapAudio(page: Page) {
+  await page.addInitScript(() => {
+    const taps: AnalyserNode[] = [];
+    Object.assign(window, { taps });
+    const connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (this: AudioNode, ...args: unknown[]) {
+      if (args[0] instanceof AudioDestinationNode) {
+        const tap = this.context.createAnalyser();
+        tap.fftSize = 32768;
+        taps.push(tap);
+        (connect as (node: AudioNode) => AudioNode).call(this, tap);
+      }
+      return (connect as (...a: unknown[]) => AudioNode).apply(this, args);
+    } as typeof connect;
+  });
+}
+
+/** Pico de los últimos 0,7 s: el clic del metrónomo es tan corto que un promedio lo esconde. */
+const loudness = (page: Page) =>
+  page.evaluate(() => {
+    const { taps } = window as unknown as { taps: AnalyserNode[] };
+    return Math.max(
+      0,
+      ...taps.map((tap) => {
+        const samples = new Float32Array(tap.fftSize);
+        tap.getFloatTimeDomainData(samples);
+        return samples.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 0);
+      }),
+    );
+  });
+
+async function settled(page: Page) {
+  // Las notas que ya sonaban tardan en apagarse.
+  await page.waitForTimeout(2200);
+  return loudness(page);
+}
+
+async function open(page: Page) {
+  await page.goto('/');
+  await page
+    .getByTestId('file')
+    .setInputFiles({ name: 'mi-tab.alphatex', mimeType: 'text/plain', buffer: exercise });
+  await expect(page.getByRole('button', { name: 'Reproducir', exact: true })).toBeEnabled({
+    timeout: 15_000,
+  });
+}
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+test('mute, solo and volume change what is heard', async ({ page }) => {
+  await tapAudio(page);
+  await open(page);
+  await button(page, 'Bucle').click();
+  await button(page, 'Reproducir').click();
+  const full = await settled(page);
+  expect(full).toBeGreaterThan(0.02);
+
+  await button(page, 'Silenciar: Guitarra').click();
+  await button(page, 'Silenciar: Bajo').click();
+  expect(await settled(page)).toBeLessThan(full / 100);
+
+  await button(page, 'Silenciar: Guitarra').click();
+  await button(page, 'Silenciar: Bajo').click();
+  await button(page, 'Solo: Guitarra').click();
+  expect(await settled(page)).toBeGreaterThan(0.02);
+  // Con la guitarra sola y en cero no debe quedar nada: el bajo no suena.
+  await page.getByRole('slider', { name: 'Volumen: Guitarra' }).fill('0');
+  expect(await settled(page)).toBeLessThan(full / 100);
+});
+
+test('the metronome sounds on its own and the count-in delays the start', async ({ page }) => {
+  await tapAudio(page);
+  await open(page);
+  await button(page, 'Silenciar: Guitarra').click();
+  await button(page, 'Silenciar: Bajo').click();
+  await page.keyboard.press('n');
+  await expect(button(page, 'Metrónomo')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'Bucle').click();
+  await button(page, 'Reproducir').click();
+  expect(await settled(page)).toBeGreaterThan(0.02);
+
+  await button(page, 'Pausar').click();
+  await button(page, 'Bucle').click();
+  await page.keyboard.press('Home');
+  await page.keyboard.press('c');
+  await page.keyboard.press('Space');
+  // Un compás de 4/4 a 100 BPM dura 2,4 s.
+  await page.waitForTimeout(1500);
+  expect(await loudness(page)).toBeGreaterThan(0.02);
+  await expect(page.getByText(/^Compás 1 de/)).toBeVisible();
+  expect(Number(await page.getByTestId('time').getAttribute('data-tick'))).toBeLessThan(200);
+  await expect(page.getByText(/^Compás 2 de/)).toBeVisible({ timeout: 6000 });
+});
+
+test('clicking a note while paused plays it', async ({ page }) => {
+  await tapAudio(page);
+  await open(page);
+  const sheet = await page.locator('.at-surface').boundingBox();
+  if (!sheet) throw new Error('no sheet');
+  await page.mouse.click(sheet.x + sheet.width / 3, sheet.y + 60);
+  await expect.poll(() => loudness(page), { timeout: 5000 }).toBeGreaterThan(0.02);
+  await expect(button(page, 'Reproducir')).toBeVisible();
+});
+
+test('notation, zoom and volumes are kept after reloading', async ({ page }) => {
+  await open(page);
+  const height = async () => (await page.locator('.at-surface').boundingBox())?.height ?? 0;
+  const tabOnly = await height();
+  await button(page, 'Partitura').click();
+  await expect.poll(height).toBeGreaterThan(tabOnly * 1.4);
+  await button(page, 'Agrandar la hoja').click();
+  await button(page, 'Agrandar la hoja').click();
+  await page.getByRole('slider', { name: 'Volumen: Bajo' }).fill('40');
+
+  await open(page);
+  await expect(button(page, 'Partitura')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, 'Tablatura')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: /^Tamaño 120/ })).toBeVisible();
+  await expect(page.getByRole('slider', { name: 'Volumen: Bajo' })).toHaveValue('40');
+
+  await button(page, 'Partitura').click();
+  await button(page, 'Tablatura').click();
+  await expect(button(page, 'Partitura')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, 'Tablatura')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('scrolling by hand while playing is respected until asked to follow', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 480 });
+  await open(page);
+  await button(page, 'Reproducir').click();
+  await page.mouse.move(600, 150);
+  await page.mouse.wheel(0, 400);
+  const follow = button(page, 'Volver al cursor');
+  await expect(follow).toBeVisible();
+  const scroll = () => page.locator('.viewport').evaluate((el) => el.scrollTop);
+  await expect.poll(scroll).toBeGreaterThan(100);
+  const before = await scroll();
+  await expect(page.getByText(/^Compás 3 de/)).toBeVisible({ timeout: 10_000 });
+  expect(await scroll()).toBe(before);
+  await follow.click();
+  await expect(follow).toBeHidden();
+  await expect(page.locator('.at-cursor-bar')).toBeInViewport({ ratio: 0.9 });
+});
+
+test('the sheet stays usable in a small window', async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 480 });
+  await open(page);
+  const box = await page.locator('.viewport').boundingBox();
+  expect(box?.height).toBeGreaterThan(150);
+});

@@ -183,6 +183,16 @@ test('space plays after clicking a speed button instead of repeating it', async 
   await expect(speed(page)).toHaveValue('95');
 });
 
+test('clicking play leaves the space bar free to pause', async ({ page }) => {
+  await openFile(page);
+  await page.getByRole('button', { name: 'Reproducir' }).click();
+  const pause = page.getByRole('button', { name: 'Pausar' });
+  await expect(pause).toBeVisible();
+  await expect(pause).not.toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('button', { name: 'Reproducir' })).toBeVisible();
+});
+
 test('loop returns to its first bar and the trainer stops at the target', async ({ page }) => {
   await openFile(page);
   await page.getByLabel('Último compás del bucle').fill('3');

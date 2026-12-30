@@ -33,6 +33,10 @@ const max = percent(MAX_SPEED);
   width: 6.5rem;
 }
 
+.toggle[aria-pressed="true"] {
+  background: var(--speed);
+}
+
 @media (max-width: 480px) {
   .trainer {
     flex-wrap: wrap;

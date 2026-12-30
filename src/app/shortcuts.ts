@@ -7,6 +7,13 @@ const isTyping = (target: EventTarget | null) =>
 /** Lee event.key, no la posición física, para que - y + sirvan en cualquier teclado. */
 export function handleShortcut(event: KeyboardEvent, session: Session): boolean {
   if (event.metaKey || event.altKey || isTyping(event.target)) return false;
+  // Un deslizador con foco de teclado usa sus propias teclas.
+  if (
+    event.target instanceof HTMLInputElement &&
+    event.target.type === 'range' &&
+    /^(Arrow|Home|End|Page)/.test(event.key)
+  )
+    return false;
   if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && !event.shiftKey) {
     session.step(event.key === 'ArrowRight' ? 1 : -1, event.ctrlKey);
     return true;
@@ -46,6 +53,12 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
     case 'm':
       session.toggleMix(store.track, 'mute');
       return true;
+    case 'n':
+      session.setPreferences({ metronome: !store.metronome });
+      return true;
+    case 'c':
+      session.setPreferences({ countIn: !store.countIn });
+      return true;
     default:
       return false;
   }
@@ -59,7 +72,9 @@ export function installShortcuts(session: Session): () => void {
   };
   // Tras un clic de ratón el botón suelta el foco; si no, Espacio lo repetiría en vez de dar play.
   const onClick = (event: MouseEvent) => {
-    if (event.detail > 0 && event.target instanceof Element) event.target.closest('button')?.blur();
+    // Se mira el foco y no event.target: el icono pulsado puede haber salido ya del documento.
+    const focused = document.activeElement;
+    if (event.detail > 0 && focused instanceof HTMLButtonElement) focused.blur();
   };
   window.addEventListener('keydown', onKeydown);
   window.addEventListener('click', onClick);

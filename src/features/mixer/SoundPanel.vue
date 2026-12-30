@@ -1,0 +1,51 @@
+<script setup lang="ts">
+import { useSession } from '../../app/session';
+import VolumeSlider from '../../ui/VolumeSlider.vue';
+
+const session = useSession();
+const { store } = session;
+</script>
+
+<template>
+  <section class="sound" aria-label="Sonido">
+    <div class="toggles">
+      <button type="button" :aria-pressed="store.metronome" title="Metrónomo (N)" @click="session.setPreferences({ metronome: !store.metronome })">
+        Metrónomo
+      </button>
+      <button type="button" :aria-pressed="store.countIn" title="Un compás de cuenta antes de empezar (C)" @click="session.setPreferences({ countIn: !store.countIn })">
+        Cuenta
+      </button>
+    </div>
+    <div class="row">
+      <span aria-hidden="true">Clic</span>
+      <VolumeSlider label="Volumen del metrónomo y la cuenta" :value="store.clickVolume" @change="session.setPreferences({ clickVolume: $event })" />
+    </div>
+    <div class="row">
+      <span aria-hidden="true">General</span>
+      <VolumeSlider label="Volumen general" :value="store.masterVolume" @change="session.setPreferences({ masterVolume: $event })" />
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.sound {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 1rem;
+}
+
+.toggles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 3.5rem 1fr;
+  align-items: center;
+  color: var(--text-dim);
+  font-size: var(--small);
+}
+</style>

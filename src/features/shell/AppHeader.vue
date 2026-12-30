@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ScoreInfo } from '../../domain/types';
+import ViewControls from '../view/ViewControls.vue';
 
 defineProps<{ info: ScoreInfo }>();
 defineEmits<{ open: [] }>();
@@ -11,6 +12,7 @@ defineEmits<{ open: [] }>();
       <h1 class="title">{{ info.title || 'Sin título' }}</h1>
       <p v-if="info.artist" class="artist">{{ info.artist }}</p>
     </div>
+    <ViewControls />
     <button type="button" class="open" aria-label="Abrir archivo" title="Abrir archivo" @click="$emit('open')">
       <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M3 18V6a1 1 0 0 1 1-1h5l2 2.5h7a1 1 0 0 1 1 1V11M3 18l3-7h15.5l-3 7.4a1 1 0 0 1-.9.6H4a1 1 0 0 1-1-1z" />
@@ -23,8 +25,7 @@ defineEmits<{ open: [] }>();
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem 1.5rem;
   padding: 0.5rem 1rem;
 }
 
@@ -33,6 +34,7 @@ defineEmits<{ open: [] }>();
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 0.75rem;
+  flex: 1;
   min-width: 0;
 }
 
@@ -53,6 +55,24 @@ defineEmits<{ open: [] }>();
   place-items: center;
   width: var(--control);
   padding: 0;
+}
+
+@media (max-width: 760px) {
+  .header {
+    flex-wrap: wrap;
+  }
+
+  .song {
+    flex: 1 0 calc(100% - 5rem);
+  }
+
+  .open {
+    order: -1;
+  }
+
+  .song {
+    order: -2;
+  }
 }
 
 .icon {

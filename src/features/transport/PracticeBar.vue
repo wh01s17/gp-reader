@@ -41,5 +41,4 @@ const target = computed(() => (store.trainerOn ? store.trainer : null));
 .neck {
   flex: 1 0 100%;
 }
-
 </style>

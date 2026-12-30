@@ -12,6 +12,7 @@ test('restores what was saved, per song', () => {
     loop: { start: 4, end: 7 },
     loopOn: true,
     trainer: DEFAULT_TRAINER,
+    volumes: [1, 0.4],
   };
   writeSongSettings('a', settings);
   expect(readSongSettings('a')).toEqual(settings);

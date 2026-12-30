@@ -1,8 +1,9 @@
 import * as alphaTab from '@coderline/alphatab';
 import { nextStart } from '../domain/steps';
 import { type BarRange, LoadError, type TrackMix } from '../domain/types';
+import type { Notation } from '../domain/view';
 import { toLoadError } from './loadError';
-import { describeScore, describeTracks, showPracticeNotation } from './scoreView';
+import { applyNotation, describeScore, describeTracks } from './scoreView';
 import { SHEET_COLORS } from './theme';
 import type { EngineEvents, ScoreEngine } from './types';
 
@@ -55,6 +56,8 @@ function parse(data: Uint8Array, settings: alphaTab.Settings): alphaTab.model.Sc
 }
 
 const QUARTER_TICKS = 960;
+/** A volumen 1 el clic de alphaTab llega a la mitad de la música y no se oye al practicar. */
+const CLICK_GAIN = 3;
 
 export class AlphaTabEngine implements ScoreEngine {
   readonly #api: alphaTab.AlphaTabApi;
@@ -76,6 +79,9 @@ export class AlphaTabEngine implements ScoreEngine {
   #midiReady = false;
   /** Destino de la última búsqueda: el sintetizador tarda en confirmarla. */
   #seekTarget: number | null = null;
+  #notation: Notation = 'tab';
+  /** Tras redibujar por zoom, notación o canción nueva, el cursor debe quedar a la vista. */
+  #revealAfterRender = false;
   #drag: { from: Beat; to: Beat } | null = null;
 
   constructor(host: HTMLElement, scrollParent: HTMLElement) {
@@ -102,6 +108,11 @@ export class AlphaTabEngine implements ScoreEngine {
         tempo: e.originalTempo,
       });
       if (e.isSeek) this.#revealTick(e.currentTick);
+    });
+    api.postRenderFinished.on(() => {
+      if (!this.#revealAfterRender) return;
+      this.#revealAfterRender = false;
+      this.#revealTick(this.#api.tickPosition);
     });
     api.playerFinished.on(() => {
       if (this.#loop) this.#emit('loopCompleted', undefined);
@@ -130,7 +141,7 @@ export class AlphaTabEngine implements ScoreEngine {
 
   async load(data: Uint8Array, trackIndex: number) {
     const score = parse(data, this.#api.settings);
-    showPracticeNotation(score);
+    applyNotation(score, this.#notation);
 
     if (this.#api.score) this.#api.stop();
     this.#midiReady = false;
@@ -141,13 +152,16 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#seekTarget = null;
 
     const track = score.tracks[trackIndex] ? trackIndex : 0;
+    this.#revealAfterRender = true;
     this.#api.renderScore(score, [track]);
     return { info: describeScore(score), tracks: describeTracks(score) };
   }
 
   showTrack(index: number): void {
     const track = this.#api.score?.tracks[index];
-    if (track) this.#api.renderTracks([track]);
+    if (!track) return;
+    this.#revealAfterRender = true;
+    this.#api.renderTracks([track]);
   }
 
   play(): void {
@@ -211,6 +225,44 @@ export class AlphaTabEngine implements ScoreEngine {
     if (!track) return;
     this.#api.changeTrackMute([track], mix.mute);
     this.#api.changeTrackSolo([track], mix.solo);
+    this.#api.changeTrackVolume([track], mix.volume);
+  }
+
+  setMasterVolume(volume: number): void {
+    this.#api.masterVolume = volume;
+  }
+
+  setMetronome(volume: number): void {
+    this.#api.metronomeVolume = volume * CLICK_GAIN;
+  }
+
+  setCountIn(volume: number): void {
+    this.#api.countInVolume = volume * CLICK_GAIN;
+  }
+
+  setNotation(notation: Notation): void {
+    this.#notation = notation;
+    const score = this.#api.score;
+    if (!score) return;
+    applyNotation(score, notation);
+    this.#revealAfterRender = true;
+    this.#api.render();
+  }
+
+  setZoom(scale: number): void {
+    if (this.#api.settings.display.scale === scale) return;
+    this.#revealAfterRender = true;
+    this.#api.updateSettings((settings) => {
+      settings.display.scale = scale;
+    });
+  }
+
+  setFollow(follow: boolean): void {
+    const { ScrollMode } = alphaTab;
+    this.#api.settings.player.scrollMode = follow ? ScrollMode.OffScreen : ScrollMode.Off;
+    // Sin función de cambio no redibuja la hoja.
+    this.#api.updateSettings();
+    if (follow) this.#api.scrollToCursor();
   }
 
   on<E extends keyof EngineEvents>(event: E, fn: (payload: EngineEvents[E]) => void): () => void {
@@ -300,6 +352,8 @@ export class AlphaTabEngine implements ScoreEngine {
       const from = barOf(drag.from);
       if (drag.from === drag.to) {
         const tick = this.#api.tickCache?.getBeatStart(drag.from) ?? 0;
+        if (this.#api.playerState !== alphaTab.synth.PlayerState.Playing)
+          this.#api.playBeat(drag.from);
         this.#emit('beatClicked', { barIndex: from, tick });
       } else {
         const to = barOf(drag.to);

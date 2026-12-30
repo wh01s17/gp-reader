@@ -1,5 +1,6 @@
 import type * as alphaTab from '@coderline/alphatab';
 import type { ScoreInfo, TrackKind, TrackView } from '../domain/types';
+import type { Notation } from '../domain/view';
 
 type Track = alphaTab.model.Track;
 
@@ -41,13 +42,14 @@ export function describeScore(score: alphaTab.model.Score): ScoreInfo {
   };
 }
 
-/** Solo tablatura donde hay cuerdas; partitura en el resto. */
-export function showPracticeNotation(score: alphaTab.model.Score): void {
+/** Partitura en las pistas sin cuerdas, sea cual sea la elección. */
+export function applyNotation(score: alphaTab.model.Score, notation: Notation): void {
   for (const track of score.tracks) {
     const stringed = kindOf(track) === 'stringed';
     for (const staff of track.staves) {
-      staff.showTablature = stringed && staff.isStringed;
-      staff.showStandardNotation = !staff.showTablature;
+      const hasTab = stringed && staff.isStringed;
+      staff.showTablature = hasTab && notation !== 'score';
+      staff.showStandardNotation = !hasTab || notation !== 'tab';
     }
   }
 }

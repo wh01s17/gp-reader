@@ -11,23 +11,64 @@ onMounted(() => {
   if (host.value && viewport.value) session.mount(host.value, viewport.value);
 });
 onBeforeUnmount(() => session.unmount());
+
+/** Si el usuario mueve la hoja mientras suena, dejamos de arrastrarlo de vuelta al cursor. */
+function onManualScroll() {
+  const el = viewport.value;
+  if (store.playing && el && el.scrollHeight > el.clientHeight) session.setFollowing(false);
+}
+function onPointerdown(event: PointerEvent) {
+  const el = viewport.value;
+  if (el && event.target === el && event.offsetX >= el.clientWidth) onManualScroll();
+}
 </script>
 
 <template>
+  <div class="score">
   <div
     ref="viewport"
     class="viewport"
     role="region"
     aria-label="Tablatura"
     :tabindex="store.info ? 0 : -1"
+    @wheel.passive="onManualScroll"
+    @touchmove.passive="onManualScroll"
+    @pointerdown="onPointerdown"
   >
     <div ref="host" class="sheet" />
+  </div>
+  <button v-if="store.playing && !store.following" type="button" class="follow" @click="session.setFollowing(true)">Volver al cursor</button>
   </div>
 </template>
 
 <style scoped>
+.score {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.follow {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  background: var(--text);
+  color: var(--ink);
+  translate: -50%;
+}
+
+@media (hover: hover) {
+  .follow:hover:not(:disabled) {
+    background: #d5dcfa;
+  }
+}
+
 .viewport {
   position: relative;
+  /* Los cursores de alphaTab usan z-index altos: que no tapen el botón. */
+  isolation: isolate;
   flex: 1;
   min-width: 0;
   min-height: 0;

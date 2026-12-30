@@ -1,4 +1,5 @@
 import type { BarRange, LoadError, ScoreInfo, TrackMix, TrackView } from '../domain/types';
+import type { Notation } from '../domain/view';
 
 export interface EngineEvents {
   /** Varias veces por segundo durante la reproducción. Pintar de forma imperativa. */
@@ -29,6 +30,16 @@ export interface ScoreEngine {
   setSpeed(multiplier: number): void;
   setLoop(range: BarRange | null): void;
   setTrackMix(index: number, mix: TrackMix): void;
+  setMasterVolume(volume: number): void;
+  /** 0 los apaga. */
+  setMetronome(volume: number): void;
+  setCountIn(volume: number): void;
+
+  /** Las pistas sin cuerdas siempre muestran partitura. */
+  setNotation(notation: Notation): void;
+  setZoom(scale: number): void;
+  /** Si la hoja sigue al cursor durante la reproducción. */
+  setFollow(follow: boolean): void;
 
   on<E extends keyof EngineEvents>(event: E, fn: (payload: EngineEvents[E]) => void): () => void;
 }

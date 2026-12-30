@@ -5,6 +5,7 @@ import { clampSpeed, stepSpeed } from '../domain/speed';
 import { DEFAULT_TRAINER, normalizeTrainer, speedAfterLaps } from '../domain/trainer';
 import { LoadError, type TrackMix, type TrainerConfig } from '../domain/types';
 import type { EngineEvents, ScoreEngine } from '../engine/types';
+import { type Preferences, readPreferences, writePreferences } from '../storage/preferences';
 import { readSongSettings, writeSongSettings } from '../storage/songSettings';
 import { usePracticeStore } from '../store/practice';
 
@@ -49,6 +50,7 @@ export function createSession() {
     engine.on('error', (error) => {
       store.error = error.message;
     });
+    setPreferences(readPreferences());
     resolveEngine(engine);
   }
 
@@ -80,7 +82,11 @@ export function createSession() {
         songId: id,
         info,
         tracks,
-        mixes: tracks.map(() => ({ mute: false, solo: false })),
+        mixes: tracks.map((_, i) => ({
+          mute: false,
+          solo: false,
+          volume: saved.volumes?.[i] ?? 1,
+        })),
         track: tracks[saved.track ?? 0] ? (saved.track ?? 0) : 0,
         playing: false,
         speed: saved.speed ?? 1,
@@ -91,6 +97,9 @@ export function createSession() {
         trainer: saved.trainer ?? { ...DEFAULT_TRAINER },
         trainerOn: false,
         laps: 0,
+      });
+      store.mixes.forEach((mix, i) => {
+        if (mix.volume !== 1) target.setTrackMix(i, { ...mix });
       });
       target.setSpeed(store.speed);
       target.setLoop(store.loopOn ? loop : null);
@@ -118,7 +127,10 @@ export function createSession() {
   function togglePlay(): void {
     if (!engine || !store.ready) return;
     if (store.playing) engine.pause();
-    else engine.play();
+    else {
+      setFollowing(true);
+      engine.play();
+    }
   }
 
   function toStart(): void {
@@ -127,6 +139,7 @@ export function createSession() {
 
   /** Sonando salta de compás en compás: una nota sería demasiado poco para notarlo. */
   function step(direction: 1 | -1, byBar = false): void {
+    setFollowing(true);
     engine?.step(byBar || store.playing ? 'bar' : 'beat', direction);
   }
 
@@ -180,17 +193,34 @@ export function createSession() {
     engine?.showTrack(index);
   }
 
-  function toggleMix(index: number, key: keyof TrackMix): void {
-    const mix = store.mixes[index];
-    if (!mix) return;
-    const value = !mix[key];
+  function setMix(index: number, change: Partial<TrackMix>): void {
     // Las pistas que comparten canal MIDI cambian juntas: los botones deben decir lo que se oye.
     for (const i of [index, ...(store.tracks[index]?.sharesChannelWith ?? [])]) {
       const target = store.mixes[i];
       if (!target) continue;
-      target[key] = value;
+      Object.assign(target, change);
       engine?.setTrackMix(i, { ...target });
     }
+  }
+
+  function setPreferences(change: Partial<Preferences>): void {
+    const before = store.notation;
+    store.$patch(change);
+    if (!engine) return;
+    if (change.notation && (change.notation !== before || !store.info))
+      engine.setNotation(store.notation);
+    if (change.zoom !== undefined) engine.setZoom(store.zoom);
+    if (change.masterVolume !== undefined) engine.setMasterVolume(store.masterVolume);
+    engine.setMetronome(store.metronome ? store.clickVolume : 0);
+    engine.setCountIn(store.countIn ? store.clickVolume : 0);
+    const { notation, zoom, metronome, countIn, clickVolume, masterVolume } = store;
+    writePreferences({ notation, zoom, metronome, countIn, clickVolume, masterVolume });
+  }
+
+  function setFollowing(following: boolean): void {
+    if (store.following === following) return;
+    store.following = following;
+    engine?.setFollow(following);
   }
 
   const stopSaving = watch(
@@ -202,11 +232,13 @@ export function createSession() {
       store.loop,
       store.loopOn,
       store.trainer,
+      store.mixes.map((mix) => mix.volume),
     ],
     () => {
       if (!store.songId) return;
       const { speed, track, bar, loop, loopOn, trainer } = store;
-      writeSongSettings(store.songId, { speed, track, bar, loop, loopOn, trainer });
+      const volumes = store.mixes.map((mix) => mix.volume);
+      writeSongSettings(store.songId, { speed, track, bar, loop, loopOn, trainer, volumes });
     },
   );
 
@@ -233,7 +265,11 @@ export function createSession() {
     toggleTrainer: () => setTrainerOn(!store.trainerOn),
     setTrainer,
     selectTrack,
-    toggleMix,
+    toggleMix: (index: number, key: 'mute' | 'solo') =>
+      setMix(index, { [key]: !store.mixes[index]?.[key] }),
+    setTrackVolume: (index: number, volume: number) => setMix(index, { volume }),
+    setPreferences,
+    setFollowing,
     onPosition(fn: PositionListener): () => void {
       positionListeners.add(fn);
       return () => positionListeners.delete(fn);

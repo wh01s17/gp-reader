@@ -1,6 +1,7 @@
 import { clampSpeed } from '../domain/speed';
 import { normalizeTrainer } from '../domain/trainer';
 import type { BarRange, TrainerConfig } from '../domain/types';
+import { clampVolume } from '../domain/view';
 
 export interface SongSettings {
   speed: number;
@@ -9,6 +10,8 @@ export interface SongSettings {
   loop: BarRange | null;
   loopOn: boolean;
   trainer: TrainerConfig;
+  /** Volumen de cada pista. Solo y mute no se guardan: abrir una canción muda desconcierta. */
+  volumes: number[];
 }
 
 const key = (songId: string) => `gp-reader:song:${songId}`;
@@ -24,6 +27,7 @@ export function readSongSettings(songId: string): Partial<SongSettings> {
       ...(isBar(raw.bar) && { bar: raw.bar }),
       loop,
       loopOn: Boolean(raw.loopOn && loop),
+      ...(Array.isArray(raw.volumes) && { volumes: raw.volumes.map(clampVolume) }),
       ...(raw.trainer && { trainer: normalizeTrainer(raw.trainer) }),
     };
   } catch {

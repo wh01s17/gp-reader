@@ -2,6 +2,7 @@
 import { useSession } from '../../app/session';
 import { tuningLabel } from '../../domain/pitch';
 import type { TrackView } from '../../domain/types';
+import VolumeSlider from '../../ui/VolumeSlider.vue';
 
 const session = useSession();
 const { store } = session;
@@ -50,6 +51,12 @@ const sharedWith = (track: TrackView) =>
         >
           M
         </button>
+        <VolumeSlider
+          class="volume"
+          :label="`Volumen: ${track.name}`"
+          :value="store.mixes[track.index]?.volume ?? 1"
+          @change="session.setTrackVolume(track.index, $event)"
+        />
         <p v-if="track.sharesChannelWith.length" class="shared">Suena junto con {{ sharedWith(track) }}</p>
       </li>
     </ul>
@@ -58,7 +65,6 @@ const sharedWith = (track: TrackView) =>
 
 <style scoped>
 .tracks {
-  flex: 0 0 15rem;
   overflow: auto;
 }
 
@@ -71,8 +77,8 @@ const sharedWith = (track: TrackView) =>
   display: grid;
   grid-template-columns: 1fr auto auto;
   align-items: center;
-  gap: 0.25rem;
-  padding-right: 0.5rem;
+  gap: 0 0.25rem;
+  padding: 0.25rem 0.5rem 0.25rem 0;
   border-radius: 8px;
 }
 
@@ -84,8 +90,8 @@ const sharedWith = (track: TrackView) =>
   display: grid;
   align-content: center;
   min-width: 0;
-  height: 3.25rem;
-  padding: 0.25rem 0.5rem;
+  height: 2.75rem;
+  padding: 0 0.5rem;
   background: none;
   text-align: left;
 }
@@ -111,6 +117,12 @@ const sharedWith = (track: TrackView) =>
   padding: 0 0.5rem 0.5rem;
 }
 
+.volume {
+  grid-column: 1 / -1;
+  width: auto;
+  margin-left: 0.5rem;
+}
+
 .mix {
   width: 2.25rem;
   height: 2.25rem;
@@ -124,12 +136,5 @@ const sharedWith = (track: TrackView) =>
 
 .mute[aria-pressed="true"] {
   background: var(--danger);
-}
-
-@media (max-width: 760px) {
-  .tracks {
-    flex: none;
-    max-height: 7.5rem;
-  }
 }
 </style>

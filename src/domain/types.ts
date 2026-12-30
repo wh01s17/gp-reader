@@ -28,6 +28,8 @@ export interface BarRange {
 export interface TrackMix {
   mute: boolean;
   solo: boolean;
+  /** De 0 a 1, sobre el volumen que trae la canción. */
+  volume: number;
 }
 
 export type LoadErrorKind = 'unsupported-format' | 'corrupt-file' | 'soundfont' | 'unknown';

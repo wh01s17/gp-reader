@@ -71,7 +71,7 @@ button:disabled {
 }
 
 button[aria-pressed="true"] {
-  background: var(--speed);
+  background: var(--text);
   color: var(--ink);
 }
 
