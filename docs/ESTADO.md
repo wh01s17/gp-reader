@@ -56,6 +56,12 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
 
+### 2026-12-30 (reproducción centrada)
+
+Los botones de reproducción quedan centrados bajo la línea de tiempo en escritorio, con la velocidad al lado. En ventanas estrechas, el bucle y el entrenador pasan a otra fila.
+
+Comprobado: `pnpm check`, `pnpm test` (367) y `pnpm test:e2e` (72). Con bucle y entrenador encendidos se midieron 84 tamaños de ventana, de 360 a 3828 px de ancho, sin solapes ni controles fuera de la pantalla.
+
 ### 2026-12-30 (controles de práctica y panel lateral)
 
 La barra inferior permite ir a un compás pulsando el número, avanzar y retroceder por compás y detener al principio de la canción o del bucle. En escritorio se puede saltar a los extremos y restaurar la velocidad con un clic. Se corrigió `Mayús+Espacio` durante la reproducción. La cabecera tiene iconos en los cuatro controles de vista y un botón junto al título para ocultar o recuperar el panel de pistas y sonido. La preferencia se guarda en escritorio y deja independiente el panel del teléfono.

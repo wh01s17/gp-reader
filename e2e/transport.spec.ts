@@ -73,3 +73,20 @@ test('restoring the original speed stops the trainer and keeps playing', async (
   await expect(button(page, 'Pausar')).toBeVisible();
   await expect(button(page, 'Restablecer velocidad')).toBeDisabled();
 });
+
+test('desktop playback stays centered with the speed beside it', async ({ page }) => {
+  const playback = page.getByRole('group', { name: 'Reproducción' });
+  const speed = page.getByRole('group', { name: 'Velocidad', exact: true });
+  for (const width of [3828, 1360, 1000]) {
+    await page.setViewportSize({ width, height: 850 });
+    await expect(async () => {
+      const transport = await playback.boundingBox();
+      const tempo = await speed.boundingBox();
+      if (!transport || !tempo) throw new Error('Missing playback or speed controls');
+      expect(transport.x + transport.width / 2).toBeCloseTo(width / 2, 0);
+      expect(transport.x - (tempo.x + tempo.width)).toBeGreaterThan(0);
+      expect(transport.x - (tempo.x + tempo.width)).toBeLessThan(32);
+      expect(tempo.y + tempo.height).toBeCloseTo(transport.y + transport.height, 0);
+    }).toPass({ timeout: 5000 });
+  }
+});
