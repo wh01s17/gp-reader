@@ -1,0 +1,11 @@
+{
+  "name": "gp-reader-spikes",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@coderline/alphatab": "1.10.0",
+    "@coderline/alphatab-vite": "1.10.0",
+    "playwright-core": "1.66.1",
+    "vite": "8.4.6"
+  }
+}

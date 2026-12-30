@@ -1,0 +1,3 @@
+import fs from 'fs';import path from 'path';import * as at from '@coderline/alphatab';const st=new at.Settings();const J=at.model.JsonConverter;
+let same=0,n=0,bad=[];for(const d of process.argv.slice(2))for(const f of fs.readdirSync(d).filter(f=>/\.gp/i.test(f))){try{const s=at.importer.ScoreLoader.loadScoreFromBytes(new Uint8Array(fs.readFileSync(path.join(d,f))),st);n++;const a=J.scoreToJson(s);s.finish(st);const b=J.scoreToJson(s);if(a===b)same++;else{let i=0;while(a[i]===b[i])i++;bad.push(f+' …'+a.slice(i-60,i+30).replace(/\n/g,'')+' => '+b.slice(i-5,i+30))}}catch(e){bad.push(f+' ERR '+e.message)}}
+console.log('finish idempotente',same+'/'+n);bad.slice(0,6).forEach(x=>console.log(' ',x));

@@ -1,0 +1,11 @@
+import {chromium} from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--autoplay-policy=no-user-gesture-required']});const p=await b.newPage({viewport:{width:1280,height:800}});
+p.setDefaultTimeout(15000);p.on('response',r=>r.status()>=400&&console.log(r.status(),r.url()));p.on('pageerror',e=>console.log('PAGEERR',e.message));p.on('console',m=>['error','warning'].includes(m.type())&&console.log(m.type(),m.text().slice(0,200)));
+await p.goto(process.argv[2]);await p.waitForFunction(()=>log.some(x=>x[1]=='playerReady')&&log.some(x=>x[1]=='postRender'),null,{timeout:10000}).catch(async()=>{console.log('TIMEOUT',JSON.stringify(await p.evaluate(()=>log)));await b.close();process.exit(1)});
+console.log('isolated',await p.evaluate(()=>crossOriginIsolated),JSON.stringify(await p.evaluate(()=>log)));
+console.log('workers',p.workers().length,'mode',await p.evaluate(()=>api.actualPlayerMode));
+await p.evaluate(()=>api.play());await p.waitForTimeout(6000);
+const r=await p.evaluate(()=>({pos:pos.slice(-3),npos:pos.length,nb:beats.length,beats:beats.slice(0,4),last:beats.at(-1)}));console.log(JSON.stringify(r));
+await p.evaluate(()=>{api.playbackSpeed=.5;api.changeTrackSolo([api.score.tracks[0]],true)});const a=await p.evaluate(()=>pos.at(-1));await p.waitForTimeout(3000);const c=await p.evaluate(()=>pos.at(-1));console.log('0.5x: dt wall',c[0]-a[0],'ticks',c[2]-a[2],'activos en solo',JSON.stringify(await p.evaluate(()=>beats.at(-1))));
+await p.evaluate(()=>api.pause());
+await b.close();

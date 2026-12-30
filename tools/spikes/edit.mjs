@@ -1,0 +1,12 @@
+import fs from 'fs';import * as at from '@coderline/alphatab';
+const st=new at.Settings(),L=b=>at.importer.ScoreLoader.loadScoreFromBytes(b,st),M=at.model;
+const f=process.argv[2];const s=L(new Uint8Array(fs.readFileSync(f)));
+console.log('tracks',s.tracks.map(t=>`${t.name} ch${t.playbackInfo.primaryChannel}/${t.playbackInfo.secondaryChannel} prog${t.playbackInfo.program} perc${t.isPercussion} staves${t.staves.length} tun[${t.staves[0].tuning}]`));
+const b0=s.tracks[0].staves[0].bars.flatMap(b=>b.voices[0].beats).find(b=>b.notes.length);
+const n=b0.notes[0];console.log('antes',n.string,n.fret,n.realValue);
+n.fret+=2;const nn=new M.Note();nn.string=n.string===1?2:1;nn.fret=5;b0.addNote(nn);
+let t=performance.now();s.finish(st);console.log('finish ms',(performance.now()-t).toFixed(1),'realValue',n.realValue,nn.realValue);
+t=performance.now();const by=new at.exporter.Gp7Exporter().export(s,st);console.log('export ms',(performance.now()-t).toFixed(0),by.length);
+const r=L(by).tracks[0].staves[0].bars[b0.voice.bar.index].voices[0].beats[b0.index];console.log('releido',r.notes.map(x=>[x.string,x.fret]));
+t=performance.now();const j=M.JsonConverter.scoreToJson(s);const c=M.JsonConverter.jsonToScore(j,st);console.log('clone json ms',(performance.now()-t).toFixed(0),(j.length/1e6).toFixed(1)+'MB',c.tracks.length);
+const mf=new at.midi.MidiFile();const g=new at.midi.MidiFileGenerator(s,st,new at.midi.AlphaSynthMidiFileHandler(mf));t=performance.now();g.generate();console.log('midi ms',(performance.now()-t).toFixed(0),'events',mf.events.length,'masterBars',g.tickLookup.masterBars.length);

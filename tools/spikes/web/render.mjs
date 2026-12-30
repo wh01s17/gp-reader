@@ -1,0 +1,15 @@
+import {chromium} from 'playwright-core';
+const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--autoplay-policy=no-user-gesture-required']});const p=await b.newPage({viewport:{width:1280,height:800}});
+p.setDefaultTimeout(15000);p.on('response',r=>r.status()>=400&&console.log(r.status(),r.url()));p.on('pageerror',e=>console.log('PAGEERR',e.message));p.on('console',m=>['error','warning'].includes(m.type())&&console.log(m.type(),m.text().slice(0,200)));
+await p.goto(process.argv[2]);await p.waitForFunction(()=>log.some(x=>x[1]=='playerReady')&&log.some(x=>x[1]=='postRender'),null,{timeout:10000}).catch(async()=>{console.log('TIMEOUT',JSON.stringify(await p.evaluate(()=>log)));await b.close();process.exit(1)});
+console.log('isolated',await p.evaluate(()=>crossOriginIsolated),JSON.stringify(await p.evaluate(()=>log)));
+console.log('workers',p.workers().length,'mode',await p.evaluate(()=>api.actualPlayerMode));
+const T=async(n,f)=>{const ms=await p.evaluate(async f=>{const t=performance.now();const d=new Promise(r=>{const u=api.postRenderFinished.on(()=>{r(performance.now()-t)})});(0,eval)(f);return Math.round(await d)},f);console.log(n,ms,'ms')};
+await T('ocultar partitura (solo TAB)',"api.score.tracks.forEach(t=>t.staves.forEach(s=>{s.showStandardNotation=false}));api.render()");
+await p.screenshot({path:'tab.png'});
+await T('solo partitura',"api.score.tracks.forEach(t=>t.staves.forEach(s=>{s.showStandardNotation=true;s.showTablature=false}));api.render()");
+await T('cambiar pista',"api.score.tracks.forEach(t=>t.staves.forEach(s=>{s.showTablature=!s.isPercussion}));api.renderTracks([api.score.tracks[3]])");
+await T('todas las pistas',"api.renderTracks(api.score.tracks)");
+await T('editar nota+finish+render 1 pista',"api.renderTracks([api.score.tracks[0]])");
+await T('horizontal',"api.settings.display.layoutMode=at.LayoutMode.Horizontal;api.updateSettings();api.render()");
+await p.screenshot({path:'h.png'});await b.close();
