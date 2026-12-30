@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 4 terminada: versión 1.9.1. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 4 terminada: versión 1.9.2. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Siguiente tarea:** ninguna fijada: la 1.x crece con lo que pide el usuario. El editor (fases 5 a 7) quedó pendiente por decisión suya: no empezarlo sin que lo pida.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1): 367 pruebas unitarias (la mayoría, contrastes de los temas) y 63 de navegador.
+- Versión para practicar (fases 0 y 1): 367 pruebas unitarias (la mayoría, contrastes de los temas) y 64 de navegador.
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
 - Fase 4: biblioteca local, uso sin conexión e instalación, secciones, mapa, ayuda, impresión y exportación a MIDI y WAV.
@@ -70,6 +70,7 @@ Fases 2 a 4 cerradas y sitio publicado en Vercel. Después, por pedidos del usua
 | 1.8 | MusicXML, TablEdit y Capella, y nombre GP Reader |
 | 1.9 | Inicio y práctica rehechos para teléfono |
 | 1.9.1 | Favicon nuevo y SEO |
+| 1.9.2 | Inicio y logo en un solo color, y el mástil elegido también en el inicio |
 
 Comprobado: tipos, lint, pruebas unitarias y de navegador, axe-core sin hallazgos en el panel lateral, la lista de instrumentos y los ajustes, y mástil con teclado a unos 60 cuadros por segundo. Pendiente: lo de "Sin comprobar".
 

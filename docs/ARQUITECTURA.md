@@ -74,12 +74,12 @@ Hay doce temas en `src/domain/themes.ts`, con Tokyo Night por defecto. Ese archi
   - Las pistas y el sonido se abren encima de la hoja desde la cabecera (`TrackSwitch.vue`). Los campos del bucle y del entrenador aparecen al encenderlos.
   - De pie se abre un panel a la vez, el mástil o el teclado, y se corre hasta la nota que suena (`useFollow.ts`). Acostado no hay paneles.
   - El inicio usa nueve trastes, con un riff repartido por todo el ancho (`SPREAD`): juntas a un lado, las notas hacían ver ladeado el plano. El camino ocupa lo que quede entre el texto y el mástil.
-- `favicon.svg` y `favicon.ico` son la uñeta sola y sin cortes, porque a 16 píxeles `icon.svg` no se distingue. La descripción del sitio está en `index.html` (tres veces, con la de compartir y la de datos estructurados) y en el manifiesto. Si cambia la dirección, hay que cambiarla en `index.html`, `robots.txt` y `sitemap.xml`.
+- `favicon.svg` y `favicon.ico` son la uñeta sola y con menos cortes, porque a 16 píxeles `icon.svg` no se distingue. La descripción del sitio está en `index.html` (tres veces, con la de compartir y la de datos estructurados) y en el manifiesto. Si cambia la dirección, hay que cambiarla en `index.html`, `robots.txt` y `sitemap.xml`.
 - La barra de arriba solo tiene lo que se cambia seguido: notación, mástil y teclado. El resto va en Ajustes (`src/features/settings/`).
 - La hoja y la velocidad tienen prioridad sobre el mástil y el teclado: en ventanas bajas se encogen y luego se ocultan.
 - Naranja (`--speed`) significa velocidad y lo que suena ahora (cursor, notas en el mástil y el teclado); azul (`--loop`) significa bucle. No usarlos para adornar: lo demás que esté activo va en `--text`.
 - Letra: Sofia Sans Semi Condensed, incluida en el paquete. Tres tamaños de texto, más el número de la velocidad y el título inicial.
-- En el inicio cada cuerda tiene su color (`--string-1` a `--string-6`). En la práctica, solo si se elige el mástil «De colores»: si no, el color dice velocidad o bucle.
+- La uñeta y el inicio van en un solo color, el naranja del tema, con las cuerdas neutras: el usuario encontró demasiado arcoíris un color por cuerda. El mástil del inicio es el que se elige en Ajustes. Los colores por cuerda (`--string-1` a `--string-6`) quedan solo para el mástil y el teclado «De colores», y con ese mástil también los llevan las notas del inicio.
 - Animar el inicio, la entrada a la práctica y los diálogos. Durante la práctica solo se mueven las cuerdas y las teclas que se tocan (`NeckStrings.vue`, `KeyboardView.vue`), sin pasar por Vue y con opción de apagarlo: medido a 60 cuadros por segundo con `canon.gp5`. Con `prefers-reduced-motion` todo aparece en su estado final.
 - Un control se puede usar desde el primer cuadro, aunque su entrada siga en curso.
 - Sin cajas para agrupar: se agrupa con espacio.
