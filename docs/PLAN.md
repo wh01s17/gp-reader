@@ -88,19 +88,20 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 
 - [x] `tools/fetch-corpus.mjs`: descarga los archivos de prueba de alphaTab a `test-corpus/` (ignorado por git). `pnpm test:corpus` los abre todos en la aplicación.
 - [x] CI en GitHub Actions: check, test, build, e2e.
-- [ ] Disposición: barra superior, partitura al centro, lista de pistas y zona inferior para instrumentos.
-- [ ] Lista de pistas con nombre, color, instrumento y afinación. Vista de una pista, varias o todas.
+- [x] Disposición: barra superior, partitura al centro, lista de pistas y zona inferior para instrumentos.
+- [x] Vista de una pista, varias o todas. Lista con nombre y afinación.
+- [ ] Color e instrumento en la lista de pistas.
 - [x] Conmutar partitura y tablatura por separado. Al menos una queda siempre visible. En pistas sin cuerdas no se ofrece tablatura.
 - [x] Zoom.
-- [ ] Disposición horizontal.
-- [ ] Panel de información: título, artista, álbum, tempo, afinación, cejilla.
+- [x] Disposición horizontal, en una sola línea.
+- [x] Información de la canción, sin panel aparte: título, artista y álbum en la cabecera, tempo junto a la velocidad, afinación y cejilla en cada pista.
 - [x] Nota y compás anterior y siguiente con las flechas.
-- [ ] Barra de posición con tiempo y número de compás.
+- [x] Barra de posición, con el tramo del bucle.
 - [x] El desplazamiento automático cede si el usuario se desplaza a mano, con un botón para volver a seguir.
 - [x] Metrónomo y cuenta previa, con volumen propio (compartido entre ambos).
 - [x] Volumen por pista y volumen general.
-- [ ] Paneo por pista.
-- [ ] Resolver las **pistas que comparten canal MIDI** (ver ALPHATAB): hoy el mute de una afecta a la otra. Evaluar reasignar canales solo en la copia que se reproduce. Si no es posible, avisar en la interfaz. Hasta entonces, la fase 1 muestra un aviso en esas pistas.
+- [x] Paneo por pista.
+- [x] **Pistas que comparten canal MIDI.** En 252 archivos solo ocurre con dos o más baterías; cada una recibe el canal de percusión de otro puerto (9, 25, 41…). Se cambia en el `Score` cargado: al exportar (fase 5) hay que devolver los originales.
 - [x] Sonido de la nota al pulsarla en pausa.
 
 **Aceptación:** los archivos de prueba GP3 a GP8 abren sin error. Cambiar de pista y ocultar la partitura respetan el presupuesto. Un archivo corrupto no deja la aplicación inutilizable. Solo y mute verificados por audio exportado (`exportAudio`), no solo por el estado del botón.

@@ -81,7 +81,6 @@ Por añadir:
 
 | Fase | Qué |
 |---|---|
-| 2 | `setLayout`, varias pistas a la vez y `balance` en `TrackMix` |
 | 3 | `BeatFrame` y `ActiveNote`, evento `frames`, `getFrameAt`, `getNextFrame`, `getBarFrames`, `fretCount` |
 | 5 | `exportGp()` con las banderas de vista originales restauradas, y la edición |
 
@@ -138,7 +137,7 @@ El `CommandBus` pasa cada `execute` y `undo` por `edit()`, que después hace sie
 
 **Bucle:** arrastre en la partitura, tecla `L` o campos numéricos → siempre compases completos. Un clic fuera del bucle lo apaga, pero el rango se recuerda para volver a activarlo.
 
-**Ajustes por canción:** `domain/songId` calcula un hash del contenido → `storage/songSettings` guarda velocidad, pista, compás, bucle, entrenador y volúmenes en `localStorage`. Lo que vale para todas las canciones (notación, zoom, metrónomo, volumen general) va en `storage/preferences`.
+**Ajustes por canción:** `domain/songId` calcula un hash del contenido → `storage/songSettings` guarda velocidad, pista activa y pistas a la vista, compás, bucle, entrenador, volúmenes y paneos en `localStorage`. Lo que vale para todas las canciones (notación, zoom, metrónomo, volumen general) va en `storage/preferences`.
 
 **Mástil durante la reproducción:** evento `frames` → filtrar por pista activa → `domain/fretboard` calcula posiciones → se actualizan atributos SVG por ref. En pausa, la fuente es el tiempo seleccionado, por la misma ruta.
 

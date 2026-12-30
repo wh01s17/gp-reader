@@ -1,13 +1,13 @@
 # Estado
 
-**Fase actual:** 2, a medias. La 1 está en uso.
-**Siguiente tarea:** barra de posición, varias pistas a la vez y pistas que comparten canal MIDI (fase 2).
+**Fase actual:** 2 terminada, salvo color e instrumento en la lista de pistas. Sigue la 3 (mástil y teclado).
+**Siguiente tarea:** `src/domain/fretboard.ts` y el mástil de la pista activa.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1): 20 pruebas unitarias y 20 de navegador.
-- Fase 2, primera parte: metrónomo, cuenta previa, volúmenes, notación, zoom, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
+- Versión para practicar (fases 0 y 1): 21 pruebas unitarias y 25 de navegador.
+- Fase 2: metrónomo, cuenta previa, volúmenes, paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Los 245 archivos GP3 a GP8 de alphaTab abren y quedan listos para reproducir en la aplicación.
 - Plan, arquitectura y referencia funcional.
 - Stack con Vue 3 validado en una app mínima temporal (no está en el repo). Versiones en [ARQUITECTURA.md](ARQUITECTURA.md#stack).

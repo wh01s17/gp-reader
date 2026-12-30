@@ -45,7 +45,7 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 2. **Las cuerdas están numeradas al revés de lo habitual.** `note.string === 1` es la **más grave**, pero `staff.tuning[0]` es la **más aguda**. Fórmula: `tuning[tuning.length - note.string]`. Convierte en `engine/` y usa fuera la convención 1 = aguda.
 3. **El traste es relativo a la cejilla.** La altura es `fret + capo + afinación - transposición`. Para la altura usa `note.realValue`, que ya incluye cejilla y armónicos. En el mástil, la posición física es `fret + capo`.
 4. **`activeBeatsChanged` informa de todas las pistas**, incluidas las silenciadas o fuera del solo. Sirve para que el mástil siga funcionando con la pista en mute. Hay entradas sin notas (silencios).
-5. **Mute y solo actúan sobre canales MIDI.** Dos pistas con el mismo canal se silencian juntas. Pasa con dos pistas de percusión (ambas en el canal 9), como `Drums` y `Percussion` en `canon.gp5`. Cambiar `playbackInfo.isMute` no afecta a la reproducción: usa los métodos de `api`.
+5. **Mute y solo actúan sobre canales MIDI.** Dos pistas con el mismo canal se silencian juntas. Pasa con dos pistas de percusión (ambas en el canal 9), como `Drums` y `Percussion` en `canon.gp5`; `separateDrums` lo resuelve (trampa 22). Cambiar `playbackInfo.isMute` no afecta a la reproducción: usa los métodos de `api`.
 6. **La percusión tiene afinación `[0,0,0,0,0,0]`.** Decide con `track.isPercussion`, nunca por la longitud de `tuning`.
 7. **El número de trastes se descarta** al importar GP3 a GP5, y al exportar siempre se escribe 24. Hay que deducirlo.
 8. **`score.finish(settings)` es obligatorio tras mutar** el modelo: recalcula enlaces y posiciones. Llamarlo dos veces no altera el modelo (118 de 118 archivos).
@@ -62,6 +62,7 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 19. **En pausa la hoja no sigue al cursor**, y el cursor del DOM se mueve con retraso. Usa `scrollToBeat` con la nota de destino.
 20. **Los cursores usan `z-index` altos** y tapan lo que flote sobre la hoja. El contenedor lleva `isolation: isolate`.
 21. **`midiLoaded` no significa que ya suene.** El SoundFont carga aparte: antes de tenerlo, `playBeat` no hace nada ("no sound font is loaded"). Hay que esperar también `isReadyForPlayback`.
+22. **Hay más de 16 canales.** El sintetizador agrega puertos de 16 y trata como percusión el canal 9 de cada uno. Medido con `canon.gp5`: con `Drums` muda en el 9, `Percussion` suena en el 25.
 
 ## Comprobar con MuseScore
 
@@ -91,7 +92,6 @@ Medido en Chromium con un `.gp5` real de 4 pistas y 186 compases (script no guar
 ## Sin comprobar
 
 - Safari y Firefox.
-- Si un canal distinto del 9 puede sonar como percusión, necesario para separar dos baterías.
 - Rendimiento con temas de más de 500 compases.
 - Compatibilidad de los `.gp` exportados con Guitar Pro 7/8 real.
 
