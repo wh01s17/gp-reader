@@ -121,7 +121,7 @@ onBeforeUnmount(() => {
         <button type="button" :disabled="loading" @click="$emit('exercise', speed)">Probar con un ejercicio</button>
       </div>
       <p class="hint reveal">
-        También puedes soltar aquí un archivo .gp3, .gp4, .gp5, .gpx o .gp. No sale de tu equipo.
+        También puedes soltar aquí un archivo .gp3, .gp4, .gp5, .gpx o .gp.
       </p>
       <div class="recent">
         <h2 v-if="library.songs.length" class="subtitle">Recientes</h2>
@@ -231,7 +231,7 @@ onBeforeUnmount(() => {
 }
 
 .hint {
-  max-width: 44ch;
+  max-width: 60ch;
   margin-top: 1rem;
   color: var(--text-dim);
 }
