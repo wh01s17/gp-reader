@@ -1,7 +1,8 @@
 import { fretAt, fretCenter } from '../../domain/fretboard';
 
-const GUTTER = 34;
-const NUMBERS = 20;
+/** Márgenes fijos en píxeles: la cuerda al aire, a un lado, y los números, abajo. */
+export const GUTTER = 34;
+export const NUMBERS = 20;
 
 /** De traste y cuerda a píxeles, y al revés. La cuerda 1, la más aguda, va arriba como en la tablatura. */
 export function neckGeometry(

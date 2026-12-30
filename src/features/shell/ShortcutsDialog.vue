@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue';
+import AppDialog from '../../ui/AppDialog.vue';
 
 const groups = [
   {
@@ -46,16 +47,12 @@ const groups = [
   },
 ] as const;
 
-const dialog = useTemplateRef<HTMLDialogElement>('dialog');
-defineExpose({ show: () => dialog.value?.showModal() });
+const dialog = useTemplateRef<InstanceType<typeof AppDialog>>('dialog');
+defineExpose({ show: () => dialog.value?.show() });
 </script>
 
 <template>
-  <dialog ref="dialog" class="dialog" aria-labelledby="shortcuts-title" closedby="any">
-    <header class="head">
-      <h2 id="shortcuts-title" class="heading">Atajos de teclado</h2>
-      <button type="button" autofocus @click="dialog?.close()">Cerrar</button>
-    </header>
+  <AppDialog ref="dialog" title="Atajos de teclado" width="56rem">
     <div class="groups">
       <section v-for="group in groups" :key="group.title">
         <h3 class="title">{{ group.title }}</h3>
@@ -67,39 +64,14 @@ defineExpose({ show: () => dialog.value?.showModal() });
         </dl>
       </section>
     </div>
-  </dialog>
+  </AppDialog>
 </template>
 
 <style scoped>
-.dialog {
-  width: min(56rem, calc(100vw - 2rem));
-  max-height: calc(100dvh - 2rem);
-  padding: 1.25rem 1.5rem 1.5rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--ground);
-  color: var(--text);
-}
-
-.dialog::backdrop {
-  background: rgb(0 0 0 / 50%);
-}
-
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.heading {
-  font-size: var(--large);
-}
-
 .groups {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   gap: 1.5rem 2.5rem;
-  margin-top: 1rem;
 }
 
 .title {

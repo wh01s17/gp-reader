@@ -4,6 +4,7 @@ import { useSession } from '../../app/session';
 import { readSongSettings } from '../../storage/songSettings';
 import { useLibraryStore } from '../../store/library';
 
+defineProps<{ /** En fila, para el inicio. */ row?: boolean }>();
 const emit = defineEmits<{ opened: [] }>();
 const session = useSession();
 const { store } = session;
@@ -30,7 +31,7 @@ onMounted(() => {
       <span class="name">Quitaste {{ library.lastRemoved.title }}.</span>
       <button type="button" @click="library.undoRemove()">Deshacer</button>
     </p>
-    <ul class="songs" aria-label="Canciones recientes">
+    <ul class="songs" :class="{ row }" aria-label="Canciones recientes">
       <li v-for="song in songs" :key="song.id" class="song">
         <button type="button" class="select" :aria-current="song.id === store.songId || undefined" :disabled="store.loading" @click="open(song.id)">
           <span class="name title">{{ song.title }}</span>
@@ -50,6 +51,19 @@ onMounted(() => {
   display: grid;
   gap: 2px;
   list-style: none;
+}
+
+/* La última se ve cortada: así se nota que la fila sigue. */
+.row {
+  display: flex;
+  gap: 0.5rem;
+  overflow: auto hidden;
+}
+
+.row .song {
+  flex: 0 0 14rem;
+  border-radius: var(--radius);
+  background: var(--surface);
 }
 
 .song {

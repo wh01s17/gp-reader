@@ -18,6 +18,31 @@ const COMMANDS: Record<string, string> = {
   '?': 'help',
 };
 
+/** Un clic real: los menús se anclan a su botón y le devuelven el foco al cerrarse. */
+function runCommand(event: KeyboardEvent, commands = COMMANDS): boolean {
+  const command = commands[(event.ctrlKey ? 'Ctrl+' : '') + event.key];
+  const button = command && document.querySelector<HTMLElement>(`[data-shortcut=${command}]`);
+  if (!button) return false;
+  button.click();
+  return true;
+}
+
+const HOME_COMMANDS: Record<string, string> = {
+  ...COMMANDS,
+  '-': 'slower',
+  '+': 'faster',
+  '=': 'faster',
+  ' ': 'play',
+};
+
+/** En el inicio, las teclas de siempre mueven el riff de muestra. */
+function handleHome(event: KeyboardEvent): boolean {
+  if (event.metaKey || event.altKey || document.querySelector('dialog[open]')) return false;
+  // Con foco en un botón, Espacio pertenece a ese botón.
+  if (event.key === ' ' && event.target instanceof HTMLButtonElement) return false;
+  return runCommand(event, HOME_COMMANDS);
+}
+
 /** Lee event.key, no la posición física, para que - y + sirvan en cualquier teclado. */
 export function handleShortcut(event: KeyboardEvent, session: Session): boolean {
   if (event.metaKey || isTyping(event.target) || document.querySelector('dialog[open]'))
@@ -40,12 +65,7 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
     session.step(horizontal, event.ctrlKey);
     return true;
   }
-  const command = COMMANDS[(event.ctrlKey ? 'Ctrl+' : '') + event.key];
-  if (command) {
-    // Un clic real: los menús se anclan a su botón y le devuelven el foco al cerrarse.
-    document.querySelector<HTMLElement>(`[data-shortcut=${command}]`)?.click();
-    return true;
-  }
+  if (runCommand(event)) return true;
   if (event.ctrlKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
     session.stepTrack(event.key === 'ArrowDown' ? 1 : -1);
     return true;
@@ -118,7 +138,8 @@ export function installShortcuts(session: Session): () => void {
   const onKeydown = (event: KeyboardEvent) => {
     // El mástil de velocidad usa las flechas cuando tiene el foco.
     if (event.defaultPrevented) return;
-    if (session.store.info && handleShortcut(event, session)) event.preventDefault();
+    const handled = session.store.info ? handleShortcut(event, session) : handleHome(event);
+    if (handled) event.preventDefault();
   };
   // Tras un clic de ratón el botón suelta el foco; si no, Espacio lo repetiría en vez de dar play.
   const onClick = (event: PointerEvent) => {

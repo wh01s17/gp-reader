@@ -4,7 +4,12 @@ import { fretMarkers, fretWire } from '../../domain/fretboard';
 import type { NeckGeometry } from './neckGeometry';
 
 // Lo que no cambia con la música. Va aparte para no redibujarlo con cada nota.
-const props = defineProps<{ neck: NeckGeometry; capo: number }>();
+const props = defineProps<{
+  neck: NeckGeometry;
+  capo: number;
+  /** Sin cuerdas: las dibuja quien lo usa. */
+  bare?: boolean;
+}>();
 const markers = computed(() => fretMarkers(props.neck.frets));
 const wires = computed(() =>
   Array.from({ length: props.neck.frets }, (_, i) =>
@@ -27,7 +32,7 @@ const wires = computed(() =>
     <line v-for="(x, i) in wires" :key="i" class="fret" :x1="x" :x2="x" y1="0" :y2="neck.boardHeight" />
     <line class="nut" :x1="neck.x(0)" :x2="neck.x(0)" y1="0" :y2="neck.boardHeight" />
     <line
-      v-for="string in neck.strings"
+      v-for="string in bare ? 0 : neck.strings"
       :key="string"
       class="string"
       :x1="0"

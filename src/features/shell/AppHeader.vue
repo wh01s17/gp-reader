@@ -7,7 +7,7 @@ import ViewControls from '../view/ViewControls.vue';
 
 const props = defineProps<{ info: ScoreInfo }>();
 const credits = computed(() => [props.info.artist, props.info.album].filter(Boolean).join(', '));
-defineEmits<{ open: []; help: [] }>();
+defineEmits<{ open: []; help: []; about: [] }>();
 </script>
 
 <template>
@@ -19,7 +19,7 @@ defineEmits<{ open: []; help: [] }>();
     <ViewControls />
     <div class="menus">
       <LibraryMenu @pick="$emit('open')" />
-      <MoreMenu @help="$emit('help')" />
+      <MoreMenu @help="$emit('help')" @about="$emit('about')" />
     </div>
   </header>
 </template>

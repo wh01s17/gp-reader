@@ -2,7 +2,7 @@
 import { useSession } from '../../app/session';
 import PopMenu from '../../ui/PopMenu.vue';
 
-defineEmits<{ help: [] }>();
+defineEmits<{ help: []; about: [] }>();
 const session = useSession();
 const { store } = session;
 </script>
@@ -25,6 +25,7 @@ const { store } = session;
         <button type="button" class="item" data-shortcut="help" @click="close(), $emit('help')">
           Atajos de teclado
         </button>
+        <button type="button" class="item" @click="close(), $emit('about')">Acerca de gp-reader</button>
       </div>
     </template>
   </PopMenu>

@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, provide, useTemplateRef, watchEffect } from 'vue';
+import { onBeforeUnmount, onMounted, provide, useTemplateRef, watch, watchEffect } from 'vue';
 import ExportNotice from '../features/export/ExportNotice.vue';
+import { enterPractice } from '../features/home/enterPractice';
+import HomeScreen from '../features/home/HomeScreen.vue';
 import InstrumentPanel from '../features/instruments/InstrumentPanel.vue';
 import SoundPanel from '../features/mixer/SoundPanel.vue';
 import ScoreView from '../features/score-view/ScoreView.vue';
+import AboutDialog from '../features/shell/AboutDialog.vue';
 import AppHeader from '../features/shell/AppHeader.vue';
-import EmptyState from '../features/shell/EmptyState.vue';
 import ErrorNotice from '../features/shell/ErrorNotice.vue';
 import ShortcutsDialog from '../features/shell/ShortcutsDialog.vue';
 import TrackList from '../features/tracks/TrackList.vue';
@@ -19,6 +21,8 @@ provide(sessionKey, session);
 const { store } = session;
 
 const picker = useTemplateRef<HTMLInputElement>('picker');
+const root = useTemplateRef<HTMLElement>('root');
+const about = useTemplateRef<InstanceType<typeof AboutDialog>>('about');
 const help = useTemplateRef<InstanceType<typeof ShortcutsDialog>>('help');
 const pickFile = () => picker.value?.click();
 const { dragging } = useFileDrop(session.openFile);
@@ -35,6 +39,15 @@ watchEffect(() => {
   document.title = store.info?.title || 'gp-reader';
 });
 
+// Antes de que Vue cambie de pantalla, para alcanzar a medir el inicio.
+watch(
+  () => store.info,
+  (info, before) => {
+    if (info && !before && root.value) enterPractice(root.value, store.leftHanded);
+  },
+  { flush: 'pre' },
+);
+
 let removeShortcuts = () => {};
 onMounted(() => {
   removeShortcuts = installShortcuts(session);
@@ -46,7 +59,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="app" :class="{ dragging }">
+  <div ref="root" class="app" :class="{ dragging: dragging && store.info }">
     <input
       ref="picker"
       type="file"
@@ -55,12 +68,13 @@ onBeforeUnmount(() => {
       data-testid="file"
       @change="onPick"
     />
-    <AppHeader v-if="store.info" :info="store.info" @open="pickFile" @help="help?.show()" />
+    <AppHeader v-if="store.info" data-enter="top" :info="store.info" @open="pickFile" @help="help?.show()" @about="about?.show()" />
     <ShortcutsDialog ref="help" />
+    <AboutDialog ref="about" />
     <ExportNotice />
     <ErrorNotice v-if="store.error" :message="store.error" @open="pickFile" @close="session.dismissError()" />
     <main class="stage">
-      <div v-if="store.info" class="side">
+      <div v-if="store.info" class="side" data-enter="side">
         <TrackList class="track-area" />
         <SoundPanel />
       </div>
@@ -68,14 +82,17 @@ onBeforeUnmount(() => {
         <ScoreView class="sheet-area" />
         <InstrumentPanel class="instrument-area" v-if="store.info && (store.neck || store.keyboard)" />
       </div>
-      <EmptyState
+      <HomeScreen
         v-if="!store.info"
         :loading="store.loading"
+        :dragging="dragging"
         @open="pickFile"
-        @exercise="session.openExercise()"
+        @exercise="session.openExercise"
+        @help="help?.show()"
+        @about="about?.show()"
       />
     </main>
-    <PracticeBar v-if="store.info" />
+    <PracticeBar v-if="store.info" data-enter="bottom" />
   </div>
 </template>
 

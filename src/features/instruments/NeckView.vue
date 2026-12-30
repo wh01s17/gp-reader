@@ -89,6 +89,7 @@ const spoken = computed(
   <div
     ref="root"
     class="neck"
+    data-practice-neck
     role="img"
     :aria-label="store.playing ? 'Mástil' : `Mástil: ${spoken}`"
     @pointermove="onPointermove"

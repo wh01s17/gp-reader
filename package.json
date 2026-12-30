@@ -1,7 +1,8 @@
 {
   "name": "gp-reader",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.25.1",
   "scripts": {
@@ -17,6 +18,7 @@
   "dependencies": {
     "@coderline/alphatab": "1.10.0",
     "@fontsource-variable/sofia-sans-semi-condensed": "6.0.0",
+    "gsap": "3.15.1",
     "pinia": "4.1.1",
     "vue": "3.5.48"
   },
