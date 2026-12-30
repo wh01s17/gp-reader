@@ -14,6 +14,14 @@
   --danger: #f7768e;
   --ink: #16161e;
 
+  /* Una por cuerda, de la más aguda a la más grave. Solo en el inicio y el logo. */
+  --string-1: #bb9af7;
+  --string-2: #7aa2f7;
+  --string-3: #7dcfff;
+  --string-4: #9ece6a;
+  --string-5: #e0af68;
+  --string-6: #f7768e;
+
   --small: 0.875rem;
   --large: 1.375rem;
   --radius: 4px;
