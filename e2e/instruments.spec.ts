@@ -186,6 +186,25 @@ test('the strings vibrate on any neck, and can be left still', async ({ page }) 
   expect(errors).toEqual([]);
 });
 
+test('the keys go down on any keyboard, and can be left still', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('k');
+  await button(page, 'Ajustes').click();
+  await page.getByRole('tab', { name: 'Teclado' }).click();
+  const key = keyboard(page).locator('.current');
+  const look = (part: string, name: 'fill' | 'transform') =>
+    key.locator(part).evaluate((el, name) => getComputedStyle(el)[name], name);
+  const plain = await look('.key', 'fill');
+  await page.getByRole('radio', { name: 'De colores' }).check();
+  // La sexta cuerda, roja en Tokyo Night, igual que en el mástil.
+  await expect.poll(() => look('.key', 'fill')).toBe('rgb(247, 118, 142)');
+  await page.getByRole('radio', { name: 'Clavecín' }).check();
+  await expect.poll(() => look('.key', 'fill')).toBe(plain);
+  await expect.poll(() => look('.cap', 'transform')).toBe('matrix(1, 0, 0, 1, 0, 4)');
+  await page.getByRole('checkbox', { name: 'Teclas que se hunden' }).uncheck();
+  await expect.poll(() => look('.cap', 'transform')).toBe('none');
+});
+
 test('percussion says why there is nothing to show', async ({ page }) => {
   await open(page, '\\title "B" . \\track "Bat" \\instrument percussion :4 36 38 36 38');
   await expect(page.getByText('La percusión no se muestra')).toBeVisible();

@@ -219,6 +219,7 @@ export function themeVariables(theme: Theme): Record<string, string> {
     '--on-danger': readableOn(theme.danger, theme.well),
     '--key-white': white,
     '--key-black': black,
+    '--key-edge': theme.light ? theme.line : theme.surfaceHover,
     // Sobre un fondo claro las teclas blancas necesitan borde.
     '--key-line': theme.light ? theme.line : 'transparent',
   };

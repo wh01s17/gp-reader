@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contrast, readableOn } from './color';
+import { KEYBOARD_STYLES, keyboardFinishOf } from './keyboardFinish';
 import { finishOf, finishVariables, NECK_STYLES } from './neckFinish';
 import { THEME_IDS, themeOf, themeVariables } from './themes';
 
@@ -63,4 +64,11 @@ describe.each(NECK_STYLES)('neck %s', (style) => {
       expect(contrast(ring, finish.wood)).toBeGreaterThanOrEqual(3);
     }
   });
+});
+
+it.each(KEYBOARD_STYLES)('reads the keyboard %s', (style) => {
+  const finish = keyboardFinishOf(style);
+  if (!finish) return;
+  expect(contrast(finish.text, finish.white)).toBeGreaterThanOrEqual(4.5);
+  expect(contrast(finish.black, finish.white)).toBeGreaterThanOrEqual(4.5);
 });

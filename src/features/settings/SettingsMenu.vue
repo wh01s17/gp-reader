@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { nextTick, shallowRef, useId, useTemplateRef } from 'vue';
 import { useSession } from '../../app/session';
+import { KEYBOARD_STYLES, keyboardFinishOf } from '../../domain/keyboardFinish';
 import { finishOf, NECK_STYLES } from '../../domain/neckFinish';
 import { THEME_IDS, themeOf } from '../../domain/themes';
 import { MAX_ZOOM, MIN_ZOOM, stepZoom } from '../../domain/view';
 import type { BoardPosition, NoteNames, NoteScope } from '../../storage/preferences';
 import ChoiceGroup from '../../ui/ChoiceGroup.vue';
 import PopMenu from '../../ui/PopMenu.vue';
+import KeyboardSample from './KeyboardSample.vue';
 import NeckSample from './NeckSample.vue';
 import SwatchPicker from './SwatchPicker.vue';
 import ThemeSample from './ThemeSample.vue';
@@ -49,6 +51,10 @@ const themes = THEME_IDS.map((key) => ({ id: key, name: themeOf(key).name }));
 const necks = NECK_STYLES.map((key) => ({
   id: key,
   name: finishOf(key)?.name ?? (key === 'strings' ? 'De colores' : 'Del tema'),
+}));
+const keyboards = KEYBOARD_STYLES.map((key) => ({
+  id: key,
+  name: keyboardFinishOf(key)?.name ?? (key === 'colors' ? 'De colores' : 'Del tema'),
 }));
 const positions: [BoardPosition, string][] = [
   ['top', 'Sobre la hoja'],
@@ -142,6 +148,13 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 
           <template v-else-if="tab === 'keyboard'">
             <ChoiceGroup row legend="Posición" :options="positions" :model-value="store.keyboardPosition" @update:model-value="set({ keyboardPosition: $event })" />
+            <SwatchPicker v-slot="{ id: style }" legend="Tipo" :options="keyboards" :model-value="store.keyboardStyle" @update:model-value="set({ keyboardStyle: $event })">
+              <KeyboardSample :id="style" />
+            </SwatchPicker>
+            <label class="check">
+              <input type="checkbox" :checked="store.keyboardMotion" @change="set({ keyboardMotion: checked($event) })" />
+              Teclas que se hunden
+            </label>
             <label class="check">
               <input type="checkbox" :checked="store.fitKeyboard" @change="set({ fitKeyboard: checked($event) })" />
               Solo las octavas de la pista

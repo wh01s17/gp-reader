@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { computed, shallowRef, useTemplateRef } from 'vue';
+import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 import { useSession } from '../../app/session';
 import { fitRange, HIGHEST_KEY, keyboardLayout, LOWEST_KEY } from '../../domain/keyboard';
+import { keyboardFinishOf, keyboardVariables } from '../../domain/keyboardFinish';
 import { pitchName, pitchNameWithOctave } from '../../domain/pitch';
+import { themeOf } from '../../domain/themes';
 import type { ActiveNote, TrackView } from '../../domain/types';
+import { reducedMotion } from '../../ui/motion';
 import { useSize } from '../../ui/useSize';
+import { stringColor } from './stringColor';
 import { useInstrumentView } from './useInstrumentView';
 
 const props = defineProps<{ track: TrackView }>();
@@ -12,6 +16,12 @@ const { store } = useSession();
 const root = useTemplateRef<HTMLDivElement>('root');
 const { width, height } = useSize(root);
 const view = useInstrumentView();
+
+/** Lo que sobresale una tecla suelta: es lo que baja al tocarla. */
+const TRAVEL = 4;
+const colors = computed(() =>
+  keyboardVariables(keyboardFinishOf(store.keyboardStyle), themeOf(store.theme).speed),
+);
 
 const keys = computed(() => {
   const { range } = props.track;
@@ -28,7 +38,7 @@ const keys = computed(() => {
         black: key.black,
         x: key.x * unit,
         width: key.width * unit,
-        height: key.black ? height.value * 0.62 : height.value,
+        height: key.black ? height.value * 0.62 : height.value - TRAVEL,
       }))
       // Las negras van encima.
       .sort((a, b) => Number(a.black) - Number(b.black))
@@ -45,6 +55,35 @@ const context = computed(() => {
 type Key = (typeof keys.value)[number];
 const state = (key: Key) =>
   current.value.has(key.midi) ? 'current' : context.value.has(key.midi) ? store.noteScope : null;
+
+/** Con el teclado «De colores», el de la cuerda que la toca; sin cuerdas, uno por octava. */
+const noteColors = computed(() => {
+  if (store.keyboardStyle !== 'colors') return null;
+  return new Map(
+    view.value.current.map(({ midi, string }) => {
+      const { fill, text } = stringColor(string ?? 6 - (Math.floor(midi / 12) % 6));
+      return [midi, { '--dot': fill, '--on-dot': text }];
+    }),
+  );
+});
+
+// Al repetir una nota la tecla no cambia de estado: hay que soltarla y bajarla de nuevo.
+watch(
+  () => view.value.struck,
+  (notes) => {
+    if (!store.keyboardMotion || reducedMotion()) return;
+    for (const { midi, isDead } of notes) {
+      if (isDead) continue;
+      root.value
+        ?.querySelector(`[data-midi="${midi}"] .cap`)
+        ?.animate([{ transform: 'none' }, { transform: `translateY(${TRAVEL}px)` }], {
+          duration: 90,
+          easing: 'ease-out',
+        });
+    }
+  },
+  { flush: 'post' },
+);
 
 function label(key: Key): string {
   const name = pitchName(key.midi, store.latinNames);
@@ -71,11 +110,14 @@ const spoken = computed(
     :aria-label="store.playing ? 'Teclado' : `Teclado: ${spoken}`"
     @pointerleave="pointed = null"
   >
-    <svg v-if="width && height" class="drawing" :viewBox="`0 0 ${width} ${height}`" aria-hidden="true">
-      <g v-for="key in keys" :key="key.midi" :class="[key.black ? 'black' : 'white', state(key)]" @pointerenter="pointed = key">
-        <rect class="key" :x="key.x + 0.5" y="-4" :width="Math.max(1, key.width - 1)" :height="key.height + 4" rx="3" />
-        <circle v-if="state(key) === 'bar' || state(key) === 'next'" class="mark" :cx="key.x + key.width / 2" :cy="key.height - (key.black ? 9 : 28)" r="4" />
-        <text class="label" :x="key.x + key.width / 2" :y="key.height - (key.black ? 11 : 12)">{{ label(key) }}</text>
+    <svg v-if="width && height" class="drawing" :class="{ animated: store.keyboardMotion }" :style="colors" :viewBox="`0 0 ${width} ${height}`" aria-hidden="true">
+      <g v-for="key in keys" :key="key.midi" :class="[key.black ? 'black' : 'white', state(key)]" :data-midi="key.midi" :style="noteColors?.get(key.midi)" @pointerenter="pointed = key">
+        <rect v-if="!key.black" class="edge" :x="key.x + 0.5" y="0" :width="Math.max(1, key.width - 1)" :height="height" rx="3" />
+        <g class="cap">
+          <rect class="key" :x="key.x + 0.5" y="-8" :width="Math.max(1, key.width - 1)" :height="key.height + 8" rx="3" />
+          <circle v-if="state(key) === 'bar' || state(key) === 'next'" class="mark" :cx="key.x + key.width / 2" :cy="key.height - (key.black ? 9 : 28)" r="4" />
+          <text class="label" :x="key.x + key.width / 2" :y="key.height - (key.black ? 11 : 12)">{{ label(key) }}</text>
+        </g>
       </g>
       <g v-if="pointed" class="pointed">
         <rect :x="Math.min(width - 42, Math.max(2, pointed.x + pointed.width / 2 - 20))" y="4" width="40" height="22" rx="4" />
@@ -106,7 +148,30 @@ const spoken = computed(
 }
 
 .current .key {
-  fill: var(--speed);
+  fill: var(--dot, var(--speed));
+}
+
+.white.current .key {
+  stroke: var(--key-ring, var(--key-line));
+}
+
+.edge {
+  fill: var(--key-edge);
+}
+
+.animated .cap {
+  transition: transform 0.14s ease-out;
+}
+
+.animated .current .cap {
+  transform: translateY(4px);
+  transition-duration: 0.04s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animated .cap {
+    transition: none;
+  }
 }
 
 .black.current .key {
@@ -114,7 +179,7 @@ const spoken = computed(
 }
 
 .label {
-  fill: var(--key-black);
+  fill: var(--key-text, var(--key-black));
   font-size: 0.75rem;
   text-anchor: middle;
   dominant-baseline: central;
@@ -122,7 +187,7 @@ const spoken = computed(
 }
 
 .current .label {
-  fill: var(--on-speed);
+  fill: var(--on-dot, var(--on-speed));
   font-weight: 700;
 }
 
@@ -132,7 +197,7 @@ const spoken = computed(
 }
 
 .white .mark {
-  fill: var(--key-black);
+  fill: var(--key-text, var(--key-black));
   opacity: 0.6;
 }
 

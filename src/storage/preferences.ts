@@ -1,3 +1,4 @@
+import { KEYBOARD_STYLES, type KeyboardStyle } from '../domain/keyboardFinish';
 import { NECK_STYLES, type NeckStyle } from '../domain/neckFinish';
 import { THEME_IDS, type ThemeId } from '../domain/themes';
 import { clampVolume, clampZoom, type Notation } from '../domain/view';
@@ -29,6 +30,9 @@ export interface Preferences {
   neckStyle: NeckStyle;
   /** Las cuerdas del mástil vibran con cada nota. */
   neckMotion: boolean;
+  keyboardStyle: KeyboardStyle;
+  /** Las teclas bajan con cada nota. */
+  keyboardMotion: boolean;
   /** Tamaño de cada uno; 1 es el normal. */
   neckScale: number;
   keyboardScale: number;
@@ -59,6 +63,8 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   keyboardPosition: 'bottom',
   neckStyle: 'theme',
   neckMotion: true,
+  keyboardStyle: 'theme',
+  keyboardMotion: true,
   neckScale: 1,
   keyboardScale: 1,
   noteScope: 'beat',
@@ -77,6 +83,7 @@ const CHOICES: { [K in keyof Preferences]?: readonly Preferences[K][] } = {
   neckPosition: ['top', 'bottom'],
   keyboardPosition: ['top', 'bottom'],
   neckStyle: NECK_STYLES,
+  keyboardStyle: KEYBOARD_STYLES,
   notation: ['tab', 'score', 'both'],
   noteScope: ['beat', 'bar', 'next'],
   noteNames: ['none', 'sounding', 'all'],
