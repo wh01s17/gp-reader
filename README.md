@@ -14,6 +14,8 @@ Practica con tus archivos de Guitar Pro en el navegador. La velocidad está siem
 - Cambia la velocidad de 25 % a 200 % mientras suena.
 - Repite compases o secciones, con un entrenador que sube la velocidad solo.
 - Muestra las notas en el mástil y el teclado mientras suenan, también para zurdos.
+- Trece mástiles, de palisandro a guitarra clásica, con cuerdas que vibran al tocarse.
+- Doce temas: Tokyo Night, Catppuccin, Dracula, Gruvbox, Nord, Rosé Pine y más, dos de ellos claros.
 - Tablatura, partitura o ambas, de una o varias pistas.
 - Solo, silencio, volumen y paneo por pista. Metrónomo y cuenta previa.
 - Mapa de la canción para ver qué toca cada pista y saltar a cualquier parte.
@@ -69,6 +71,6 @@ El código de gp-reader tiene licencia [MIT](LICENSE). Lo que usa de otros conse
 
 - Notación y sonido: [alphaTab](https://alphatab.net/) (MPL 2.0), con el banco [GeneralUser GS](https://schristiancollins.com/generaluser.php).
 - Animaciones: [GSAP](https://gsap.com/), gratuita pero no de código abierto.
-- Colores: [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme).
+- Colores: las paletas de [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme), Catppuccin, Dracula, Gruvbox, Nord, Rosé Pine, One Dark, Everforest, Monokai, Kanagawa y GitHub, con ajustes de contraste.
 
 Este proyecto no tiene relación con Guitar Pro ni con Arobas Music.

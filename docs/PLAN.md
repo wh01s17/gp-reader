@@ -127,7 +127,7 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 - [x] Mapa global: rejilla de pistas por compases con densidad de notas y navegación por clic, alineada con la barra de posición. Apagado por defecto.
 - [x] El resto de los atajos (tabla en REFERENCIA-GP5) y panel de ayuda (`?`).
 - [x] Biblioteca local en IndexedDB: guardar los archivos, recientes y borrado con deshacer. Los ajustes por canción siguen en `localStorage`: se escriben al instante aunque se cierre la pestaña.
-- [x] Tema claro: descartado. El usuario pidió solo los colores de Tokyo Night, sin selector.
+- [x] Temas: doce, dos de ellos claros. Primero se descartaron; el usuario los pidió para la 1.3.
 - [x] PWA con funcionamiento sin conexión.
 - [x] Accesibilidad: todo operable con teclado, etiquetas ARIA, contraste AA. axe-core sin hallazgos en inicio, canción, menús y ayuda.
 - [x] Exportar a PDF por impresión del navegador, y a MIDI y WAV. El audio usa la mezcla actual y el bucle, a velocidad original: `exportAudio` no acepta otra.
