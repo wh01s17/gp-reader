@@ -151,6 +151,33 @@ test('the metronome sounds on its own and the count-in delays the start', async 
   await expect(page.getByText(/^Compás 2 de/)).toBeVisible({ timeout: 6000 });
 });
 
+test('the song has its own volume, apart from the metronome', async ({ page }) => {
+  await tapAudio(page);
+  await open(page);
+  const song = page.getByRole('slider', { name: 'Volumen de la canción, sin el metrónomo' });
+  await button(page, 'Bucle').click();
+  await button(page, 'Reproducir').click();
+  const full = await settled(page);
+  await song.fill('0');
+  expect(await settled(page)).toBeLessThan(full / 100);
+  // Mover una pista respeta el volumen de la canción.
+  await page.getByRole('slider', { name: 'Volumen: Bajo' }).fill('90');
+  expect(await settled(page)).toBeLessThan(full / 100);
+  await page.keyboard.press('n');
+  expect(await settled(page)).toBeGreaterThan(0.02);
+
+  // Vale también al abrir otra vez, y las pistas conservan su propio volumen.
+  await open(page);
+  await expect(song).toHaveValue('0');
+  await expect(page.getByRole('slider', { name: 'Volumen: Guitarra' })).toHaveValue('100');
+  await button(page, 'Metrónomo').click();
+  await button(page, 'Reproducir').click();
+  expect(await settled(page)).toBeLessThan(full / 100);
+  await song.dblclick();
+  await expect(song).toHaveValue('100');
+  expect(await settled(page)).toBeGreaterThan(full / 4);
+});
+
 test('clicking a note while paused plays it', async ({ page }) => {
   await tapAudio(page);
   await open(page);

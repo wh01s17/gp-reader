@@ -18,6 +18,10 @@ const percent = (value: number) => `${Math.round(value * 100)} %`;
       </button>
     </div>
     <div class="row">
+      <span aria-hidden="true">Canción</span>
+      <MiniSlider label="Volumen de la canción, sin el metrónomo" :value="store.songVolume" :text="percent(store.songVolume)" @change="session.setPreferences({ songVolume: $event })" @reset="session.setPreferences({ songVolume: 1 })" />
+    </div>
+    <div class="row">
       <span aria-hidden="true">Clic</span>
       <MiniSlider label="Volumen del metrónomo y la cuenta" :value="store.clickVolume" :text="percent(store.clickVolume)" @change="session.setPreferences({ clickVolume: $event })" />
     </div>

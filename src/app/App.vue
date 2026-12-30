@@ -193,7 +193,8 @@ onBeforeUnmount(() => {
 }
 
 .track-area {
-  flex: 0 1 auto;
+  /* Ocupa lo que sobra: los volúmenes generales quedan al pie. */
+  flex: 1;
   min-height: 0;
 }
 

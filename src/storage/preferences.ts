@@ -16,6 +16,8 @@ export interface Preferences {
   singleLine: boolean;
   metronome: boolean;
   countIn: boolean;
+  /** Volumen de todas las pistas juntas, sin el metrónomo. */
+  songVolume: number;
   /** Volumen del metrónomo y de la cuenta previa. */
   clickVolume: number;
   masterVolume: number;
@@ -54,6 +56,7 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   singleLine: false,
   metronome: false,
   countIn: false,
+  songVolume: 1,
   clickVolume: 0.7,
   masterVolume: 1,
   map: false,
@@ -90,6 +93,7 @@ const CHOICES: { [K in keyof Preferences]?: readonly Preferences[K][] } = {
 };
 const CLAMPS: { [K in keyof Preferences]?: (value: number) => number } = {
   zoom: clampZoom,
+  songVolume: clampVolume,
   clickVolume: clampVolume,
   masterVolume: clampVolume,
   neckScale: clampScale,

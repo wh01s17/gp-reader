@@ -130,8 +130,7 @@ export function createSession() {
         laps: 0,
       });
       store.mixes.forEach((mix, i) => {
-        if (mix.volume !== 1 || mix.balance !== null || mix.program !== null)
-          target.setTrackMix(i, { ...mix });
+        if (volumeOf(mix) !== 1 || mix.balance !== null || mix.program !== null) sendMix(i);
       });
       target.setActiveTrack(track);
       target.setSpeed(store.speed);
@@ -292,13 +291,19 @@ export function createSession() {
     showTracks(shown);
   }
 
+  const volumeOf = (mix: TrackMix) => mix.volume * store.songVolume;
+  function sendMix(index: number): void {
+    const mix = store.mixes[index];
+    if (mix) engine?.setTrackMix(index, { ...mix, volume: volumeOf(mix) });
+  }
+
   function setMix(index: number, change: Partial<TrackMix>): void {
     // Las pistas que comparten canal MIDI cambian juntas: los botones deben decir lo que se oye.
     for (const i of [index, ...(store.tracks[index]?.sharesChannelWith ?? [])]) {
       const target = store.mixes[i];
       if (!target) continue;
       Object.assign(target, change);
-      engine?.setTrackMix(i, { ...target });
+      sendMix(i);
     }
   }
 
@@ -315,6 +320,7 @@ export function createSession() {
       engine.setNotation(store.notation);
     if (change.zoom !== undefined) engine.setZoom(store.zoom * uiScale());
     if (change.singleLine !== undefined) engine.setSingleLine(store.singleLine);
+    if (change.songVolume !== undefined) for (const i of store.mixes.keys()) sendMix(i);
     if (change.masterVolume !== undefined) engine.setMasterVolume(store.masterVolume);
     engine.setMetronome(store.metronome ? store.clickVolume : 0);
     engine.setCountIn(store.countIn ? store.clickVolume : 0);
