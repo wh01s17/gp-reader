@@ -1,13 +1,13 @@
 # Estado
 
-**Fase actual:** 4 terminada: versión 1.6. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 4 terminada: versión 1.7. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Siguiente tarea:** ninguna. El usuario dejó el editor (fases 5 a 7) pendiente.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1): 361 pruebas unitarias (la mayoría, contrastes de los temas) y 54 de navegador.
-- Fase 2: metrónomo, cuenta previa, volúmenes, paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
+- Versión para practicar (fases 0 y 1): 362 pruebas unitarias (la mayoría, contrastes de los temas) y 55 de navegador.
+- Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
 - Fase 4: biblioteca local, uso sin conexión e instalación, secciones, mapa, ayuda, impresión y exportación a MIDI y WAV.
 - Inicio con un riff en perspectiva que sigue la velocidad elegida y un mástil que responde al puntero, acerca de y animaciones con GSAP.

@@ -19,7 +19,7 @@ Practica con tus archivos de Guitar Pro en el navegador. La velocidad está siem
 - Doce temas: Tokyo Night, Catppuccin, Dracula, Gruvbox, Nord, Rosé Pine y más, dos de ellos claros.
 - Tablatura, partitura o ambas, de una o varias pistas.
 - Cambia el instrumento de cada pista entre 128, sin tocar el archivo.
-- Solo, silencio, volumen y paneo por pista. Metrónomo y cuenta previa.
+- Solo, silencio, volumen y paneo por pista. Metrónomo y cuenta previa, con volumen aparte del de la canción.
 - Mapa de la canción para ver qué toca cada pista y saltar a cualquier parte.
 - Guarda tus canciones en el navegador, cada una con su velocidad, bucle y pistas.
 - Imprime o guarda en PDF, y exporta a MIDI y a audio con tu mezcla, por ejemplo sin tu guitarra.

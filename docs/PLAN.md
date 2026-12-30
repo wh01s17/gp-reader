@@ -100,7 +100,7 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 - [x] Barra de posición, con el tramo del bucle.
 - [x] El desplazamiento automático cede si el usuario se desplaza a mano, con un botón para volver a seguir.
 - [x] Metrónomo y cuenta previa, con volumen propio (compartido entre ambos).
-- [x] Volumen por pista y volumen general.
+- [x] Volumen por pista, de la canción sin el metrónomo, del metrónomo y general.
 - [x] Paneo por pista.
 - [x] Instrumento por pista, sin modificar la canción.
 - [x] **Pistas que comparten canal MIDI.** En 252 archivos solo ocurre con dos o más baterías; cada una recibe el canal de percusión de otro puerto (9, 25, 41…). Se cambia en el `Score` cargado: al exportar (fase 5) hay que devolver los originales.

@@ -58,10 +58,12 @@ Hay doce temas en `src/domain/themes.ts`, con Tokyo Night por defecto. Ese archi
 - Un `canvas` no se entera de que cambian las variables CSS: debe volver a dibujarse al cambiar `store.theme`.
 - Los mástiles están en `src/domain/neckFinish.ts` y los teclados en `src/domain/keyboardFinish.ts`. El color y el movimiento son ajustes separados, por pedido del usuario: cualquiera puede vibrar o hundirse.
 
+- El tamaño de toda la interfaz sale del `font-size` de `:root` en `theme.css`: 15,3 px, un 10 % menos que al principio, por pedido del usuario; 17 px en el teléfono. La hoja y los paneles, que se miden en píxeles, lo siguen con `src/ui/uiScale.ts`.
 - La **velocidad** va siempre a la vista junto a reproducir, en un solo control: `−`, número editable y `+`. Sin una segunda barra: el usuario la encontró de más.
 - Una clase puesta a un componente hijo desde fuera no debe existir dentro del hijo: el CSS `scoped` de ambos se aplica a su raíz. Ya rompió dos veces (`sheet`, `line`).
 - El mástil va sobre la hoja y el teclado debajo, por pedido del usuario; las otras disposiciones están en `src/domain/layout.ts`. En la misma fila comparten el alto y un divisor reparte el ancho; si no caben con su mínimo legible, se apilan. Cada uno guarda su tamaño.
 - Cada pista de la lista tiene tres filas con sus iconos en una misma columna: nombre, instrumento con su afinación, y volumen con paneo. El panel de instrumentos se abre al costado para no tapar solo ni volumen, y no se cierra al elegir, para ir probando.
+- Metrónomo, cuenta y los volúmenes de canción, clic y general van al pie del panel lateral, por pedido del usuario. El de la canción multiplica el de cada pista sin cambiarlo, y no afecta al audio exportado.
 - Cambiar el instrumento es un ajuste de práctica (`changeTrackProgram`), como el volumen: no toca el `Score`.
 - La barra de arriba solo tiene lo que se cambia seguido: notación, mástil y teclado. El resto va en Ajustes (`src/features/settings/`).
 - La hoja y la velocidad tienen prioridad sobre el mástil y el teclado: en ventanas bajas se encogen y luego se ocultan.
