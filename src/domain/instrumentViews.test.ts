@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { fretAt, fretCenter, fretMarkers, fretWire } from './fretboard';
-import { findInstruments, instrumentName } from './instruments';
+import { findInstruments, instrumentIcon, instrumentName } from './instruments';
 import { fitRange, isBlackKey, keyboardLayout } from './keyboard';
 import { pitchName, pitchNameWithOctave, tuningLabel } from './pitch';
 
@@ -87,4 +87,8 @@ test('groups the instruments by family and finds them without accents', () => {
   // El nombre de la familia también sirve.
   expect(names('órganos')).toContain('Acordeón');
   expect(names('zzz')).toEqual([]);
+});
+
+test('string sections look like strings, not like voices', () => {
+  expect([40, 48, 51, 52].map(instrumentIcon)).toEqual(['strings', 'strings', 'strings', 'voice']);
 });
