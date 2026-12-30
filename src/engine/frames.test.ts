@@ -33,6 +33,13 @@ test('every position matches the tab, repeats included', () => {
   expect(line.view(0).bar).toHaveLength(4);
 });
 
+test('only the notes played right now strike their string', () => {
+  const { line } = timeline('\\track "A" \\staff {tabs} :4 (0.6 2.4) 3.5 -.5 3.5');
+  const struck = line.starts.map((_, i) => line.view(i).struck.map((note) => note.string));
+  expect(struck).toEqual([[6, 4], [5], [], [5]].map((strings) => expect.arrayContaining(strings)));
+  expect(struck.map((strings) => strings.length)).toEqual([2, 1, 0, 1]);
+});
+
 test('a capo moves the fingers and the pitch', () => {
   const { line } = timeline('\\track "A" \\staff {tabs} \\capo 3 :4 0.6 2.5 r r');
   expect(line.view(0).current).toEqual([{ string: 6, fret: 3, midi: 43, isDead: false }]);

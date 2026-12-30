@@ -8,6 +8,7 @@ interface Frame {
   start: number;
   barIndex: number;
   notes: ActiveNote[];
+  struck: ActiveNote[];
 }
 
 export function describeNote(note: Note): ActiveNote {
@@ -40,6 +41,12 @@ export class TrackTimeline {
         this.#frames.push({
           start: bar.start + slice.start,
           barIndex: bar.masterBar.index,
+          struck: unique(
+            sounding
+              .filter((item) => item.playbackStart === slice.start)
+              .flatMap((item) => item.beat.notes.filter((n) => !n.isTieDestination))
+              .map(describeNote),
+          ),
           notes: unique(sounding.flatMap((item) => item.beat.notes.map(describeNote))),
         });
       }
@@ -59,9 +66,10 @@ export class TrackTimeline {
 
   view(index: number): InstrumentView {
     const frame = this.#frames[index];
-    if (!frame) return { current: [], next: [], bar: [] };
+    if (!frame) return { current: [], struck: [], next: [], bar: [] };
     const next = this.#frames.slice(index + 1, index + 65).find((f) => f.notes.length);
-    return { current: frame.notes, next: next?.notes ?? [], bar: this.#notesOfBar(frame.barIndex) };
+    const { notes: current, struck } = frame;
+    return { current, struck, next: next?.notes ?? [], bar: this.#notesOfBar(frame.barIndex) };
   }
 
   #notesOfBar(barIndex: number): ActiveNote[] {

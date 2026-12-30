@@ -71,6 +71,8 @@ export interface ActiveNote {
 /** Lo que muestran el mástil y el teclado en un momento dado. */
 export interface InstrumentView {
   current: ActiveNote[];
+  /** Las de `current` que se tocan justo ahora: ni ligadas ni sonando desde antes. */
+  struck: ActiveNote[];
   /** Las próximas notas, saltando silencios. */
   next: ActiveNote[];
   /** Todas las del compás, sin repetir. */
