@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Una app para **practicar** con archivos de Guitar Pro en el navegador. Primero una versión mínima que ya sirva para practicar (fases 0 y 1, versión 0.1). Luego el **visor y reproductor** completo (fases 2 a 4, versión 1.0). Ambos están terminados, y la 1.x sigue creciendo con lo que pide el usuario. El **editor** (fases 5 a 7, versión 2.0) es opcional y está pendiente por decisión del usuario.
+Una app para **practicar** con tablaturas en el navegador, de Guitar Pro y otros programas. Primero una versión mínima que ya sirva para practicar (fases 0 y 1, versión 0.1). Luego el **visor y reproductor** completo (fases 2 a 4, versión 1.0). Ambos están terminados, y la 1.x sigue creciendo con lo que pide el usuario. El **editor** (fases 5 a 7, versión 2.0) es opcional y está pendiente por decisión del usuario.
 
 El usuario principal es un guitarrista que abre un archivo, elige su pista, la practica más lento, silencia su instrumento y mira en el mástil dónde van los dedos. Cambia la velocidad a cada rato, así que eso nunca puede quedar escondido.
 
@@ -21,6 +21,7 @@ El usuario principal es un guitarrista que abre un archivo, elige su pista, la p
 | Teclado ocultable | 3 |
 | Temas, tipos de mástil y de teclado, disposiciones | Después de la 1.0 |
 | Cambiar el instrumento de cada pista | Después de la 1.0 |
+| Abrir otros formatos: MusicXML, TablEdit y Capella | Después de la 1.0 |
 | Editar (opcional) | 5 a 7 |
 
 ## Restricciones
@@ -56,7 +57,7 @@ El usuario principal es un guitarrista que abre un archivo, elige su pista, la p
 
 Solo lo necesario para empezar la fase 1.
 
-- [x] `git init` y `.gitignore` con `Guitar pro 5.2/`, `node_modules/`, `dist/`, `test-corpus/` y `*.gp`, `*.gp3`, `*.gp4`, `*.gp5`, `*.gpx`. **Hacerlo antes de cualquier `git add`.**
+- [x] `git init` y `.gitignore` con `Guitar pro 5.2/`, `node_modules/`, `dist/`, `test-corpus/` y `*.gp`, `*.gp3`, `*.gp4`, `*.gp5`, `*.gpx` (desde la 1.8, también los de MusicXML, TablEdit y Capella). **Hacerlo antes de cualquier `git add`.**
 - [x] Vite + Vue 3 + TypeScript estricto con pnpm, versiones exactas de [ARQUITECTURA.md](ARQUITECTURA.md#stack).
 - [x] Plugin `@coderline/alphatab-vite` y `core.fontDirectory` fijado (ver [ALPHATAB.md](ALPHATAB.md#trampas)).
 - [x] Biome con la regla que prohíbe importar alphaTab fuera de `src/engine/` y `src/editing/`.
@@ -144,6 +145,7 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 - [x] 1.5: seis disposiciones, con mástil y teclado en la misma fila si caben.
 - [x] 1.6: cambiar el instrumento de cada pista, sin modificar la canción. Panel lateral ordenado y riff del inicio en las seis cuerdas.
 - [x] 1.7: volumen de la canción aparte del metrónomo, e interfaz de escritorio al 90 %.
+- [x] 1.8: abrir MusicXML, TablEdit y Capella, y nombre visible GP Reader.
 
 ## Fase 5: base del editor
 
@@ -178,7 +180,7 @@ Orden según interés del usuario:
 - [ ] Digitación automática y afinador con micrófono.
 - [ ] Sincronizar con una grabación de audio (alphaTab ya trae pista de fondo y puntos de sincronía).
 - [ ] Entrada por MIDI (Web MIDI). Editor de percusión.
-- [ ] Importar MusicXML, TablEdit y Capella (alphaTab ya los lee) y archivos MIDI.
+- [ ] Importar archivos MIDI (alphaTab no los lee, y no dicen cuerda ni traste). MusicXML, TablEdit y Capella ya abren desde la 1.8.
 
 ---
 

@@ -1,19 +1,20 @@
 # Estado
 
-**Fase actual:** 4 terminada: versión 1.7. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 4 terminada: versión 1.8. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Siguiente tarea:** ninguna fijada: la 1.x crece con lo que pide el usuario. El editor (fases 5 a 7) quedó pendiente por decisión suya: no empezarlo sin que lo pida.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1): 362 pruebas unitarias (la mayoría, contrastes de los temas) y 55 de navegador.
+- Versión para practicar (fases 0 y 1): 366 pruebas unitarias (la mayoría, contrastes de los temas) y 57 de navegador.
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
 - Fase 4: biblioteca local, uso sin conexión e instalación, secciones, mapa, ayuda, impresión y exportación a MIDI y WAV.
 - Inicio con un riff en perspectiva que recorre las seis cuerdas y sigue la velocidad elegida y un mástil que responde al puntero, acerca de y animaciones con GSAP.
 - Ajustes en un solo menú: doce temas, trece mástiles, doce teclados, movimiento de cuerdas y teclas, y seis disposiciones del mástil y el teclado, dos de ellas en la misma fila.
 - Instrumento de cada pista elegible en vivo entre los 128 de General MIDI, con búsqueda; se guarda por canción y suena también en el audio exportado. La batería no cambia: el banco trae un solo kit. El MIDI exportado conserva los instrumentos del archivo.
-- Los 245 archivos GP3 a GP8 de alphaTab abren y quedan listos para reproducir en la aplicación (repetido con la 1.7).
+- Abre también MusicXML, TablEdit y Capella. Los errores dicen qué hacer con un MIDI, un archivo de MuseScore o un TablEdit antiguo o protegido.
+- Los 511 archivos de prueba de alphaTab (245 de Guitar Pro, 221 MusicXML, 44 TablEdit y 1 Capella) abren y quedan listos para reproducir en la aplicación, con la 1.8.
 - Plan, arquitectura y referencia funcional.
 - Stack con Vue 3 validado en una app mínima temporal (no está en el repo). Versiones en [ARQUITECTURA.md](ARQUITECTURA.md#stack).
 - Spike de alphaTab: importación, exportación, edición del modelo, render y reproducción en Chromium. Resultados en [ALPHATAB.md](ALPHATAB.md), scripts en `tools/spikes/`.
@@ -29,6 +30,7 @@
 - Toda la interfaz de escritorio al 90 % de su tamaño inicial.
 - Un volumen de la canción aparte del metrónomo; los volúmenes generales, al pie del panel lateral junto a Metrónomo y Cuenta.
 - Textos breves y sin frases de relleno. Sin controles repetidos ni porcentaje en el título de la página.
+- Nombre visible "GP Reader"; repositorio y dirección siguen como `gp-reader`.
 - El editor queda pendiente.
 
 ## Supuestos tomados sin preguntar
@@ -42,6 +44,7 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 
 ## Sin comprobar
 
+- MusicXML, TablEdit y Capella con canciones reales de usuarios: se probaron los archivos de alphaTab, casi todos cortos, y de Capella hay uno solo.
 - Safari y teléfonos reales. El tamaño de teléfono se revisó en Chromium.
 - Firefox, que es el navegador del usuario: se comprobó a mano abrir, reproducir, flechas, `Espacio`, metrónomo, notación y volumen antes de la 1.1. Lo posterior (temas, mástiles, teclados, disposiciones e instrumentos) solo se probó en Chromium, donde corren las pruebas.
 
@@ -49,7 +52,7 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
 
-### 2026-12-30 (versiones 1.0 a 1.7)
+### 2026-12-30 (versiones 1.0 a 1.8)
 
 Fases 2 a 4 cerradas y sitio publicado en Vercel. Después, por pedidos del usuario:
 
@@ -63,6 +66,7 @@ Fases 2 a 4 cerradas y sitio publicado en Vercel. Después, por pedidos del usua
 | 1.5 | Seis disposiciones, con mástil y teclado en la misma fila |
 | 1.6 | Instrumento de cada pista y panel lateral ordenado |
 | 1.7 | Volumen de la canción e interfaz al 90 % |
+| 1.8 | MusicXML, TablEdit y Capella, y nombre GP Reader |
 
 Comprobado: tipos, lint, pruebas unitarias y de navegador, axe-core sin hallazgos en el panel lateral, la lista de instrumentos y los ajustes, y mástil con teclado a unos 60 cuadros por segundo. Pendiente: lo de "Sin comprobar".
 

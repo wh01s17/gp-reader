@@ -1,36 +1,83 @@
 <img src="public/icon.svg" width="72" alt="">
 
-# gp-reader
+# GP Reader
 
-Practica con tus archivos de Guitar Pro en el navegador. La velocidad está siempre a mano y cambia mientras suena.
+Abre tus tablaturas en el navegador y practícalas a la velocidad que quieras.
 
-![Inicio de gp-reader, con un riff que viaja en perspectiva hacia el mástil](docs/inicio.png)
+**[Abrir GP Reader](https://gp-reader-six.vercel.app)**
 
-![gp-reader tocando un ejercicio, con el mástil marcando la nota que suena](docs/captura.png)
+![GP Reader tocando un ejercicio, con el mástil marcando la nota que suena](docs/captura.png)
+
+## Formatos
+
+| Programa | Archivos |
+|---|---|
+| Guitar Pro 3 a 8 | `.gp3` `.gp4` `.gp5` `.gpx` `.gp` |
+| MusicXML (MuseScore, Finale, Sibelius y otros) | `.musicxml` `.mxl` `.xml` |
+| TablEdit 3 o posterior | `.tef` |
+| Capella | `.capx` |
+
+Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el mástil. Los MIDI no se pueden abrir.
 
 ## Qué hace
 
-- Abre `.gp3`, `.gp4`, `.gp5`, `.gpx` y `.gp`. Los archivos no salen de tu equipo.
-- Cambia la velocidad de 25 % a 200 % mientras suena.
-- Repite compases o secciones, con un entrenador que sube la velocidad solo.
-- Muestra las notas en el mástil y el teclado mientras suenan, también para zurdos.
-- Trece mástiles, de palisandro a guitarra clásica, con cuerdas que vibran al tocarse, y doce teclados con teclas que se hunden.
-- Seis disposiciones: mástil y teclado sobre o bajo la hoja, apilados o en la misma fila.
-- Doce temas: Tokyo Night, Catppuccin, Dracula, Gruvbox, Nord, Rosé Pine y más, dos de ellos claros.
-- Tablatura, partitura o ambas, de una o varias pistas.
-- Cambia el instrumento de cada pista entre 128, sin tocar el archivo.
-- Solo, silencio, volumen y paneo por pista.
-- Metrónomo y cuenta previa, y volúmenes separados para la canción y el clic.
+**Practicar**
+- Velocidad de 25 % a 200 %, que cambia mientras suena.
+- Bucle por compases o secciones, y un entrenador que sube la velocidad en cada vuelta.
+- Metrónomo y cuenta previa.
 - Mapa de la canción para ver qué toca cada pista y saltar a cualquier parte.
-- Guarda tus canciones en el navegador, cada una con su velocidad, bucle, pistas y mezcla.
-- Imprime o guarda en PDF, y exporta a MIDI y a audio con tu mezcla, por ejemplo sin tu guitarra.
-- Funciona sin conexión después de la primera visita, y se puede instalar como aplicación.
 
-## Usarlo
+**Ver**
+- Tablatura, partitura o ambas, de una o varias pistas.
+- Mástil y teclado con las notas que suenan, también para zurdos.
+- Doce temas, trece mástiles, doce teclados y seis disposiciones.
 
-Entra a [gp-reader-six.vercel.app](https://gp-reader-six.vercel.app).
+**Escuchar**
+- Solo, silencio, volumen y paneo por pista.
+- 128 instrumentos para cambiar el de cada pista sin tocar el archivo.
+- Volúmenes separados para la canción y el metrónomo.
 
-## Correrlo en tu equipo
+**Guardar**
+- Cada canción recuerda su velocidad, bucle, pistas y mezcla.
+- Impresión o PDF, y exportación a MIDI y a audio con tu mezcla, por ejemplo sin tu guitarra.
+- Se instala como aplicación y funciona sin conexión después de la primera visita.
+
+![Inicio de GP Reader, con un riff que viaja en perspectiva hacia el mástil](docs/inicio.png)
+
+## Atajos
+
+| Tecla | Acción |
+|---|---|
+| `Espacio` | Reproducir o pausar |
+| `-` / `+` | Bajar o subir la velocidad 5 % |
+| `0` | Velocidad original |
+| `←` / `→` | Retroceder o avanzar: una nota en pausa, un compás sonando |
+| `L` | Bucle. También puedes arrastrar sobre la tablatura |
+| `S` / `M` | Solo o silencio de la pista activa |
+| `F` / `K` | Mostrar u ocultar el mástil o el teclado |
+| `?` | Ver todos los atajos |
+
+<details>
+<summary>Los demás atajos</summary>
+
+| Tecla | Acción |
+|---|---|
+| `Mayús+Espacio` | Reproducir desde el inicio |
+| `Ctrl+←` / `Ctrl+→` | Compás anterior o siguiente |
+| `Alt+Mayús+←` / `Alt+Mayús+→` | Sección anterior o siguiente |
+| `Inicio` / `Fin` | Primer o último compás |
+| `Ctrl+↑` / `Ctrl+↓` | Pista anterior o siguiente |
+| `Mayús+L` | Entrenador |
+| `N` | Metrónomo |
+| `C` | Cuenta previa |
+| `P` | Mostrar u ocultar la partitura |
+| `G` | Mostrar u ocultar el mapa |
+| `O` | Abrir un archivo o una canción reciente |
+| `Ctrl+P` | Imprimir |
+
+</details>
+
+## Desarrollo
 
 Necesitas Node 26 y pnpm.
 
@@ -39,40 +86,22 @@ pnpm install
 pnpm dev
 ```
 
-## Atajos
-
-| Tecla | Acción |
+| Comando | Qué hace |
 |---|---|
-| `Espacio` | Reproducir o pausar |
-| `Mayús+Espacio` | Reproducir desde el inicio |
-| `←` / `→` | Retroceder o avanzar: una nota en pausa, un compás sonando |
-| `Ctrl+←` / `Ctrl+→` | Compás anterior o siguiente |
-| `-` / `+` | Bajar o subir la velocidad 5 % |
-| `0` | Velocidad original |
-| `L` | Bucle. También puedes arrastrar sobre la tablatura |
-| `Mayús+L` | Entrenador |
-| `S` / `M` | Solo o silencio de la pista activa |
-| `F` / `K` | Mostrar u ocultar el mástil o el teclado |
-| `P` | Mostrar u ocultar la partitura |
-| `N` | Metrónomo |
-| `C` | Cuenta previa |
-| `Alt+Mayús+←` / `Alt+Mayús+→` | Sección anterior o siguiente |
-| `Ctrl+↑` / `Ctrl+↓` | Pista anterior o siguiente |
-| `G` | Mostrar u ocultar el mapa |
-| `Inicio` / `Fin` | Primer o último compás |
-| `O` | Abrir un archivo o una canción reciente |
-| `Ctrl+P` | Imprimir |
-| `?` | Ver todos los atajos |
+| `pnpm check` | Tipos y lint |
+| `pnpm test` | Pruebas unitarias |
+| `pnpm test:e2e` | Pruebas de navegador |
+| `node tools/fetch-corpus.mjs` y `pnpm test:corpus` | Descarga los archivos de prueba de alphaTab y los abre todos en la aplicación |
 
-## Desarrollo
+Hecho con Vue, TypeScript, alphaTab y GSAP. Cada push a `main` corre las pruebas y publica el sitio.
 
-`pnpm check`, `pnpm test` y `pnpm test:e2e`. Para abrir los archivos de prueba de alphaTab en la aplicación: `node tools/fetch-corpus.mjs` y `pnpm test:corpus`. Cada push a `main` corre las pruebas y publica el sitio.
-
-El estado del proyecto está en [docs/ESTADO.md](docs/ESTADO.md), el plan en [docs/PLAN.md](docs/PLAN.md) y cómo está hecho en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+- [Arquitectura](docs/ARQUITECTURA.md): capas, diseño y decisiones.
+- [Estado](docs/ESTADO.md) y [plan](docs/PLAN.md): qué está hecho y qué sigue.
+- [alphaTab](docs/ALPHATAB.md): mediciones y trampas de la biblioteca.
 
 ## Licencia
 
-El código de gp-reader tiene licencia [MIT](LICENSE). Lo que usa de otros conserva la suya:
+El código de GP Reader tiene licencia [MIT](LICENSE). Lo que usa de otros conserva la suya:
 
 - Notación y sonido: [alphaTab](https://alphatab.net/) (MPL 2.0), con el banco [GeneralUser GS](https://schristiancollins.com/generaluser.php).
 - Animaciones: [GSAP](https://gsap.com/), gratuita pero no de código abierto.

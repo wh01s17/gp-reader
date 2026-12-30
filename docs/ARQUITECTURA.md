@@ -6,7 +6,7 @@ Versiones publicadas en npm el 2026-12-29. Las marcadas con ✔ están en uso. S
 
 | Pieza | Elección | Motivo |
 |---|---|---|
-| Lectura, notación y audio | `@coderline/alphatab` 1.10.0 ✔ | Cubre GP3 a GP8, tablatura, partitura, sintetizador y exportación `.gp` |
+| Lectura, notación y audio | `@coderline/alphatab` 1.10.0 ✔ | Cubre GP3 a GP8, MusicXML, TablEdit y Capella, tablatura, partitura, sintetizador y exportación `.gp` |
 | Build | `vite` 8.4.6 ✔ + `@coderline/alphatab-vite` 1.10.0 ✔ | El plugin resuelve worker, worklet, fuente y SoundFont |
 | UI | `vue` 3.5.48 ✔ + `@vitejs/plugin-vue` 6.1.2 ✔, con `<script setup>` | Preferencia del usuario |
 | Lenguaje | `typescript` 6.0.3 ✔, `strict`, con `vue-tsc` 3.4.5 ✔ | `vue-tsc` falla al arrancar con TypeScript 7.1.2 (`ERR_PACKAGE_PATH_NOT_EXPORTED`) |
@@ -50,7 +50,7 @@ src/
                 tracks/ mixer/ instruments/ (mástil y teclado)
   ui/           piezas sin lógica de la app: deslizador, menú, diálogo, tamaños, applyTheme.ts, motion.ts
   offline/      sw.js
-e2e/            pruebas de navegador. Las unitarias van junto al código
+e2e/            pruebas de navegador y sus archivos propios (fixtures/). Las unitarias van junto al código
 tools/          offline.ts, fetch-corpus.mjs y spikes
 public/         iconos, manifiesto y ejercicio.alphatex, el fixture propio
 ```
@@ -96,6 +96,8 @@ El código manda: `src/domain/types.ts` (datos) y `src/engine/types.ts` (`ScoreE
 - El motor recibe y entrega **compases** (`BarRange`, desde 0, ambos incluidos). Los ticks MIDI solo salen en `position` y `beatClicked`, y vuelven tal cual por `seekTick`.
 - Se puede llamar a `setSpeed`, `setLoop` y `seekBar` antes de que el sintetizador esté listo: el motor guarda el valor y lo aplica.
 - `load` rechaza con `LoadError` y conserva el documento anterior.
+- Al abrir, `parse` une los dos pentagramas iguales que MuseScore escribe para una guitarra (`joinLinkedStaves`): el resto del código ve uno solo.
+- Un mensaje de `LoadError` dice qué pasa y qué puede hacer el usuario. Un formato nuevo se agrega en `loadError.ts`, en el `accept` de `App.vue`, en el texto del inicio y en el README.
 - `TrackView.tuning[0]` es la cuerda más aguda.
 
 Por añadir:

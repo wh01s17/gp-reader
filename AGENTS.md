@@ -1,6 +1,8 @@
-# gp-reader: guía para agentes
+# GP Reader: guía para agentes
 
-Aplicación web en **Vue 3** para **practicar** con archivos de Guitar Pro (`.gp3 .gp4 .gp5 .gpx .gp`): verlos, reproducirlos y, quizás más adelante, editarlos. Con mástil y teclado ocultables, mezclador de pistas con cambio de instrumento, control de tempo, partitura/tablatura conmutables y temas. Todo corre en el navegador; no hay backend.
+Aplicación web en **Vue 3** para **practicar** con archivos de Guitar Pro (`.gp3 .gp4 .gp5 .gpx .gp`), MusicXML, TablEdit y Capella: verlos, reproducirlos y, quizás más adelante, editarlos. Con mástil y teclado ocultables, mezclador de pistas con cambio de instrumento, control de tempo, partitura/tablatura conmutables y temas. Todo corre en el navegador; no hay backend.
+
+El nombre visible es **GP Reader**; el repositorio, la dirección y las claves guardadas en el navegador siguen siendo `gp-reader` (cambiarlas borraría las canciones y ajustes de quien ya la usa).
 
 ## Cómo retomar el trabajo
 
