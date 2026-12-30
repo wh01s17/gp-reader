@@ -42,7 +42,7 @@ const fill = computed(() => {
 <style scoped>
 .mini {
   --track: 4px;
-  --thumb: 14px;
+  --thumb: 0.8125rem;
   --paint: linear-gradient(
     to right,
     var(--line) var(--from),
@@ -51,7 +51,8 @@ const fill = computed(() => {
   );
   width: 100%;
   min-width: 0;
-  height: 1.5rem;
+  /* Lo mínimo para acertarle sin esfuerzo. */
+  height: max(1.5rem, 24px);
   margin: 0;
   background: none;
   appearance: none;

@@ -269,11 +269,11 @@ test('dragging the handle resizes the neck', async ({ page }) => {
 });
 
 test('in a short window the sheet and the speed come before the neck', async ({ page }) => {
-  await page.setViewportSize({ width: 1000, height: 480 });
+  await page.setViewportSize({ width: 1000, height: 440 });
   await open(page);
   await expect(neck(page)).toBeHidden();
   await expect(button(page, 'Reproducir')).toBeInViewport({ ratio: 1 });
-  await page.setViewportSize({ width: 1000, height: 545 });
+  await page.setViewportSize({ width: 1000, height: 490 });
   await expect(page.getByText('No hay espacio para el mástil')).toBeVisible();
   await page.setViewportSize({ width: 1000, height: 640 });
   await expect(neck(page)).toBeVisible();

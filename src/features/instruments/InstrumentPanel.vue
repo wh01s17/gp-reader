@@ -4,6 +4,7 @@ import { useSession } from '../../app/session';
 import { DIVIDER, layoutOf, splitRow } from '../../domain/layout';
 import { clampScale, DEFAULT_PREFERENCES } from '../../storage/preferences';
 import ResizeHandle from '../../ui/ResizeHandle.vue';
+import { uiScale } from '../../ui/uiScale';
 import { useSize } from '../../ui/useSize';
 import KeyboardView from './KeyboardView.vue';
 import NeckView from './NeckView.vue';
@@ -51,14 +52,14 @@ const message = computed(() => {
 const scale = computed(() => store[board.value.scale]);
 /** Lo que pide el panel. Si no hay tanto espacio, se encoge antes que la hoja. */
 const basis = computed(() =>
-  shown.value ? `${HANDLE + GAP + board.value.height * scale.value}px` : `${MESSAGE}px`,
+  shown.value ? `${HANDLE + GAP + board.value.height * scale.value * uiScale()}px` : `${MESSAGE}px`,
 );
 const setScale = (value: number) =>
   session.setPreferences({ [board.value.scale]: clampScale(value) });
 
 let before = 1;
 const onDrag = (distance: number) =>
-  setScale(before + (distance * grow.value) / board.value.height);
+  setScale(before + (distance * grow.value) / (board.value.height * uiScale()));
 
 const row = useTemplateRef<HTMLDivElement>('row');
 const { width } = useSize(row);

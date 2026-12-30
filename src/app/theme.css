@@ -15,8 +15,15 @@
   scrollbar-color: var(--line) var(--ground);
   scrollbar-width: thin;
   font-family: "Sofia Sans Semi Condensed Variable", sans-serif;
-  font-size: 106.25%;
+  font-size: 95.625%;
   line-height: 1.35;
+}
+
+/* En el teléfono los botones se tocan con el dedo: no se achican. */
+@media (max-width: 760px) {
+  :root {
+    font-size: 106.25%;
+  }
 }
 
 *,

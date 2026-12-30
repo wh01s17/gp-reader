@@ -20,6 +20,7 @@ import { useLibraryStore } from '../store/library';
 import { usePracticeStore } from '../store/practice';
 import { applyTheme } from '../ui/applyTheme';
 import { saveFile } from '../ui/saveFile';
+import { uiScale } from '../ui/uiScale';
 
 type PositionListener = (position: EngineEvents['position']) => void;
 type InstrumentListener = (view: InstrumentView) => void;
@@ -312,7 +313,7 @@ export function createSession() {
     if (change.theme) engine.setTheme(themeOf(change.theme));
     if (change.notation && (change.notation !== before || !store.info))
       engine.setNotation(store.notation);
-    if (change.zoom !== undefined) engine.setZoom(store.zoom);
+    if (change.zoom !== undefined) engine.setZoom(store.zoom * uiScale());
     if (change.singleLine !== undefined) engine.setSingleLine(store.singleLine);
     if (change.masterVolume !== undefined) engine.setMasterVolume(store.masterVolume);
     engine.setMetronome(store.metronome ? store.clickVolume : 0);
