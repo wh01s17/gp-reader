@@ -33,7 +33,7 @@ test('the sample speed drives the sample and the exercise', async ({ page }) => 
   await page.goto('/');
   for (let i = 0; i < 4; i++) await page.keyboard.press('-');
   await button(page, 'Más lento').click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('gp-reader');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('GP Reader');
   await expect(page.getByTestId('sample-speed')).toHaveText('75 %');
   await page.keyboard.press('Space');
   await expect(button(page, 'Mover la muestra')).toBeVisible();
@@ -74,7 +74,7 @@ test('help and about open from the start screen and from a song', async ({ page 
   await expect(page.getByRole('dialog', { name: 'Atajos de teclado' })).toBeVisible();
   await page.keyboard.press('Escape');
   await button(page, 'Acerca de').click();
-  const about = page.getByRole('dialog', { name: 'Acerca de gp-reader' });
+  const about = page.getByRole('dialog', { name: 'Acerca de GP Reader' });
   await expect(about.getByText(/^Versión \d+\.\d+\.\d+$/)).toBeVisible();
   await expect(about.getByRole('link', { name: 'alphaTab' })).toBeVisible();
   await button(page, 'Cerrar').click();
@@ -82,6 +82,6 @@ test('help and about open from the start screen and from a song', async ({ page 
 
   await button(page, 'Probar con un ejercicio').click();
   await button(page, 'Más opciones').click();
-  await button(page, 'Acerca de gp-reader').click();
+  await button(page, 'Acerca de GP Reader').click();
   await expect(about).toBeVisible();
 });

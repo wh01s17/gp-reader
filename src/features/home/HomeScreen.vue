@@ -113,7 +113,7 @@ onBeforeUnmount(() => {
     <div class="content">
       <h1 id="home-title" class="title">
         <AppLogo class="mark" />
-        <span class="name">gp-reader</span>
+        <span class="name">GP Reader</span>
       </h1>
       <p class="purpose reveal">Practica tus tablaturas a la velocidad que quieras.</p>
       <div class="actions reveal">
@@ -121,7 +121,7 @@ onBeforeUnmount(() => {
         <button type="button" :disabled="loading" @click="$emit('exercise', speed)">Probar con un ejercicio</button>
       </div>
       <p class="hint reveal">
-        También puedes soltar aquí un archivo .gp3, .gp4, .gp5, .gpx o .gp.
+        Puedes soltar aquí un archivo de Guitar Pro, MusicXML, TablEdit o Capella.
       </p>
       <div class="recent">
         <h2 v-if="library.songs.length" class="subtitle">Recientes</h2>
@@ -193,7 +193,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 0.22em;
-  font-size: clamp(3.25rem, 7.4vw, 7rem);
+  font-size: clamp(min(3.25rem, 14.5vw), 7.4vw, 7rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1;
@@ -208,8 +208,6 @@ onBeforeUnmount(() => {
 
 .name {
   white-space: nowrap;
-  /* Centra la x, no la caja: las letras con cola la bajan. */
-  translate: 0 -0.06em;
 }
 
 .purpose {
@@ -232,6 +230,7 @@ onBeforeUnmount(() => {
 
 .hint {
   max-width: 60ch;
+  text-wrap: balance;
   margin-top: 1rem;
   color: var(--text-dim);
 }

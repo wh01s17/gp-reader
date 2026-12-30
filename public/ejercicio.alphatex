@@ -1,5 +1,5 @@
 \title "Ejercicio en Mi menor"
-\artist "gp-reader"
+\artist "GP Reader"
 \tempo 100
 .
 \track "Guitarra" \staff {score tabs} \tuning e4 b3 g3 d3 a2 e2 \instrument 29

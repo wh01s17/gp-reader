@@ -25,7 +25,7 @@ const { store } = session;
         <button type="button" class="item" data-shortcut="help" @click="close(), $emit('help')">
           Atajos de teclado
         </button>
-        <button type="button" class="item" @click="close(), $emit('about')">Acerca de gp-reader</button>
+        <button type="button" class="item" @click="close(), $emit('about')">Acerca de GP Reader</button>
       </div>
     </template>
   </PopMenu>

@@ -1,6 +1,6 @@
 {
-  "name": "gp-reader",
-  "short_name": "gp-reader",
+  "name": "GP Reader",
+  "short_name": "GP Reader",
   "description": "Practica tus tablaturas en el navegador: velocidad en vivo, bucles y entrenador.",
   "lang": "es",
   "start_url": ".",

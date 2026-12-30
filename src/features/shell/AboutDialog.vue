@@ -48,7 +48,7 @@ onBeforeUnmount(() => string?.dispose());
 </script>
 
 <template>
-  <AppDialog ref="dialog" title="Acerca de gp-reader" width="40rem" @shown="onShown">
+  <AppDialog ref="dialog" title="Acerca de GP Reader" width="40rem" @shown="onShown">
     <div class="intro">
     <AppLogo class="mark" />
     <p>

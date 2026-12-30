@@ -70,7 +70,7 @@ function onPick(event: Event) {
 }
 
 watchEffect(() => {
-  document.title = store.info?.title || 'gp-reader';
+  document.title = store.info?.title || 'GP Reader';
 });
 
 // Antes de que Vue cambie de pantalla, para alcanzar a medir el inicio.
