@@ -18,12 +18,12 @@ const { store } = session;
 
 const picker = useTemplateRef<HTMLInputElement>('picker');
 const pickFile = () => picker.value?.click();
-const { dragging } = useFileDrop((file) => session.open(file));
+const { dragging } = useFileDrop(session.openFile);
 
 function onPick(event: Event) {
   const input = event.target as HTMLInputElement;
   const file = input.files?.[0];
-  if (file) session.open(file);
+  if (file) session.openFile(file);
   // Permite volver a elegir el mismo archivo.
   input.value = '';
 }

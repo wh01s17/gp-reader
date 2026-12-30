@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { ScoreInfo } from '../../domain/types';
+import LibraryMenu from '../library/LibraryMenu.vue';
 import ViewControls from '../view/ViewControls.vue';
 
 const props = defineProps<{ info: ScoreInfo }>();
@@ -15,11 +16,7 @@ defineEmits<{ open: [] }>();
       <p v-if="credits" class="artist">{{ credits }}</p>
     </div>
     <ViewControls />
-    <button type="button" class="open" aria-label="Abrir archivo" title="Abrir archivo" @click="$emit('open')">
-      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M3 18V6a1 1 0 0 1 1-1h5l2 2.5h7a1 1 0 0 1 1 1V11M3 18l3-7h15.5l-3 7.4a1 1 0 0 1-.9.6H4a1 1 0 0 1-1-1z" />
-      </svg>
-    </button>
+    <LibraryMenu @pick="$emit('open')" />
   </header>
 </template>
 
@@ -51,13 +48,6 @@ defineEmits<{ open: [] }>();
   color: var(--text-dim);
 }
 
-.open {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--control);
-  padding: 0;
-}
 
 @media (max-width: 960px) {
   .header {
@@ -68,20 +58,12 @@ defineEmits<{ open: [] }>();
     flex: 1 0 calc(100% - 5rem);
   }
 
-  .open {
+  .header :deep(.open) {
     order: -1;
   }
 
   .song {
     order: -2;
   }
-}
-
-.icon {
-  width: 1.5rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linejoin: round;
 }
 </style>

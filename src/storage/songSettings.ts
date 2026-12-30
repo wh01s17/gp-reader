@@ -50,3 +50,16 @@ export function writeSongSettings(songId: string, settings: SongSettings): void 
     // Sin espacio o en modo privado: practicar sigue funcionando, solo no se recuerda.
   }
 }
+
+/** Los borra y devuelve cómo reponerlos. */
+export function takeSongSettings(songId: string): () => void {
+  try {
+    const raw = localStorage.getItem(key(songId));
+    localStorage.removeItem(key(songId));
+    return () => {
+      if (raw !== null) localStorage.setItem(key(songId), raw);
+    };
+  } catch {
+    return () => {};
+  }
+}

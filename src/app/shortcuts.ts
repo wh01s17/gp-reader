@@ -25,6 +25,11 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
     session.step(event.key === 'ArrowRight' ? 1 : -1, event.ctrlKey);
     return true;
   }
+  if (event.key === 'o') {
+    // Un clic real: el menú se ancla a su botón y le devuelve el foco al cerrarse.
+    document.querySelector<HTMLElement>('[data-shortcut=open]')?.click();
+    return true;
+  }
   if (event.ctrlKey) return false;
   const { store } = session;
   switch (event.key) {

@@ -13,6 +13,7 @@ import {
 import type { EngineEvents, ScoreEngine } from '../engine/types';
 import { type Preferences, readPreferences, writePreferences } from '../storage/preferences';
 import { readSongSettings, writeSongSettings } from '../storage/songSettings';
+import { useLibraryStore } from '../store/library';
 import { usePracticeStore } from '../store/practice';
 
 type PositionListener = (position: EngineEvents['position']) => void;
@@ -21,6 +22,7 @@ type InstrumentListener = (view: InstrumentView) => void;
 /** Une el motor con el store. Es el único lugar que decide qué pasa con cada acción. */
 export function createSession() {
   const store = usePracticeStore();
+  const library = useLibraryStore();
   const positionListeners = new Set<PositionListener>();
   const instrumentListeners = new Set<InstrumentListener>();
   let lastInstrumentView: InstrumentView | null = null;
@@ -77,7 +79,8 @@ export function createSession() {
     });
   }
 
-  async function open(source: Blob): Promise<void> {
+  /** Con `fileName` se guarda en la biblioteca. */
+  async function open(source: Blob, fileName?: string): Promise<void> {
     store.loading = true;
     store.error = null;
     try {
@@ -122,6 +125,10 @@ export function createSession() {
       target.setSpeed(store.speed);
       target.setLoop(store.loopOn ? loop : null);
       target.seekBar(bar);
+      if (fileName) {
+        const title = info.title || fileName.replace(/\.[^.]+$/, '');
+        void library.save({ id, title, artist: info.artist }, bytes);
+      }
     } catch (error) {
       store.error =
         error instanceof LoadError
@@ -130,6 +137,12 @@ export function createSession() {
     } finally {
       store.loading = false;
     }
+  }
+
+  async function openSaved(id: string): Promise<void> {
+    const bytes = await library.read(id);
+    if (bytes) await open(new Blob([bytes]), library.songs.find((song) => song.id === id)?.title);
+    else store.error = 'Esa canción ya no está guardada. Ábrela otra vez desde su archivo.';
   }
 
   async function openExercise(): Promise<void> {
@@ -314,7 +327,8 @@ export function createSession() {
       stopSaving();
       unmount();
     },
-    open,
+    openFile: (file: File) => open(file, file.name),
+    openSaved,
     openExercise,
     dismissError: () => {
       store.error = null;

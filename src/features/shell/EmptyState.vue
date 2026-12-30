@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SongList from '../library/SongList.vue';
+
 defineProps<{ loading: boolean }>();
 defineEmits<{ open: []; exercise: [] }>();
 
@@ -19,6 +21,7 @@ const keys = [
       <button type="button" class="main" :disabled="loading" @click="$emit('open')">Elegir archivo</button>
       <button type="button" :disabled="loading" @click="$emit('exercise')">Probar con un ejercicio</button>
     </div>
+    <SongList class="recent" />
     <dl class="keys">
       <template v-for="[key, action] in keys" :key="key">
         <dt class="key">{{ key }}</dt>
@@ -66,6 +69,11 @@ const keys = [
   .main:hover:not(:disabled) {
     background: #ffb68a;
   }
+}
+
+.recent {
+  max-width: 32rem;
+  margin: 2rem 0 0 -0.75rem;
 }
 
 .keys {
