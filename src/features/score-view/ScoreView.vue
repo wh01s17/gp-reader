@@ -32,7 +32,7 @@ onBeforeUnmount(() => session.unmount());
   min-width: 0;
   min-height: 0;
   overflow: auto;
-  background: var(--ground);
+  scrollbar-gutter: stable;
 }
 
 .viewport:focus-visible {
@@ -49,7 +49,7 @@ onBeforeUnmount(() => session.unmount());
 }
 
 .sheet :deep(.at-cursor-bar) {
-  background: rgb(236 231 220 / 6%);
+  background: rgb(192 202 245 / 8%);
 }
 
 .sheet :deep(.at-cursor-beat) {
@@ -58,7 +58,7 @@ onBeforeUnmount(() => session.unmount());
 }
 
 .sheet :deep(.at-selection div) {
-  background: rgb(99 199 189 / 16%);
+  background: rgb(122 162 247 / 20%);
 }
 
 .sheet :deep(.at-highlight *) {

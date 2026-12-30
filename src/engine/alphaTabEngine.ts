@@ -33,6 +33,9 @@ function createSettings(scrollParent: HTMLElement): alphaTab.Settings {
     alphaTab.NotationElement.ScoreSubTitle,
     alphaTab.NotationElement.ScoreArtist,
     alphaTab.NotationElement.ScoreAlbum,
+    alphaTab.NotationElement.ScoreWords,
+    alphaTab.NotationElement.ScoreMusic,
+    alphaTab.NotationElement.ScoreWordsAndMusic,
     alphaTab.NotationElement.TrackNames,
   ]) {
     settings.notation.elements.set(element, false);

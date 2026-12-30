@@ -71,7 +71,8 @@ test('speed is one key away and halves the playback rate live', async ({ page })
   await openFile(page);
   for (let i = 0; i < 6; i++) await page.keyboard.press('-');
   await expect(speed(page)).toHaveValue('70');
-  await expect(page.getByLabel('Tempo resultante')).toHaveText('70 BPM');
+  await expect(page.getByText('70 BPM')).toBeVisible();
+  await expect(speed(page)).toHaveAccessibleDescription('70 BPM');
   await page.keyboard.press('0');
   await expect(speed(page)).toHaveValue('100');
 
@@ -84,6 +85,24 @@ test('speed is one key away and halves the playback rate live', async ({ page })
   await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
   expect(full).toBeGreaterThan(1550);
   expect(half / full).toBeCloseTo(0.5, 1.5);
+});
+
+test('dragging the speed neck snaps to frets and leaves the shortcuts working', async ({
+  page,
+}) => {
+  await openFile(page);
+  const neck = page.getByRole('slider', { name: 'Velocidad' });
+  const box = await neck.boundingBox();
+  if (!box) throw new Error('no neck');
+  await neck.click({ position: { x: box.width * 0.2, y: 14 } });
+  const value = Number(await speed(page).inputValue());
+  expect(value).toBeGreaterThan(50);
+  expect(value).toBeLessThan(70);
+  expect(value % 5).toBe(0);
+  await page.keyboard.press('ArrowRight');
+  await expect(speed(page)).toHaveValue(String(value + 5));
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
 });
 
 test('space plays after clicking a speed button instead of repeating it', async ({ page }) => {

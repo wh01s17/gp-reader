@@ -1,7 +1,8 @@
 import type { Session } from './session';
 
 const isTyping = (target: EventTarget | null) =>
-  target instanceof HTMLElement && target.matches('input, select, textarea, [contenteditable]');
+  target instanceof HTMLElement &&
+  target.matches('input:not([type=range]), select, textarea, [contenteditable]');
 
 /** Lee event.key, no la posición física, para que - y + sirvan en cualquier teclado. */
 export function handleShortcut(event: KeyboardEvent, session: Session): boolean {

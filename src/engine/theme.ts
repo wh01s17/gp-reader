@@ -2,10 +2,11 @@ import type * as alphaTab from '@coderline/alphatab';
 
 /** Colores de la hoja. Deben seguir a los tokens de src/app/theme.css. */
 export const SHEET_COLORS = {
-  mainGlyphColor: '#ece7dc',
-  secondaryGlyphColor: '#ece7dc80',
-  scoreInfoColor: '#ece7dc',
-  staffLineColor: '#4a4f58',
-  barSeparatorColor: '#6b7078',
-  barNumberColor: '#e2a94f',
+  mainGlyphColor: '#c0caf5',
+  secondaryGlyphColor: '#c0caf599',
+  scoreInfoColor: '#c0caf5',
+  // También pinta la marca de alphaTab, que debe leerse bien.
+  staffLineColor: '#737aa2',
+  barSeparatorColor: '#737aa2',
+  barNumberColor: '#a9b1d6',
 } satisfies Partial<Record<keyof alphaTab.RenderingResources, string>>;

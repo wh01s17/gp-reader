@@ -214,6 +214,9 @@ export function createSession() {
     },
     open,
     openExercise,
+    dismissError: () => {
+      store.error = null;
+    },
     togglePlay,
     toStart,
     setSpeed,

@@ -1,39 +1,41 @@
 <script setup lang="ts">
 import { useSession } from '../../app/session';
+import { tuningLabel } from '../../domain/pitch';
 import type { TrackView } from '../../domain/types';
 
 const session = useSession();
 const { store } = session;
 
-const describe = (track: TrackView) => {
-  if (track.kind === 'percussion') return 'Percusión';
-  if (track.kind === 'pitched') return 'Partitura';
-  return `${track.tuning.length} cuerdas${track.capo ? `, cejilla ${track.capo}` : ''}`;
-};
-
+const details = (track: TrackView) =>
+  tuningLabel(track.tuning) + (track.capo ? `, cejilla ${track.capo}` : '');
 const sharedWith = (track: TrackView) =>
   track.sharesChannelWith.map((index) => store.tracks[index]?.name).join(', ');
 </script>
 
 <template>
-  <nav aria-label="Pistas">
-    <ul>
-      <li v-for="track in store.tracks" :key="track.index" :class="{ active: track.index === store.track }">
+  <nav class="tracks" aria-label="Pistas">
+    <ul class="list">
+      <li
+        v-for="track in store.tracks"
+        :key="track.index"
+        class="track"
+        :class="{ active: track.index === store.track }"
+      >
         <button
           type="button"
-          class="name"
+          class="select"
           :aria-current="track.index === store.track ? 'true' : undefined"
           @click="session.selectTrack(track.index)"
         >
-          <span>{{ track.name }}</span>
-          <small>{{ describe(track) }}</small>
+          <span class="name">{{ track.name }}</span>
+          <span v-if="track.tuning.length" class="details">{{ details(track) }}</span>
         </button>
         <button
           type="button"
-          class="mix solo"
+          class="mix"
           :aria-pressed="store.mixes[track.index]?.solo"
           :aria-label="`Solo: ${track.name}`"
-          title="Solo (S)"
+          title="Oír solo esta pista (S)"
           @click="session.toggleMix(track.index, 'solo')"
         >
           S
@@ -43,102 +45,91 @@ const sharedWith = (track: TrackView) =>
           class="mix mute"
           :aria-pressed="store.mixes[track.index]?.mute"
           :aria-label="`Silenciar: ${track.name}`"
-          title="Silenciar (M)"
+          title="Silenciar esta pista (M)"
           @click="session.toggleMix(track.index, 'mute')"
         >
           M
         </button>
-        <p v-if="track.sharesChannelWith.length">Suena junto con {{ sharedWith(track) }}</p>
+        <p v-if="track.sharesChannelWith.length" class="shared">Suena junto con {{ sharedWith(track) }}</p>
       </li>
     </ul>
   </nav>
 </template>
 
 <style scoped>
-nav {
+.tracks {
   flex: 0 0 15rem;
   overflow: auto;
-  background: var(--panel);
-  border-right: 1px solid var(--line);
 }
 
-ul {
-  margin: 0;
-  padding: 0.5rem;
+.list {
+  padding: 0 0.5rem;
   list-style: none;
 }
 
-li {
+.track {
   display: grid;
   grid-template-columns: 1fr auto auto;
   align-items: center;
   gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: var(--radius);
+  padding-right: 0.5rem;
+  border-radius: 8px;
 }
 
 .active {
-  background: var(--raised);
+  background: var(--surface);
+}
+
+.select {
+  display: grid;
+  align-content: center;
+  min-width: 0;
+  height: 3.25rem;
+  padding: 0.25rem 0.5rem;
+  background: none;
+  text-align: left;
 }
 
 .name {
-  display: grid;
-  min-width: 0;
-  min-height: 2.75rem;
-  padding: 0.25rem 0.5rem;
-  border-color: transparent;
-  background: none;
-  text-align: left;
-  align-content: center;
-}
-
-.name span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.active .name span {
-  font-weight: 650;
+.active .name {
+  font-weight: 700;
 }
 
-small,
-li p {
-  color: var(--muted);
-  font-size: 0.8rem;
+.details,
+.shared {
+  color: var(--text-dim);
+  font-size: var(--small);
 }
 
-li p {
+.shared {
   grid-column: 1 / -1;
-  margin: 0;
-  padding: 0 0.5rem 0.25rem;
+  padding: 0 0.5rem 0.5rem;
 }
 
 .mix {
-  width: 2rem;
-  min-height: 2rem;
+  width: 2.25rem;
+  height: 2.25rem;
   padding: 0;
-  font-weight: 650;
+  font-weight: 700;
 }
 
-.solo[aria-pressed="true"] {
-  border-color: var(--speed);
-  background: var(--speed);
-  color: var(--on-accent);
+.active .mix:not([aria-pressed="true"]) {
+  background: var(--surface-hover);
 }
 
 .mute[aria-pressed="true"] {
-  border-color: var(--danger);
   background: var(--danger);
-  color: var(--on-accent);
 }
 
 @media (max-width: 760px) {
-  nav {
+  .tracks {
     flex: none;
-    max-height: 9rem;
-    border-right: 0;
-    border-bottom: 1px solid var(--line);
+    max-height: 7.5rem;
   }
 }
 </style>

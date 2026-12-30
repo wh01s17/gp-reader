@@ -1,22 +1,31 @@
+@import "@fontsource-variable/sofia-sans-semi-condensed";
+
+/* Colores de Tokyo Night, el tema de VS Code. */
 :root {
   color-scheme: dark;
-  --ground: #121417;
-  --panel: #17191d;
-  --raised: #22262c;
-  --line: #343941;
-  --control-line: #6f7681;
-  --text: #ece7dc;
-  --muted: #a5a9b0;
-  --speed: #e2a94f;
-  --loop: #63c7bd;
-  --danger: #f08a78;
-  --on-accent: #17130a;
-  --radius: 6px;
+  --ground: #1a1b26;
+  --surface: #292e42;
+  --surface-hover: #3b4261;
+  --line: #737aa2;
+  --text: #c0caf5;
+  --text-dim: #a9b1d6;
+  --speed: #ff9e64;
+  --loop: #7aa2f7;
+  --danger: #f7768e;
+  --ink: #16161e;
+
+  --small: 0.875rem;
+  --large: 1.375rem;
+  --radius: 4px;
+  /* Altura única de botones y campos. */
+  --control: 2.5rem;
+
   accent-color: var(--speed);
-  scrollbar-color: #7d848f var(--ground);
-  font-family: "Inter", system-ui, sans-serif;
-  font-size: 100%;
-  line-height: 1.4;
+  scrollbar-color: var(--line) var(--ground);
+  scrollbar-width: thin;
+  font-family: "Sofia Sans Semi Condensed Variable", sans-serif;
+  font-size: 106.25%;
+  line-height: 1.35;
 }
 
 *,
@@ -31,6 +40,16 @@ body {
   color: var(--text);
 }
 
+h1,
+h2,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
 button,
 input {
   font: inherit;
@@ -38,37 +57,28 @@ input {
 }
 
 button {
-  min-height: 2.25rem;
+  height: var(--control);
   padding: 0 0.75rem;
-  border: 1px solid var(--control-line);
+  border: 0;
   border-radius: var(--radius);
-  background: var(--raised);
+  background: var(--surface);
   cursor: pointer;
 }
 
 button:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+  color: var(--line);
+  cursor: default;
 }
 
-button:hover:not(:disabled) {
-  background: #2d323a;
+button[aria-pressed="true"] {
+  background: var(--speed);
+  color: var(--ink);
 }
 
-input[type="number"] {
-  width: 3.5rem;
-  min-height: 2.25rem;
-  padding: 0 0.4rem;
-  border: 1px solid var(--control-line);
-  border-radius: var(--radius);
-  background: var(--ground);
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  appearance: textfield;
-}
-
-input[type="number"]::-webkit-inner-spin-button {
-  appearance: none;
+@media (hover: hover) {
+  button:hover:not(:disabled, [aria-pressed="true"]) {
+    background: var(--surface-hover);
+  }
 }
 
 :focus-visible {
@@ -76,11 +86,12 @@ input[type="number"]::-webkit-inner-spin-button {
   outline-offset: 2px;
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+@media (forced-colors: active) {
+  button {
+    border: 1px solid ButtonText;
+  }
+
+  button[aria-pressed="true"] {
+    border-width: 3px;
+  }
 }

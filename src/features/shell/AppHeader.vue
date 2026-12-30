@@ -1,0 +1,65 @@
+<script setup lang="ts">
+import type { ScoreInfo } from '../../domain/types';
+
+defineProps<{ info: ScoreInfo }>();
+defineEmits<{ open: [] }>();
+</script>
+
+<template>
+  <header class="header">
+    <div class="song">
+      <h1 class="title">{{ info.title || 'Sin título' }}</h1>
+      <p v-if="info.artist" class="artist">{{ info.artist }}</p>
+    </div>
+    <button type="button" class="open" aria-label="Abrir archivo" title="Abrir archivo" @click="$emit('open')">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 18V6a1 1 0 0 1 1-1h5l2 2.5h7a1 1 0 0 1 1 1V11M3 18l3-7h15.5l-3 7.4a1 1 0 0 1-.9.6H4a1 1 0 0 1-1-1z" />
+      </svg>
+    </button>
+  </header>
+</template>
+
+<style scoped>
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+}
+
+.song {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.75rem;
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--large);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.artist {
+  color: var(--text-dim);
+}
+
+.open {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--control);
+  padding: 0;
+}
+
+.icon {
+  width: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+}
+</style>
