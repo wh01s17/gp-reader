@@ -60,7 +60,7 @@ Hay doce temas en `src/domain/themes.ts`, con Tokyo Night por defecto. Ese archi
 
 - La **velocidad** va siempre a la vista junto a reproducir, en un solo control: `−`, número editable y `+`. Sin una segunda barra: el usuario la encontró de más.
 - Una clase puesta a un componente hijo desde fuera no debe existir dentro del hijo: el CSS `scoped` de ambos se aplica a su raíz. Ya rompió dos veces (`sheet`, `line`).
-- El mástil va sobre la hoja y el teclado debajo, por pedido del usuario; cada uno puede cambiar de lado y guarda su tamaño.
+- El mástil va sobre la hoja y el teclado debajo, por pedido del usuario; las otras disposiciones están en `src/domain/layout.ts`. En la misma fila comparten el alto y un divisor reparte el ancho; si no caben con su mínimo legible, se apilan. Cada uno guarda su tamaño.
 - La barra de arriba solo tiene lo que se cambia seguido: notación, mástil y teclado. El resto va en Ajustes (`src/features/settings/`).
 - La hoja y la velocidad tienen prioridad sobre el mástil y el teclado: en ventanas bajas se encogen y luego se ocultan.
 - Naranja (`--speed`) significa velocidad y lo que suena ahora (cursor, notas en el mástil y el teclado); azul (`--loop`) significa bucle. No usarlos para adornar: lo demás que esté activo va en `--text`.
