@@ -1,0 +1,180 @@
+# Plan
+
+## Objetivo
+
+Una app para **practicar** con archivos de Guitar Pro en el navegador. Primero una versión mínima que ya sirva para practicar (fases 0 y 1, versión 0.1). Luego el **visor y reproductor** completo (fases 2 a 4, versión 1.0). El **editor** (fases 5 a 7, versión 2.0) es opcional: se decide después de usar la 1.0.
+
+El usuario principal es un guitarrista que abre un archivo, elige su pista, la practica más lento, silencia su instrumento y mira en el mástil dónde van los dedos. Cambia la velocidad a cada rato, así que eso nunca puede quedar escondido.
+
+## Requisitos pedidos
+
+| Requisito | Fase |
+|---|---|
+| Abrir y ver archivos gp* | 1 |
+| Velocidad a mano, con atajos y en vivo | 1 |
+| Bucle y entrenador de velocidad | 1 |
+| Modo oscuro | 1 |
+| Separación por pistas, solo y mute | 1 |
+| Ocultar la partitura | 1 (oculta por defecto), 2 (conmutable) |
+| Volumen, paneo y mezclador | 2 |
+| Mástil de guitarra ocultable | 3 |
+| Teclado ocultable | 3 |
+| Editar (opcional) | 5 a 7 |
+
+## Restricciones
+
+**Producto**
+- Página web estática, sin servidor, cuentas ni subida de archivos. Los archivos del usuario no salen de su equipo.
+- Navegadores: las dos últimas versiones de Chrome/Edge, Firefox y Safari. Escritorio primero (1280 px o más). En tableta se puede ver y reproducir. En móvil basta con que no se rompa.
+- Fuera de alcance: colaboración en tiempo real, buscador de tablaturas en línea, sonidos RSE y guardar en `.gp3/.gp4/.gp5/.gpx`.
+
+**Técnicas**
+- Se guarda siempre en `.gp` (formato de Guitar Pro 7/8). Es el único formato Guitar Pro que alphaTab exporta. Guitar Pro 5 no puede abrirlo, y la interfaz debe decirlo.
+- Los sonidos son General MIDI con el SoundFont de alphaTab (4,3 MB). No sonará como el RSE.
+- El audio exige un gesto del usuario antes de empezar.
+
+**Legales**
+- alphaTab 1.10.0 es MPL-2.0: si se modifican *sus* archivos, hay que publicar esos cambios. El código propio puede tener cualquier licencia.
+- La marca de alphaTab debe quedar visible. Sus autores anunciaron que una versión futura cambiará a una licencia con cláusula de atribución, así que cada actualización requiere revisar la licencia.
+- No se copia nada de Guitar Pro (ver `AGENTS.md`). El producto no debe llamarse "Guitar Pro" ni imitar su marca.
+
+**Presupuestos de rendimiento** (tema de referencia: `canon.gp5`, 9 pistas, 224 compases)
+
+| Acción | Máximo | Medido en el spike |
+|---|---|---|
+| Abrir archivo hasta ver la primera pista | 2,5 s | 1,4 s, incluida la carga del SoundFont en local |
+| Cambiar de pista u ocultar partitura | 400 ms | 150 a 250 ms |
+| Ver todas las pistas | 1 s | 470 ms |
+| Editar una nota hasta verla en pantalla | 250 ms | `finish` 17 a 25 ms + render de una pista, unos 160 ms |
+
+---
+
+## Fase 0: base mínima
+
+Solo lo necesario para empezar la fase 1.
+
+- [ ] `git init` y `.gitignore` con `Guitar pro 5.2/`, `node_modules/`, `dist/`, `test-corpus/` y `*.gp`, `*.gp3`, `*.gp4`, `*.gp5`, `*.gpx`. **Hacerlo antes de cualquier `git add`.**
+- [ ] Vite + Vue 3 + TypeScript estricto con pnpm, versiones exactas de [ARQUITECTURA.md](ARQUITECTURA.md#stack).
+- [ ] Plugin `@coderline/alphatab-vite` y `core.fontDirectory` fijado (ver [ALPHATAB.md](ALPHATAB.md#trampas)).
+- [ ] Biome con la regla que prohíbe importar alphaTab fuera de `src/engine/` y `src/editing/`.
+- [ ] Vitest y Playwright. Los e2e corren contra `vite preview`, no contra `vite dev`.
+- [ ] Un fixture propio en alphaTex, con dos pistas y al menos 8 compases.
+
+**Aceptación:** el build de producción muestra el fixture con la fuente musical cargada, y un e2e lo comprueba.
+
+## Fase 1: práctica mínima (versión 0.1)
+
+Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción hoy, va en la fase 2.
+
+- [ ] `ScoreEngine` (contrato en ARQUITECTURA) que envuelve `AlphaTabApi`. `destroy()` libera audio y listeners al desmontar el componente y en cada recarga de HMR.
+- [ ] Abrir con botón y arrastrando. Si el archivo falla, un mensaje claro, y el documento anterior sigue abierto.
+- [ ] Solo tablatura y tema oscuro por defecto, incluida la hoja. En pistas sin cuerdas se muestra partitura.
+- [ ] Elegir pista. Solo y mute por pista.
+- [ ] Reproducir/pausa, volver al inicio, clic en un tiempo para mover el cursor y desplazamiento automático.
+- [ ] **Velocidad junto al play:** `−`, porcentaje y `+`, en pasos de 5 %, de 25 % a 200 %. Clic en el porcentaje para escribirlo. Muestra también los BPM resultantes. Se aplica mientras suena.
+- [ ] **Bucle:** arrastrar sobre la partitura para elegir compases, y activar o quitar con una tecla.
+- [ ] **Entrenador:** velocidad inicial, final, incremento y cada cuántas vueltas sube. Se configura junto a la velocidad, no en un diálogo aparte.
+- [ ] Recordar por canción la velocidad, el bucle, la pista y la posición. La canción se identifica por el hash de su contenido.
+- [ ] Atajos de práctica (tabla en REFERENCIA-GP5): `Espacio`, `-`, `+`, `0`, `L`, `Mayús+L`.
+
+**Aceptación:**
+- Desde que la canción está abierta, bajar a 70 % toma como máximo 6 pulsaciones o un clic y escribir el número, sin abrir ninguna ventana.
+- E2e: cambiar de 100 % a 50 % durante la reproducción reduce los ticks por segundo a la mitad, sin pasar por pausa.
+- E2e: el bucle vuelve al inicio, y el entrenador sube la velocidad tras las vueltas indicadas y se detiene en la final.
+- E2e: recargar y reabrir el mismo archivo recupera velocidad, bucle y pista.
+- Una sesión de práctica real con una canción propia, sin necesitar TuxGuitar.
+
+## Fase 2: visor y reproducción completos
+
+- [ ] `tools/fetch-corpus.mjs`: descarga los archivos de prueba de alphaTab a `test-corpus/` (ignorado por git).
+- [ ] CI en GitHub Actions: check, test, build, e2e.
+- [ ] Disposición: barra superior, partitura al centro, lista de pistas y zona inferior para instrumentos.
+- [ ] Lista de pistas con nombre, color, instrumento y afinación. Vista de una pista, varias o todas.
+- [ ] Conmutar partitura y tablatura por separado. Al menos una queda siempre visible. En pistas sin cuerdas no se ofrece tablatura.
+- [ ] Zoom, y disposición de página u horizontal.
+- [ ] Panel de información: título, artista, álbum, tempo, afinación, cejilla.
+- [ ] Compás anterior y siguiente, y barra de posición con tiempo y número de compás.
+- [ ] El desplazamiento automático cede si el usuario se desplaza a mano, con un botón para volver a seguir.
+- [ ] Metrónomo y cuenta previa, con volumen propio.
+- [ ] Mezclador: volumen y paneo por pista, y volumen general.
+- [ ] Resolver las **pistas que comparten canal MIDI** (ver ALPHATAB): hoy el mute de una afecta a la otra. Evaluar reasignar canales solo en la copia que se reproduce. Si no es posible, avisar en la interfaz. Hasta entonces, la fase 1 muestra un aviso en esas pistas.
+- [ ] Sonido de la nota al pulsarla en pausa.
+
+**Aceptación:** los archivos de prueba GP3 a GP8 abren sin error. Cambiar de pista y ocultar la partitura respetan el presupuesto. Un archivo corrupto no deja la aplicación inutilizable. Solo y mute verificados por audio exportado (`exportAudio`), no solo por el estado del botón.
+
+## Fase 3: mástil y teclado
+
+- [ ] `src/domain/fretboard.ts` y `keyboard.ts`: funciones puras de nota a posición, con pruebas de afinación, cejilla, bajo de 4 y 5 cuerdas, guitarra de 7, armónicos y zurdos.
+- [ ] Mástil en SVG adaptado a la pista activa: cuerdas, afinación, cejilla y marcas de trastes. 24 trastes por defecto y más si la pista los usa.
+- [ ] Teclado en SVG de 88 teclas, con opción de ajustarlo al rango de la pista.
+- [ ] Ambos siguen la reproducción y, en pausa, el tiempo seleccionado. Siempre reflejan la **pista activa**, suene o no.
+- [ ] Mostrar y ocultar cada uno, y recordar la elección. Redimensionables.
+- [ ] Modos: tiempo actual, tiempo + compás, tiempo + siguiente. Los tres tomados de GP5.
+- [ ] Nombres de nota: ninguno, solo el tiempo actual o todos. Notación americana (C D E) y latina (Do Re Mi).
+- [ ] Orientación para zurdos. Nota bajo el puntero.
+- [ ] Percusión: el mástil y el teclado muestran un estado "no aplica". Pistas sin cuerdas: solo teclado.
+
+**Aceptación:** con un fixture conocido, las posiciones coinciden nota a nota con la tablatura. Ocultar ambos devuelve el espacio a la partitura. Reproducir `canon.gp5` con los dos visibles no baja de 50 fps.
+
+## Fase 4: pulido y versión 1.0
+
+- [ ] Marcadores y secciones: lista, salto, y bucle de una sección con un clic.
+- [ ] Mapa global: rejilla de pistas por compases con densidad de notas y navegación por clic.
+- [ ] El resto de los atajos (tabla en REFERENCIA-GP5) y panel de ayuda.
+- [ ] Biblioteca local en IndexedDB: guardar los archivos, recientes y borrado. Migrar los ajustes por canción de la fase 1.
+- [ ] Tema claro, incluida la partitura, y opción de seguir el del sistema.
+- [ ] PWA con funcionamiento sin conexión.
+- [ ] Accesibilidad: todo operable con teclado, etiquetas ARIA, contraste AA.
+- [ ] Exportar a PDF por impresión del navegador, y a MIDI y WAV.
+
+**Aceptación:** una sesión de práctica completa sin tocar el ratón. Abre y reproduce sin red tras la primera visita. **Publicar 1.0.**
+
+## Fase 5: base del editor
+
+Las fases 5 a 7 solo se hacen si, tras usar la 1.0, se echa de menos editar. Empieza por la infraestructura; sin ella no se añade ninguna herramienta de edición.
+
+- [ ] `CommandBus` con ejecutar, deshacer, rehacer y agrupar. Comandos inversos, no snapshots.
+- [ ] Prueba genérica: para todo comando, `ejecutar + deshacer` deja el JSON del modelo idéntico.
+- [ ] Modo lectura/edición. Cursor de edición por cuerda y tiempo, movible con teclado.
+- [ ] Introducir trastes con números (dos dígitos si se teclean rápido), borrar, silencio, duración, puntillo, tresillo y ligadura.
+- [ ] Añadir y quitar notas desde el mástil y el teclado.
+- [ ] Compás incompleto o excedido señalado visualmente.
+- [ ] Guardar como `.gp`, con aviso de las pérdidas conocidas, y autoguardado en IndexedDB.
+
+**Aceptación:** transcribir 8 compases solo con teclado, guardar, reabrir y obtener las mismas notas. El archivo exportado abre en MuseScore con el mismo número de notas (procedimiento en [ALPHATAB.md](ALPHATAB.md#comprobar-con-musescore)).
+
+## Fase 6: editor completo
+
+- [ ] Efectos: bend (editor de curva), slide, hammer/pull, vibrato, palm mute, let ring, nota muerta y fantasma, armónicos, apoyatura, trino, tapping, slap/pop, rasgueos, acentos y dinámica.
+- [ ] Compases: insertar, borrar, compás, tonalidad, repeticiones, finales alternativos, tempo y triplet feel.
+- [ ] Pistas: crear, borrar, reordenar, afinación (conservar trastes o conservar notas), cejilla e instrumento.
+- [ ] Selección múltiple, copiar, cortar y pegar entre pistas. Voces 1 y 2 (hasta 4).
+- [ ] Partitura nueva desde cero. Transponer. Texto, letra y marcadores.
+
+**Aceptación:** cada comando pasa la prueba genérica de deshacer y conserva su efecto tras guardar y reabrir.
+
+## Fase 7: herramientas avanzadas
+
+Orden según interés del usuario:
+
+- [ ] Acordes: diagramas, reconocimiento y construcción.
+- [ ] Escalas sobre mástil y teclado (nombre, intervalo, grado) y buscador de escala de un pasaje.
+- [ ] Digitación automática y afinador con micrófono.
+- [ ] Sincronizar con una grabación de audio (alphaTab ya trae pista de fondo y puntos de sincronía).
+- [ ] Entrada por MIDI (Web MIDI). Editor de percusión.
+- [ ] Importar MusicXML, TablEdit y Capella (alphaTab ya los lee) y archivos MIDI.
+
+---
+
+## Riesgos
+
+| Riesgo | Respuesta |
+|---|---|
+| alphaTab no es un editor: su modelo se puede mutar, pero no ofrece cursor, comandos ni validación | Fase 5 dedicada a esa base. El spike ya mostró que mutar, `finish`, renderizar y exportar funciona |
+| Pérdida al guardar en `.gp` | Prueba de ida y vuelta sobre el corpus. Se conserva siempre el original. Bends de más de cuatro puntos: aviso al guardar |
+| Editar temas largos se siente lento | Re-render solo de la pista visible, MIDI regenerado con retardo, y `RenderHints` si hace falta |
+| Vue envuelve el `Score` en proxies y todo se vuelve lento | El motor nunca expone el `Score`. Las vistas que entrega son objetos planos |
+| `vue-tsc` no funciona con TypeScript 7 | TypeScript 6.0.3 hasta que `vue-tsc` lo soporte |
+| Cambio de licencia o ruptura de API de alphaTab | Versión exacta y un único punto de contacto (`src/engine/`) |
+| Tipografía rota en producción aunque en desarrollo funcione | Ya ocurrió en el spike. E2E siempre contra el build |
+| Safari: diferencias de audio | Sin comprobar. Probar manualmente al cerrar las fases 1, 2 y 4 |

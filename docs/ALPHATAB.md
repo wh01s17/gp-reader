@@ -1,0 +1,110 @@
+# alphaTab 1.10.0: hechos comprobados
+
+Medido el 2026-12-29 en este equipo, con Node 26 y Chromium. Los scripts están en `tools/spikes/`.
+
+Documentación oficial: <https://alphatab.net/docs>. Los tipos instalados (`dist/alphaTab.d.ts`) mandan sobre cualquier ejemplo en línea.
+
+## Compatibilidad
+
+Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
+
+| Formato | Importa y genera MIDI | Notas idénticas tras exportar a `.gp` y reabrir |
+|---|---|---|
+| GP3 | 18/18 | 16/18 |
+| GP4 | 23/23 | 21/23 |
+| GP5 | 55/55 | 52/55 |
+| GP6 (`.gpx`) | 36/36 | 36/36 |
+| GP7 (`.gp`) | 50/50 | 50/50 |
+| GP8 (`.gp`) | 63/63 | 63/63 |
+| Demos GP5 | 22/22 | 21/22 |
+
+- Las 8 diferencias son **bends con más de cuatro puntos**. El formato `.gp` guarda origen, un valor sostenido y destino, así que un bend que sube, baja y vuelve a subir pierde la segunda subida.
+- La comparación cubre altura, cuerda, traste, duración, posición y 17 propiedades de nota. **No cubre** letras, acordes, automatizaciones, mezcla ni estilos. La fase 5 debe ampliarla.
+- Exportadores disponibles: `Gp7Exporter` y `AlphaTexExporter`. No hay exportador a GP3/4/5/GPX ni a MusicXML.
+
+## API que se usa
+
+| Necesidad | API |
+|---|---|
+| Cargar | `importer.ScoreLoader.loadScoreFromBytes`, luego `api.renderScore(score, indexes)` |
+| Pistas visibles | `api.renderTracks(tracks)` |
+| Ocultar partitura o tablatura | `staff.showStandardNotation`, `staff.showTablature`, luego `api.render()` |
+| Velocidad, bucle | `api.playbackSpeed`, `api.playbackRange`, `api.isLooping` |
+| Metrónomo, cuenta previa | `api.metronomeVolume`, `api.countInVolume` |
+| Mezcla | `api.changeTrackMute`, `changeTrackSolo`, `changeTrackVolume`, `changeTrackBalance` |
+| Notas activas | `api.activeBeatsChanged` |
+| Posición | `api.playerPositionChanged` (cada 64 ms aprox.; interpolar para animaciones finas) |
+| Tick a tiempo musical | `api.tickCache` |
+| Selección para bucle | `highlightPlaybackRange`, `applyPlaybackRangeFromHighlight` |
+| Audio a archivo | `api.exportAudio` |
+| Guardar | `new exporter.Gp7Exporter().export(score, settings)` |
+
+## Trampas
+
+1. **La fuente musical falla en producción.** En el build de Vite la busca en `/assets/font/`, pero el plugin la copia a `/font/`. El servidor devuelve el HTML de la página y la partitura queda vacía con "The music font did not load". Solución comprobada: `core.fontDirectory: '/font/'`. Si la aplicación se publica en una subruta, usa `import.meta.env.BASE_URL`.
+2. **Las cuerdas están numeradas al revés de lo habitual.** `note.string === 1` es la **más grave**, pero `staff.tuning[0]` es la **más aguda**. Fórmula: `tuning[tuning.length - note.string]`. Convierte en `engine/` y usa fuera la convención 1 = aguda.
+3. **El traste es relativo a la cejilla.** La altura es `fret + capo + afinación - transposición`. Para la altura usa `note.realValue`, que ya incluye cejilla y armónicos. En el mástil, la posición física es `fret + capo`.
+4. **`activeBeatsChanged` informa de todas las pistas**, incluidas las silenciadas o fuera del solo. Sirve para que el mástil siga funcionando con la pista en mute. Hay entradas sin notas (silencios).
+5. **Mute y solo actúan sobre canales MIDI.** Dos pistas con el mismo canal se silencian juntas. Pasa con dos pistas de percusión (ambas en el canal 9), como `Drums` y `Percussion` en `canon.gp5`. Cambiar `playbackInfo.isMute` no afecta a la reproducción: usa los métodos de `api`.
+6. **La percusión tiene afinación `[0,0,0,0,0,0]`.** Decide con `track.isPercussion`, nunca por la longitud de `tuning`.
+7. **El número de trastes se descarta** al importar GP3 a GP5, y al exportar siempre se escribe 24. Hay que deducirlo.
+8. **`score.finish(settings)` es obligatorio tras mutar** el modelo: recalcula enlaces y posiciones. Llamarlo dos veces no altera el modelo (118 de 118 archivos).
+9. **El modelo tiene ciclos.** No usar `JSON.stringify` ni `structuredClone`; usa `model.JsonConverter`.
+10. **Exportar tarda** 0,7 a 0,8 s en un tema largo. Muestra progreso o pásalo a un worker.
+11. **No necesita aislamiento de origen cruzado**: funciona con `crossOriginIsolated === false`.
+12. **Pesa** 1,7 MB (441 kB con gzip), más 4,3 MB de SoundFont. Cárgalo de forma diferida.
+
+## Comprobar con MuseScore
+
+MuseScore 4.7.8 (`mscore`) abre los `.gp` exportados. Notas en el MusicXML que genera, desde el original y desde el exportado:
+
+| Tema | Original | Exportado |
+|---|---|---|
+| `serenade.gp` (GP7) | 2586 | 2586 |
+| Demo GP5 `06 - Funky Blues` | 658 | 658 |
+| `canon.gp5` | 12252 | 12183 |
+
+`canon.gp5` necesita `--force` también en su versión original (sale con código 40 sin él). La diferencia de 69 notas no está explicada: puede venir de los importadores de MuseScore, que son distintos para GP5 y GP7. Revisarla en la fase 5.
+
+```sh
+node exportar.mjs <archivo gp>      # escribe out.gp
+QT_QPA_PLATFORM=offscreen mscore -o out.musicxml out.gp
+grep -c '<note' out.musicxml
+```
+13. **La reactividad de Vue lo vuelve inusable.** Con el `Score` dentro de `reactive`, `finish` pasó de 20 ms a 1,6 s y recorrer las notas, de 4 a 337 ms (186 compases, 4 pistas). Con `markRaw` o `shallowRef` se evita, pero lo correcto es no sacarlo del motor.
+
+## Velocidad y bucle en vivo
+
+Medido en Chromium con un `.gp5` real de 4 pistas y 186 compases (script no guardado):
+
+- `api.playbackSpeed` se puede cambiar mientras suena. A 100, 95, 70, 50 y 125 % avanzó 1600, 1515, 1120, 800 y 2000 ticks/s, sin cambios de estado del reproductor.
+- `api.playbackRange` con `api.isLooping` repite el compás elegido y también se puede activar mientras suena.
+- Una app mínima en Vue 3 con Pinia, compilada con Vite, cargó la fuente musical y cambió la velocidad en vivo.
+
+## Sin comprobar
+
+- Safari y Firefox.
+- Si un canal distinto del 9 puede sonar como percusión, necesario para separar dos baterías.
+- Rendimiento con temas de más de 500 compases.
+- Compatibilidad de los `.gp` exportados con Guitar Pro 7/8 real.
+
+## Repetir las mediciones
+
+```sh
+# corpus, en una carpeta fuera del proyecto
+git clone --depth 1 --filter=blob:none --sparse https://github.com/CoderLine/alphaTab.git
+cd alphaTab && git sparse-checkout set packages/alphatab/test-data
+
+# en tools/spikes
+npm install
+node corpus.mjs <carpeta con archivos gp>
+node edit.mjs <archivo gp>
+node finish-idempotente.mjs <carpeta>
+
+# navegador: copiar un tema como web/public/canon.gp5 y, dentro de web/
+npx vite build && npx vite preview --port 4391
+node play.mjs http://localhost:4391/
+node render.mjs http://localhost:4391/
+```
+
+Los scripts de navegador usan `/usr/bin/chromium`.

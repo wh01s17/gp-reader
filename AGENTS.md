@@ -1,0 +1,48 @@
+# gp-reader: guía para agentes
+
+Aplicación web en **Vue 3** para **practicar** con archivos de Guitar Pro (`.gp3 .gp4 .gp5 .gpx .gp`): verlos, reproducirlos y, quizás más adelante, editarlos. Con mástil y teclado ocultables, mezclador de pistas (solo/mute), control de tempo y partitura/tablatura conmutables. Todo corre en el navegador; no hay backend.
+
+## Cómo retomar el trabajo
+
+1. Lee [docs/ESTADO.md](docs/ESTADO.md): qué está hecho, qué sigue y qué está bloqueado.
+2. Lee la fase actual en [docs/PLAN.md](docs/PLAN.md): tareas y criterios de aceptación.
+3. Lee [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) antes de crear archivos o módulos.
+4. Lee [docs/ALPHATAB.md](docs/ALPHATAB.md) antes de tocar `src/engine/`. Reúne hechos medidos y trampas que no se deducen de los tipos.
+5. Consulta [docs/REFERENCIA-GP5.md](docs/REFERENCIA-GP5.md) para saber cómo se comporta Guitar Pro 5 en una función concreta.
+
+Al terminar una sesión, actualiza `docs/ESTADO.md` y marca las casillas en `docs/PLAN.md`. Marca una tarea solo si comprobaste su criterio de aceptación.
+
+## Reglas
+
+- **La velocidad es la función central.** Siempre visible junto al play, a un clic o una tecla, y cambia mientras suena. Nunca dentro de un menú o un diálogo.
+- **alphaTab hace el trabajo pesado.** No escribas un parser de GP, un motor de notación ni un sintetizador.
+- **Solo `src/engine/` y `src/editing/` importan `@coderline/alphatab`.** El resto usa los tipos propios de `src/domain/types.ts` y `src/engine/types.ts`. Hay una regla de lint para esto.
+- **El objeto `Score` y `AlphaTabApi` nunca entran en `ref`, `reactive` ni Pinia.** Vue los envolvería en proxies: `finish` pasó de 20 ms a 1,6 s en la prueba. Viven en variables privadas del motor.
+- **Lo que cambia durante la reproducción se pinta de forma imperativa** (template ref + suscripción), sin pasar por la reactividad de Vue en cada evento.
+- **Toda edición pasa por un `EditCommand` con `undo`.** Ningún componente modifica el modelo directamente.
+- **El archivo original del usuario no se sobrescribe.** Guardar produce un `.gp` nuevo.
+- **La marca de alphaTab en la partitura debe seguir visible.** Quitarla, taparla o recortarla requiere permiso de sus autores.
+- **Versión exacta de alphaTab** (sin `^`). Al subirla, repite `tools/spikes` y revisa su licencia.
+- UI en español. Código, identificadores y commits en inglés. Documentación en español.
+
+## Guitar Pro 5: qué se puede usar
+
+La instalación en Wine es **solo referencia de comportamiento**. La carpeta `Guitar pro 5.2/` ya no está en el proyecto; si vuelve a aparecer, valen las mismas reglas.
+
+- Permitido: usar el programa, leer su manual y abrir sus archivos de demostración en local.
+- No hacer: descompilar `GP5.exe` (su licencia lo prohíbe y no hace falta), ni copiar al proyecto iconos, skins, fuentes, bancos RSE, textos, diccionarios de escalas o demos.
+- No subir a git nada de Guitar Pro ni archivos de tablatura ajenos.
+
+## Comandos
+
+Aún no existe la aplicación; se crean en la fase 0. Deben quedar así:
+
+| Comando | Uso |
+|---|---|
+| `pnpm dev` | Servidor de desarrollo |
+| `pnpm check` | Tipos + lint |
+| `pnpm test` | Pruebas unitarias (Vitest) |
+| `pnpm test:e2e` | Pruebas de navegador contra el build de producción (Playwright) |
+| `pnpm build` | Build estático en `dist/` |
+
+Antes de dar una tarea por hecha: `pnpm check`, `pnpm test` y, si afecta a la UI, `pnpm test:e2e`.

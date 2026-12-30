@@ -1,0 +1,88 @@
+# Guitar Pro 5 como referencia de comportamiento
+
+Resumen propio a partir del manual en inglés, los textos de la interfaz y los formularios declarados como recursos en `GP5.exe`. No se descompiló código. Sirve para decidir **qué hace** cada función; el diseño visual y los textos son nuestros.
+
+El manual es el que trae el programa (`Help/GuitarPro_EN.pdf`).
+
+## Pantalla
+
+Barra de herramientas arriba, partitura al centro y tabla de mezcla abajo. A su lado, la vista global: una rejilla de pistas por compases con los marcadores. La barra de estado muestra título, posición, pista activa y si el compás está completo. El mástil y el teclado son paneles acoplables arriba o abajo, o flotantes.
+
+## Mástil
+
+- Sigue a la pista activa: número de cuerdas y cejilla salen de ella.
+- Qué muestra: solo el tiempo; tiempo + compás; tiempo + último diagrama de acorde; tiempo + tiempo siguiente; tiempo + escala.
+- Con escala, cada nota puede mostrar nombre, intervalo o grado.
+- Nombres: ninguno, los del tiempo actual o todos.
+- Aspecto: eléctrica, acústica, clásica o básica. Solo estético.
+- Botón para invertir (zurdos). Muestra la nota bajo el puntero.
+- Edición: clic añade una nota, clic sobre ella la quita, y clic derecho añade y avanza.
+- Botones para retroceder y avanzar un tiempo.
+
+## Teclado
+
+Igual que el mástil, sin el modo de diagrama, sin aspectos y sin inversión.
+
+## Reproducción
+
+- Reproducir desde el cursor o desde el principio.
+- Bucle simple o entrenador de velocidad, sobre la selección o el tema entero. El entrenador pide tempo inicial, final e incremento por vuelta, en porcentaje.
+- Tempo relativo: x0,25 a x2 sin modificar el archivo.
+- Metrónomo y cuenta previa, independientes.
+- Paso a paso: nota anterior y siguiente en pausa; compás anterior y siguiente al reproducir.
+
+## Tabla de mezcla
+
+- Por pista: visible, solo, mute, instrumento, volumen, paneo, chorus, reverb, phaser y trémolo. Se puede cambiar mientras suena.
+- Cada pista usa normalmente dos canales MIDI, uno para efectos. Si dos pistas comparten canal, sus ajustes quedan vinculados.
+- La percusión va en el canal 10 (el 9 contando desde cero).
+- Los cambios en mitad del tema son eventos con transición de 0 o más tiempos.
+
+## Vista
+
+Una pista, varias (se marcan en la mezcla) o todas. Modos de página, pergamino y pantalla horizontal o vertical. Zoom de 30 % a 200 %.
+
+## Atajos
+
+Los nuestros siguen a GP5 salvo cuando el navegador o el sistema reservan la combinación.
+
+| Acción | GP5 | gp-reader |
+|---|---|---|
+| Reproducir / detener | Espacio | Espacio |
+| Desde el principio | Ctrl+Espacio | Ctrl+Espacio, con Mayús+Espacio como alternativa |
+| Bajar / subir velocidad 5 % | Sin atajo directo identificado | `-` / `+` (también `=`); en edición, Alt+`-` / Alt+`+` |
+| Velocidad a 100 % | Sin atajo directo identificado | `0`; en edición, Alt+0 |
+| Bucle | F9 | L en modo lectura, y F9 |
+| Entrenador | F9 | Mayús+L en modo lectura |
+| Compás anterior / siguiente | Ctrl+← / → | Igual |
+| Primer / último compás | Ctrl+Inicio / Fin | Igual |
+| Pista anterior / siguiente | Ctrl+↑ / ↓ | Igual |
+| Marcador anterior / siguiente | Mayús+Tab / Ctrl+Tab | Alt+Mayús+← / → |
+| Abrir, guardar, imprimir | Ctrl+O, S, P | Igual |
+| Partitura nueva | Ctrl+N | Desde el menú |
+| Información | F5 | Desde el menú |
+| Preferencias | F12 | Ctrl+, |
+| Cambiar de voz | Ctrl+1 a 4 | Alt+1 a 4 |
+| Ayuda | F1 | ? |
+| Deshacer / rehacer | Ctrl+Z / Ctrl+Mayús+Z | Igual, y Ctrl+Y |
+
+Los atajos leen `event.key`, no la posición física, para que `-` y `+` funcionen con teclado español y numérico. Se ignoran mientras se escribe en un campo.
+
+Solo gp-reader, en modo lectura: `S` solo, `M` mute, `P` partitura, `F` mástil, `K` teclado.
+
+En modo edición, igual que GP5:
+
+| Tecla | Acción | Tecla | Acción |
+|---|---|---|---|
+| 0 a 9 | Traste | H | Hammer / pull |
+| R | Silencio | S / Alt+S | Slide ligado / slide de cambio |
+| L | Ligar nota | B | Bend |
+| Ins | Insertar tiempo | V | Vibrato |
+| Ctrl+Supr | Borrar tiempo | P | Palm mute |
+| C | Copiar tiempo al final | I | Let ring |
+| Ctrl+Ins | Insertar compás | X | Nota muerta |
+| Alt+↑ / ↓ | Mover nota de cuerda | O | Nota fantasma |
+| A | Acorde | G | Apoyatura |
+| T | Texto | F | Fade in |
+
+Las letras cambian de función entre lectura y edición, así que el modo debe verse siempre con claridad.
