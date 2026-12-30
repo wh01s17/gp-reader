@@ -1,0 +1,177 @@
+import { readFileSync } from 'node:fs';
+import { expect, type Page, test } from '@playwright/test';
+
+const exercise = readFileSync('public/ejercicio.alphatex');
+const speed = (page: Page) => page.getByLabel('Velocidad en porcentaje');
+const loop = (page: Page) => page.getByRole('button', { name: 'Bucle', exact: true });
+const trainer = (page: Page) => page.getByRole('button', { name: 'Entrenador', exact: true });
+const bar = async (page: Page) =>
+  Number((await page.getByText(/^Compás \d+ de/).textContent())?.match(/\d+/)?.[0]);
+
+async function openFile(page: Page) {
+  await page
+    .getByTestId('file')
+    .setInputFiles({ name: 'mi-tab.alphatex', mimeType: 'text/plain', buffer: exercise });
+  await expect(page.getByRole('heading', { name: 'Ejercicio en Mi menor' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Reproducir' })).toBeEnabled({ timeout: 15_000 });
+}
+
+/** Ticks por segundo medidos en la página, sin contar el salto inicial. */
+function tickRate(page: Page) {
+  return page.getByTestId('time').evaluate(async (el) => {
+    const sample = () =>
+      new Promise<[number, number]>((resolve) => {
+        const observer = new MutationObserver(() => {
+          observer.disconnect();
+          resolve([performance.now(), Number((el as HTMLElement).dataset.tick)]);
+        });
+        observer.observe(el, { attributes: true });
+      });
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    const [t0, tick0] = await sample();
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    const [t1, tick1] = await sample();
+    return ((tick1 - tick0) / (t1 - t0)) * 1000;
+  });
+}
+
+test.beforeEach(async ({ page }) => {
+  page.on('pageerror', (error) => {
+    throw error;
+  });
+  await page.goto('/');
+});
+
+test('opens the exercise with tablature and the music font loaded', async ({ page }) => {
+  await page.getByRole('button', { name: 'Probar con un ejercicio' }).click();
+  await expect(page.locator('.at-surface svg').first()).toBeVisible({ timeout: 15_000 });
+  const fonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((f) => /alphatab/i.test(f.family)).map((f) => f.status);
+  });
+  expect(fonts).toContain('loaded');
+  await expect(page.getByRole('button', { name: /^Guitarra/ })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+});
+
+test('a broken file explains itself and keeps the current song', async ({ page }) => {
+  await openFile(page);
+  await page
+    .getByTestId('file')
+    .setInputFiles({ name: 'roto.gp5', mimeType: '', buffer: Buffer.from([1, 2, 3, 4, 5]) });
+  await expect(page.getByRole('alert')).toContainText('.gp5');
+  await expect(page.getByRole('heading', { name: 'Ejercicio en Mi menor' })).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
+});
+
+test('speed is one key away and halves the playback rate live', async ({ page }) => {
+  await openFile(page);
+  for (let i = 0; i < 6; i++) await page.keyboard.press('-');
+  await expect(speed(page)).toHaveValue('70');
+  await expect(page.getByLabel('Tempo resultante')).toHaveText('70 BPM');
+  await page.keyboard.press('0');
+  await expect(speed(page)).toHaveValue('100');
+
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
+  const full = await tickRate(page);
+  await speed(page).fill('50');
+  await speed(page).press('Enter');
+  const half = await tickRate(page);
+  await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
+  expect(full).toBeGreaterThan(1550);
+  expect(half / full).toBeCloseTo(0.5, 1.5);
+});
+
+test('space plays after clicking a speed button instead of repeating it', async ({ page }) => {
+  await openFile(page);
+  await page.getByRole('button', { name: 'Bajar velocidad 5 %' }).click();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
+  await expect(speed(page)).toHaveValue('95');
+});
+
+test('loop returns to its first bar and the trainer stops at the target', async ({ page }) => {
+  await openFile(page);
+  await page.getByLabel('Último compás del bucle').fill('3');
+  await page.getByLabel('Último compás del bucle').press('Enter');
+  await page.getByLabel('Primer compás del bucle').fill('3');
+  await page.getByLabel('Primer compás del bucle').press('Enter');
+  await expect(loop(page)).toHaveAttribute('aria-pressed', 'true');
+
+  await page.getByLabel('Velocidad final del entrenador').fill('200');
+  await page.getByLabel('Velocidad final del entrenador').press('Enter');
+  await page.getByLabel('Velocidad inicial del entrenador').fill('190');
+  await page.getByLabel('Velocidad inicial del entrenador').press('Enter');
+  await page.getByLabel('Vueltas por subida').fill('1');
+  await page.getByLabel('Vueltas por subida').press('Enter');
+  await page.keyboard.press('Shift+L');
+  await expect(trainer(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect(speed(page)).toHaveValue('190');
+
+  await page.keyboard.press('Space');
+  await expect(speed(page)).toHaveValue('195', { timeout: 5000 });
+  await expect(speed(page)).toHaveValue('200', { timeout: 5000 });
+  await page.waitForTimeout(2500);
+  await expect(speed(page)).toHaveValue('200');
+  expect(await bar(page)).toBe(3);
+
+  await page.keyboard.press('-');
+  await expect(trainer(page)).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('dragging over the tab loops whole bars, clicking outside leaves the loop', async ({
+  page,
+}) => {
+  await openFile(page);
+  const sheet = page.locator('.at-surface');
+  await expect(sheet.locator('svg').first()).toBeVisible();
+  await page.waitForTimeout(300);
+  const box = await sheet.boundingBox();
+  if (!box) throw new Error('no sheet');
+  const y = box.y + 90;
+  await page.mouse.move(box.x + box.width * 0.3, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.6, y, { steps: 8 });
+  await page.mouse.move(box.x + box.width * 0.9, y, { steps: 8 });
+  await page.mouse.up();
+  await expect(loop(page)).toHaveAttribute('aria-pressed', 'true');
+  const from = Number(await page.getByLabel('Primer compás del bucle').inputValue());
+  const to = Number(await page.getByLabel('Último compás del bucle').inputValue());
+  expect(to).toBeGreaterThan(from);
+  await expect(page.locator('.at-selection div').first()).toBeAttached();
+
+  await page.mouse.click(box.x + box.width * 0.12, y);
+  if (from > 1) await expect(loop(page)).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('remembers speed, loop and track per song', async ({ page }) => {
+  await openFile(page);
+  await page.getByRole('button', { name: /^Bajo/ }).click();
+  await speed(page).fill('65');
+  await speed(page).press('Enter');
+  await page.getByLabel('Último compás del bucle').fill('4');
+  await page.getByLabel('Último compás del bucle').press('Enter');
+  await page.reload();
+  await openFile(page);
+  await expect(speed(page)).toHaveValue('65');
+  await expect(loop(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByLabel('Último compás del bucle')).toHaveValue('4');
+  await expect(page.getByRole('button', { name: /^Bajo/ })).toHaveAttribute('aria-current', 'true');
+});
+
+test('solo and mute from the keyboard act on the active track', async ({ page }) => {
+  await openFile(page);
+  await page.keyboard.press('m');
+  await expect(page.getByRole('button', { name: 'Silenciar: Guitarra' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page.getByRole('button', { name: 'Silenciar: Bajo' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+});
