@@ -44,35 +44,39 @@ Una pista, varias (se marcan en la mezcla) o todas. Modos de página, pergamino 
 
 ## Atajos
 
+Los que dicen «editor» son para las fases 5 a 7 y no existen todavía. La lista vigente es la de `src/app/shortcuts.ts`, y se ve en la aplicación con `?`.
+
 Los nuestros siguen a GP5 salvo cuando el navegador o el sistema reservan la combinación.
 
 | Acción | GP5 | gp-reader |
 |---|---|---|
 | Reproducir / detener | Espacio | Espacio |
 | Desde el principio | Ctrl+Espacio | Ctrl+Espacio, con Mayús+Espacio como alternativa |
-| Bajar / subir velocidad 5 % | Sin atajo directo identificado | `-` / `+` (también `=`); en edición, Alt+`-` / Alt+`+` |
-| Velocidad a 100 % | Sin atajo directo identificado | `0`; en edición, Alt+0 |
-| Bucle | F9 | L en modo lectura, y F9 |
-| Entrenador | F9 | Mayús+L en modo lectura |
-| Metrónomo / cuenta previa | Sin atajo directo identificado | N / C en modo lectura |
+| Bajar / subir velocidad 5 % | Sin atajo directo identificado | `-` / `+` (también `=`). Editor: Alt+`-` / Alt+`+` |
+| Velocidad a 100 % | Sin atajo directo identificado | `0`. Editor: Alt+0 |
+| Bucle | F9 | L y F9 |
+| Entrenador | F9 | Mayús+L |
+| Metrónomo / cuenta previa | Sin atajo directo identificado | N / C |
 | Nota anterior / siguiente | ← / → | Igual en pausa; sonando, por compás |
 | Compás anterior / siguiente | Ctrl+← / → | Igual |
-| Primer / último compás | Ctrl+Inicio / Fin | Igual |
+| Primer / último compás | Ctrl+Inicio / Fin | Igual, y sin Ctrl |
 | Pista anterior / siguiente | Ctrl+↑ / ↓ | Igual |
 | Marcador anterior / siguiente | Mayús+Tab / Ctrl+Tab | Alt+Mayús+← / → |
-| Abrir, guardar, imprimir | Ctrl+O, S, P | Igual |
-| Partitura nueva | Ctrl+N | Desde el menú |
-| Información | F5 | Desde el menú |
-| Preferencias | F12 | Ctrl+, |
-| Cambiar de voz | Ctrl+1 a 4 | Alt+1 a 4 |
+| Abrir | Ctrl+O | Igual, y O |
+| Imprimir | Ctrl+P | Igual |
+| Guardar | Ctrl+S | Editor: igual |
+| Partitura nueva | Ctrl+N | Editor: desde el menú |
+| Información | F5 | Sin atajo: está en la cabecera |
+| Preferencias | F12 | Sin atajo: botón Ajustes |
+| Cambiar de voz | Ctrl+1 a 4 | Editor: Alt+1 a 4 |
 | Ayuda | F1 | ? |
-| Deshacer / rehacer | Ctrl+Z / Ctrl+Mayús+Z | Igual, y Ctrl+Y |
+| Deshacer / rehacer | Ctrl+Z / Ctrl+Mayús+Z | Editor: igual, y Ctrl+Y |
 
 Los atajos leen `event.key`, no la posición física, para que `-` y `+` funcionen con teclado español y numérico. Se ignoran mientras se escribe en un campo.
 
-Solo gp-reader, en modo lectura: `S` solo, `M` mute, `P` partitura, `F` mástil, `K` teclado.
+Solo gp-reader: `S` solo, `M` mute, `P` partitura, `F` mástil, `K` teclado, `G` mapa. Con el editor, solo en modo lectura.
 
-En modo edición, igual que GP5:
+Editor (sin hacer), igual que GP5:
 
 | Tecla | Acción | Tecla | Acción |
 |---|---|---|---|

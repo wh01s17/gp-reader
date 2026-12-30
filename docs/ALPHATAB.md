@@ -65,6 +65,8 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 22. **Hay más de 16 canales.** El sintetizador agrega puertos de 16 y trata como percusión el canal 9 de cada uno. Medido con `canon.gp5`: con `Drums` muda en el 9, `Percussion` suena en el 25.
 23. **La posición llega cada 67 ms** y `activeBeatsChanged` depende de ella: quien la espere cambia de nota 55 ms tarde en promedio (hasta 89). El cursor lo compensa con su animación. `Playhead` calcula la posición en cada cuadro; medido, el desfase baja a 3 ms en Firefox y 6 en Chromium.
 24. **`downloadMidi` escribe el canal tal cual**, y un archivo MIDI solo tiene 16: con las baterías separadas (trampa 22) saldría corrupto. `src/engine/export.ts` las devuelve al 9 mientras escribe.
+25. **`changeTrackProgram` no toca el modelo**: vale desde la nota siguiente y vuelve a cero con cada canción. `downloadMidi` escribe los instrumentos del archivo, y `exportAudio` solo los elegidos en `options.trackProgram`.
+26. **El SoundFont trae los 128 instrumentos, pero una sola batería** (banco 128, programa 0): cambiar el programa de una pista de percusión no ofrece nada.
 
 ## Comprobar con MuseScore
 
@@ -83,6 +85,7 @@ node exportar.mjs <archivo gp>      # escribe out.gp
 QT_QPA_PLATFORM=offscreen mscore -o out.musicxml out.gp
 grep -c '<note' out.musicxml
 ```
+
 ## Velocidad y bucle en vivo
 
 Medido en Chromium con un `.gp5` real de 4 pistas y 186 compases (script no guardado):
@@ -93,7 +96,7 @@ Medido en Chromium con un `.gp5` real de 4 pistas y 186 compases (script no guar
 
 ## Sin comprobar
 
-- Safari y Firefox.
+- Safari. En Firefox se midió la posición (trampa 23) y se probó a mano lo básico; el resto, solo en Chromium.
 - Rendimiento con temas de más de 500 compases.
 - Compatibilidad de los `.gp` exportados con Guitar Pro 7/8 real.
 
