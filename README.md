@@ -14,7 +14,7 @@ Practica con tus archivos de Guitar Pro en el navegador. La velocidad está siem
 - Cambia la velocidad de 25 % a 200 % mientras suena.
 - Repite compases o secciones, con un entrenador que sube la velocidad solo.
 - Muestra las notas en el mástil y el teclado mientras suenan, también para zurdos.
-- Trece mástiles, de palisandro a guitarra clásica, con cuerdas que vibran al tocarse.
+- Trece mástiles, de palisandro a guitarra clásica, con cuerdas que vibran al tocarse, y doce teclados con teclas que se hunden.
 - Doce temas: Tokyo Night, Catppuccin, Dracula, Gruvbox, Nord, Rosé Pine y más, dos de ellos claros.
 - Tablatura, partitura o ambas, de una o varias pistas.
 - Solo, silencio, volumen y paneo por pista. Metrónomo y cuenta previa.

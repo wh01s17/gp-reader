@@ -1,17 +1,17 @@
 # Estado
 
-**Fase actual:** 4 terminada: versión 1.3. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 4 terminada: versión 1.4. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Siguiente tarea:** ninguna. El usuario dejó el editor (fases 5 a 7) pendiente.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1): 344 pruebas unitarias (la mayoría, contrastes de los temas) y 51 de navegador.
+- Versión para practicar (fases 0 y 1): 356 pruebas unitarias (la mayoría, contrastes de los temas) y 52 de navegador.
 - Fase 2: metrónomo, cuenta previa, volúmenes, paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
 - Fase 4: biblioteca local, uso sin conexión e instalación, secciones, mapa, ayuda, impresión y exportación a MIDI y WAV.
 - Inicio con un riff en perspectiva que sigue la velocidad elegida y un mástil que responde al puntero, acerca de y animaciones con GSAP.
-- Ajustes en un solo menú: doce temas, trece mástiles, vibración de las cuerdas, y mástil y teclado sobre o bajo la hoja.
+- Ajustes en un solo menú: doce temas, trece mástiles, doce teclados, movimiento de cuerdas y teclas, y mástil y teclado sobre o bajo la hoja.
 - Los 245 archivos GP3 a GP8 de alphaTab abren y quedan listos para reproducir en la aplicación.
 - Plan, arquitectura y referencia funcional.
 - Stack con Vue 3 validado en una app mínima temporal (no está en el repo). Versiones en [ARQUITECTURA.md](ARQUITECTURA.md#stack).
@@ -24,7 +24,7 @@
 - Tokyo Night por defecto, con otros temas conocidos para elegir (antes no quería selector; lo pidió para la 1.3).
 - Animaciones con GSAP.
 - Mástil sobre la hoja y teclado debajo, y que se puedan cambiar de lado.
-- La vibración de las cuerdas es un ajuste aparte del color del mástil.
+- El movimiento de cuerdas y teclas es un ajuste aparte del color del mástil y del teclado.
 - El editor queda pendiente.
 
 ## Supuestos tomados sin preguntar

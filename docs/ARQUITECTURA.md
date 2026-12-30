@@ -56,7 +56,7 @@ Hay doce temas en `src/domain/themes.ts`, con Tokyo Night por defecto. Ese archi
 
 - Sobre un color de acento el texto va en su `--on-*`, que se calcula. Lo hundido (campos, mástil) va en `--well`.
 - Un `canvas` no se entera de que cambian las variables CSS: debe volver a dibujarse al cambiar `store.theme`.
-- Los mástiles están en `src/domain/neckFinish.ts`. El color y la vibración de las cuerdas son ajustes separados, por pedido del usuario: cualquier mástil puede vibrar.
+- Los mástiles están en `src/domain/neckFinish.ts` y los teclados en `src/domain/keyboardFinish.ts`. El color y el movimiento son ajustes separados, por pedido del usuario: cualquiera puede vibrar o hundirse.
 
 - La **velocidad** va siempre a la vista junto a reproducir, en un solo control: `−`, número editable y `+`. Sin una segunda barra: el usuario la encontró de más.
 - Una clase puesta a un componente hijo desde fuera no debe existir dentro del hijo: el CSS `scoped` de ambos se aplica a su raíz. Ya rompió dos veces (`sheet`, `line`).
@@ -66,7 +66,7 @@ Hay doce temas en `src/domain/themes.ts`, con Tokyo Night por defecto. Ese archi
 - Naranja (`--speed`) significa velocidad y lo que suena ahora (cursor, notas en el mástil y el teclado); azul (`--loop`) significa bucle. No usarlos para adornar: lo demás que esté activo va en `--text`.
 - Letra: Sofia Sans Semi Condensed, incluida en el paquete. Tres tamaños de texto, más el número de la velocidad y el título inicial.
 - En el inicio cada cuerda tiene su color (`--string-1` a `--string-6`). En la práctica, solo si se elige el mástil «De colores»: si no, el color dice velocidad o bucle.
-- Animar el inicio, la entrada a la práctica y los diálogos. Durante la práctica solo vibran las cuerdas que se tocan (`NeckStrings.vue`), sin pasar por Vue y con opción de apagarlo: medido a 60 cuadros por segundo con `canon.gp5`. Con `prefers-reduced-motion` todo aparece en su estado final.
+- Animar el inicio, la entrada a la práctica y los diálogos. Durante la práctica solo se mueven las cuerdas y las teclas que se tocan (`NeckStrings.vue`, `KeyboardView.vue`), sin pasar por Vue y con opción de apagarlo: medido a 60 cuadros por segundo con `canon.gp5`. Con `prefers-reduced-motion` todo aparece en su estado final.
 - Un control se puede usar desde el primer cuadro, aunque su entrada siga en curso.
 - Sin cajas para agrupar: se agrupa con espacio.
 - Todos los botones y campos de la barra miden `--control` de alto y comparten línea base. Cada campo lleva su etiqueta arriba y su unidad adentro (`src/ui/NumberField.vue`).
