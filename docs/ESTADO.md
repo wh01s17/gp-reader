@@ -6,7 +6,7 @@
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1): 367 pruebas unitarias (la mayoría, contrastes de los temas) y 64 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 367 pruebas unitarias y 71 de navegador.
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
 - Fase 4: biblioteca local, uso sin conexión e instalación, secciones, mapa, ayuda, impresión y exportación a MIDI y WAV.
@@ -49,12 +49,20 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Sin comprobar
 
 - MusicXML, TablEdit y Capella con canciones reales de usuarios: se probaron los archivos de alphaTab, casi todos cortos, y de Capella hay uno solo.
-- Safari y teléfonos reales. Los tamaños de teléfono se revisaron en Chromium, emulados: de 360 × 600 a 844 × 340.
+- Safari y teléfonos reales. Las pruebas de navegador incluyen teléfonos emulados en Chromium desde 360 × 640 de pie y 568 × 320 acostados.
 - Firefox, que es el navegador del usuario. Falta repetir en escritorio el recorrido con teclado que falló en Firefox 162 sin interfaz gráfica y probar el resto de la suite. La integración continua solo usa Chromium.
 
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-30 (controles de práctica y panel lateral)
+
+La barra inferior permite ir a un compás pulsando el número, avanzar y retroceder por compás y detener al principio de la canción o del bucle. En escritorio se puede saltar a los extremos y restaurar la velocidad con un clic. Se corrigió `Mayús+Espacio` durante la reproducción. La cabecera tiene iconos en los cuatro controles de vista y un botón junto al título para ocultar o recuperar el panel de pistas y sonido. La preferencia se guarda en escritorio y deja independiente el panel del teléfono.
+
+Los botones S y M del mezclador se redujeron en escritorio. Sus bordes exteriores coinciden con los extremos del paneo y el borde derecho de M se alinea con el de la afinación. Se mantuvo el tamaño táctil.
+
+Pasaron tipos, lint, las 367 pruebas unitarias y las 71 de Chromium. En Firefox 162.0.1 pasaron las tres pruebas nuevas de reproducción y la alineación. La prueba del panel falló de forma intermitente al recargar durante la reproducción porque el botón Reproducir siguió deshabilitado tras 15 segundos. Pasó al repetirla por separado. También pasaron cuatro recargas adicionales con el panel abierto o cerrado y la canción sonando o en pausa. Falta confirmar la causa de la espera.
 
 ### 2026-12-30 (plan de práctica)
 

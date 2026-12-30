@@ -38,12 +38,15 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 
 **Practicar**
 - Velocidad de 25 % a 200 %, que cambia mientras suena.
+- Avanza o retrocede por compases. Para saltar a uno concreto, pulsa el número de compás, escribe el destino y confirma.
+- Pausa para seguir donde quedaste o pulsa Detener para volver al inicio de la canción o del bucle.
 - Bucle por compases o secciones, y un entrenador que sube la velocidad en cada vuelta.
 - Metrónomo y cuenta previa.
 - Mapa de la canción para ver qué toca cada pista y saltar a cualquier parte.
 
 **Ver**
 - Tablatura, partitura o ambas, de una o varias pistas.
+- En escritorio, el botón a la izquierda del título oculta el panel de pistas y sonido. Vuelve a pulsarlo para recuperarlo.
 - Mástil y teclado con las notas que suenan, también para zurdos.
 - Doce temas, trece mástiles, doce teclados y seis disposiciones.
 - En el teléfono, de pie o acostado, con la velocidad y el bucle siempre en pantalla.

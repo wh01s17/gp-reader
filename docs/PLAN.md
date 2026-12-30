@@ -154,6 +154,9 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 - [x] 1.9: inicio y práctica rehechos para teléfono, de pie y acostado.
 - [x] 1.9.1: favicon legible en la pestaña y datos para buscadores y vista previa al compartir.
 - [x] 1.9.2: inicio, logo e iconos en un solo color; el inicio muestra el mástil elegido.
+- [x] Barra inferior con avance y retroceso por compás, salto por número, inicio, último compás, pausa, detener y vuelta al 100 %. El tiempo transcurrido y la duración flanquean la barra de posición.
+- [x] Iconos para tablatura, partitura, mástil y teclado. En teléfono pequeño se apilan sobre el texto.
+- [x] Panel de pistas y sonido ocultable desde la cabecera en escritorio, con la elección guardada. Botones S y M más pequeños y alineados con el paneo.
 
 ## Próximas mejoras de práctica en la 1.x
 
