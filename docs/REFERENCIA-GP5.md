@@ -54,6 +54,7 @@ Los nuestros siguen a GP5 salvo cuando el navegador o el sistema reservan la com
 | Velocidad a 100 % | Sin atajo directo identificado | `0`; en edición, Alt+0 |
 | Bucle | F9 | L en modo lectura, y F9 |
 | Entrenador | F9 | Mayús+L en modo lectura |
+| Metrónomo / cuenta previa | Sin atajo directo identificado | N / C en modo lectura |
 | Nota anterior / siguiente | ← / → | Igual en pausa; sonando, por compás |
 | Compás anterior / siguiente | Ctrl+← / → | Igual |
 | Primer / último compás | Ctrl+Inicio / Fin | Igual |

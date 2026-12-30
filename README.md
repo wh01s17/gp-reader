@@ -30,10 +30,12 @@ pnpm dev
 | `L` | Bucle. También puedes arrastrar sobre la tablatura |
 | `Mayús+L` | Entrenador |
 | `S` / `M` | Solo o silencio de la pista activa |
+| `N` | Metrónomo |
+| `C` | Cuenta previa |
 | `Inicio` | Volver al inicio |
 
 ## Desarrollo
 
-`pnpm check`, `pnpm test` y `pnpm test:e2e`. El plan está en [docs/PLAN.md](docs/PLAN.md).
+`pnpm check`, `pnpm test` y `pnpm test:e2e`. Para abrir los archivos de prueba de alphaTab en la aplicación: `node tools/fetch-corpus.mjs` y `pnpm test:corpus`. El plan está en [docs/PLAN.md](docs/PLAN.md).
 
 La notación y el sonido son de [alphaTab](https://alphatab.net/) (MPL-2.0). Los colores son los de [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme). Este proyecto no tiene relación con Guitar Pro ni con Arobas Music.

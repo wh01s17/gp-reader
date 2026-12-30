@@ -42,7 +42,7 @@ src/
   editing/      CommandBus, comandos, cursor (desde la fase 5)
   store/        practice.ts (Pinia)
   storage/      biblioteca y preferencias
-  features/     shell/ score-view/ speed/ transport/ tracks/ mixer/ fretboard/ keyboard/ library/
+  features/     shell/ view/ score-view/ speed/ transport/ tracks/ mixer/ fretboard/ keyboard/ library/
   ui/           botones, deslizadores, paneles
 tests/          unit junto al código; e2e/ y fixtures/ (alphaTex) aquí
 tools/          scripts de desarrollo y spikes
@@ -53,7 +53,7 @@ tools/          scripts de desarrollo y spikes
 Los colores son los de Tokyo Night, el tema de VS Code, por elección del usuario. Los tokens están en `src/app/theme.css`; `src/engine/theme.ts` repite los de la hoja.
 
 - El **mástil de velocidad** es el elemento protagonista: un traste cada 5 % y doble punto en 100 %. Lo demás se mantiene callado.
-- Naranja (`--speed`) significa velocidad y azul (`--loop`) significa bucle. No usarlos para adornar.
+- Naranja (`--speed`) significa velocidad y azul (`--loop`) significa bucle. No usarlos para adornar: lo demás que esté activo va en `--text`.
 - Letra: Sofia Sans Semi Condensed, incluida en el paquete. Tres tamaños de texto, más el número de la velocidad y el título inicial.
 - Sin cajas para agrupar: se agrupa con espacio.
 - Todos los botones y campos de la barra miden `--control` de alto y comparten línea base. Cada campo lleva su etiqueta arriba y su unidad adentro (`src/ui/NumberField.vue`).
@@ -81,7 +81,7 @@ Por añadir:
 
 | Fase | Qué |
 |---|---|
-| 2 | `setNotation`, `setZoom`, `setLayout`, varias pistas a la vez, metrónomo, cuenta previa, `volume` y `balance` en `TrackMix` |
+| 2 | `setLayout`, varias pistas a la vez y `balance` en `TrackMix` |
 | 3 | `BeatFrame` y `ActiveNote`, evento `frames`, `getFrameAt`, `getNextFrame`, `getBarFrames`, `fretCount` |
 | 5 | `exportGp()` con las banderas de vista originales restauradas, y la edición |
 
@@ -138,7 +138,7 @@ El `CommandBus` pasa cada `execute` y `undo` por `edit()`, que después hace sie
 
 **Bucle:** arrastre en la partitura, tecla `L` o campos numéricos → siempre compases completos. Un clic fuera del bucle lo apaga, pero el rango se recuerda para volver a activarlo.
 
-**Ajustes por canción:** `domain/songId` calcula un hash del contenido → `storage/songSettings` guarda velocidad, pista, compás, bucle y entrenador en `localStorage`.
+**Ajustes por canción:** `domain/songId` calcula un hash del contenido → `storage/songSettings` guarda velocidad, pista, compás, bucle, entrenador y volúmenes en `localStorage`. Lo que vale para todas las canciones (notación, zoom, metrónomo, volumen general) va en `storage/preferences`.
 
 **Mástil durante la reproducción:** evento `frames` → filtrar por pista activa → `domain/fretboard` calcula posiciones → se actualizan atributos SVG por ref. En pausa, la fuente es el tiempo seleccionado, por la misma ruta.
 

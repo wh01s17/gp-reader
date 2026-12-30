@@ -58,6 +58,9 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 15. **Un PDF y un `.gp5` cortado lanzan el mismo `EndOfReaderError`.** `src/engine/loadError.ts` los distingue por la firma del archivo.
 16. **El primer segundo de reproducción avanza más lento** (unos 1400 ticks/s en vez de 1600). Al medir la velocidad en una prueba, espera a que pase.
 17. **`midiLoaded` puede llegar antes de que `load` termine de resolverse.** Pasa desde la segunda canción, con los sonidos ya en memoria. Por eso el motor emite `ready` con `false` y `true`, y nadie más cambia ese estado.
+18. **El metrónomo suena a la mitad de la música.** Pico medido con volumen 1: 0,046 contra 0,10. El motor lo multiplica por 3 (`CLICK_GAIN`).
+19. **En pausa la hoja no sigue al cursor**, y el cursor del DOM se mueve con retraso. Usa `scrollToBeat` con la nota de destino.
+20. **Los cursores usan `z-index` altos** y tapan lo que flote sobre la hoja. El contenedor lleva `isolation: isolate`.
 
 ## Comprobar con MuseScore
 

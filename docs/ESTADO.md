@@ -1,12 +1,14 @@
 # Estado
 
-**Fase actual:** 1 terminada, a falta de que el usuario la pruebe practicando. Sigue la 2.
-**Siguiente tarea:** corregir lo que aparezca al practicar. Después, corpus de prueba y CI (fase 2).
+**Fase actual:** 2, a medias. La 1 está en uso.
+**Siguiente tarea:** barra de posición, varias pistas a la vez y pistas que comparten canal MIDI (fase 2).
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1): 16 pruebas unitarias y 13 de navegador.
+- Versión para practicar (fases 0 y 1): 20 pruebas unitarias y 20 de navegador.
+- Fase 2, primera parte: metrónomo, cuenta previa, volúmenes, notación, zoom, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
+- Los 245 archivos GP3 a GP8 de alphaTab abren y quedan listos para reproducir en la aplicación.
 - Plan, arquitectura y referencia funcional.
 - Stack con Vue 3 validado en una app mínima temporal (no está en el repo). Versiones en [ARQUITECTURA.md](ARQUITECTURA.md#stack).
 - Spike de alphaTab: importación, exportación, edición del modelo, render y reproducción en Chromium. Resultados en [ALPHATAB.md](ALPHATAB.md), scripts en `tools/spikes/`.
@@ -27,15 +29,9 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 - El editor es opcional y se decide después de la 1.0.
 - Guardar solo en `.gp`.
 
-## Por corregir
-
-- En ventanas angostas y muy bajas (700×480) los controles no dejan espacio a la hoja.
-
 ## Sin comprobar
 
-- Safari. En Firefox solo se comprobó abrir y reproducir.
-- Que solo y mute se oigan bien: las pruebas miran los botones, no el audio.
-- GP3, GP4 y GPX dentro de la aplicación. Con `.gp5` y `.gp` reales sí.
+- Safari. En Firefox se comprobó a mano abrir, reproducir, flechas, `Espacio`, metrónomo, notación y volumen; las pruebas corren en Chromium.
 
 ## Registro
 
