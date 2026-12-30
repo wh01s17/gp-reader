@@ -15,6 +15,7 @@ export function neckGeometry(
   const length = Math.max(1, width - GUTTER);
   const boardHeight = Math.max(1, height - NUMBERS);
   const row = boardHeight / strings;
+  const radius = Math.min(row * 0.46, 13);
   const x = (position: number) => {
     const px = GUTTER + position * length;
     return leftHanded ? width - px : px;
@@ -25,7 +26,9 @@ export function neckGeometry(
     frets,
     length,
     boardHeight,
-    radius: Math.min(row * 0.46, 13),
+    radius,
+    /** Letra más grande, en píxeles, con la que un nombre cabe en el círculo: "C#" ocupa el doble que "C". */
+    labelSize: (name: string) => Math.max(9, (radius * 2.5) / name.length),
     /** `position` va de 0, la cejuela, a 1, el último traste. */
     x,
     /** Donde va el dedo. La cuerda al aire se marca al otro lado de la cejuela. */

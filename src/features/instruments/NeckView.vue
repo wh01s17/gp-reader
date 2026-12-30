@@ -35,8 +35,12 @@ const finish = computed(() => finishOf(store.neckStyle));
 const colors = computed(() => finishVariables(finish.value, themeOf(store.theme).speed));
 
 /** Entre cuerdas muy juntas los nombres se montan unos sobre otros. */
-const legible = computed(() => neck.value.radius >= 7.5);
+const legible = computed(() => neck.value.radius >= 6.5);
 const named = computed(() => legible.value && store.noteNames !== 'none');
+
+const fit = (name: string) => ({
+  fontSize: `min(var(--small), ${neck.value.labelSize(name)}px)`,
+});
 
 type Dot = { key: string; string: number; x: number; y: number; name: string; dead: boolean };
 function dotsOf(notes: ActiveNote[]): Dot[] {
@@ -122,12 +126,12 @@ const spoken = computed(
       <text v-for="n in names" :key="n.key" class="name" :class="{ open: n.open }" :x="n.x" :y="n.y">{{ n.name }}</text>
       <g v-for="dot in context" :key="`c${dot.key}`" :class="store.noteScope">
         <circle :cx="dot.x" :cy="dot.y" :r="neck.radius" />
-        <text v-if="named" class="label" :x="dot.x" :y="dot.y">{{ dot.name }}</text>
+        <text v-if="named" class="label" :x="dot.x" :y="dot.y" :style="fit(dot.name)">{{ dot.name }}</text>
       </g>
       <g v-for="dot in current" :key="dot.key" class="current" data-testid="neck-note" :style="colored && { '--dot': stringColor(dot.string).fill, '--on-dot': stringColor(dot.string).text }">
         <circle :cx="dot.x" :cy="dot.y" :r="neck.radius" />
         <text v-if="dot.dead" class="label" :x="dot.x" :y="dot.y">X</text>
-        <text v-else-if="named" class="label" :x="dot.x" :y="dot.y">{{ dot.name }}</text>
+        <text v-else-if="named" class="label" :x="dot.x" :y="dot.y" :style="fit(dot.name)">{{ dot.name }}</text>
       </g>
       <g v-if="pointed" class="pointed">
         <rect :x="pointed.x - 19" :y="pointed.y - 11" width="38" height="22" rx="4" />
