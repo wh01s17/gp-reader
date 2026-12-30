@@ -114,20 +114,48 @@ test('notation, zoom and volumes are kept after reloading', async ({ page }) => 
   const tabOnly = await height();
   await button(page, 'Partitura').click();
   await expect.poll(height).toBeGreaterThan(tabOnly * 1.4);
+  await button(page, 'Ajustes').click();
+  await page.getByRole('tab', { name: 'Hoja' }).click();
   await button(page, 'Agrandar la hoja').click();
   await button(page, 'Agrandar la hoja').click();
+  await page.keyboard.press('Escape');
   await page.getByRole('slider', { name: 'Volumen: Bajo' }).fill('40');
 
   await open(page);
   await expect(button(page, 'Partitura')).toHaveAttribute('aria-pressed', 'true');
   await expect(button(page, 'Tablatura')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'Ajustes').click();
+  await page.getByRole('tab', { name: 'Hoja' }).click();
   await expect(page.getByRole('button', { name: /^Tamaño 120/ })).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('slider', { name: 'Volumen: Bajo' })).toHaveValue('40');
 
   await button(page, 'Partitura').click();
   await button(page, 'Tablatura').click();
   await expect(button(page, 'Partitura')).toHaveAttribute('aria-pressed', 'true');
   await expect(button(page, 'Tablatura')).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('a theme colors the page and the sheet, and is there from the start', async ({ page }) => {
+  await open(page);
+  const background = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const sheet = () =>
+    page
+      .locator('.at-surface svg text, .at-surface svg path')
+      .evaluateAll((all) => [...new Set(all.map((el) => getComputedStyle(el).fill))].join());
+  await button(page, 'Ajustes').click();
+  await page.getByRole('radio', { name: 'GitHub claro' }).check();
+  await expect.poll(background).toBe('rgb(255, 255, 255)');
+  await expect.poll(sheet).toContain('rgb(31, 35, 40)');
+  expect(await sheet()).not.toContain('rgb(192, 202, 245)');
+
+  // El inicio ya sale con el tema, sin pasar por el de siempre, y también permite cambiarlo.
+  await page.goto('/', { waitUntil: 'commit' });
+  await page.waitForFunction(() => document.body);
+  expect(await background()).toBe('rgb(255, 255, 255)');
+  await button(page, 'Ajustes').click();
+  await page.getByRole('radio', { name: 'Dracula' }).check();
+  await expect.poll(background).toBe('rgb(40, 42, 54)');
 });
 
 test('scrolling by hand while playing is respected until asked to follow', async ({ page }) => {

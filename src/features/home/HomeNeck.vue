@@ -146,7 +146,7 @@ function measure() {
     neck: neck.value,
     colors: TUNING.map((_, i) => color(`--string-${i + 1}`)),
     lane: color('--surface-hover'),
-    ink: color('--ink'),
+    inks: TUNING.map((_, i) => color(`--on-string-${i + 1}`)),
     font: styles.fontFamily,
     narrow: page.clientWidth < 960,
   };
@@ -212,7 +212,7 @@ watch(
     }
     strings = lines.value.map(
       (path, i) =>
-        new VibratingString(path, () => ({
+        new VibratingString([path], () => ({
           from: neck.value.x(0) + (store.leftHanded ? GUTTER : -GUTTER),
           to: neck.value.x(1),
           y: neck.value.stringY(i + 1),
@@ -272,6 +272,15 @@ function onPointerdown(event: PointerEvent) {
   showNote(string, fret);
 }
 
+// El lienzo no se entera de que cambian las variables CSS.
+watch(
+  () => store.theme,
+  () => {
+    measure();
+    paint();
+  },
+);
+
 // Con un archivo encima, las cuerdas se abren para recibirlo.
 watch(
   () => props.dragging,
@@ -315,7 +324,7 @@ onBeforeUnmount(() => {
   >
     <div ref="sky" class="sky"><div ref="glow" class="glow" /></div>
     <svg v-if="width && height" class="drawing" :viewBox="`0 0 ${width} ${height}`">
-      <NeckBoard :neck="neck" :capo="0" bare />
+      <NeckBoard :neck="neck" :finish="null" />
       <path
         v-for="string in 6"
         :key="string"
@@ -327,7 +336,7 @@ onBeforeUnmount(() => {
       <g v-for="string in 6" :key="string" ref="marks" class="note" :style="{ color: `var(--string-${string})` }">
         <circle class="ring" :r="neck.radius" />
         <circle class="dot" :r="neck.radius" />
-        <text class="label" />
+        <text class="label" :style="{ fill: `var(--on-string-${string})` }" />
       </g>
       <text class="drop" :class="{ shown: dragging }" :x="neck.x(0.5)" :y="neck.boardHeight / 2">Suelta el archivo</text>
     </svg>
@@ -387,7 +396,6 @@ onBeforeUnmount(() => {
 }
 
 .label {
-  fill: var(--ink);
   font-size: var(--small);
   font-weight: 700;
   text-anchor: middle;
@@ -396,7 +404,7 @@ onBeforeUnmount(() => {
 
 .drop {
   fill: var(--text);
-  stroke: var(--ink);
+  stroke: var(--well);
   stroke-width: 12;
   paint-order: stroke;
   font-size: var(--large);

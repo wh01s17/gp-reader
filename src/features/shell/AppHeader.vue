@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import type { ScoreInfo } from '../../domain/types';
 import MoreMenu from '../export/MoreMenu.vue';
 import LibraryMenu from '../library/LibraryMenu.vue';
+import SettingsMenu from '../settings/SettingsMenu.vue';
 import ViewControls from '../view/ViewControls.vue';
 
 const props = defineProps<{ info: ScoreInfo }>();
@@ -18,6 +19,7 @@ defineEmits<{ open: []; help: []; about: [] }>();
     </div>
     <ViewControls />
     <div class="menus">
+      <SettingsMenu />
       <LibraryMenu @pick="$emit('open')" />
       <MoreMenu @help="$emit('help')" @about="$emit('about')" />
     </div>
@@ -59,7 +61,6 @@ defineEmits<{ open: []; help: []; about: [] }>();
   color: var(--text-dim);
 }
 
-
 .menus {
   display: flex;
   flex: none;
@@ -72,7 +73,7 @@ defineEmits<{ open: []; help: []; about: [] }>();
   }
 
   .song {
-    flex: 1 0 calc(100% - 8rem);
+    flex: 1 0 calc(100% - 10.5rem);
   }
 
   .menus {

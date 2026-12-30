@@ -15,7 +15,8 @@ export interface Scene {
   neck: NeckGeometry;
   colors: string[];
   lane: string;
-  ink: string;
+  /** El color del número, por cuerda. */
+  inks: string[];
   font: string;
   /** Con poco ancho el texto va encima y no al lado: el camino es corto y ocupa todo. */
   narrow: boolean;
@@ -106,7 +107,7 @@ export function drawHighway(
     context.fill();
     if (scale > 0.4) {
       context.globalAlpha = visible * smooth(0.4, 0.6, scale);
-      context.fillStyle = scene.ink;
+      context.fillStyle = scene.inks[note.string - 1] ?? scene.lane;
       context.font = `700 ${14 * scale}px ${scene.font}`;
       context.fillText(String(note.fret), px(x, scale), y + scale);
     }

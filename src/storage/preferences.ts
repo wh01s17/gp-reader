@@ -1,10 +1,15 @@
+import { NECK_STYLES, type NeckStyle } from '../domain/neckFinish';
+import { THEME_IDS, type ThemeId } from '../domain/themes';
 import { clampVolume, clampZoom, type Notation } from '../domain/view';
 
 export type NoteScope = 'beat' | 'bar' | 'next';
+/** Respecto de la hoja. */
+export type BoardPosition = 'top' | 'bottom';
 export type NoteNames = 'none' | 'sounding' | 'all';
 
 /** Lo que vale para todas las canciones. */
 export interface Preferences {
+  theme: ThemeId;
   notation: Notation;
   zoom: number;
   /** Todos los compases en una sola línea horizontal. */
@@ -18,6 +23,12 @@ export interface Preferences {
   map: boolean;
   neck: boolean;
   keyboard: boolean;
+  neckPosition: BoardPosition;
+  keyboardPosition: BoardPosition;
+  /** Madera y marcas del mástil. */
+  neckStyle: NeckStyle;
+  /** Las cuerdas del mástil vibran con cada nota. */
+  neckMotion: boolean;
   /** Tamaño de cada uno; 1 es el normal. */
   neckScale: number;
   keyboardScale: number;
@@ -32,6 +43,7 @@ export interface Preferences {
 }
 
 export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
+  theme: 'tokyo-night',
   notation: 'tab',
   zoom: 1,
   singleLine: false,
@@ -43,6 +55,10 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   // En un teléfono no cabe junto a la hoja y la velocidad.
   neck: !globalThis.matchMedia?.('(max-width: 760px)').matches,
   keyboard: false,
+  neckPosition: 'top',
+  keyboardPosition: 'bottom',
+  neckStyle: 'theme',
+  neckMotion: true,
   neckScale: 1,
   keyboardScale: 1,
   noteScope: 'beat',
@@ -57,6 +73,10 @@ export const clampScale = (scale: number) =>
 
 const KEY = 'gp-reader:preferences';
 const CHOICES: { [K in keyof Preferences]?: readonly Preferences[K][] } = {
+  theme: THEME_IDS,
+  neckPosition: ['top', 'bottom'],
+  keyboardPosition: ['top', 'bottom'],
+  neckStyle: NECK_STYLES,
   notation: ['tab', 'score', 'both'],
   noteScope: ['beat', 'bar', 'next'],
   noteNames: ['none', 'sounding', 'all'],

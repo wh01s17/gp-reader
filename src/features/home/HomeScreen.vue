@@ -6,6 +6,7 @@ import { useLibraryStore } from '../../store/library';
 import AppLogo from '../../ui/AppLogo.vue';
 import { gsap, reducedMotion } from '../../ui/motion';
 import SongList from '../library/SongList.vue';
+import SettingsMenu from '../settings/SettingsMenu.vue';
 import HomeNeck from './HomeNeck.vue';
 
 defineProps<{ loading: boolean; dragging: boolean }>();
@@ -107,6 +108,7 @@ onBeforeUnmount(() => {
     <header class="bar">
       <button type="button" data-shortcut="help" @click="$emit('help')">Atajos de teclado</button>
       <button type="button" @click="$emit('about')">Acerca de</button>
+      <SettingsMenu />
     </header>
     <div class="content">
       <h1 id="home-title" class="title">
@@ -224,7 +226,7 @@ onBeforeUnmount(() => {
 
 .main:not(:disabled) {
   background: var(--speed);
-  color: var(--ink);
+  color: var(--on-speed);
   font-weight: 700;
 }
 
@@ -285,7 +287,7 @@ onBeforeUnmount(() => {
 
 @media (hover: hover) {
   .main:hover:not(:disabled) {
-    background: #ffb68a;
+    background: color-mix(in srgb, var(--speed) 85%, var(--text));
   }
 }
 

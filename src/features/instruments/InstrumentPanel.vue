@@ -5,19 +5,28 @@ import { clampScale } from '../../storage/preferences';
 import KeyboardView from './KeyboardView.vue';
 import NeckView from './NeckView.vue';
 
-/** El mástil va sobre la hoja y el teclado debajo, cada uno en su panel y con su tamaño. */
+/** Un panel para el mástil y otro para el teclado, cada uno con su tamaño y su lado de la hoja. */
 const props = defineProps<{ board: 'neck' | 'keyboard' }>();
 const session = useSession();
 const { store } = session;
 const BOARDS = {
-  neck: { name: 'mástil', label: 'Mástil', height: 170, scale: 'neckScale', grow: 1 },
-  keyboard: { name: 'teclado', label: 'Teclado', height: 92, scale: 'keyboardScale', grow: -1 },
+  neck: { name: 'mástil', label: 'Mástil', height: 170, scale: 'neckScale', side: 'neckPosition' },
+  keyboard: {
+    name: 'teclado',
+    label: 'Teclado',
+    height: 92,
+    scale: 'keyboardScale',
+    side: 'keyboardPosition',
+  },
 } as const;
 const HANDLE = 12;
 const GAP = 8;
 const MESSAGE = 40;
 
 const board = computed(() => BOARDS[props.board]);
+/** Hacia dónde crece: el tirador queda del lado de la hoja. */
+const onTop = computed(() => store[board.value.side] === 'top');
+const grow = computed(() => (onTop.value ? 1 : -1));
 const track = computed(() => store.tracks[store.track]);
 const drums = computed(() => track.value?.kind === 'percussion');
 const shown = computed(() =>
@@ -47,19 +56,19 @@ function onPointerdown(event: PointerEvent) {
 }
 function onPointermove(event: PointerEvent) {
   if (!drag) return;
-  const moved = (event.clientY - drag.y) * board.value.grow;
+  const moved = (event.clientY - drag.y) * grow.value;
   setScale(drag.scale + moved / board.value.height);
 }
 function onKeydown(event: KeyboardEvent) {
   const direction = { ArrowUp: -1, ArrowDown: 1 }[event.key];
   if (!direction) return;
   event.preventDefault();
-  setScale(scale.value + direction * board.value.grow * 0.1);
+  setScale(scale.value + direction * grow.value * 0.1);
 }
 </script>
 
 <template>
-  <section v-if="track && (shown || message)" class="panel" :class="board.scale" :aria-label="board.label" :style="{ flexBasis: basis }">
+  <section v-if="track && (shown || message)" class="panel" :class="[board.scale, { top: onTop }]" :aria-label="board.label" :style="{ flexBasis: basis }">
     <p v-if="message" class="message">{{ message }}</p>
     <template v-else>
       <div
@@ -131,7 +140,7 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 /* El tirador queda del lado de la hoja. */
-.neckScale .handle {
+.top .handle {
   order: 1;
 }
 

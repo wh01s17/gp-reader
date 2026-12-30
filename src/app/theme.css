@@ -1,26 +1,9 @@
 @import "@fontsource-variable/sofia-sans-semi-condensed";
 
-/* Colores de Tokyo Night, el tema de VS Code. */
 :root {
+  /* Los colores los pone src/ui/applyTheme.ts desde src/domain/themes.ts. Esto es lo que se ve antes. */
   color-scheme: dark;
   --ground: #1a1b26;
-  --surface: #292e42;
-  --surface-hover: #3b4261;
-  --line: #737aa2;
-  --text: #c0caf5;
-  --text-dim: #a9b1d6;
-  --speed: #ff9e64;
-  --loop: #7aa2f7;
-  --danger: #f7768e;
-  --ink: #16161e;
-
-  /* Una por cuerda, de la más aguda a la más grave. Solo en el inicio y el logo. */
-  --string-1: #bb9af7;
-  --string-2: #7aa2f7;
-  --string-3: #7dcfff;
-  --string-4: #9ece6a;
-  --string-5: #e0af68;
-  --string-6: #f7768e;
 
   --small: 0.875rem;
   --large: 1.375rem;
@@ -80,7 +63,7 @@ button:disabled {
 
 button[aria-pressed="true"] {
   background: var(--text);
-  color: var(--ink);
+  color: var(--on-text);
 }
 
 @media (hover: hover) {

@@ -1,3 +1,4 @@
+import type { Theme } from '../domain/themes';
 import type {
   BarRange,
   InstrumentView,
@@ -61,6 +62,7 @@ export interface ScoreEngine {
 
   /** Las pistas sin cuerdas siempre muestran partitura. */
   setNotation(notation: Notation): void;
+  setTheme(theme: Theme): void;
   setZoom(scale: number): void;
   /** Todos los compases en una sola línea horizontal. */
   setSingleLine(on: boolean): void;

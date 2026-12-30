@@ -65,13 +65,13 @@ function onPointerdown(event: PointerEvent) {
   bottom: 1rem;
   left: 50%;
   background: var(--text);
-  color: var(--ink);
+  color: var(--on-text);
   translate: -50%;
 }
 
 @media (hover: hover) {
   .follow:hover:not(:disabled) {
-    background: #d5dcfa;
+    background: color-mix(in srgb, var(--text) 85%, var(--ground));
   }
 }
 
@@ -100,7 +100,7 @@ function onPointerdown(event: PointerEvent) {
 }
 
 .sheet :deep(.at-cursor-bar) {
-  background: rgb(192 202 245 / 8%);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
 }
 
 .sheet :deep(.at-cursor-beat) {
@@ -109,7 +109,7 @@ function onPointerdown(event: PointerEvent) {
 }
 
 .sheet :deep(.at-selection div) {
-  background: rgb(122 162 247 / 20%);
+  background: color-mix(in srgb, var(--loop) 20%, transparent);
 }
 
 .sheet :deep(.at-highlight *) {

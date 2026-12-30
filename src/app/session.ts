@@ -3,6 +3,7 @@ import { normalizeRange, rangeContains } from '../domain/bars';
 import { nextSection } from '../domain/sections';
 import { songId } from '../domain/songId';
 import { clampSpeed, stepSpeed } from '../domain/speed';
+import { themeOf } from '../domain/themes';
 import { DEFAULT_TRAINER, normalizeTrainer, speedAfterLaps } from '../domain/trainer';
 import {
   type BarRange,
@@ -17,6 +18,7 @@ import { type Preferences, readPreferences, writePreferences } from '../storage/
 import { readSongSettings, writeSongSettings } from '../storage/songSettings';
 import { useLibraryStore } from '../store/library';
 import { usePracticeStore } from '../store/practice';
+import { applyTheme } from '../ui/applyTheme';
 import { saveFile } from '../ui/saveFile';
 
 type PositionListener = (position: EngineEvents['position']) => void;
@@ -34,6 +36,9 @@ export function createSession() {
   let engineReady = new Promise<ScoreEngine>((resolve) => {
     resolveEngine = resolve;
   });
+
+  // Antes de que cargue el motor, para que el inicio salga con sus colores.
+  setPreferences(readPreferences());
 
   async function mount(host: HTMLElement, scrollParent: HTMLElement): Promise<void> {
     const { AlphaTabEngine } = await import('../engine/alphaTabEngine');
@@ -297,7 +302,12 @@ export function createSession() {
   function setPreferences(change: Partial<Preferences>): void {
     const before = store.notation;
     store.$patch(change);
-    if (!engine) return;
+    if (change.theme) applyTheme(change.theme);
+    if (!engine) {
+      writePreferences(store);
+      return;
+    }
+    if (change.theme) engine.setTheme(themeOf(change.theme));
     if (change.notation && (change.notation !== before || !store.info))
       engine.setNotation(store.notation);
     if (change.zoom !== undefined) engine.setZoom(store.zoom);

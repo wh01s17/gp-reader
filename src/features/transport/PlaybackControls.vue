@@ -72,12 +72,12 @@ onBeforeUnmount(() => stop());
 
 .play:not(:disabled) {
   background: var(--text);
-  color: var(--ink);
+  color: var(--on-text);
 }
 
 @media (hover: hover) {
   .play:hover:not(:disabled) {
-    background: #d5dcfa;
+    background: color-mix(in srgb, var(--text) 85%, var(--ground));
   }
 }
 

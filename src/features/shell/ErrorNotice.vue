@@ -19,7 +19,7 @@ defineEmits<{ open: []; close: [] }>();
   gap: 0.5rem;
   padding: 0.5rem 1rem;
   background: var(--danger);
-  color: var(--ink);
+  color: var(--on-danger);
 }
 
 .message {

@@ -1,5 +1,6 @@
 import * as alphaTab from '@coderline/alphatab';
 import { nextStart } from '../domain/steps';
+import type { Theme } from '../domain/themes';
 import { type BarRange, LoadError, type PlayedBar, type TrackMix } from '../domain/types';
 import type { Notation } from '../domain/view';
 import { downloadMidi, printScore, renderWav } from './export';
@@ -7,7 +8,7 @@ import { TrackTimeline } from './frames';
 import { toLoadError } from './loadError';
 import { Playhead } from './playhead';
 import { applyNotation, describeScore, describeTracks, separateDrums } from './scoreView';
-import { SHEET_COLORS } from './theme';
+import { colorSheet } from './theme';
 import type { EngineEvents, ScoreEngine } from './types';
 
 type Beat = alphaTab.model.Beat;
@@ -28,10 +29,6 @@ function createSettings(scrollParent: HTMLElement): alphaTab.Settings {
   settings.player.enableSeekToClick = false;
   settings.player.enablePlaybackRangeSelection = false;
 
-  for (const [name, hex] of Object.entries(SHEET_COLORS)) {
-    const color = alphaTab.model.Color.fromJson(hex);
-    if (color) settings.display.resources[name as keyof typeof SHEET_COLORS] = color;
-  }
   // La cabecera y la lista de pistas ya muestran estos datos.
   for (const element of [
     alphaTab.NotationElement.ScoreTitle,
@@ -85,6 +82,7 @@ export class AlphaTabEngine implements ScoreEngine {
   /** Destino de la última búsqueda: el sintetizador tarda en confirmarla. */
   #seekTarget: number | null = null;
   #notation: Notation = 'tab';
+  #theme: Theme | null = null;
   #activeTrack = 0;
   /** Se arma al pedirla y se descarta al cambiar de canción o de pista. */
   #timeline: TrackTimeline | null = null;
@@ -331,6 +329,13 @@ export class AlphaTabEngine implements ScoreEngine {
     applyNotation(score, notation);
     this.#revealAfterRender = true;
     this.#api.render();
+  }
+
+  setTheme(theme: Theme): void {
+    if (this.#theme === theme) return;
+    this.#theme = theme;
+    this.#revealAfterRender = true;
+    this.#api.updateSettings((settings) => colorSheet(settings.display.resources, theme));
   }
 
   setZoom(scale: number): void {

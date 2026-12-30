@@ -16,7 +16,12 @@ const credits = [
   ],
   ['Símbolos musicales', 'Bravura', 'https://github.com/steinbergmedia/bravura', 'OFL 1.1'],
   ['Letra', 'Sofia Sans', 'https://github.com/lettersoup/Sofia-Sans', 'OFL 1.1'],
-  ['Colores', 'Tokyo Night', 'https://github.com/tokyo-night/tokyo-night-vscode-theme', 'MIT'],
+  [
+    'Colores',
+    'Tokyo Night y otras paletas',
+    'https://github.com/tokyo-night/tokyo-night-vscode-theme',
+    'MIT',
+  ],
   ['Animaciones', 'GSAP', 'https://gsap.com/', 'Licencia propia'],
   ['Interfaz', 'Vue', 'https://vuejs.org/', 'MIT'],
 ] as const;
@@ -28,7 +33,7 @@ let string: VibratingString | null = null;
 
 function pluck(at: number) {
   if (!line.value) return;
-  string ??= new VibratingString(line.value, () => ({
+  string ??= new VibratingString([line.value], () => ({
     from: 0,
     to: drawing.value?.clientWidth ?? 0,
     y: 16,

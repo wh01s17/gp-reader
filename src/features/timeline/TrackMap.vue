@@ -17,7 +17,8 @@ const total = computed(() => props.bars.at(-1)?.end ?? 1);
 
 watchEffect(() => {
   const context = canvas.value?.getContext('2d');
-  if (!canvas.value || !context || !width.value) return;
+  // El lienzo no se entera de que cambian las variables CSS.
+  if (!canvas.value || !context || !width.value || !store.theme) return;
   const scale = window.devicePixelRatio;
   canvas.value.width = width.value * scale;
   canvas.value.height = height.value * scale;

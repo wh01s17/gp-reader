@@ -212,5 +212,6 @@ const sharedWith = (track: TrackView) =>
 
 .mute[aria-pressed="true"] {
   background: var(--danger);
+  color: var(--on-danger);
 }
 </style>

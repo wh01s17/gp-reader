@@ -9,6 +9,13 @@
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      // El fondo del tema elegido, antes de que cargue la aplicación.
+      try {
+        const ground = localStorage.getItem('gp-reader:ground');
+        if (ground) document.documentElement.style.setProperty('--ground', ground);
+      } catch {}
+    </script>
     <title>gp-reader</title>
   </head>
   <body>

@@ -85,7 +85,7 @@ function cancel(event: Event) {
   height: var(--control);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--ink);
+  background: var(--well);
   cursor: text;
 }
 

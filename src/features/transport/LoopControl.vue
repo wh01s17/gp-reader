@@ -37,5 +37,6 @@ const setLast = (bar: number) => session.setLoop(Math.min(bar, first.value) - 1,
 
 .toggle[aria-pressed="true"] {
   background: var(--loop);
+  color: var(--on-loop);
 }
 </style>

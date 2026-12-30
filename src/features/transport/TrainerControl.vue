@@ -35,6 +35,7 @@ const max = percent(MAX_SPEED);
 
 .toggle[aria-pressed="true"] {
   background: var(--speed);
+  color: var(--on-speed);
 }
 
 @media (max-width: 480px) {

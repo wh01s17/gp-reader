@@ -74,7 +74,10 @@ test('several tracks can share the sheet, and the choice is remembered', async (
 test('in a single line the sheet follows the music sideways', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 700 });
   await open(page);
-  await button(page, 'Todo en una línea').click();
+  await button(page, 'Ajustes').click();
+  await page.getByRole('tab', { name: 'Hoja' }).click();
+  await page.getByRole('checkbox', { name: 'Todo en una línea' }).check();
+  await page.keyboard.press('Escape');
   const viewport = page.locator('.viewport');
   const scroll = () => viewport.evaluate((el) => el.scrollLeft);
   await expect

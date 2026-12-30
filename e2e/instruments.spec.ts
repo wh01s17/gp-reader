@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from '@playwright/test';
 
 const exercise = readFileSync('public/ejercicio.alphatex');
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
@@ -87,13 +87,15 @@ test('the options change the drawing and are remembered', async ({ page }) => {
   await open(page);
   const x = async () => (await notes(page).boundingBox())?.x ?? 0;
   const right = await x();
-  await button(page, 'Opciones del mástil y el teclado').click();
+  await button(page, 'Ajustes').click();
+  await page.getByRole('tab', { name: 'Notas' }).click();
   await page.getByRole('radio', { name: 'Y la nota siguiente' }).check();
   await expect(page.locator('.neck .next')).toHaveCount(1);
   await page.getByRole('radio', { name: 'Y el resto del compás' }).check();
   await expect(page.locator('.neck .bar')).toHaveCount(5);
   await page.getByRole('radio', { name: 'Do Re Mi' }).check();
   await expect(notes(page)).toHaveText('Mi');
+  await page.getByRole('tab', { name: 'Mástil' }).click();
   await page.getByRole('checkbox', { name: 'Mástil para zurdos' }).check();
   await expect.poll(x).toBeGreaterThan(right + 400);
   // El espacio reproduce aunque el foco venga de una opción pulsada con el ratón.
@@ -118,6 +120,65 @@ test('the neck sits above the sheet and the keyboard below it', async ({ page })
   if (!top || !sheet || !bottom) throw new Error('something is missing');
   expect(top.y + top.height).toBeLessThanOrEqual(sheet.y);
   expect(sheet.y + sheet.height).toBeLessThanOrEqual(bottom.y);
+});
+
+test('the neck and the keyboard can trade places', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('k');
+  await button(page, 'Ajustes').click();
+  await page.getByRole('tab', { name: 'Mástil' }).click();
+  await page.getByRole('radio', { name: 'Bajo la hoja' }).check();
+  await page.getByRole('tab', { name: 'Teclado' }).click();
+  await page.getByRole('radio', { name: 'Sobre la hoja' }).check();
+  const top = async (part: Locator) => (await part.boundingBox())?.y ?? 0;
+  const sheet = page.locator('.viewport');
+  await expect.poll(async () => (await top(neck(page))) > (await top(sheet))).toBe(true);
+  expect(await top(keyboard(page))).toBeLessThan(await top(sheet));
+
+  // El tirador sigue del lado de la hoja: hacia arriba, el mástil crece.
+  await page.keyboard.press('Escape');
+  const height = async () => (await neck(page).boundingBox())?.height ?? 0;
+  const before = await height();
+  await page.getByRole('separator', { name: 'Tamaño del mástil' }).press('ArrowUp');
+  await expect.poll(height).toBeGreaterThan(before + 10);
+
+  await open(page);
+  expect(await top(neck(page))).toBeGreaterThan(await top(sheet));
+});
+
+test('the strings vibrate on any neck, and can be left still', async ({ page }) => {
+  await open(page);
+  await button(page, 'Ajustes').click();
+  await page.getByRole('tab', { name: 'Mástil' }).click();
+  const strings = page.locator('.neck .string path:first-child');
+  const shapes = () => strings.evaluateAll((all) => all.map((path) => path.getAttribute('d')));
+  const color = () =>
+    notes(page)
+      .locator('circle')
+      .evaluate((el) => getComputedStyle(el).fill);
+  const plain = await color();
+  await page.waitForTimeout(1700);
+  const rest = await shapes();
+  for (const name of ['De colores', 'Acústica']) {
+    await page.getByRole('radio', { name }).check();
+    await page.keyboard.press('Escape');
+    // El primer compás solo usa las cuerdas graves: las agudas no se mueven.
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(async () => (await shapes())[5]).not.toBe(rest[5]);
+    expect((await shapes()).slice(0, 4)).toEqual(rest.slice(0, 4));
+    if (name === 'De colores') expect(await color()).not.toBe(plain);
+    else expect(await color()).toBe(plain);
+    await page.keyboard.press('Home');
+    await button(page, 'Ajustes').click();
+    await page.waitForTimeout(1700);
+  }
+
+  await page.getByRole('checkbox', { name: 'Cuerdas que vibran' }).uncheck();
+  await page.keyboard.press('Escape');
+  const still = await shapes();
+  await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(100);
+  expect(await shapes()).toEqual(still);
 });
 
 test('percussion says why there is nothing to show', async ({ page }) => {

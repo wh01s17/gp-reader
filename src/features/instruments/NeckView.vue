@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import { computed, shallowRef, useTemplateRef } from 'vue';
 import { useSession } from '../../app/session';
+import { finishOf, finishVariables } from '../../domain/neckFinish';
 import { pitchName, pitchNameWithOctave } from '../../domain/pitch';
+import { themeOf } from '../../domain/themes';
 import type { ActiveNote, TrackView } from '../../domain/types';
 import { useSize } from '../../ui/useSize';
 import NeckBoard from './NeckBoard.vue';
+import NeckStrings from './NeckStrings.vue';
 import { neckGeometry } from './neckGeometry';
+import { stringColor } from './stringColor';
 import { useInstrumentView } from './useInstrumentView';
 
 const props = defineProps<{ track: TrackView }>();
@@ -24,17 +28,24 @@ const neck = computed(() =>
   ),
 );
 
+/** Con cuerdas de colores, cada nota lleva el de la suya. */
+const colored = computed(() => store.neckStyle === 'strings');
+const strings = useTemplateRef<InstanceType<typeof NeckStrings>>('strings');
+const finish = computed(() => finishOf(store.neckStyle));
+const colors = computed(() => finishVariables(finish.value, themeOf(store.theme).speed));
+
 /** Entre cuerdas muy juntas los nombres se montan unos sobre otros. */
 const legible = computed(() => neck.value.radius >= 7.5);
 const named = computed(() => legible.value && store.noteNames !== 'none');
 
-type Dot = { key: string; x: number; y: number; name: string; dead: boolean };
+type Dot = { key: string; string: number; x: number; y: number; name: string; dead: boolean };
 function dotsOf(notes: ActiveNote[]): Dot[] {
   const dots: Dot[] = [];
   for (const { string, fret, midi, isDead } of notes) {
     if (string === null || fret === null) continue;
     dots.push({
       key: `${string}/${fret}`,
+      string,
       // Con cejilla, la cuerda "al aire" suena en el traste de la cejilla.
       x: neck.value.fretX(fret),
       y: neck.value.stringY(string),
@@ -59,6 +70,7 @@ const names = computed(() => {
   return props.track.tuning.flatMap((open, i) =>
     Array.from({ length: props.track.fretCount + 1 }, (_, fret) => ({
       key: `${i}/${fret}`,
+      open: fret === 0,
       x: neck.value.fretX(fret),
       y: neck.value.stringY(i + 1),
       name: pitchName(open + fret, store.latinNames),
@@ -67,10 +79,18 @@ const names = computed(() => {
 });
 
 const pointed = shallowRef<{ x: number; y: number; name: string } | null>(null);
+let over = 0;
+function onPointerleave() {
+  over = 0;
+  pointed.value = null;
+}
 function onPointermove(event: PointerEvent) {
   const box = root.value?.getBoundingClientRect();
   if (!box) return;
   const { string, fret } = neck.value.at(event.clientX - box.left, event.clientY - box.top);
+  // Al pasar de una cuerda a otra, el puntero la hace sonar a la vista.
+  if (over && string !== over) strings.value?.pluck(string, event.clientX - box.left);
+  over = string;
   const open = props.track.tuning[string - 1] ?? 0;
   pointed.value = {
     x: neck.value.fretX(fret),
@@ -93,16 +113,18 @@ const spoken = computed(
     role="img"
     :aria-label="store.playing ? 'Mástil' : `Mástil: ${spoken}`"
     @pointermove="onPointermove"
-    @pointerleave="pointed = null"
+    @pointerleave="onPointerleave"
   >
-    <svg v-if="width && height" class="drawing" :viewBox="`0 0 ${width} ${height}`" aria-hidden="true">
-      <NeckBoard :neck="neck" :capo="track.capo" />
-      <text v-for="n in names" :key="n.key" class="name" :x="n.x" :y="n.y">{{ n.name }}</text>
+    <svg v-if="width && height" class="drawing" :viewBox="`0 0 ${width} ${height}`" aria-hidden="true" :style="colors">
+      <NeckBoard :neck="neck" :finish="finish" />
+      <NeckStrings ref="strings" :neck="neck" :finish="finish" :colored="colored" :animated="store.neckMotion" :struck="view.struck" />
+      <rect v-if="track.capo" class="capo" :x="neck.fretX(track.capo) - 5" y="0" width="10" :height="neck.boardHeight" rx="4" />
+      <text v-for="n in names" :key="n.key" class="name" :class="{ open: n.open }" :x="n.x" :y="n.y">{{ n.name }}</text>
       <g v-for="dot in context" :key="`c${dot.key}`" :class="store.noteScope">
         <circle :cx="dot.x" :cy="dot.y" :r="neck.radius" />
         <text v-if="named" class="label" :x="dot.x" :y="dot.y">{{ dot.name }}</text>
       </g>
-      <g v-for="dot in current" :key="dot.key" class="current" data-testid="neck-note">
+      <g v-for="dot in current" :key="dot.key" class="current" data-testid="neck-note" :style="colored && { '--dot': stringColor(dot.string).fill, '--on-dot': stringColor(dot.string).text }">
         <circle :cx="dot.x" :cy="dot.y" :r="neck.radius" />
         <text v-if="dot.dead" class="label" :x="dot.x" :y="dot.y">X</text>
         <text v-else-if="named" class="label" :x="dot.x" :y="dot.y">{{ dot.name }}</text>
@@ -134,19 +156,32 @@ const spoken = computed(
 }
 
 .name {
-  fill: var(--text-dim);
+  fill: var(--neck-text, var(--text-dim));
   /* Halo del color del mástil, para que la cuerda no tache el nombre. */
-  stroke: var(--ink);
+  stroke: var(--neck-wood, var(--well));
   stroke-width: 6;
   paint-order: stroke;
 }
 
+/* La cuerda al aire queda fuera de la madera. */
+.name.open {
+  fill: var(--text-dim);
+  stroke: var(--ground);
+}
+
+.capo {
+  fill: var(--text-dim);
+  stroke: var(--well);
+}
+
 .current circle {
-  fill: var(--speed);
+  fill: var(--dot, var(--speed));
+  stroke: var(--neck-ring, none);
+  stroke-width: 2;
 }
 
 .current .label {
-  fill: var(--ink);
+  fill: var(--on-dot, var(--on-speed));
   font-weight: 700;
 }
 
@@ -156,7 +191,7 @@ const spoken = computed(
 }
 
 .next circle {
-  fill: var(--ink);
+  fill: var(--well);
   stroke: var(--speed);
   stroke-width: 2;
 }

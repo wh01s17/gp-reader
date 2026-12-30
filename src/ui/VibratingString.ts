@@ -7,7 +7,7 @@ interface Line {
   y: number;
 }
 
-/** Una cuerda dibujada como `path`: se tiende, se estira con el puntero y vibra al soltarla. */
+/** Una cuerda dibujada con uno o más `path` iguales: se tiende, se estira con el puntero y vibra al soltarla. */
 export class VibratingString {
   /** Cuánto se aparta del reposo, en píxeles, y en qué x. */
   offset = 0;
@@ -17,7 +17,7 @@ export class VibratingString {
   held = false;
 
   constructor(
-    private readonly path: SVGPathElement,
+    private readonly paths: SVGPathElement[],
     private readonly line: () => Line,
   ) {
     this.draw();
@@ -30,7 +30,8 @@ export class VibratingString {
     const shape = this.held
       ? `L${this.at} ${y + this.offset}L`
       : `Q${this.at} ${y + this.offset * 2} `;
-    this.path.setAttribute('d', `M${from} ${y}${shape}${end} ${y}`);
+    const d = `M${from} ${y}${shape}${end} ${y}`;
+    for (const path of this.paths) path.setAttribute('d', d);
   };
 
   hold(at: number, offset: number) {

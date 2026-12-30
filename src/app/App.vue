@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, provide, useTemplateRef, watch, watchEffect } from 'vue';
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  provide,
+  useTemplateRef,
+  watch,
+  watchEffect,
+} from 'vue';
 import ExportNotice from '../features/export/ExportNotice.vue';
 import { enterPractice } from '../features/home/enterPractice';
 import HomeScreen from '../features/home/HomeScreen.vue';
@@ -12,6 +20,7 @@ import ErrorNotice from '../features/shell/ErrorNotice.vue';
 import ShortcutsDialog from '../features/shell/ShortcutsDialog.vue';
 import TrackList from '../features/tracks/TrackList.vue';
 import PracticeBar from '../features/transport/PracticeBar.vue';
+import type { BoardPosition } from '../storage/preferences';
 import { createSession, sessionKey } from './session';
 import { installShortcuts } from './shortcuts';
 import { useFileDrop } from './useFileDrop';
@@ -26,6 +35,13 @@ const about = useTemplateRef<InstanceType<typeof AboutDialog>>('about');
 const help = useTemplateRef<InstanceType<typeof ShortcutsDialog>>('help');
 const pickFile = () => picker.value?.click();
 const { dragging } = useFileDrop(session.openFile);
+
+/** Qué va a cada lado de la hoja. */
+const boards = computed(() => {
+  const open = (['neck', 'keyboard'] as const).filter((board) => store.info && store[board]);
+  const at = (side: BoardPosition) => open.filter((board) => store[`${board}Position`] === side);
+  return { top: at('top'), bottom: at('bottom') };
+});
 
 function onPick(event: Event) {
   const input = event.target as HTMLInputElement;
@@ -79,9 +95,9 @@ onBeforeUnmount(() => {
         <SoundPanel />
       </div>
       <div class="main">
-        <InstrumentPanel v-if="store.info && store.neck" board="neck" class="instrument-area" />
+        <InstrumentPanel v-for="board in boards.top" :key="board" :board="board" class="instrument-area" :class="`${board}-area`" />
         <ScoreView class="sheet-area" />
-        <InstrumentPanel v-if="store.info && store.keyboard" board="keyboard" class="instrument-area" />
+        <InstrumentPanel v-for="board in boards.bottom" :key="board" :board="board" class="instrument-area" :class="`${board}-area`" />
       </div>
       <HomeScreen
         v-if="!store.info"
@@ -141,7 +157,7 @@ onBeforeUnmount(() => {
 
   /* Con los dos abiertos, el teclado cede primero. */
   @container main (height < 17rem) {
-    .instrument-area ~ .instrument-area {
+    .main:has(.neck-area) .keyboard-area {
       display: none;
     }
   }
@@ -174,7 +190,7 @@ onBeforeUnmount(() => {
     min-height: fit-content;
   }
 
-  /* Alto propio: si creciera con la canción, el teclado quedaría al final de todo. */
+  /* Alto propio: si creciera con la canción, el teclado y el mástil de abajo quedarían al final de todo. */
   .main:has(.instrument-area) .sheet-area {
     flex: none;
     height: 45dvh;

@@ -97,11 +97,12 @@ const spoken = computed(
 }
 
 .white .key {
-  fill: var(--text-dim);
+  fill: var(--key-white);
+  stroke: var(--key-line);
 }
 
 .black .key {
-  fill: var(--ink);
+  fill: var(--key-black);
 }
 
 .current .key {
@@ -109,11 +110,11 @@ const spoken = computed(
 }
 
 .black.current .key {
-  stroke: var(--ink);
+  stroke: var(--key-black);
 }
 
 .label {
-  fill: var(--ink);
+  fill: var(--key-black);
   font-size: 0.75rem;
   text-anchor: middle;
   dominant-baseline: central;
@@ -121,6 +122,7 @@ const spoken = computed(
 }
 
 .current .label {
+  fill: var(--on-speed);
   font-weight: 700;
 }
 
@@ -130,12 +132,14 @@ const spoken = computed(
 }
 
 .white .mark {
-  fill: var(--surface-hover);
+  fill: var(--key-black);
+  opacity: 0.6;
 }
 
 .next .mark {
+  opacity: 1;
   fill: var(--speed);
-  stroke: var(--ink);
+  stroke: var(--key-black);
 }
 
 .pointed {
