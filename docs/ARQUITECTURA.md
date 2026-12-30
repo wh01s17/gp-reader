@@ -52,7 +52,8 @@ src/
   offline/      sw.js
 e2e/            pruebas de navegador y sus archivos propios (fixtures/). Las unitarias van junto al código
 tools/          offline.ts, fetch-corpus.mjs y spikes
-public/         iconos, manifiesto y ejercicio.alphatex, el fixture propio
+public/         iconos, manifiesto, robots.txt, sitemap.xml, portada.png (vista previa al compartir)
+                y ejercicio.alphatex, el fixture propio
 ```
 
 ## Diseño
@@ -73,6 +74,7 @@ Hay doce temas en `src/domain/themes.ts`, con Tokyo Night por defecto. Ese archi
   - Las pistas y el sonido se abren encima de la hoja desde la cabecera (`TrackSwitch.vue`). Los campos del bucle y del entrenador aparecen al encenderlos.
   - De pie se abre un panel a la vez, el mástil o el teclado, y se corre hasta la nota que suena (`useFollow.ts`). Acostado no hay paneles.
   - El inicio usa nueve trastes, con un riff repartido por todo el ancho (`SPREAD`): juntas a un lado, las notas hacían ver ladeado el plano. El camino ocupa lo que quede entre el texto y el mástil.
+- `favicon.svg` y `favicon.ico` son la uñeta sola y sin cortes, porque a 16 píxeles `icon.svg` no se distingue. La descripción del sitio está en `index.html` (tres veces, con la de compartir y la de datos estructurados) y en el manifiesto. Si cambia la dirección, hay que cambiarla en `index.html`, `robots.txt` y `sitemap.xml`.
 - La barra de arriba solo tiene lo que se cambia seguido: notación, mástil y teclado. El resto va en Ajustes (`src/features/settings/`).
 - La hoja y la velocidad tienen prioridad sobre el mástil y el teclado: en ventanas bajas se encogen y luego se ocultan.
 - Naranja (`--speed`) significa velocidad y lo que suena ahora (cursor, notas en el mástil y el teclado); azul (`--loop`) significa bucle. No usarlos para adornar: lo demás que esté activo va en `--text`.

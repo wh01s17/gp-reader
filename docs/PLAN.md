@@ -147,6 +147,7 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 - [x] 1.7: volumen de la canción aparte del metrónomo, e interfaz de escritorio al 90 %.
 - [x] 1.8: abrir MusicXML, TablEdit y Capella, y nombre visible GP Reader.
 - [x] 1.9: inicio y práctica rehechos para teléfono, de pie y acostado.
+- [x] 1.9.1: favicon legible en la pestaña y datos para buscadores y vista previa al compartir.
 
 ## Fase 5: base del editor
 
