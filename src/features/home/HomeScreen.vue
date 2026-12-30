@@ -121,7 +121,7 @@ onBeforeUnmount(() => {
         <button type="button" :disabled="loading" @click="$emit('exercise', speed)">Probar con un ejercicio</button>
       </div>
       <p class="hint reveal">
-        Puedes soltar aquí un archivo de Guitar Pro, MusicXML, TablEdit o Capella.
+        <span class="drop">Puedes soltar aquí un archivo de </span>Guitar Pro, MusicXML, TablEdit o Capella.
       </p>
       <div class="recent">
         <h2 v-if="library.songs.length" class="subtitle">Recientes</h2>
@@ -290,10 +290,24 @@ onBeforeUnmount(() => {
   }
 }
 
-/* Sin lugar al lado, el camino necesita el suyo entre el texto y el mástil. */
-@media (width < 960px) {
+/* Sin lugar al lado, el camino usa todo lo que quede entre el texto y el mástil. */
+@media (width < 960px) and (min-height: 431px) {
+  .content {
+    flex: none;
+    margin-bottom: clamp(5rem, 16dvh, 9rem);
+    padding-bottom: 0;
+  }
+
   .board {
-    margin-top: 6.5rem;
+    height: clamp(7rem, 20dvh, 11.5rem);
+    margin-top: auto;
+  }
+}
+
+/* Con el dedo no se sueltan archivos. */
+@media (pointer: coarse) {
+  .drop {
+    display: none;
   }
 }
 
@@ -301,6 +315,69 @@ onBeforeUnmount(() => {
 @media (width < 480px) {
   .bar [data-shortcut="help"] {
     display: none;
+  }
+
+  .bar {
+    padding-top: 0.75rem;
+  }
+
+  /* A la derecha basta menos margen: a la izquierda lo pide la cuerda al aire. */
+  .actions {
+    margin-right: calc(1rem - var(--edge));
+  }
+
+  .actions > button {
+    padding: 0 0.5rem;
+  }
+
+  .purpose {
+    margin-top: 0.75rem;
+    font-size: 1.25rem;
+  }
+}
+
+/* Teléfono acostado: una sola pantalla, sin la muestra de velocidad. */
+@media (max-height: 430px) {
+  .bar {
+    position: absolute;
+    inset: 0 0 auto;
+    pointer-events: none;
+    padding-top: 0.75rem;
+  }
+
+  .bar > * {
+    pointer-events: auto;
+  }
+
+  .bar [data-shortcut="help"],
+  .demo {
+    display: none;
+  }
+
+  .content {
+    padding-block: 0.75rem;
+  }
+
+  .title {
+    font-size: 2.75rem;
+  }
+
+  .purpose {
+    margin-top: 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  .actions {
+    margin-top: 0.75rem;
+  }
+
+  .hint {
+    margin-top: 0.5rem;
+  }
+
+  .board {
+    height: 7.5rem;
+    margin-bottom: 0.5rem;
   }
 }
 </style>

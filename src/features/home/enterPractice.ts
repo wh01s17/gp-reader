@@ -1,5 +1,6 @@
 import { nextTick } from 'vue';
 import { gsap, reducedMotion } from '../../ui/motion';
+import { onPhone } from '../../ui/phone';
 import { GUTTER, NUMBERS } from '../instruments/neckGeometry';
 
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
@@ -58,7 +59,8 @@ export async function enterPractice(root: HTMLElement, leftHanded: boolean) {
       0.1,
     );
 
-  const neck = await findNeck(root);
+  // En un teléfono los dos mástiles no se parecen: el del inicio solo se despide.
+  const neck = onPhone() ? null : await findNeck(root);
   if (!neck) {
     timeline.to(ghost, { opacity: 0, y: 40, duration: 0.3, ease: 'power2.in' }, 0);
     await untilSmooth();

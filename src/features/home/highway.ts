@@ -18,8 +18,10 @@ export interface Scene {
   /** El color del número, por cuerda. */
   inks: string[];
   font: string;
-  /** Con poco ancho el texto va encima y no al lado: el camino es corto y ocupa todo. */
+  /** Con poco ancho el texto va encima y no al lado: el camino ocupa todo el ancho bajo él. */
   narrow: boolean;
+  /** Dónde termina el texto. */
+  horizon: number;
 }
 
 const smooth = (from: number, to: number, value: number) => {
@@ -28,9 +30,11 @@ const smooth = (from: number, to: number, value: number) => {
 };
 
 /** El punto donde se juntan los trastes, sobre la zona donde se toca el riff. */
-export function vanishingPoint({ left, top, neck, narrow }: Scene) {
-  const middle = narrow ? 0.4 : 0.73;
-  return { x: left + neck.x(middle), y: narrow ? top - 130 : Math.max(70, top * 0.16) };
+export function vanishingPoint({ left, top, neck, narrow, horizon }: Scene) {
+  // El fondo del camino se apaga antes de llegar al punto: puede quedar un poco bajo el texto.
+  return narrow
+    ? { x: left + neck.x(0.5), y: horizon - (top - horizon) * 0.08 }
+    : { x: left + neck.x(0.73), y: Math.max(70, top * 0.16) };
 }
 
 /** Dibuja el camino por donde vienen las notas hacia el mástil, con los trastes en perspectiva. */
@@ -69,13 +73,34 @@ export function drawHighway(
   );
   context.strokeStyle = scene.lane;
   context.lineWidth = 1;
-  for (const wire of wires)
-    for (let i = 0; i < 16; i++) segment(wire, 1 - i / 17, wire, 1 - (i + 1) / 17);
+  if (narrow) {
+    // Aquí las líneas solo se apagan con la altura: un trazo con degradado en vez de cien, por el teléfono.
+    const far = 0.1;
+    const shade = context.createLinearGradient(0, py(far), 0, top);
+    for (let i = 0; i <= 8; i++) {
+      const alpha = Math.round(fade(0, far + ((1 - far) * i) / 8) * 100);
+      shade.addColorStop(i / 8, `color-mix(in srgb, ${scene.lane} ${alpha}%, transparent)`);
+    }
+    context.strokeStyle = shade;
+    context.beginPath();
+    for (const wire of wires) {
+      context.moveTo(px(wire, 1), py(1));
+      context.lineTo(px(wire, far), py(far));
+    }
+    context.stroke();
+    context.strokeStyle = scene.lane;
+  } else {
+    for (const wire of wires)
+      for (let i = 0; i < 16; i++) segment(wire, 1 - i / 17, wire, 1 - (i + 1) / 17);
+  }
   // Una línea por pulso: es lo que deja ver la velocidad.
   for (let b = Math.ceil(beat); b < beat + AHEAD; b++) {
     const scale = scaleAt(b - beat);
     context.lineWidth = b % 4 === 0 ? 2.5 : 1;
-    for (let i = 1; i < wires.length; i++) segment(wires[i - 1] ?? 0, scale, wires[i] ?? 0, scale);
+    if (narrow) segment(wires[0] ?? 0, scale, wires.at(-1) ?? 0, scale);
+    else
+      for (let i = 1; i < wires.length; i++)
+        segment(wires[i - 1] ?? 0, scale, wires[i] ?? 0, scale);
   }
 
   const coming = notesBetween(notes, beat, beat + AHEAD).sort((a, b) => b.at - a.at);

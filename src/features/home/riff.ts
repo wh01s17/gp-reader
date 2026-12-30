@@ -42,13 +42,53 @@ const NOTES = [
   [15.5, 0.5, 6, 14],
 ] as const;
 
-/** El riff, o una octava más abajo donde el mástil muestra solo los primeros trastes. */
-export function riff(low: boolean): RiffNote[] {
-  return NOTES.map(([start, length, string, fret]) => ({
+// La misma escala repartida por un mástil corto, donde el camino ocupa todo el ancho. Alterna los dos
+// lados y no usa cuerdas al aire: con las notas juntas en un borde, el plano parece ladeado.
+const SPREAD = [
+  [0, 1, 6, 3],
+  [1, 0.5, 6, 7],
+  [1.5, 0.5, 5, 5],
+  [2, 0.5, 5, 2],
+  [2.5, 0.5, 4, 5],
+  [3, 0.5, 4, 9],
+  [3.5, 0.5, 3, 7],
+  [4, 1, 3, 4],
+  [5, 0.5, 2, 5],
+  [5.5, 0.5, 2, 8],
+  [6, 1, 6, 5],
+  [6, 1, 1, 7],
+  [7, 0.5, 2, 3],
+  [7.5, 0.5, 2, 5],
+  [8, 0.5, 1, 5],
+  [8.5, 0.5, 1, 3],
+  [9, 1.5, 1, 7],
+  [10.5, 0.5, 1, 5],
+  [11, 0.5, 2, 8],
+  [11.5, 0.5, 2, 5],
+  [12, 0.5, 3, 2],
+  [12.5, 0.5, 3, 7],
+  [13, 0.5, 4, 9],
+  [13.5, 0.5, 4, 5],
+  [14, 0.5, 5, 2],
+  [14.5, 0.5, 5, 7],
+  [15, 0.5, 6, 5],
+  [15.5, 0.5, 6, 7],
+] as const;
+
+/** Lo que cabe en un teléfono y alcanza para el riff repartido. */
+export const SHORT_NECK = 9;
+
+/**
+ * `high`, lejos del texto en un mástil completo; `low`, lo mismo con el mástil al revés; `spread`, por
+ * todo un mástil corto.
+ */
+export function riff(place: 'high' | 'low' | 'spread'): RiffNote[] {
+  const notes = place === 'spread' ? SPREAD : NOTES;
+  return notes.map(([start, length, string, fret]) => ({
     start,
     length,
     string,
-    fret: low ? fret - 12 : fret,
+    fret: place === 'low' ? fret - 12 : fret,
   }));
 }
 

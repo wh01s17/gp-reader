@@ -9,7 +9,7 @@ import { VibratingString } from '../../ui/VibratingString';
 import NeckBoard from '../instruments/NeckBoard.vue';
 import { GUTTER, neckGeometry } from '../instruments/neckGeometry';
 import { drawHighway, type Scene, vanishingPoint } from './highway';
-import { notesBetween, RIFF_TEMPO, riff } from './riff';
+import { notesBetween, RIFF_TEMPO, riff, SHORT_NECK } from './riff';
 
 const props = defineProps<{ dragging: boolean; speed: number; playing: boolean }>();
 const emit = defineEmits<{ hit: [string: number] }>();
@@ -25,12 +25,21 @@ const glow = useTemplateRef<HTMLDivElement>('glow');
 const lines = useTemplateRef<SVGPathElement[]>('lines');
 const marks = useTemplateRef<SVGGElement[]>('marks');
 const { width, height } = useSize(root);
+/** En un teléfono, menos trastes: con más, no se distinguen. */
+const frets = computed(() => {
+  if (width.value < 480) return SHORT_NECK;
+  return beside() ? MIN_FRETS : width.value < 720 ? 12 : MIN_FRETS;
+});
 const neck = computed(() =>
-  neckGeometry(width.value, height.value, 6, width.value < 720 ? 12 : MIN_FRETS, store.leftHanded),
+  neckGeometry(width.value, height.value, 6, frets.value, store.leftHanded),
 );
+/** El texto va al lado del camino, y no encima. */
+const beside = () => matchMedia('(width >= 960px), (max-height: 430px)').matches;
 const row = computed(() => neck.value.boardHeight / 6);
 /** Con el mástil al revés, los trastes graves son los que quedan lejos del texto. */
-const notes = computed(() => riff(neck.value.frets < MIN_FRETS || store.leftHanded));
+const notes = computed(() =>
+  riff(neck.value.frets < MIN_FRETS ? 'spread' : store.leftHanded ? 'low' : 'high'),
+);
 
 let strings: VibratingString[] = [];
 let opening: gsap.core.Timeline | null = null;
@@ -135,6 +144,7 @@ function measure() {
   const context = element?.getContext('2d');
   const page = host?.offsetParent;
   if (!host || !element || !context || !page || !width.value) return;
+  const text = host.previousElementSibling as HTMLElement | null;
   const ratio = Math.min(2, devicePixelRatio);
   const styles = getComputedStyle(host);
   const color = (name: string) => styles.getPropertyValue(name).trim();
@@ -148,29 +158,36 @@ function measure() {
     lane: color('--surface-hover'),
     inks: TUNING.map((_, i) => color(`--on-string-${i + 1}`)),
     font: styles.fontFamily,
-    narrow: page.clientWidth < 960,
+    narrow: !beside(),
+    horizon: text ? text.offsetTop + text.offsetHeight : 0,
   };
   element.width = scene.width * ratio;
-  element.height = scene.height * ratio;
+  // Bajo el texto el lienzo parte más abajo: mientras más chico, más fluido en un teléfono.
+  const skipped = scene.narrow ? Math.max(0, Math.floor(vanishingPoint(scene).y)) : 0;
+  element.height = (scene.height - skipped) * ratio;
   const cover = {
     left: `${-scene.left}px`,
     top: `${-scene.top}px`,
     width: `${scene.width}px`,
     height: `${scene.height}px`,
   };
-  Object.assign(element.style, cover);
+  Object.assign(element.style, {
+    ...cover,
+    top: `${skipped - scene.top}px`,
+    height: `${scene.height - skipped}px`,
+  });
   // La luz llega hasta el pie de la página, bajo los controles. Un píxel menos, por el redondeo.
   const below = (host.nextElementSibling as HTMLElement | null)?.offsetHeight ?? 0;
   if (sky.value)
     Object.assign(sky.value.style, { ...cover, height: `${scene.height + below - 1}px` });
-  context.setTransform(ratio, 0, 0, ratio, 0, 0);
+  context.setTransform(ratio, 0, 0, ratio, 0, -skipped * ratio);
   context.textAlign = 'center';
   context.textBaseline = 'middle';
   if (glow.value) {
     const end = vanishingPoint(scene);
     Object.assign(glow.value.style, {
       left: `${end.x}px`,
-      top: `${(end.y + scene.top) * 0.45}px`,
+      top: `${(end.y + scene.top) * (scene.narrow ? 0.5 : 0.45)}px`,
       width: `${scene.width * (scene.narrow ? 1.6 : 1)}px`,
     });
   }
