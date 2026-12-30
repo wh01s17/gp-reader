@@ -53,12 +53,12 @@ El usuario principal es un guitarrista que abre un archivo, elige su pista, la p
 
 Solo lo necesario para empezar la fase 1.
 
-- [ ] `git init` y `.gitignore` con `Guitar pro 5.2/`, `node_modules/`, `dist/`, `test-corpus/` y `*.gp`, `*.gp3`, `*.gp4`, `*.gp5`, `*.gpx`. **Hacerlo antes de cualquier `git add`.**
-- [ ] Vite + Vue 3 + TypeScript estricto con pnpm, versiones exactas de [ARQUITECTURA.md](ARQUITECTURA.md#stack).
-- [ ] Plugin `@coderline/alphatab-vite` y `core.fontDirectory` fijado (ver [ALPHATAB.md](ALPHATAB.md#trampas)).
-- [ ] Biome con la regla que prohíbe importar alphaTab fuera de `src/engine/` y `src/editing/`.
-- [ ] Vitest y Playwright. Los e2e corren contra `vite preview`, no contra `vite dev`.
-- [ ] Un fixture propio en alphaTex, con dos pistas y al menos 8 compases.
+- [x] `git init` y `.gitignore` con `Guitar pro 5.2/`, `node_modules/`, `dist/`, `test-corpus/` y `*.gp`, `*.gp3`, `*.gp4`, `*.gp5`, `*.gpx`. **Hacerlo antes de cualquier `git add`.**
+- [x] Vite + Vue 3 + TypeScript estricto con pnpm, versiones exactas de [ARQUITECTURA.md](ARQUITECTURA.md#stack).
+- [x] Plugin `@coderline/alphatab-vite` y `core.fontDirectory` fijado (ver [ALPHATAB.md](ALPHATAB.md#trampas)).
+- [x] Biome con la regla que prohíbe importar alphaTab fuera de `src/engine/` y `src/editing/`.
+- [x] Vitest y Playwright. Los e2e corren contra `vite preview`, no contra `vite dev`.
+- [x] Un fixture propio en alphaTex, con dos pistas y al menos 8 compases.
 
 **Aceptación:** el build de producción muestra el fixture con la fuente musical cargada, y un e2e lo comprueba.
 
@@ -66,23 +66,23 @@ Solo lo necesario para empezar la fase 1.
 
 Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción hoy, va en la fase 2.
 
-- [ ] `ScoreEngine` (contrato en ARQUITECTURA) que envuelve `AlphaTabApi`. `destroy()` libera audio y listeners al desmontar el componente y en cada recarga de HMR.
-- [ ] Abrir con botón y arrastrando. Si el archivo falla, un mensaje claro, y el documento anterior sigue abierto.
-- [ ] Solo tablatura y tema oscuro por defecto, incluida la hoja. En pistas sin cuerdas se muestra partitura.
-- [ ] Elegir pista. Solo y mute por pista.
-- [ ] Reproducir/pausa, volver al inicio, clic en un tiempo para mover el cursor y desplazamiento automático.
-- [ ] **Velocidad junto al play:** `−`, porcentaje y `+`, en pasos de 5 %, de 25 % a 200 %. Clic en el porcentaje para escribirlo. Muestra también los BPM resultantes. Se aplica mientras suena.
-- [ ] **Bucle:** arrastrar sobre la partitura para elegir compases, y activar o quitar con una tecla.
-- [ ] **Entrenador:** velocidad inicial, final, incremento y cada cuántas vueltas sube. Se configura junto a la velocidad, no en un diálogo aparte.
-- [ ] Recordar por canción la velocidad, el bucle, la pista y la posición. La canción se identifica por el hash de su contenido.
-- [ ] Atajos de práctica (tabla en REFERENCIA-GP5): `Espacio`, `-`, `+`, `0`, `L`, `Mayús+L`.
+- [x] `ScoreEngine` (contrato en ARQUITECTURA) que envuelve `AlphaTabApi`. `destroy()` libera audio y listeners al desmontar el componente y en cada recarga de HMR.
+- [x] Abrir con botón y arrastrando. Si el archivo falla, un mensaje claro, y el documento anterior sigue abierto.
+- [x] Solo tablatura y tema oscuro por defecto, incluida la hoja. En pistas sin cuerdas se muestra partitura.
+- [x] Elegir pista. Solo y mute por pista.
+- [x] Reproducir/pausa, volver al inicio, clic en un tiempo para mover el cursor y desplazamiento automático.
+- [x] **Velocidad junto al play:** `−`, porcentaje y `+`, en pasos de 5 %, de 25 % a 200 %. Clic en el porcentaje para escribirlo. Muestra también los BPM resultantes. Se aplica mientras suena.
+- [x] **Bucle:** arrastrar sobre la partitura para elegir compases, y activar o quitar con una tecla.
+- [x] **Entrenador:** velocidad inicial, final, incremento y cada cuántas vueltas sube. Se configura junto a la velocidad, no en un diálogo aparte.
+- [x] Recordar por canción la velocidad, el bucle, la pista y la posición. La canción se identifica por el hash de su contenido.
+- [x] Atajos de práctica (tabla en REFERENCIA-GP5): `Espacio`, `-`, `+`, `0`, `L`, `Mayús+L`.
 
 **Aceptación:**
 - Desde que la canción está abierta, bajar a 70 % toma como máximo 6 pulsaciones o un clic y escribir el número, sin abrir ninguna ventana.
 - E2e: cambiar de 100 % a 50 % durante la reproducción reduce los ticks por segundo a la mitad, sin pasar por pausa.
 - E2e: el bucle vuelve al inicio, y el entrenador sube la velocidad tras las vueltas indicadas y se detiene en la final.
 - E2e: recargar y reabrir el mismo archivo recupera velocidad, bucle y pista.
-- Una sesión de práctica real con una canción propia, sin necesitar TuxGuitar.
+- Una sesión de práctica real con una canción propia, sin necesitar TuxGuitar. **Pendiente: la hace el usuario.**
 
 ## Fase 2: visor y reproducción completos
 

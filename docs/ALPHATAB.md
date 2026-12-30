@@ -53,6 +53,10 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 10. **Exportar tarda** 0,7 a 0,8 s en un tema largo. Muestra progreso o pásalo a un worker.
 11. **No necesita aislamiento de origen cruzado**: funciona con `crossOriginIsolated === false`.
 12. **Pesa** 1,7 MB (441 kB con gzip), más 4,3 MB de SoundFont. Cárgalo de forma diferida.
+13. **La reactividad de Vue lo vuelve inusable.** Con el `Score` dentro de `reactive`, `finish` pasó de 20 ms a 1,6 s y recorrer las notas, de 4 a 337 ms (186 compases, 4 pistas). Con `markRaw` o `shallowRef` se evita, pero lo correcto es no sacarlo del motor.
+14. **El plugin de Vite copia `font/` y `soundfont/` dentro de `public/`** en cada build. Están en `.gitignore`.
+15. **Un PDF y un `.gp5` cortado lanzan el mismo `EndOfReaderError`.** `src/engine/loadError.ts` los distingue por la firma del archivo.
+16. **El primer segundo de reproducción avanza más lento** (unos 1400 ticks/s en vez de 1600). Al medir la velocidad en una prueba, espera a que pase.
 
 ## Comprobar con MuseScore
 
@@ -71,8 +75,6 @@ node exportar.mjs <archivo gp>      # escribe out.gp
 QT_QPA_PLATFORM=offscreen mscore -o out.musicxml out.gp
 grep -c '<note' out.musicxml
 ```
-13. **La reactividad de Vue lo vuelve inusable.** Con el `Score` dentro de `reactive`, `finish` pasó de 20 ms a 1,6 s y recorrer las notas, de 4 a 337 ms (186 compases, 4 pistas). Con `markRaw` o `shallowRef` se evita, pero lo correcto es no sacarlo del motor.
-
 ## Velocidad y bucle en vivo
 
 Medido en Chromium con un `.gp5` real de 4 pistas y 186 compases (script no guardado):

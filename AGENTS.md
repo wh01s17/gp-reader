@@ -23,6 +23,8 @@ Al terminar una sesión, actualiza `docs/ESTADO.md` y marca las casillas en `doc
 - **El archivo original del usuario no se sobrescribe.** Guardar produce un `.gp` nuevo.
 - **La marca de alphaTab en la partitura debe seguir visible.** Quitarla, taparla o recortarla requiere permiso de sus autores.
 - **Versión exacta de alphaTab** (sin `^`). Al subirla, repite `tools/spikes` y revisa su licencia.
+- **Ningún archivo de código pasa de 1000 líneas** (los `.md` no cuentan). Si uno se acerca, divídelo por responsabilidad. Una excepción se justifica con un comentario al inicio del archivo.
+- **Commits pequeños y frecuentes, con push** después de cada bloque que pase `pnpm check` y `pnpm test`.
 - UI en español. Código, identificadores y commits en inglés. Documentación en español.
 
 ## Guitar Pro 5: qué se puede usar
@@ -35,12 +37,11 @@ La instalación en Wine es **solo referencia de comportamiento**. La carpeta `Gu
 
 ## Comandos
 
-Aún no existe la aplicación; se crean en la fase 0. Deben quedar así:
-
 | Comando | Uso |
 |---|---|
 | `pnpm dev` | Servidor de desarrollo |
 | `pnpm check` | Tipos + lint |
+| `pnpm format` | Formato y arreglos automáticos de Biome |
 | `pnpm test` | Pruebas unitarias (Vitest) |
 | `pnpm test:e2e` | Pruebas de navegador contra el build de producción (Playwright) |
 | `pnpm build` | Build estático en `dist/` |

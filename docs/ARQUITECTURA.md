@@ -36,11 +36,11 @@ Las dependencias van hacia abajo. `domain/` no importa nada de las demás capas;
 
 ```
 src/
-  app/          composición, disposición, tema, atajos
+  app/          App.vue, session.ts (une motor y store), shortcuts.ts, theme.css
   engine/       ScoreEngine, types.ts, editable.ts, conversión de Score a vistas simples
   domain/       types.ts, trainer.ts, fretboard.ts, keyboard.ts, pitch.ts, tempo.ts (puro y probado)
   editing/      CommandBus, comandos, cursor (desde la fase 5)
-  store/        viewStore, playerStore, mixerStore (Pinia)
+  store/        practice.ts (Pinia)
   storage/      biblioteca y preferencias
   features/     score-view/ transport/ tracks/ mixer/ fretboard/ keyboard/ library/
   ui/           botones, deslizadores, paneles
@@ -56,38 +56,30 @@ tools/          scripts de desarrollo y spikes
 | Interfaz | Pinia, serializable | Pista activa, velocidad, paneles visibles, mute |
 | Tiempo real | Eventos del motor, sin guardar | Notas que suenan, tick actual |
 
-El store lleva `documentRevision: number`. Sube con cada carga o edición, y los componentes que dependen del documento vuelven a pedir sus vistas al motor.
-
-El motor se crea una vez y se reparte con `provide`/`inject`, como objeto sin reactividad (`markRaw`). Todo lo que entrega son objetos planos, nunca referencias al `Score`.
+`app/session.ts` es el único que habla con el motor. Los componentes leen el store y llaman a la sesión, que se reparte con `provide`/`inject`. El motor vive en una variable normal de la sesión, fuera de la reactividad, y se carga con `import()` porque alphaTab pesa 1,6 MB. Todo lo que entrega son objetos planos, nunca referencias al `Score`.
 
 ## Contratos
 
-Punto de partida. Se puede ampliar; mantener la forma.
+El código manda: `src/domain/types.ts` (datos) y `src/engine/types.ts` (`ScoreEngine` y sus eventos). Reglas que deben mantenerse al ampliarlos:
 
-`src/domain/types.ts`:
+- El motor recibe y entrega **compases** (`BarRange`, desde 0, ambos incluidos). Los ticks MIDI solo salen en `position` y `beatClicked`, y vuelven tal cual por `seekTick`.
+- Se puede llamar a `setSpeed`, `setLoop` y `seekBar` antes de que el sintetizador esté listo: el motor guarda el valor y lo aplica.
+- `load` rechaza con `LoadError` y conserva el documento anterior.
+- `TrackView.tuning[0]` es la cuerda más aguda.
+
+Por añadir:
+
+| Fase | Qué |
+|---|---|
+| 2 | `setNotation`, `setZoom`, `setLayout`, varias pistas a la vez, metrónomo, cuenta previa, `volume` y `balance` en `TrackMix` |
+| 3 | `BeatFrame` y `ActiveNote`, evento `frames`, `getFrameAt`, `getNextFrame`, `getBarFrames`, `fretCount` |
+| 5 | `exportGp()` con las banderas de vista originales restauradas, y la edición |
 
 ```ts
-export type NotationView = 'both' | 'tab' | 'score';
-
-export interface TrackView {
-  index: number;
-  name: string;
-  color: string;
-  kind: 'stringed' | 'pitched' | 'percussion';
-  program: number;
-  /** MIDI de cada cuerda. Índice 0 = cuerda más aguda. */
-  tuning: number[];
-  capo: number;
-  /** Máximo entre 24 y el traste más alto usado. */
-  fretCount: number;
-  /** Otras pistas que comparten su canal MIDI. */
-  sharesChannelWith: number[];
-}
-
 export interface ActiveNote {
   /** 1 = cuerda más aguda (convención de guitarrista). null si no hay cuerdas. */
   string: number | null;
-  /** El que se lee en la tablatura, relativo a la cejilla. En el mástil, la posición física es fret + TrackView.capo. */
+  /** El de la tablatura, relativo a la cejilla. En el mástil: fret + TrackView.capo. */
   fret: number | null;
   /** Altura MIDI que suena, con cejilla y armónicos. */
   midi: number;
@@ -102,117 +94,41 @@ export interface BeatFrame {
   durationTicks: number;
   notes: ActiveNote[];
 }
-
-export interface ScoreInfo {
-  title: string;
-  artist: string;
-  album: string;
-  /** BPM iniciales, sin aplicar la velocidad de práctica. */
-  tempo: number;
-  barCount: number;
-  endTick: number;
-}
-
-export interface TrackMix {
-  mute: boolean;
-  solo: boolean;
-  volume: number;                     // 0 a 1
-  balance: number;                    // -1 izquierda, 1 derecha
-}
-
-export interface LoadError {
-  kind: 'unsupported-format' | 'corrupt-file' | 'soundfont' | 'unknown';
-  message: string;                    // para el usuario, en español
-  cause?: unknown;
-}
-
-export interface TrainerConfig {
-  from: number;                       // multiplicadores, 0.25 a 2
-  to: number;
-  step: number;                       // 0.05 = 5 %
-  loopsPerStep: number;
-}
 ```
 
-`src/engine/types.ts`:
-
-```ts
-export interface ScoreEngine {
-  mount(host: HTMLElement, scrollParent: HTMLElement): void;
-  destroy(): void;
-
-  load(data: ArrayBuffer): Promise<ScoreInfo>;      // rechaza con LoadError tipado
-  getTracks(): TrackView[];
-  showTracks(indexes: number[]): void;
-  setNotation(view: NotationView): void;
-  setZoom(scale: number): void;
-  setLayout(layout: 'page' | 'horizontal'): void;
-
-  play(): void; pause(): void; stop(): void;
-  seekTick(tick: number): void;
-  seekBar(barIndex: number): void;
-  setSpeed(multiplier: number): void;               // 0.25 a 2
-  setLoop(range: { startTick: number; endTick: number } | null): void;
-  setMetronome(volume: number): void;
-  setCountIn(volume: number): void;
-  setTrackMix(index: number, mix: Partial<TrackMix>): void;
-
-  /** .gp nuevo, con las banderas de vista originales restauradas. */
-  exportGp(): Promise<Uint8Array>;
-
-  /** Consultas para mástil y teclado. */
-  getFrameAt(trackIndex: number, tick: number): BeatFrame | null;
-  getNextFrame(frame: BeatFrame): BeatFrame | null;
-  getBarFrames(trackIndex: number, barIndex: number): BeatFrame[];
-
-  on<E extends keyof EngineEvents>(event: E, fn: (e: EngineEvents[E]) => void): () => void;
-}
-
-export interface EngineEvents {
-  frames: BeatFrame[];                // una entrada por pista, al cambiar de tiempo
-  position: { tick: number; timeMs: number; endTick: number; isSeek: boolean };
-  state: 'stopped' | 'playing' | 'paused';
-  ready: void;
-  documentChanged: { revision: number };
-  beatClicked: BeatFrame;
-  loopCompleted: { count: number };   // vueltas desde que se activó el bucle
-  error: LoadError;
-}
-```
-
-`src/engine/editable.ts` (fase 5). Es la única puerta al `Score` y solo la importa `src/editing/`:
+`src/engine/editable.ts` (fase 5) será la única puerta al `Score`, y solo la importará `src/editing/`:
 
 ```ts
 export interface EditContext {
-  readonly score: model.Score;        // de alphaTab
+  readonly score: model.Score; // de alphaTab
   readonly settings: Settings;
 }
 
 export interface EditableEngine extends ScoreEngine {
-  /** Ejecuta fn y después hace finish, sube la revisión, renderiza y programa el MIDI. */
+  /** Ejecuta fn y después hace finish, renderiza y programa el MIDI. */
   edit(fn: (ctx: EditContext) => void): void;
 }
-```
 
-`src/editing/` (fase 5):
-
-```ts
 export interface EditCommand {
-  readonly label: string;             // "Cambiar traste", para el menú deshacer
-  execute(ctx: EditContext): void;    // guarda aquí lo necesario para deshacer
+  readonly label: string; // "Cambiar traste", para el menú deshacer
+  execute(ctx: EditContext): void; // guarda aquí lo necesario para deshacer
   undo(ctx: EditContext): void;
 }
 ```
 
-El `CommandBus` pasa cada `execute` y `undo` por `edit()`, que después hace siempre lo mismo: `score.finish(settings)`, sube la revisión, renderiza las pistas visibles y programa la regeneración de MIDI con un retardo de unos 300 ms (inmediata si se pulsa reproducir).
+El `CommandBus` pasa cada `execute` y `undo` por `edit()`, que después hace siempre lo mismo: `score.finish(settings)`, renderiza las pistas visibles y programa la regeneración de MIDI con un retardo de unos 300 ms (inmediata si se pulsa reproducir).
 
 ## Flujos
 
 **Abrir:** archivo → `ArrayBuffer` → `ScoreLoader` → si falla, `LoadError` y el documento anterior sigue abierto → vistas de pistas al store → render de la primera pista → MIDI → `ready`.
 
-**Velocidad:** tecla o clic → `playerStore.speed` (redondeado a 1 % y limitado de 0,25 a 2) → `engine.setSpeed` → se guarda para la canción. No pausa ni regenera el MIDI. Los BPM mostrados son el tempo del compás actual por la velocidad.
+**Velocidad:** tecla o clic → `session.setSpeed` → `store.speed` (redondeado a 1 % y limitado de 0,25 a 2) → `engine.setSpeed` → se guarda para la canción. No pausa ni regenera el MIDI. Los BPM mostrados son el tempo del compás actual por la velocidad.
 
-**Entrenador:** evento `loopCompleted` → `domain/trainer` calcula la velocidad siguiente (función pura) → mismo camino que la velocidad. Cambiarla a mano detiene el entrenador.
+**Entrenador:** evento `loopCompleted` → `domain/trainer` calcula la velocidad siguiente (función pura) → mismo camino que la velocidad. Cambiarla a mano o apagar el bucle detiene el entrenador.
+
+**Bucle:** arrastre en la partitura, tecla `L` o campos numéricos → siempre compases completos. Un clic fuera del bucle lo apaga, pero el rango se recuerda para volver a activarlo.
+
+**Ajustes por canción:** `domain/songId` calcula un hash del contenido → `storage/songSettings` guarda velocidad, pista, compás, bucle y entrenador en `localStorage`.
 
 **Mástil durante la reproducción:** evento `frames` → filtrar por pista activa → `domain/fretboard` calcula posiciones → se actualizan atributos SVG por ref. En pausa, la fuente es el tiempo seleccionado, por la misma ruta.
 

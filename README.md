@@ -1,0 +1,37 @@
+# gp-reader
+
+Practica con tus archivos de Guitar Pro en el navegador. La velocidad está siempre a mano y cambia mientras suena.
+
+- Abre `.gp3`, `.gp4`, `.gp5`, `.gpx` y `.gp`. Los archivos no salen de tu equipo.
+- Tablatura en modo oscuro.
+- Velocidad de 25 % a 200 %, bucle por compases y un entrenador que la sube solo.
+- Solo y silencio por pista.
+- Recuerda la velocidad, el bucle y la pista de cada canción.
+
+## Usarlo
+
+Necesitas Node 26 y pnpm.
+
+```sh
+pnpm install
+pnpm dev
+```
+
+## Atajos
+
+| Tecla | Acción |
+|---|---|
+| `Espacio` | Reproducir o pausar |
+| `Mayús+Espacio` | Reproducir desde el inicio |
+| `-` / `+` | Bajar o subir la velocidad 5 % |
+| `0` | Velocidad original |
+| `L` | Bucle. También puedes arrastrar sobre la tablatura |
+| `Mayús+L` | Entrenador |
+| `S` / `M` | Solo o silencio de la pista activa |
+| `Inicio` | Volver al inicio |
+
+## Desarrollo
+
+`pnpm check`, `pnpm test` y `pnpm test:e2e`. El plan está en [docs/PLAN.md](docs/PLAN.md).
+
+La notación y el sonido son de [alphaTab](https://alphatab.net/) (MPL-2.0). Este proyecto no tiene relación con Guitar Pro ni con Arobas Music.
