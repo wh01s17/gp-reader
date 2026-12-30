@@ -52,8 +52,9 @@ tools/          scripts de desarrollo y spikes
 
 Los colores son los de Tokyo Night, el tema de VS Code, por elección del usuario. Los tokens están en `src/app/theme.css`; `src/engine/theme.ts` repite los de la hoja.
 
-- El **mástil de velocidad** es el elemento protagonista: un traste cada 5 % y doble punto en 100 %. Lo demás se mantiene callado.
-- Naranja (`--speed`) significa velocidad y azul (`--loop`) significa bucle. No usarlos para adornar: lo demás que esté activo va en `--text`.
+- La **velocidad** va siempre a la vista junto a reproducir, en un solo control: `−`, número editable y `+`. Sin una segunda barra: el usuario la encontró de más.
+- La hoja y la velocidad tienen prioridad sobre el mástil y el teclado: en ventanas bajas se encogen y luego se ocultan.
+- Naranja (`--speed`) significa velocidad y lo que suena ahora (cursor, notas en el mástil y el teclado); azul (`--loop`) significa bucle. No usarlos para adornar: lo demás que esté activo va en `--text`.
 - Letra: Sofia Sans Semi Condensed, incluida en el paquete. Tres tamaños de texto, más el número de la velocidad y el título inicial.
 - Sin cajas para agrupar: se agrupa con espacio.
 - Todos los botones y campos de la barra miden `--control` de alto y comparten línea base. Cada campo lleva su etiqueta arriba y su unidad adentro (`src/ui/NumberField.vue`).
@@ -81,27 +82,24 @@ Por añadir:
 
 | Fase | Qué |
 |---|---|
-| 3 | `BeatFrame` y `ActiveNote`, evento `frames`, `getFrameAt`, `getNextFrame`, `getBarFrames`, `fretCount` |
 | 5 | `exportGp()` con las banderas de vista originales restauradas, y la edición |
 
 ```ts
 export interface ActiveNote {
   /** 1 = cuerda más aguda (convención de guitarrista). null si no hay cuerdas. */
   string: number | null;
-  /** El de la tablatura, relativo a la cejilla. En el mástil: fret + TrackView.capo. */
+  /** Posición física: traste de la tablatura más la cejilla. */
   fret: number | null;
   /** Altura MIDI que suena, con cejilla y armónicos. */
   midi: number;
-  isTied: boolean;
   isDead: boolean;
 }
 
-export interface BeatFrame {
-  trackIndex: number;
-  barIndex: number;
-  startTick: number;
-  durationTicks: number;
-  notes: ActiveNote[];
+/** Evento `instrumentView`: lo que muestran el mástil y el teclado. */
+export interface InstrumentView {
+  current: ActiveNote[];
+  next: ActiveNote[]; // las próximas, saltando silencios
+  bar: ActiveNote[]; // todas las del compás, sin repetir
 }
 ```
 

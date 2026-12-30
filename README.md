@@ -5,7 +5,8 @@ Practica con tus archivos de Guitar Pro en el navegador. La velocidad está siem
 - Abre `.gp3`, `.gp4`, `.gp5`, `.gpx` y `.gp`. Los archivos no salen de tu equipo.
 - Tablatura en modo oscuro.
 - Velocidad de 25 % a 200 %, bucle por compases y un entrenador que la sube solo.
-- Solo y silencio por pista.
+- Mástil y teclado que muestran las notas de la pista mientras suena.
+- Solo, silencio, volumen y paneo por pista.
 - Recuerda la velocidad, el bucle y la pista de cada canción.
 
 ## Usarlo
@@ -30,6 +31,8 @@ pnpm dev
 | `L` | Bucle. También puedes arrastrar sobre la tablatura |
 | `Mayús+L` | Entrenador |
 | `S` / `M` | Solo o silencio de la pista activa |
+| `F` / `K` | Mostrar u ocultar el mástil o el teclado |
+| `P` | Mostrar u ocultar la partitura |
 | `N` | Metrónomo |
 | `C` | Cuenta previa |
 | `Inicio` | Volver al inicio |

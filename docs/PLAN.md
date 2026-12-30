@@ -90,7 +90,7 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 - [x] CI en GitHub Actions: check, test, build, e2e.
 - [x] Disposición: barra superior, partitura al centro, lista de pistas y zona inferior para instrumentos.
 - [x] Vista de una pista, varias o todas. Lista con nombre y afinación.
-- [ ] Color e instrumento en la lista de pistas.
+- [x] Instrumento en la lista de pistas (al pasar el ratón, o a la vista si no tiene cuerdas). El color se descarta: en 46 de 69 archivos con varias pistas es el mismo para todas.
 - [x] Conmutar partitura y tablatura por separado. Al menos una queda siempre visible. En pistas sin cuerdas no se ofrece tablatura.
 - [x] Zoom.
 - [x] Disposición horizontal, en una sola línea.
@@ -108,15 +108,15 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 
 ## Fase 3: mástil y teclado
 
-- [ ] `src/domain/fretboard.ts` y `keyboard.ts`: funciones puras de nota a posición, con pruebas de afinación, cejilla, bajo de 4 y 5 cuerdas, guitarra de 7, armónicos y zurdos.
-- [ ] Mástil en SVG adaptado a la pista activa: cuerdas, afinación, cejilla y marcas de trastes. 24 trastes por defecto y más si la pista los usa.
-- [ ] Teclado en SVG de 88 teclas, con opción de ajustarlo al rango de la pista.
-- [ ] Ambos siguen la reproducción y, en pausa, el tiempo seleccionado. Siempre reflejan la **pista activa**, suene o no.
-- [ ] Mostrar y ocultar cada uno, y recordar la elección. Redimensionables.
-- [ ] Modos: tiempo actual, tiempo + compás, tiempo + siguiente. Los tres tomados de GP5.
-- [ ] Nombres de nota: ninguno, solo el tiempo actual o todos. Notación americana (C D E) y latina (Do Re Mi).
-- [ ] Orientación para zurdos. Nota bajo el puntero.
-- [ ] Percusión: el mástil y el teclado muestran un estado "no aplica". Pistas sin cuerdas: solo teclado.
+- [x] `src/domain/fretboard.ts` y `keyboard.ts`: funciones puras de nota a posición, con pruebas de afinación, cejilla, bajo de 4 y 5 cuerdas, guitarra de 7, armónicos y zurdos.
+- [x] Mástil en SVG adaptado a la pista activa: cuerdas, afinación, cejilla y marcas de trastes. 24 trastes por defecto y más si la pista los usa.
+- [x] Teclado en SVG de 88 teclas, con opción de ajustarlo al rango de la pista.
+- [x] Ambos siguen la reproducción y, en pausa, el tiempo seleccionado. Siempre reflejan la **pista activa**, suene o no.
+- [x] Mostrar y ocultar cada uno, y recordar la elección. Redimensionables.
+- [x] Modos: tiempo actual, tiempo + compás, tiempo + siguiente. Los tres tomados de GP5.
+- [x] Nombres de nota: ninguno, solo el tiempo actual o todos. Notación americana (C D E) y latina (Do Re Mi).
+- [x] Orientación para zurdos. Nota bajo el puntero.
+- [x] Percusión: el mástil y el teclado muestran un estado "no aplica". Pistas sin cuerdas: solo teclado.
 
 **Aceptación:** con un fixture conocido, las posiciones coinciden nota a nota con la tablatura. Ocultar ambos devuelve el espacio a la partitura. Reproducir `canon.gp5` con los dos visibles no baja de 50 fps.
 
