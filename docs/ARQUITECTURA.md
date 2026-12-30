@@ -12,7 +12,8 @@ Versiones publicadas en npm el 2026-12-29. Las marcadas con ✔ se probaron junt
 | Lenguaje | `typescript` 6.0.3 ✔, `strict`, con `vue-tsc` 3.4.5 ✔ | `vue-tsc` falla al arrancar con TypeScript 7.1.2 (`ERR_PACKAGE_PATH_NOT_EXPORTED`) |
 | Estado | `pinia` 4.1.1 ✔ | Store oficial de Vue |
 | Estilos | `<style scoped>` + variables CSS | Sin dependencia adicional. Los temas son variables |
-| Persistencia | `dexie` 4.4.7 (IndexedDB), `localStorage` para preferencias | Los archivos son binarios y pueden pesar varios MB |
+| Persistencia | IndexedDB sin librería para los archivos, `localStorage` para ajustes | Son dos almacenes y cuatro operaciones (`src/storage/library.ts`): `dexie` no aporta |
+| Sin conexión | `src/offline/sw.js` propio, con la lista que escribe `tools/offline.ts` | Un solo caso de uso. Una versión nueva espera a que se cierren las pestañas y baja solo lo que cambió |
 | Pruebas | `vitest` 5.1.2 ✔, `@vue/test-utils` 2.6.0, `happy-dom` 21.0.4 ✔, `@playwright/test` 1.66.1 (`playwright-core` ✔) | |
 | Lint y formato | `@biomejs/biome` 2.6.12 ✔ | `noRestrictedImports` también detecta el import dentro de `.vue` |
 | Paquetes | `pnpm`, Node 26 | Instalados en este equipo |

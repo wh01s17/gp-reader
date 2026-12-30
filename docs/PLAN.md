@@ -125,9 +125,9 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 - [ ] Marcadores y secciones: lista, salto, y bucle de una sección con un clic.
 - [ ] Mapa global: rejilla de pistas por compases con densidad de notas y navegación por clic.
 - [ ] El resto de los atajos (tabla en REFERENCIA-GP5) y panel de ayuda.
-- [ ] Biblioteca local en IndexedDB: guardar los archivos, recientes y borrado. Migrar los ajustes por canción de la fase 1.
-- [ ] Tema claro, incluida la partitura, y opción de seguir el del sistema.
-- [ ] PWA con funcionamiento sin conexión.
+- [x] Biblioteca local en IndexedDB: guardar los archivos, recientes y borrado con deshacer. Los ajustes por canción siguen en `localStorage`: se escriben al instante aunque se cierre la pestaña.
+- [x] Tema claro: descartado. El usuario pidió solo los colores de Tokyo Night, sin selector.
+- [x] PWA con funcionamiento sin conexión.
 - [ ] Accesibilidad: todo operable con teclado, etiquetas ARIA, contraste AA.
 - [ ] Exportar a PDF por impresión del navegador, y a MIDI y WAV.
 

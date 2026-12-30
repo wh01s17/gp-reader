@@ -7,9 +7,14 @@ Practica con tus archivos de Guitar Pro en el navegador. La velocidad está siem
 - Velocidad de 25 % a 200 %, bucle por compases y un entrenador que la sube solo.
 - Mástil y teclado que muestran las notas de la pista mientras suena.
 - Solo, silencio, volumen y paneo por pista.
-- Recuerda la velocidad, el bucle y la pista de cada canción.
+- Guarda tus canciones en el navegador, cada una con su velocidad, bucle y pistas.
+- Funciona sin conexión después de la primera visita, y se puede instalar como aplicación.
 
 ## Usarlo
+
+Entra a [gp-reader-six.vercel.app](https://gp-reader-six.vercel.app).
+
+## Correrlo en tu equipo
 
 Necesitas Node 26 y pnpm.
 
@@ -36,6 +41,7 @@ pnpm dev
 | `N` | Metrónomo |
 | `C` | Cuenta previa |
 | `Inicio` | Volver al inicio |
+| `O` | Abrir un archivo o una canción reciente |
 
 ## Desarrollo
 
