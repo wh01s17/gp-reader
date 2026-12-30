@@ -1,11 +1,10 @@
 import { KEYBOARD_STYLES, type KeyboardStyle } from '../domain/keyboardFinish';
+import { LAYOUT_IDS, type LayoutId } from '../domain/layout';
 import { NECK_STYLES, type NeckStyle } from '../domain/neckFinish';
 import { THEME_IDS, type ThemeId } from '../domain/themes';
 import { clampVolume, clampZoom, type Notation } from '../domain/view';
 
 export type NoteScope = 'beat' | 'bar' | 'next';
-/** Respecto de la hoja. */
-export type BoardPosition = 'top' | 'bottom';
 export type NoteNames = 'none' | 'sounding' | 'all';
 
 /** Lo que vale para todas las canciones. */
@@ -24,8 +23,10 @@ export interface Preferences {
   map: boolean;
   neck: boolean;
   keyboard: boolean;
-  neckPosition: BoardPosition;
-  keyboardPosition: BoardPosition;
+  /** Dónde van el mástil y el teclado respecto de la hoja. */
+  layout: LayoutId;
+  /** Parte del ancho para el mástil cuando comparten fila. */
+  rowSplit: number;
   /** Madera y marcas del mástil. */
   neckStyle: NeckStyle;
   /** Las cuerdas del mástil vibran con cada nota. */
@@ -59,8 +60,8 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   // En un teléfono no cabe junto a la hoja y la velocidad.
   neck: !globalThis.matchMedia?.('(max-width: 760px)').matches,
   keyboard: false,
-  neckPosition: 'top',
-  keyboardPosition: 'bottom',
+  layout: 'neck-top',
+  rowSplit: 0.6,
   neckStyle: 'theme',
   neckMotion: true,
   keyboardStyle: 'theme',
@@ -80,8 +81,7 @@ export const clampScale = (scale: number) =>
 const KEY = 'gp-reader:preferences';
 const CHOICES: { [K in keyof Preferences]?: readonly Preferences[K][] } = {
   theme: THEME_IDS,
-  neckPosition: ['top', 'bottom'],
-  keyboardPosition: ['top', 'bottom'],
+  layout: LAYOUT_IDS,
   neckStyle: NECK_STYLES,
   keyboardStyle: KEYBOARD_STYLES,
   notation: ['tab', 'score', 'both'],
@@ -94,6 +94,7 @@ const CLAMPS: { [K in keyof Preferences]?: (value: number) => number } = {
   masterVolume: clampVolume,
   neckScale: clampScale,
   keyboardScale: clampScale,
+  rowSplit: clampVolume,
 };
 const KEYS = Object.keys(DEFAULT_PREFERENCES) as (keyof Preferences)[];
 
@@ -112,6 +113,10 @@ export function readPreferences(): Preferences {
     // Antes de la 1.2 compartían tamaño.
     raw.neckScale ??= raw.instrumentScale;
     raw.keyboardScale ??= raw.instrumentScale;
+    // Antes de la 1.5 cada uno tenía su posición.
+    if (raw.neckPosition === 'bottom')
+      raw.layout ??= raw.keyboardPosition === 'top' ? 'neck-bottom' : 'stack-bottom';
+    else if (raw.keyboardPosition === 'top') raw.layout ??= 'stack-top';
     return Object.fromEntries(
       KEYS.map((key) => [key, repair(key, raw[key])]),
     ) as unknown as Preferences;

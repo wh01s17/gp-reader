@@ -1,23 +1,27 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { useSession } from '../../app/session';
-import { clampScale } from '../../storage/preferences';
+import { DIVIDER, layoutOf, splitRow } from '../../domain/layout';
+import { clampScale, DEFAULT_PREFERENCES } from '../../storage/preferences';
+import ResizeHandle from '../../ui/ResizeHandle.vue';
+import { useSize } from '../../ui/useSize';
 import KeyboardView from './KeyboardView.vue';
 import NeckView from './NeckView.vue';
 
-/** Un panel para el mástil y otro para el teclado, cada uno con su tamaño y su lado de la hoja. */
-const props = defineProps<{ board: 'neck' | 'keyboard' }>();
+/** El mástil, el teclado o los dos en una fila, con su tamaño y su lado de la hoja. */
+const props = defineProps<{ board: 'neck' | 'keyboard' | 'both' }>();
 const session = useSession();
 const { store } = session;
 const BOARDS = {
-  neck: { name: 'mástil', label: 'Mástil', height: 170, scale: 'neckScale', side: 'neckPosition' },
+  neck: { name: 'mástil', label: 'Mástil', height: 170, scale: 'neckScale' },
   keyboard: {
     name: 'teclado',
     label: 'Teclado',
     height: 92,
     scale: 'keyboardScale',
-    side: 'keyboardPosition',
   },
+  // En una fila comparten el alto del mástil.
+  both: { name: 'mástil y el teclado', label: 'Mástil y teclado', height: 170, scale: 'neckScale' },
 } as const;
 const HANDLE = 12;
 const GAP = 8;
@@ -25,12 +29,15 @@ const MESSAGE = 40;
 
 const board = computed(() => BOARDS[props.board]);
 /** Hacia dónde crece: el tirador queda del lado de la hoja. */
-const onTop = computed(() => store[board.value.side] === 'top');
+const onTop = computed(() => {
+  const layout = layoutOf(store.layout);
+  return (props.board === 'keyboard' ? layout.keyboard : layout.neck) === 'top';
+});
 const grow = computed(() => (onTop.value ? 1 : -1));
 const track = computed(() => store.tracks[store.track]);
 const drums = computed(() => track.value?.kind === 'percussion');
 const shown = computed(() =>
-  props.board === 'neck' ? track.value?.kind === 'stringed' : !drums.value,
+  props.board === 'keyboard' ? !drums.value : track.value?.kind === 'stringed',
 );
 const message = computed(() => {
   if (shown.value) return '';
@@ -49,46 +56,51 @@ const basis = computed(() =>
 const setScale = (value: number) =>
   session.setPreferences({ [board.value.scale]: clampScale(value) });
 
-let drag: { y: number; scale: number } | null = null;
-function onPointerdown(event: PointerEvent) {
-  (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-  drag = { y: event.clientY, scale: scale.value };
-}
-function onPointermove(event: PointerEvent) {
-  if (!drag) return;
-  const moved = (event.clientY - drag.y) * grow.value;
-  setScale(drag.scale + moved / board.value.height);
-}
-function onKeydown(event: KeyboardEvent) {
-  const direction = { ArrowUp: -1, ArrowDown: 1 }[event.key];
-  if (!direction) return;
-  event.preventDefault();
-  setScale(scale.value + direction * grow.value * 0.1);
-}
+let before = 1;
+const onDrag = (distance: number) =>
+  setScale(before + (distance * grow.value) / board.value.height);
+
+const row = useTemplateRef<HTMLDivElement>('row');
+const { width } = useSize(row);
+const split = computed(() =>
+  width.value ? splitRow(store.rowSplit, width.value) : store.rowSplit,
+);
+const setSplit = (share: number) =>
+  session.setPreferences({ rowSplit: splitRow(share, width.value) });
+let splitBefore = 0;
 </script>
 
 <template>
   <section v-if="track && (shown || message)" class="panel" :class="[board.scale, { top: onTop }]" :aria-label="board.label" :style="{ flexBasis: basis }">
     <p v-if="message" class="message">{{ message }}</p>
     <template v-else>
-      <div
-        class="handle"
-        role="separator"
-        tabindex="0"
-        aria-orientation="horizontal"
-        :aria-label="`Tamaño del ${board.name}`"
-        :aria-valuenow="Math.round(scale * 100)"
-        aria-valuemin="70"
-        aria-valuemax="200"
-        title="Arrastra para cambiar el tamaño"
-        @pointerdown="onPointerdown"
-        @pointermove="onPointermove"
-        @pointerup="drag = null"
-        @pointercancel="drag = null"
-        @dblclick="setScale(1)"
-        @keydown="onKeydown"
+      <ResizeHandle
+        class="grip"
+        :label="`Tamaño del ${board.name}`"
+        :value="scale * 100"
+        :min="70"
+        :max="200"
+        @start="before = scale"
+        @drag="onDrag"
+        @step="setScale(scale + $event * grow * 0.1)"
+        @reset="setScale(1)"
       />
-      <NeckView v-if="props.board === 'neck'" :key="track.index" class="board" :track="track" />
+      <div v-if="props.board === 'both'" ref="row" class="board pair">
+        <NeckView :key="track.index" class="half" :track="track" :style="{ flexGrow: split }" />
+        <ResizeHandle
+          vertical
+          label="Reparto entre el mástil y el teclado"
+          :value="split * 100"
+          :min="0"
+          :max="100"
+          @start="splitBefore = split"
+          @drag="setSplit(splitBefore + $event / (width - DIVIDER))"
+          @step="setSplit(split + $event * 0.05)"
+          @reset="setSplit(DEFAULT_PREFERENCES.rowSplit)"
+        />
+        <KeyboardView class="half" :track="track" fit :style="{ flexGrow: 1 - split }" />
+      </div>
+      <NeckView v-else-if="props.board === 'neck'" :key="track.index" class="board" :track="track" />
       <KeyboardView v-else class="board" :track="track" />
       <p class="message cramped">No hay espacio para el {{ board.name }}: agranda la ventana.</p>
     </template>
@@ -119,7 +131,7 @@ function onKeydown(event: KeyboardEvent) {
 /* Más chico que esto no se lee. */
 @container (height < 6rem) {
   .neckScale .board,
-  .neckScale .handle {
+  .neckScale .grip {
     display: none;
   }
 
@@ -130,7 +142,7 @@ function onKeydown(event: KeyboardEvent) {
 
 @container (height < 4.5rem) {
   .keyboardScale .board,
-  .keyboardScale .handle {
+  .keyboardScale .grip {
     display: none;
   }
 
@@ -140,33 +152,23 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 /* El tirador queda del lado de la hoja. */
-.top .handle {
+.top .grip {
   order: 1;
 }
 
-.handle {
+.grip {
   position: sticky;
   left: 0;
-  display: grid;
-  flex: none;
-  place-items: center;
-  height: 0.75rem;
-  cursor: ns-resize;
-  touch-action: none;
 }
 
-.handle::before {
-  width: 3rem;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--surface-hover);
-  content: "";
+.pair {
+  display: flex;
 }
 
-@media (hover: hover) {
-  .handle:hover::before {
-    background: var(--line);
-  }
+/* El ancho mínimo ya lo cuida el reparto. */
+.pair .half {
+  flex: 0 1 0;
+  min-width: 0;
 }
 
 .message {

@@ -124,12 +124,10 @@ test('the neck sits above the sheet and the keyboard below it', async ({ page })
 
 test('the neck and the keyboard can trade places', async ({ page }) => {
   await open(page);
-  await page.keyboard.press('k');
   await button(page, 'Ajustes').click();
-  await page.getByRole('tab', { name: 'Mástil' }).click();
-  await page.getByRole('radio', { name: 'Bajo la hoja' }).check();
-  await page.getByRole('tab', { name: 'Teclado' }).click();
-  await page.getByRole('radio', { name: 'Sobre la hoja' }).check();
+  await page.getByRole('tab', { name: 'Disposición' }).click();
+  // El teclado estaba oculto: elegir dónde va también lo abre.
+  await page.getByRole('radio', { name: 'Teclado arriba, mástil abajo' }).check();
   const top = async (part: Locator) => (await part.boundingBox())?.y ?? 0;
   const sheet = page.locator('.viewport');
   await expect.poll(async () => (await top(neck(page))) > (await top(sheet))).toBe(true);
@@ -144,6 +142,46 @@ test('the neck and the keyboard can trade places', async ({ page }) => {
 
   await open(page);
   expect(await top(neck(page))).toBeGreaterThan(await top(sheet));
+});
+
+test('the neck and the keyboard share a row while they fit', async ({ page }) => {
+  await page.setViewportSize({ width: 1500, height: 800 });
+  await open(page);
+  await button(page, 'Ajustes').click();
+  await page.getByRole('tab', { name: 'Disposición' }).click();
+  await page.getByRole('radio', { name: 'En fila abajo' }).check();
+  await page.keyboard.press('Escape');
+  const box = async (part: Locator) => {
+    const found = await part.boundingBox();
+    if (!found) throw new Error('not drawn');
+    return found;
+  };
+  await expect.poll(async () => (await box(neck(page))).y).toBe((await box(keyboard(page))).y);
+  const left = await box(neck(page));
+  expect((await box(keyboard(page))).x).toBeGreaterThan(left.x + left.width);
+  expect((await box(page.locator('.viewport'))).y).toBeLessThan(left.y);
+
+  // El divisor reparte el ancho con el ratón o el teclado, y no mueve la canción.
+  const spoken = await neck(page).getAttribute('aria-label');
+  const divider = page.getByRole('separator', { name: 'Reparto entre el mástil y el teclado' });
+  await divider.press('ArrowRight');
+  await expect.poll(async () => (await box(neck(page))).width).toBeGreaterThan(left.width + 30);
+  await expect(neck(page)).toHaveAttribute('aria-label', spoken ?? '');
+  const grip = await box(divider);
+  await page.mouse.move(grip.x + 12, grip.y + 60);
+  await page.mouse.down();
+  await page.mouse.move(grip.x - 900, grip.y + 60, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(async () => Math.round((await box(neck(page))).width)).toBe(580);
+
+  // Sin el teclado, el mástil ocupa la fila; en una ventana angosta, se apilan.
+  await page.keyboard.press('k');
+  await expect.poll(async () => (await box(neck(page))).width).toBeGreaterThan(1100);
+  await page.keyboard.press('k');
+  await page.setViewportSize({ width: 1150, height: 800 });
+  await expect
+    .poll(async () => (await box(keyboard(page))).y)
+    .toBeGreaterThan((await box(neck(page))).y + 100);
 });
 
 test('the strings vibrate on any neck, and can be left still', async ({ page }) => {

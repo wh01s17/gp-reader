@@ -11,7 +11,11 @@ import { useSize } from '../../ui/useSize';
 import { stringColor } from './stringColor';
 import { useInstrumentView } from './useInstrumentView';
 
-const props = defineProps<{ track: TrackView }>();
+const props = defineProps<{
+  track: TrackView;
+  /** Solo las octavas de la pista, aunque no se haya pedido: con menos ancho, 88 teclas no se leen. */
+  fit?: boolean;
+}>();
 const { store } = useSession();
 const root = useTemplateRef<HTMLDivElement>('root');
 const { width, height } = useSize(root);
@@ -26,7 +30,7 @@ const colors = computed(() =>
 const keys = computed(() => {
   const { range } = props.track;
   const { low, high } =
-    store.fitKeyboard && range
+    (props.fit || store.fitKeyboard) && range
       ? fitRange(range.low, range.high)
       : { low: LOWEST_KEY, high: HIGHEST_KEY };
   const layout = keyboardLayout(low, high);

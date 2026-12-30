@@ -2,13 +2,15 @@
 import { nextTick, shallowRef, useId, useTemplateRef } from 'vue';
 import { useSession } from '../../app/session';
 import { KEYBOARD_STYLES, keyboardFinishOf } from '../../domain/keyboardFinish';
+import { LAYOUT_IDS, layoutOf } from '../../domain/layout';
 import { finishOf, NECK_STYLES } from '../../domain/neckFinish';
 import { THEME_IDS, themeOf } from '../../domain/themes';
 import { MAX_ZOOM, MIN_ZOOM, stepZoom } from '../../domain/view';
-import type { BoardPosition, NoteNames, NoteScope } from '../../storage/preferences';
+import type { NoteNames, NoteScope } from '../../storage/preferences';
 import ChoiceGroup from '../../ui/ChoiceGroup.vue';
 import PopMenu from '../../ui/PopMenu.vue';
 import KeyboardSample from './KeyboardSample.vue';
+import LayoutSample from './LayoutSample.vue';
 import NeckSample from './NeckSample.vue';
 import SwatchPicker from './SwatchPicker.vue';
 import ThemeSample from './ThemeSample.vue';
@@ -20,6 +22,7 @@ const id = useId();
 
 const TABS = [
   ['theme', 'Tema'],
+  ['layout', 'Disposición'],
   ['sheet', 'Hoja'],
   ['neck', 'Mástil'],
   ['keyboard', 'Teclado'],
@@ -56,10 +59,7 @@ const keyboards = KEYBOARD_STYLES.map((key) => ({
   id: key,
   name: keyboardFinishOf(key)?.name ?? (key === 'colors' ? 'De colores' : 'Del tema'),
 }));
-const positions: [BoardPosition, string][] = [
-  ['top', 'Sobre la hoja'],
-  ['bottom', 'Bajo la hoja'],
-];
+const layouts = LAYOUT_IDS.map((key) => ({ id: key, name: layoutOf(key).name }));
 const scopes: [NoteScope, string][] = [
   ['beat', 'Lo que suena'],
   ['next', 'Y la nota siguiente'],
@@ -110,6 +110,14 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
             <ThemeSample :id="theme" />
           </SwatchPicker>
 
+          <template v-else-if="tab === 'layout'">
+            <!-- Cada muestra tiene los dos: elegir una con alguno oculto también lo abre. -->
+            <SwatchPicker v-slot="{ id: layout }" legend="Mástil y teclado" :options="layouts" :model-value="store.layout" @update:model-value="set({ layout: $event, neck: true, keyboard: true })">
+              <LayoutSample :id="layout" />
+            </SwatchPicker>
+            <p class="hint">En fila, el teclado muestra solo las octavas de la pista. Si no caben, se apilan.</p>
+          </template>
+
           <template v-else-if="tab === 'sheet'">
             <div class="line">
               <span>Tamaño</span>
@@ -132,7 +140,6 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
           </template>
 
           <template v-else-if="tab === 'neck'">
-            <ChoiceGroup row legend="Posición" :options="positions" :model-value="store.neckPosition" @update:model-value="set({ neckPosition: $event })" />
             <SwatchPicker v-slot="{ id: style }" legend="Tipo" :options="necks" :model-value="store.neckStyle" @update:model-value="set({ neckStyle: $event })">
               <NeckSample :id="style" />
             </SwatchPicker>
@@ -147,7 +154,6 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
           </template>
 
           <template v-else-if="tab === 'keyboard'">
-            <ChoiceGroup row legend="Posición" :options="positions" :model-value="store.keyboardPosition" @update:model-value="set({ keyboardPosition: $event })" />
             <SwatchPicker v-slot="{ id: style }" legend="Tipo" :options="keyboards" :model-value="store.keyboardStyle" @update:model-value="set({ keyboardStyle: $event })">
               <KeyboardSample :id="style" />
             </SwatchPicker>
@@ -174,19 +180,20 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 
 <style scoped>
 .settings {
-  width: 23rem;
+  width: 26rem;
   max-width: 100%;
 }
 
 .tabs {
   display: flex;
+  overflow: auto hidden;
   margin: -0.25rem 0 1rem;
   border-bottom: 1px solid var(--surface-hover);
 }
 
 .tab {
   flex: 1 1 auto;
-  padding: 0 0.5rem;
+  padding: 0 0.25rem;
   border-radius: 0;
   background: none;
   color: var(--text-dim);
@@ -200,6 +207,11 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 
 .tab:focus-visible {
   outline-offset: -2px;
+}
+
+.hint {
+  color: var(--text-dim);
+  font-size: var(--small);
 }
 
 .page {

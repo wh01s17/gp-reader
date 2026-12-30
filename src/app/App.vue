@@ -8,6 +8,7 @@ import {
   watch,
   watchEffect,
 } from 'vue';
+import { fitsRow, layoutOf } from '../domain/layout';
 import ExportNotice from '../features/export/ExportNotice.vue';
 import { enterPractice } from '../features/home/enterPractice';
 import HomeScreen from '../features/home/HomeScreen.vue';
@@ -20,7 +21,7 @@ import ErrorNotice from '../features/shell/ErrorNotice.vue';
 import ShortcutsDialog from '../features/shell/ShortcutsDialog.vue';
 import TrackList from '../features/tracks/TrackList.vue';
 import PracticeBar from '../features/transport/PracticeBar.vue';
-import type { BoardPosition } from '../storage/preferences';
+import { useSize } from '../ui/useSize';
 import { createSession, sessionKey } from './session';
 import { installShortcuts } from './shortcuts';
 import { useFileDrop } from './useFileDrop';
@@ -36,10 +37,27 @@ const help = useTemplateRef<InstanceType<typeof ShortcutsDialog>>('help');
 const pickFile = () => picker.value?.click();
 const { dragging } = useFileDrop(session.openFile);
 
+const main = useTemplateRef<HTMLElement>('main');
+const { width: mainWidth } = useSize(main);
+/** El margen de los paneles a los lados. */
+const PADDING = 26;
+
 /** Qué va a cada lado de la hoja. */
 const boards = computed(() => {
+  const layout = layoutOf(store.layout);
   const open = (['neck', 'keyboard'] as const).filter((board) => store.info && store[board]);
-  const at = (side: BoardPosition) => open.filter((board) => store[`${board}Position`] === side);
+  // Sin cuerdas no hay mástil que mostrar: el teclado se queda con toda la fila.
+  const row =
+    layout.row &&
+    open.length === 2 &&
+    store.tracks[store.track]?.kind === 'stringed' &&
+    fitsRow(mainWidth.value - PADDING);
+  const at = (side: 'top' | 'bottom') =>
+    row
+      ? layout.neck === side
+        ? (['both'] as const)
+        : []
+      : open.filter((board) => layout[board] === side);
   return { top: at('top'), bottom: at('bottom') };
 });
 
@@ -94,7 +112,7 @@ onBeforeUnmount(() => {
         <TrackList class="track-area" />
         <SoundPanel />
       </div>
-      <div class="main">
+      <div ref="main" class="main">
         <InstrumentPanel v-for="board in boards.top" :key="board" :board="board" class="instrument-area" :class="`${board}-area`" />
         <ScoreView class="sheet-area" />
         <InstrumentPanel v-for="board in boards.bottom" :key="board" :board="board" class="instrument-area" :class="`${board}-area`" />

@@ -13,3 +13,14 @@ test('restores preferences and repairs damaged values', () => {
   localStorage.setItem('gp-reader:preferences', 'null');
   expect(readPreferences()).toEqual(DEFAULT_PREFERENCES);
 });
+
+test('carries over the positions saved before layouts existed', () => {
+  const layout = (saved: object) => {
+    localStorage.setItem('gp-reader:preferences', JSON.stringify(saved));
+    return readPreferences().layout;
+  };
+  expect(layout({ neckPosition: 'top', keyboardPosition: 'bottom' })).toBe('neck-top');
+  expect(layout({ neckPosition: 'top', keyboardPosition: 'top' })).toBe('stack-top');
+  expect(layout({ neckPosition: 'bottom', keyboardPosition: 'top' })).toBe('neck-bottom');
+  expect(layout({ neckPosition: 'bottom', keyboardPosition: 'bottom' })).toBe('stack-bottom');
+});

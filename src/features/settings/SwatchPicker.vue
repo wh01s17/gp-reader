@@ -37,6 +37,7 @@ const name = useId();
 .option {
   position: relative;
   display: grid;
+  align-content: start;
   gap: 0.25rem;
   cursor: pointer;
 }
