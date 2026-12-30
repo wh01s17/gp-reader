@@ -69,6 +69,7 @@ function onKeydown(event: KeyboardEvent) {
       step="1"
       :value="percent"
       @input="onInput"
+      @pointerup="($event.target as HTMLInputElement).blur()"
       @keydown="onKeydown"
     />
   </div>

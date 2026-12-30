@@ -6,7 +6,7 @@
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1): 13 pruebas unitarias y 10 de navegador.
+- Versión para practicar (fases 0 y 1): 16 pruebas unitarias y 13 de navegador.
 - Plan, arquitectura y referencia funcional.
 - Stack con Vue 3 validado en una app mínima temporal (no está en el repo). Versiones en [ARQUITECTURA.md](ARQUITECTURA.md#stack).
 - Spike de alphaTab: importación, exportación, edición del modelo, render y reproducción en Chromium. Resultados en [ALPHATAB.md](ALPHATAB.md), scripts en `tools/spikes/`.
@@ -26,6 +26,10 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 - Vue con Vite, sin Nuxt.
 - El editor es opcional y se decide después de la 1.0.
 - Guardar solo en `.gp`.
+
+## Por corregir
+
+- En ventanas angostas y muy bajas (700×480) los controles no dejan espacio a la hoja.
 
 ## Sin comprobar
 

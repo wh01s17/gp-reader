@@ -125,6 +125,11 @@ export function createSession() {
     engine?.seekBar(store.loopOn && store.loop ? store.loop.start : 0);
   }
 
+  /** Sonando salta de compás en compás: una nota sería demasiado poco para notarlo. */
+  function step(direction: 1 | -1, byBar = false): void {
+    engine?.step(byBar || store.playing ? 'bar' : 'beat', direction);
+  }
+
   function applySpeed(speed: number): void {
     store.speed = clampSpeed(speed);
     engine?.setSpeed(store.speed);
@@ -220,6 +225,7 @@ export function createSession() {
     },
     togglePlay,
     toStart,
+    step,
     setSpeed,
     nudgeSpeed: (direction: 1 | -1) => setSpeed(stepSpeed(store.speed, direction)),
     setLoop,

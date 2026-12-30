@@ -4,6 +4,7 @@ defineEmits<{ open: []; exercise: [] }>();
 
 const keys = [
   ['Espacio', 'Reproducir o pausar'],
+  ['←  →', 'Retroceder o avanzar: por nota en pausa, por compás sonando'],
   ['−  +', 'Más lento o más rápido, incluso mientras suena'],
   ['0', 'Velocidad original'],
   ['L', 'Repetir los compases elegidos'],

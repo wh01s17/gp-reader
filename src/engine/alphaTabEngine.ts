@@ -1,4 +1,5 @@
 import * as alphaTab from '@coderline/alphatab';
+import { nextStart } from '../domain/steps';
 import { type BarRange, LoadError, type TrackMix } from '../domain/types';
 import { toLoadError } from './loadError';
 import { describeScore, describeTracks, showPracticeNotation } from './scoreView';
@@ -53,6 +54,8 @@ function parse(data: Uint8Array, settings: alphaTab.Settings): alphaTab.model.Sc
   }
 }
 
+const QUARTER_TICKS = 960;
+
 export class AlphaTabEngine implements ScoreEngine {
   readonly #api: alphaTab.AlphaTabApi;
   readonly #listeners: Listeners = {
@@ -71,6 +74,8 @@ export class AlphaTabEngine implements ScoreEngine {
   #pendingTick: number | null = null;
   #pendingBar: number | null = null;
   #midiReady = false;
+  /** Destino de la última búsqueda: el sintetizador tarda en confirmarla. */
+  #seekTarget: number | null = null;
   #drag: { from: Beat; to: Beat } | null = null;
 
   constructor(host: HTMLElement, scrollParent: HTMLElement) {
@@ -86,15 +91,18 @@ export class AlphaTabEngine implements ScoreEngine {
       const playing = e.state === alphaTab.synth.PlayerState.Playing;
       this.#emit('state', playing ? 'playing' : e.stopped ? 'stopped' : 'paused');
     });
-    api.playerPositionChanged.on((e) =>
+    api.playerPositionChanged.on((e) => {
+      if (!e.isSeek || Math.abs(e.currentTick - (this.#seekTarget ?? 0)) <= 1)
+        this.#seekTarget = null;
       this.#emit('position', {
         tick: e.currentTick,
         timeMs: e.currentTime,
         endMs: e.endTime,
         barIndex: this.#barAt(e.currentTick),
         tempo: e.originalTempo,
-      }),
-    );
+      });
+      if (e.isSeek) this.#revealTick(e.currentTick);
+    });
     api.playerFinished.on(() => {
       if (this.#loop) this.#emit('loopCompleted', undefined);
     });
@@ -130,6 +138,7 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#loop = null;
     this.#pendingBar = null;
     this.#pendingTick = null;
+    this.#seekTarget = null;
 
     const track = score.tracks[trackIndex] ? trackIndex : 0;
     this.#api.renderScore(score, [track]);
@@ -151,8 +160,12 @@ export class AlphaTabEngine implements ScoreEngine {
 
   seekTick(tick: number): void {
     this.#pendingBar = null;
-    if (this.#midiReady) this.#api.tickPosition = tick;
-    else this.#pendingTick = tick;
+    if (!this.#midiReady) {
+      this.#pendingTick = tick;
+      return;
+    }
+    this.#seekTarget = tick;
+    this.#api.tickPosition = tick;
   }
 
   seekBar(barIndex: number): void {
@@ -160,6 +173,27 @@ export class AlphaTabEngine implements ScoreEngine {
     const tick = this.#midiReady ? this.#barSpan(barIndex)?.start : undefined;
     if (tick === undefined) this.#pendingBar = barIndex;
     else this.seekTick(tick);
+  }
+
+  /** alphaTab solo desplaza la hoja al reproducir. No hace nada si el compás ya se ve. */
+  #revealTick(tick: number): void {
+    if (this.#api.playerState === alphaTab.synth.PlayerState.Playing) return;
+    const beat = this.#api.tickCache?.findBeat(this.#visibleTracks(), tick)?.beat;
+    if (beat) this.#api.scrollToBeat(beat);
+  }
+
+  step(unit: 'beat' | 'bar', direction: 1 | -1): void {
+    if (!this.#midiReady) return;
+    const range = this.#api.isLooping ? this.#api.playbackRange : null;
+    const starts = (unit === 'bar' ? this.#barStarts() : this.#beatStarts()).filter(
+      (start) => !range || (start >= range.startTick && start < range.endTick),
+    );
+    // Sonando, el compás actual ya avanzó al pulsar la tecla: una negra de margen permite seguir atrás.
+    const playing = this.#api.playerState === alphaTab.synth.PlayerState.Playing;
+    const grace = unit === 'bar' && playing ? QUARTER_TICKS : 0;
+    const from = this.#seekTarget ?? this.#api.tickPosition;
+    const tick = nextStart(starts, from, direction, grace);
+    if (tick !== undefined) this.seekTick(tick);
   }
 
   setSpeed(multiplier: number): void {
@@ -210,6 +244,25 @@ export class AlphaTabEngine implements ScoreEngine {
     range.startTick = first.start;
     range.endTick = last.end;
     this.#api.playbackRange = range;
+  }
+
+  #visibleTracks(): Set<number> {
+    return new Set(this.#api.tracks.map((track) => track.index));
+  }
+
+  #barStarts(): number[] {
+    return this.#api.tickCache?.masterBars.map((bar) => bar.start) ?? [];
+  }
+
+  /** Inicios de las notas y silencios de la pista visible, en el orden en que suenan. */
+  #beatStarts(): number[] {
+    const visible = this.#visibleTracks();
+    const starts: number[] = [];
+    for (const bar of this.#api.tickCache?.masterBars ?? []) {
+      for (let slice = bar.firstBeat; slice; slice = slice.nextBeat)
+        if (slice.getVisibleBeatAtStart(visible)) starts.push(bar.start + slice.start);
+    }
+    return starts;
   }
 
   /** Primera vez que suena el compás, contando repeticiones. */

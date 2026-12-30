@@ -23,6 +23,8 @@ export interface ScoreEngine {
   pause(): void;
   seekTick(tick: number): void;
   seekBar(barIndex: number): void;
+  /** Avanza o retrocede una nota o un compás, sin salir del bucle. */
+  step(unit: 'beat' | 'bar', direction: 1 | -1): void;
   /** Se aplica en vivo, sin pausar. */
   setSpeed(multiplier: number): void;
   setLoop(range: BarRange | null): void;

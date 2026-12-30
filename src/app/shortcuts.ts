@@ -6,7 +6,12 @@ const isTyping = (target: EventTarget | null) =>
 
 /** Lee event.key, no la posición física, para que - y + sirvan en cualquier teclado. */
 export function handleShortcut(event: KeyboardEvent, session: Session): boolean {
-  if (event.ctrlKey || event.metaKey || event.altKey || isTyping(event.target)) return false;
+  if (event.metaKey || event.altKey || isTyping(event.target)) return false;
+  if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && !event.shiftKey) {
+    session.step(event.key === 'ArrowRight' ? 1 : -1, event.ctrlKey);
+    return true;
+  }
+  if (event.ctrlKey) return false;
   const { store } = session;
   switch (event.key) {
     case ' ':
@@ -48,6 +53,8 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
 
 export function installShortcuts(session: Session): () => void {
   const onKeydown = (event: KeyboardEvent) => {
+    // El mástil de velocidad usa las flechas cuando tiene el foco.
+    if (event.defaultPrevented) return;
     if (session.store.info && handleShortcut(event, session)) event.preventDefault();
   };
   // Tras un clic de ratón el botón suelta el foco; si no, Espacio lo repetiría en vez de dar play.

@@ -116,9 +116,62 @@ test('dragging the speed neck snaps to frets and leaves the shortcuts working', 
   expect(value).toBeGreaterThan(50);
   expect(value).toBeLessThan(70);
   expect(value % 5).toBe(0);
+  // Tras soltar el ratón las flechas mueven la canción; con foco de teclado, la velocidad.
+  await page.keyboard.press('ArrowRight');
+  await expect(speed(page)).toHaveValue(String(value));
+  await neck.focus();
   await page.keyboard.press('ArrowRight');
   await expect(speed(page)).toHaveValue(String(value + 5));
   await page.keyboard.press('Space');
+  await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
+});
+
+test('arrows step by note while paused and Ctrl steps by bar', async ({ page }) => {
+  await openFile(page);
+  const tick = () => page.getByTestId('time').getAttribute('data-tick').then(Number);
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(tick).toBeGreaterThan(0);
+  const oneNote = await tick();
+  expect(oneNote).toBeLessThan(3840);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(tick).toBe(oneNote * 2);
+  await page.keyboard.press('Control+ArrowRight');
+  await page.keyboard.press('Control+ArrowRight');
+  await expect.poll(() => bar(page)).toBe(3);
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(() => bar(page)).toBe(2);
+  await page.keyboard.press('Home');
+  await expect.poll(tick).toBe(0);
+
+  await page.keyboard.press('l');
+  await page.keyboard.press('Control+ArrowRight');
+  await page.waitForTimeout(300);
+  expect(await bar(page)).toBe(1);
+});
+
+test('the sheet follows the cursor while paused', async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 480 });
+  await openFile(page);
+  const cursor = page.locator('.at-cursor-bar');
+  for (let i = 0; i < 7; i++) await page.keyboard.press('Control+ArrowRight');
+  await expect.poll(() => bar(page)).toBe(8);
+  await expect(cursor).toBeInViewport({ ratio: 0.9 });
+  await page.keyboard.press('Home');
+  await expect.poll(() => bar(page)).toBe(1);
+  await expect(cursor).toBeInViewport({ ratio: 0.9 });
+});
+
+test('arrows jump whole bars while playing without stopping', async ({ page }) => {
+  await openFile(page);
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+  await expect.poll(() => bar(page)).toBe(5);
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect.poll(() => bar(page)).toBe(3);
   await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
 });
 

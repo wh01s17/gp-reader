@@ -23,6 +23,8 @@ pnpm dev
 |---|---|
 | `Espacio` | Reproducir o pausar |
 | `Mayús+Espacio` | Reproducir desde el inicio |
+| `←` / `→` | Retroceder o avanzar: una nota en pausa, un compás sonando |
+| `Ctrl+←` / `Ctrl+→` | Compás anterior o siguiente |
 | `-` / `+` | Bajar o subir la velocidad 5 % |
 | `0` | Velocidad original |
 | `L` | Bucle. También puedes arrastrar sobre la tablatura |
