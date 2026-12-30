@@ -8,6 +8,10 @@ playwright-report/
 .env*
 .DS_Store
 
+# Skills de agentes: se instalan desde skills-lock.json
+.agents/
+.claude/
+
 # Material de Guitar Pro y tablaturas ajenas: nunca al repositorio
 Guitar pro 5.2/
 *.gp
