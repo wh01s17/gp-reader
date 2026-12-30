@@ -91,8 +91,9 @@ export class AlphaTabEngine implements ScoreEngine {
     api.midiLoaded.on(() => {
       this.#midiReady = true;
       this.#applyPlayback();
-      this.#emit('ready', true);
+      this.#announceReady();
     });
+    api.playerReady.on(() => this.#announceReady());
     api.playerStateChanged.on((e) => {
       const playing = e.state === alphaTab.synth.PlayerState.Playing;
       this.#emit('state', playing ? 'playing' : e.stopped ? 'stopped' : 'paused');
@@ -273,6 +274,11 @@ export class AlphaTabEngine implements ScoreEngine {
 
   #emit<E extends keyof EngineEvents>(event: E, payload: EngineEvents[E]): void {
     for (const fn of this.#listeners[event]) fn(payload);
+  }
+
+  /** Las notas y los sonidos cargan por separado y en cualquier orden: hacen falta ambos. */
+  #announceReady(): void {
+    if (this.#midiReady && this.#api.isReadyForPlayback) this.#emit('ready', true);
   }
 
   #applyPlayback(): void {

@@ -61,6 +61,7 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 18. **El metrónomo suena a la mitad de la música.** Pico medido con volumen 1: 0,046 contra 0,10. El motor lo multiplica por 3 (`CLICK_GAIN`).
 19. **En pausa la hoja no sigue al cursor**, y el cursor del DOM se mueve con retraso. Usa `scrollToBeat` con la nota de destino.
 20. **Los cursores usan `z-index` altos** y tapan lo que flote sobre la hoja. El contenedor lleva `isolation: isolate`.
+21. **`midiLoaded` no significa que ya suene.** El SoundFont carga aparte: antes de tenerlo, `playBeat` no hace nada ("no sound font is loaded"). Hay que esperar también `isReadyForPlayback`.
 
 ## Comprobar con MuseScore
 
