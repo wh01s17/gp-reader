@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 4 terminada: versión 1.1. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 4 terminada: versión 1.2. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Siguiente tarea:** ninguna. El usuario dejó el editor (fases 5 a 7) pendiente.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1): 40 pruebas unitarias y 47 de navegador.
+- Versión para practicar (fases 0 y 1): 40 pruebas unitarias y 48 de navegador.
 - Fase 2: metrónomo, cuenta previa, volúmenes, paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
 - Fase 4: biblioteca local, uso sin conexión e instalación, secciones, mapa, ayuda, impresión y exportación a MIDI y WAV.
@@ -22,6 +22,7 @@
 - Práctica primero: la velocidad siempre a mano.
 - Colores de Tokyo Night.
 - Animaciones con GSAP.
+- Mástil sobre la hoja y teclado debajo.
 - El editor queda pendiente.
 
 ## Supuestos tomados sin preguntar
