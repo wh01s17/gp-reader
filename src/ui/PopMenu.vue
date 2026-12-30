@@ -94,4 +94,13 @@ const anchor = `--pop-${id}`;
     position-try-fallbacks: bottom span-all;
   }
 }
+
+/* En un teléfono de pie, bajo la cabecera y sin pegarse al borde. */
+@media (max-width: 760px) {
+  .panel:not(.aside) {
+    position-area: none;
+    inset: 4rem 1rem auto auto;
+    margin: 0;
+  }
+}
 </style>

@@ -100,8 +100,11 @@ export class AlphaTabEngine implements ScoreEngine {
   #revealAfterRender = false;
   #drag: { from: Beat; to: Beat } | null = null;
 
-  constructor(host: HTMLElement, scrollParent: HTMLElement) {
-    const api = new alphaTab.AlphaTabApi(host, createSettings(scrollParent));
+  /** `compact` quita casi todo el margen de la hoja: en un teléfono hace falta el espacio. */
+  constructor(host: HTMLElement, scrollParent: HTMLElement, compact = false) {
+    const settings = createSettings(scrollParent);
+    if (compact) settings.display.padding = [8, 8];
+    const api = new alphaTab.AlphaTabApi(host, settings);
     this.#api = api;
 
     api.midiLoaded.on(() => {

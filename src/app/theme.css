@@ -26,6 +26,13 @@
   }
 }
 
+/* Teléfono acostado. Con menos de 16 px, iOS acerca la página al tocar un campo. */
+@media (min-width: 761px) and (max-height: 430px) {
+  :root {
+    font-size: 100%;
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -61,11 +68,16 @@ button {
   border-radius: var(--radius);
   background: var(--surface);
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button:disabled {
   color: var(--line);
   cursor: default;
+}
+
+button:active:not(:disabled) {
+  filter: brightness(1.2);
 }
 
 button[aria-pressed="true"] {

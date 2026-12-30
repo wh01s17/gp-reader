@@ -4,6 +4,7 @@ import {
   onBeforeUnmount,
   onMounted,
   provide,
+  shallowRef,
   useTemplateRef,
   watch,
   watchEffect,
@@ -34,6 +35,12 @@ const picker = useTemplateRef<HTMLInputElement>('picker');
 const root = useTemplateRef<HTMLElement>('root');
 const about = useTemplateRef<InstanceType<typeof AboutDialog>>('about');
 const help = useTemplateRef<InstanceType<typeof ShortcutsDialog>>('help');
+/** Los sistemas de los teléfonos no conocen estas extensiones y pueden dejar los archivos sin poder elegirse. */
+const accept = matchMedia('(pointer: coarse)').matches
+  ? undefined
+  : '.gp,.gp3,.gp4,.gp5,.gpx,.musicxml,.mxl,.xml,.tef,.capx,.alphatex';
+/** En un teléfono, si están a la vista las pistas y el sonido. */
+const mixing = shallowRef(false);
 const pickFile = () => picker.value?.click();
 const { dragging } = useFileDrop(session.openFile);
 
@@ -97,18 +104,18 @@ onBeforeUnmount(() => {
     <input
       ref="picker"
       type="file"
-      accept=".gp,.gp3,.gp4,.gp5,.gpx,.musicxml,.mxl,.xml,.tef,.capx,.alphatex"
+      :accept="accept"
       hidden
       data-testid="file"
       @change="onPick"
     />
-    <AppHeader v-if="store.info" data-enter="top" :info="store.info" @open="pickFile" @help="help?.show()" @about="about?.show()" />
+    <AppHeader v-if="store.info" v-model:mixing="mixing" data-enter="top" :info="store.info" @open="pickFile" @help="help?.show()" @about="about?.show()" />
     <ShortcutsDialog ref="help" />
     <AboutDialog ref="about" />
     <ExportNotice />
     <ErrorNotice v-if="store.error" :message="store.error" @open="pickFile" @close="session.dismissError()" />
     <main class="stage">
-      <div v-if="store.info" class="side" data-enter="side">
+      <div v-if="store.info" id="mixer" class="side" :class="{ open: mixing }" data-enter="side" @keydown.esc="mixing = false">
         <TrackList class="track-area" />
         <SoundPanel />
       </div>
@@ -164,31 +171,30 @@ onBeforeUnmount(() => {
   min-height: 0;
 }
 
-@media (min-width: 761px) {
-  .main {
-    container: main / size;
-  }
+/* La hoja nunca desaparece: antes se encogen los paneles y después se ocultan. */
+.main {
+  container: main / size;
+}
 
+.sheet-area {
+  min-height: 11rem;
+}
+
+/* Con los dos abiertos, el teclado cede primero. */
+@container main (height < 17rem) {
+  .main:has(.neck-area) .keyboard-area {
+    display: none;
+  }
+}
+
+/* Sin lugar ni para un mástil mínimo, todo es para la hoja. */
+@container main (height < 14rem) {
   .sheet-area {
-    min-height: 11rem;
+    min-height: 0;
   }
 
-  /* Con los dos abiertos, el teclado cede primero. */
-  @container main (height < 17rem) {
-    .main:has(.neck-area) .keyboard-area {
-      display: none;
-    }
-  }
-
-  /* Sin lugar ni para un mástil mínimo, todo es para la hoja. */
-  @container main (height < 14rem) {
-    .sheet-area {
-      min-height: 0;
-    }
-
-    .instrument-area {
-      display: none;
-    }
+  .instrument-area {
+    display: none;
   }
 }
 
@@ -198,29 +204,44 @@ onBeforeUnmount(() => {
   min-height: 0;
 }
 
-@media (max-width: 760px) {
-  /* Si no cabe todo, se desplaza la página: la hoja nunca desaparece. */
+/* Teléfono */
+@media (max-width: 760px), (max-height: 430px) {
   .stage {
-    flex-direction: column;
-    min-height: 24rem;
+    min-height: 7rem;
   }
 
-  .stage:has(.instrument-area) {
-    min-height: fit-content;
+  .sheet-area {
+    min-height: 7rem;
   }
 
-  /* Alto propio: si creciera con la canción, el teclado y el mástil de abajo quedarían al final de todo. */
-  .main:has(.instrument-area) .sheet-area {
-    flex: none;
-    height: 45dvh;
-    min-height: 15rem;
-  }
-
+  /* Las pistas y el sonido se abren encima de la hoja desde la cabecera. */
   .side {
+    display: none;
+  }
+
+  .side.open {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
     display: block;
-    flex: none;
-    max-height: 9rem;
     overflow: auto;
+    background: var(--ground);
+  }
+
+  .stage:has(.side.open) .main {
+    visibility: hidden;
+  }
+}
+
+/* Acostado no caben la hoja y un mástil: todo es para la hoja. */
+@media (max-height: 430px) {
+  .stage,
+  .sheet-area {
+    min-height: 4rem;
+  }
+
+  .instrument-area {
+    display: none;
   }
 }
 </style>

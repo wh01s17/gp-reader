@@ -11,14 +11,14 @@ const max = percent(MAX_SPEED);
 </script>
 
 <template>
-  <div class="trainer" role="group" aria-label="Entrenador de velocidad">
+  <div class="trainer" :class="{ on: store.trainerOn }" role="group" aria-label="Entrenador de velocidad">
     <button type="button" class="toggle" :aria-pressed="store.trainerOn" title="Subir la velocidad sola (Mayús+L)" @click="session.toggleTrainer()">
       Entrenador
     </button>
-    <NumberField caption="Desde" label="Velocidad inicial del entrenador" unit="%" :value="percent(store.trainer.from)" :min="min" :max="max" @commit="session.setTrainer({ from: $event / 100 })" />
-    <NumberField caption="Hasta" label="Velocidad final del entrenador" unit="%" :value="percent(store.trainer.to)" :min="min" :max="max" @commit="session.setTrainer({ to: $event / 100 })" />
-    <NumberField caption="Sube" label="Aumento por subida, en porcentaje" unit="%" :value="percent(store.trainer.step)" :min="1" :max="50" @commit="session.setTrainer({ step: $event / 100 })" />
-    <NumberField caption="Vueltas" label="Vueltas por subida" :value="store.trainer.lapsPerStep" :min="1" :max="99" @commit="session.setTrainer({ lapsPerStep: $event })" />
+    <NumberField class="bound" caption="Desde" label="Velocidad inicial del entrenador" unit="%" :value="percent(store.trainer.from)" :min="min" :max="max" @commit="session.setTrainer({ from: $event / 100 })" />
+    <NumberField class="bound" caption="Hasta" label="Velocidad final del entrenador" unit="%" :value="percent(store.trainer.to)" :min="min" :max="max" @commit="session.setTrainer({ to: $event / 100 })" />
+    <NumberField class="bound" caption="Sube" label="Aumento por subida, en porcentaje" unit="%" :value="percent(store.trainer.step)" :min="1" :max="50" @commit="session.setTrainer({ step: $event / 100 })" />
+    <NumberField class="bound" caption="Vueltas" label="Vueltas por subida" :value="store.trainer.lapsPerStep" :min="1" :max="99" @commit="session.setTrainer({ lapsPerStep: $event })" />
   </div>
 </template>
 
@@ -38,13 +38,38 @@ const max = percent(MAX_SPEED);
   color: var(--on-speed);
 }
 
-@media (max-width: 480px) {
+/* Teléfono: los campos se ven al encenderlo, bajo los dos botones. */
+@media (max-width: 760px), (max-height: 430px) {
   .trainer {
-    flex-wrap: wrap;
+    display: contents;
   }
 
   .toggle {
-    width: 100%;
+    grid-column: span 6;
+    order: 1;
+    width: auto;
+  }
+
+  .bound {
+    --field-width: 100%;
+    display: none;
+    grid-column: span 3;
+    order: 3;
+  }
+
+  .trainer.on .bound {
+    display: grid;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 760px), (min-width: 600px) and (max-height: 430px) {
+  .toggle {
+    grid-column: span 2;
+    padding: 0;
+  }
+
+  .bound {
+    grid-column: span 2;
   }
 }
 </style>

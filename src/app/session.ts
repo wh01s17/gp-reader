@@ -19,6 +19,7 @@ import { readSongSettings, writeSongSettings } from '../storage/songSettings';
 import { useLibraryStore } from '../store/library';
 import { usePracticeStore } from '../store/practice';
 import { applyTheme } from '../ui/applyTheme';
+import { onPhone } from '../ui/phone';
 import { saveFile } from '../ui/saveFile';
 import { uiScale } from '../ui/uiScale';
 
@@ -44,7 +45,7 @@ export function createSession() {
   async function mount(host: HTMLElement, scrollParent: HTMLElement): Promise<void> {
     const { AlphaTabEngine } = await import('../engine/alphaTabEngine');
     if (!host.isConnected) return;
-    engine = new AlphaTabEngine(host, scrollParent);
+    engine = new AlphaTabEngine(host, scrollParent, onPhone());
     engine.on('ready', (ready) => {
       store.ready = ready;
     });

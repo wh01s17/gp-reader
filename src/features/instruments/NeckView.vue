@@ -10,6 +10,7 @@ import NeckBoard from './NeckBoard.vue';
 import NeckStrings from './NeckStrings.vue';
 import { neckGeometry } from './neckGeometry';
 import { stringColor } from './stringColor';
+import { useFollow } from './useFollow';
 import { useInstrumentView } from './useInstrumentView';
 
 const props = defineProps<{ track: TrackView }>();
@@ -61,6 +62,7 @@ function dotsOf(notes: ActiveNote[]): Dot[] {
 }
 
 const current = computed(() => dotsOf(view.value.current));
+useFollow(root, () => current.value[0]?.x);
 const context = computed(() => {
   if (store.noteScope === 'beat') return [];
   const sounding = new Set(current.value.map((dot) => dot.key));

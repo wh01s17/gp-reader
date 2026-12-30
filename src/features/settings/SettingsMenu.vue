@@ -267,6 +267,13 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
   accent-color: var(--text);
 }
 
+/* Que quepan las seis en un teléfono. */
+@media (max-width: 480px) {
+  .tab {
+    font-size: var(--small);
+  }
+}
+
 @media (forced-colors: active) {
   .tab[aria-selected="true"] {
     border-bottom: 3px solid Highlight;

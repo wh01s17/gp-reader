@@ -129,4 +129,12 @@ function onKeydown(event: KeyboardEvent) {
   border-radius: 50%;
   background: var(--text);
 }
+
+/* Con el dedo cuesta más acertarle. */
+@media (pointer: coarse) {
+  .position {
+    --thumb: 20px;
+    height: 2rem;
+  }
+}
 </style>

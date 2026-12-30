@@ -9,6 +9,7 @@ import type { ActiveNote, TrackView } from '../../domain/types';
 import { reducedMotion } from '../../ui/motion';
 import { useSize } from '../../ui/useSize';
 import { stringColor } from './stringColor';
+import { useFollow } from './useFollow';
 import { useInstrumentView } from './useInstrumentView';
 
 const props = defineProps<{
@@ -54,6 +55,11 @@ const current = computed(() => pitches(view.value.current));
 const context = computed(() => {
   if (store.noteScope === 'beat') return new Set<number>();
   return pitches(store.noteScope === 'bar' ? view.value.bar : view.value.next);
+});
+
+useFollow(root, () => {
+  const [midi] = current.value;
+  return keys.value.find((key) => key.midi === midi)?.x;
 });
 
 type Key = (typeof keys.value)[number];

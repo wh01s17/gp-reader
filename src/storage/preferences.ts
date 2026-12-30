@@ -61,7 +61,7 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   masterVolume: 1,
   map: false,
   // En un teléfono no cabe junto a la hoja y la velocidad.
-  neck: !globalThis.matchMedia?.('(max-width: 760px)').matches,
+  neck: !globalThis.matchMedia?.('(max-width: 760px), (max-height: 430px)').matches,
   keyboard: false,
   layout: 'neck-top',
   rowSplit: 0.6,

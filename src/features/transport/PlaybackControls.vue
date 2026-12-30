@@ -5,6 +5,7 @@ import { useSession } from '../../app/session';
 const session = useSession();
 const { store } = session;
 const time = useTemplateRef<HTMLSpanElement>('time');
+const total = useTemplateRef<HTMLSpanElement>('total');
 
 const clock = (ms: number) => {
   const seconds = Math.max(0, Math.floor(ms / 1000));
@@ -16,7 +17,8 @@ let stop = () => {};
 onMounted(() => {
   stop = session.onPosition(({ tick, timeMs, endMs }) => {
     if (!time.value) return;
-    time.value.textContent = `${clock(timeMs)} de ${clock(endMs)}`;
+    time.value.textContent = clock(timeMs);
+    if (total.value) total.value.textContent = ` de ${clock(endMs)}`;
     time.value.dataset.tick = String(tick);
   });
 });
@@ -43,7 +45,7 @@ onBeforeUnmount(() => stop());
     </button>
     <p class="position">
       <span class="bar">Compás {{ store.bar + 1 }} de {{ store.info?.barCount }}</span>
-      <span ref="time" class="time" data-testid="time">0:00</span>
+      <span class="time"><span ref="time" data-testid="time">0:00</span><span ref="total" class="total" /></span>
     </p>
   </div>
 </template>
@@ -99,5 +101,42 @@ onBeforeUnmount(() => stop());
 .time {
   color: var(--text-dim);
   font-size: var(--small);
+}
+
+/* Teléfono: la posición va sobre los botones, a la altura de los BPM. */
+@media (max-width: 760px), (max-height: 430px) {
+  .playback {
+    flex-wrap: wrap;
+    grid-column: span 6;
+    gap: 0.25rem;
+  }
+
+  .position {
+    display: flex;
+    flex: 1 0 100%;
+    justify-content: space-between;
+    order: -1;
+    height: auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--text-dim);
+    font-size: var(--small);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .total {
+    display: none;
+  }
+
+  .play {
+    flex: 1;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 760px), (min-width: 600px) and (max-height: 430px) {
+  .playback {
+    grid-column: span 4;
+  }
 }
 </style>

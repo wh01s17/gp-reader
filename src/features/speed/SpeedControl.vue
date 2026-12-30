@@ -68,4 +68,28 @@ const bpm = computed(() => `${effectiveBpm(store.tempo, store.speed)} BPM`);
 .percent :deep(.unit) {
   color: var(--speed);
 }
+
+/* Teléfono */
+@media (max-width: 760px), (max-height: 430px) {
+  .speed {
+    grid-column: span 6;
+    gap: 0.25rem;
+  }
+
+  .step {
+    flex: none;
+  }
+
+  .percent {
+    --field-width: 100%;
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 760px), (min-width: 600px) and (max-height: 430px) {
+  .speed {
+    grid-column: span 4;
+  }
+}
 </style>

@@ -176,10 +176,4 @@ let splitBefore = 0;
   padding: 0.5rem 0;
   color: var(--text-dim);
 }
-
-@media (max-width: 760px) {
-  .panel {
-    flex-shrink: 0;
-  }
-}
 </style>

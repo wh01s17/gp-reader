@@ -95,6 +95,13 @@ function onPointerdown(event: PointerEvent) {
   user-select: none;
 }
 
+/* Teléfono */
+@media (max-width: 760px), (max-height: 430px) {
+  .sheet {
+    padding: 0 0.5rem 2rem;
+  }
+}
+
 .sheet :deep(.at-surface) {
   cursor: pointer;
 }

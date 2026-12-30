@@ -4,10 +4,12 @@ import type { ScoreInfo } from '../../domain/types';
 import MoreMenu from '../export/MoreMenu.vue';
 import LibraryMenu from '../library/LibraryMenu.vue';
 import SettingsMenu from '../settings/SettingsMenu.vue';
+import TrackSwitch from '../tracks/TrackSwitch.vue';
 import ViewControls from '../view/ViewControls.vue';
 
 const props = defineProps<{ info: ScoreInfo }>();
 const credits = computed(() => [props.info.artist, props.info.album].filter(Boolean).join(', '));
+const mixing = defineModel<boolean>('mixing', { required: true });
 defineEmits<{ open: []; help: []; about: [] }>();
 </script>
 
@@ -18,6 +20,7 @@ defineEmits<{ open: []; help: []; about: [] }>();
       <p v-if="credits" class="artist" :title="credits">{{ credits }}</p>
     </div>
     <ViewControls />
+    <TrackSwitch v-model:open="mixing" />
     <div class="menus">
       <SettingsMenu />
       <LibraryMenu @pick="$emit('open')" />
@@ -82,6 +85,28 @@ defineEmits<{ open: []; help: []; about: [] }>();
 
   .song {
     order: -2;
+  }
+}
+
+/* Teléfono */
+@media (max-width: 760px), (max-height: 430px) {
+  .header {
+    gap: 0.5rem;
+  }
+}
+
+/* Acostado cabe todo en una fila. */
+@media (min-width: 600px) and (max-height: 430px) {
+  .header {
+    padding-block: 0.25rem;
+  }
+
+  .song {
+    flex: 1 1 5rem;
+  }
+
+  .menus {
+    order: 1;
   }
 }
 </style>
