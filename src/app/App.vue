@@ -97,7 +97,7 @@ onBeforeUnmount(() => {
     <input
       ref="picker"
       type="file"
-      accept=".gp,.gp3,.gp4,.gp5,.gpx,.alphatex"
+      accept=".gp,.gp3,.gp4,.gp5,.gpx,.musicxml,.mxl,.xml,.tef,.capx,.alphatex"
       hidden
       data-testid="file"
       @change="onPick"

@@ -7,7 +7,13 @@ import { downloadMidi, printScore, renderWav } from './export';
 import { TrackTimeline } from './frames';
 import { toLoadError } from './loadError';
 import { Playhead } from './playhead';
-import { applyNotation, describeScore, describeTracks, separateDrums } from './scoreView';
+import {
+  applyNotation,
+  describeScore,
+  describeTracks,
+  joinLinkedStaves,
+  separateDrums,
+} from './scoreView';
 import { colorSheet } from './theme';
 import type { EngineEvents, ScoreEngine } from './types';
 
@@ -50,6 +56,7 @@ function parse(data: Uint8Array, settings: alphaTab.Settings): alphaTab.model.Sc
   try {
     const score = alphaTab.importer.ScoreLoader.loadScoreFromBytes(data, settings);
     if (!score.tracks.length || !score.masterBars.length) throw new Error('Empty score');
+    if (joinLinkedStaves(score)) score.finish(settings);
     return score;
   } catch (cause) {
     throw toLoadError(data, cause);

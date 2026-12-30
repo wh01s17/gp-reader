@@ -15,6 +15,11 @@ Guitar pro 5.2/
 *.gp4
 *.gp5
 *.gpx
+*.tef
+*.capx
+*.mxl
+*.musicxml
+!e2e/fixtures/*.musicxml
 
 # Copiados por @coderline/alphatab-vite en cada build
 public/font/

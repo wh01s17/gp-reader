@@ -12,7 +12,11 @@ const { tree } = await response.json();
 const files = tree
   .map((entry) => entry.path)
   .filter(
-    (file) => file.startsWith(ROOT) && /\/(guitarpro\d|corrupt)\/[^/]+\.(gp[345x]?)$/.test(file),
+    (file) =>
+      file.startsWith(ROOT) &&
+      /^[^/]+\/[^/]+\/test-data\/(guitarpro\d|corrupt|musicxml[^/]*|tabledit|capella)\/[^/]+\.(gp[345x]?|xml|musicxml|mxl|tef|capx)$/.test(
+        file,
+      ),
   );
 
 let done = 0;

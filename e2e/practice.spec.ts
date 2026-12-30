@@ -61,7 +61,7 @@ test('a broken file explains itself and keeps the current song', async ({ page }
   await page
     .getByTestId('file')
     .setInputFiles({ name: 'roto.gp5', mimeType: '', buffer: Buffer.from([1, 2, 3, 4, 5]) });
-  await expect(page.getByRole('alert')).toContainText('.gp5');
+  await expect(page.getByRole('alert')).toContainText('Guitar Pro');
   await expect(page.getByRole('heading', { name: 'Ejercicio en Mi menor' })).toBeVisible();
   await page.keyboard.press('Space');
   await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
