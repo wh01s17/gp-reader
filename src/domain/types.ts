@@ -12,6 +12,8 @@ export interface TrackView {
   fretCount: number;
   /** Notas más grave y más aguda, en MIDI. `null` si no tiene. */
   range: { low: number; high: number } | null;
+  /** Cuántas notas tiene en cada compás. */
+  notesPerBar: number[];
   /** Paneo que trae la canción: 0 izquierda, 0.5 centro, 1 derecha. */
   balance: number;
   /** Otras pistas que comparten su canal MIDI: solo y mute las afectan juntas. */
@@ -25,6 +27,20 @@ export interface ScoreInfo {
   /** BPM iniciales, sin aplicar la velocidad de práctica. */
   tempo: number;
   barCount: number;
+  /** En orden y sin superponerse. Vacío si la canción no las trae. */
+  sections: Section[];
+}
+
+/** Compases, ambos incluidos. */
+export interface Section extends BarRange {
+  name: string;
+}
+
+/** Un compás en el orden en que suena: con repeticiones, el mismo sale varias veces. */
+export interface PlayedBar {
+  barIndex: number;
+  start: number;
+  end: number;
 }
 
 /** Compases, ambos incluidos y contados desde 0. */

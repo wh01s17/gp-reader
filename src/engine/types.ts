@@ -2,6 +2,7 @@ import type {
   BarRange,
   InstrumentView,
   LoadError,
+  PlayedBar,
   ScoreInfo,
   TrackMix,
   TrackView,
@@ -44,6 +45,8 @@ export interface ScoreEngine {
   seekBar(barIndex: number): void;
   /** Compás que suena en ese momento, contando repeticiones, y dónde empieza. */
   barAt(tick: number): { barIndex: number; start: number };
+  /** Vacío hasta que `ready` sea `true`. */
+  playedBars(): PlayedBar[];
   ticksOf(range: BarRange): { start: number; end: number } | null;
   /** Avanza o retrocede una nota de la pista activa o un compás, sin salir del bucle. */
   step(unit: 'beat' | 'bar', direction: 1 | -1): void;
@@ -63,6 +66,17 @@ export interface ScoreEngine {
   setSingleLine(on: boolean): void;
   /** Si la hoja sigue al cursor durante la reproducción. */
   setFollow(follow: boolean): void;
+
+  /** Requiere un gesto del usuario: abre una ventana. */
+  print(): void;
+  saveMidi(): void;
+  /** Con la mezcla indicada y a la velocidad original. Rechaza con AbortError si se cancela. */
+  renderWav(
+    mixes: TrackMix[],
+    range: BarRange | null,
+    onProgress: (fraction: number) => void,
+    signal: AbortSignal,
+  ): Promise<Blob>;
 
   on<E extends keyof EngineEvents>(event: E, fn: (payload: EngineEvents[E]) => void): () => void;
 }

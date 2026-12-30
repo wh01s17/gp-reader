@@ -1,22 +1,26 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { ScoreInfo } from '../../domain/types';
+import MoreMenu from '../export/MoreMenu.vue';
 import LibraryMenu from '../library/LibraryMenu.vue';
 import ViewControls from '../view/ViewControls.vue';
 
 const props = defineProps<{ info: ScoreInfo }>();
 const credits = computed(() => [props.info.artist, props.info.album].filter(Boolean).join(', '));
-defineEmits<{ open: [] }>();
+defineEmits<{ open: []; help: [] }>();
 </script>
 
 <template>
   <header class="header">
     <div class="song">
-      <h1 class="title">{{ info.title || 'Sin título' }}</h1>
-      <p v-if="credits" class="artist">{{ credits }}</p>
+      <h1 class="title" :title="info.title">{{ info.title || 'Sin título' }}</h1>
+      <p v-if="credits" class="artist" :title="credits">{{ credits }}</p>
     </div>
     <ViewControls />
-    <LibraryMenu @pick="$emit('open')" />
+    <div class="menus">
+      <LibraryMenu @pick="$emit('open')" />
+      <MoreMenu @help="$emit('help')" />
+    </div>
   </header>
 </template>
 
@@ -41,7 +45,14 @@ defineEmits<{ open: [] }>();
   font-size: var(--large);
   font-weight: 700;
   line-height: 1.2;
-  overflow-wrap: anywhere;
+}
+
+.title,
+.artist {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .artist {
@@ -49,16 +60,22 @@ defineEmits<{ open: [] }>();
 }
 
 
+.menus {
+  display: flex;
+  flex: none;
+  gap: 0.25rem;
+}
+
 @media (max-width: 960px) {
   .header {
     flex-wrap: wrap;
   }
 
   .song {
-    flex: 1 0 calc(100% - 5rem);
+    flex: 1 0 calc(100% - 8rem);
   }
 
-  .header :deep(.open) {
+  .menus {
     order: -1;
   }
 

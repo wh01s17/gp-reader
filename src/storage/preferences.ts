@@ -14,6 +14,8 @@ export interface Preferences {
   /** Volumen del metrónomo y de la cuenta previa. */
   clickVolume: number;
   masterVolume: number;
+  /** Rejilla de pistas por compases sobre la barra de posición. */
+  map: boolean;
   neck: boolean;
   keyboard: boolean;
   /** Tamaño del mástil y el teclado; 1 es el normal. */
@@ -36,6 +38,7 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   countIn: false,
   clickVolume: 0.7,
   masterVolume: 1,
+  map: false,
   // En un teléfono no cabe junto a la hoja y la velocidad.
   neck: !globalThis.matchMedia?.('(max-width: 760px)').matches,
   keyboard: false,

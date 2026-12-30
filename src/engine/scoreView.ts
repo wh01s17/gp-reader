@@ -1,7 +1,7 @@
 import type * as alphaTab from '@coderline/alphatab';
 import { MIN_FRETS } from '../domain/fretboard';
 import { instrumentName } from '../domain/instruments';
-import type { ScoreInfo, TrackKind, TrackView } from '../domain/types';
+import type { ScoreInfo, Section, TrackKind, TrackView } from '../domain/types';
 import type { Notation } from '../domain/view';
 
 type Track = alphaTab.model.Track;
@@ -16,8 +16,9 @@ function channelsOf(track: Track): number[] {
   return [track.playbackInfo.primaryChannel, track.playbackInfo.secondaryChannel];
 }
 
-/** Alcance de la pista: hasta qué traste y entre qué notas se mueve. */
-function extentOf(track: Track): Pick<TrackView, 'fretCount' | 'range'> {
+/** Hasta qué traste y entre qué notas se mueve la pista, y cuánto toca en cada compás. */
+function extentOf(track: Track): Pick<TrackView, 'fretCount' | 'range' | 'notesPerBar'> {
+  const notesPerBar: number[] = [];
   let fretCount = MIN_FRETS;
   let low = Number.POSITIVE_INFINITY;
   let high = Number.NEGATIVE_INFINITY;
@@ -26,11 +27,17 @@ function extentOf(track: Track): Pick<TrackView, 'fretCount' | 'range'> {
       for (const voice of bar.voices)
         for (const beat of voice.beats)
           for (const note of beat.notes) {
+            notesPerBar[bar.index] = (notesPerBar[bar.index] ?? 0) + 1;
             if (note.isStringed) fretCount = Math.max(fretCount, note.fret + staff.capo);
             low = Math.min(low, note.realValue);
             high = Math.max(high, note.realValue);
           }
-  return { fretCount, range: low <= high ? { low, high } : null };
+  const bars = track.staves[0]?.bars.length ?? 0;
+  return {
+    fretCount,
+    range: low <= high ? { low, high } : null,
+    notesPerBar: Array.from({ length: bars }, (_, i) => notesPerBar[i] ?? 0),
+  };
 }
 
 /** Copias planas: el Score nunca sale del motor. */
@@ -55,6 +62,15 @@ export function describeTracks(score: alphaTab.model.Score): TrackView[] {
   });
 }
 
+function sectionsOf(score: alphaTab.model.Score): Section[] {
+  const starts = score.masterBars.filter((bar) => bar.section);
+  return starts.map((bar, i) => ({
+    name: bar.section?.text.trim() || bar.section?.marker.trim() || `Sección ${i + 1}`,
+    start: bar.index,
+    end: (starts[i + 1]?.index ?? score.masterBars.length) - 1,
+  }));
+}
+
 export function describeScore(score: alphaTab.model.Score): ScoreInfo {
   return {
     title: score.title.trim(),
@@ -62,6 +78,7 @@ export function describeScore(score: alphaTab.model.Score): ScoreInfo {
     album: score.album.trim(),
     tempo: score.tempo,
     barCount: score.masterBars.length,
+    sections: sectionsOf(score),
   };
 }
 

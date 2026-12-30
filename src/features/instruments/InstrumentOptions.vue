@@ -2,6 +2,7 @@
 import { useId } from 'vue';
 import { useSession } from '../../app/session';
 import type { NoteNames, NoteScope } from '../../storage/preferences';
+import PopMenu from '../../ui/PopMenu.vue';
 
 const session = useSession();
 const { store } = session;
@@ -25,21 +26,14 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
 </script>
 
 <template>
-  <button
-    type="button"
-    class="open"
-    :popovertarget="id"
-    aria-label="Opciones del mástil y el teclado"
-    title="Opciones del mástil y el teclado"
-    :disabled="!store.neck && !store.keyboard"
-  >
-    <svg class="icon" viewBox="0 0 20 20" aria-hidden="true">
-      <path d="M3 6h6M13 6h4M3 14h2M9 14h8" />
-      <circle cx="11" cy="6" r="2" />
-      <circle cx="7" cy="14" r="2" />
-    </svg>
-  </button>
-  <div :id="id" popover class="options">
+  <PopMenu label="Opciones del mástil y el teclado" :disabled="!store.neck && !store.keyboard">
+    <template #icon>
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <path d="M3 6h6M13 6h4M3 14h2M9 14h8" />
+        <circle cx="11" cy="6" r="2" />
+        <circle cx="7" cy="14" r="2" />
+      </svg>
+    </template>
     <fieldset class="group">
       <legend class="legend">Notas</legend>
       <label v-for="[value, text] in scopes" :key="value" class="choice">
@@ -71,48 +65,10 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
         Teclado solo con las octavas de la pista
       </label>
     </div>
-  </div>
+  </PopMenu>
 </template>
 
 <style scoped>
-.open {
-  display: grid;
-  place-items: center;
-  width: var(--control);
-  padding: 0;
-  anchor-name: --instrument-options;
-}
-
-.icon {
-  width: 1.25rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-}
-
-.options {
-  /* Sin posicionamiento por ancla queda bajo la cabecera, a la derecha. */
-  inset: 3.75rem 1rem auto auto;
-  max-width: calc(100vw - 2rem);
-  margin: 0;
-  padding: 1rem;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--ground);
-  color: var(--text);
-}
-
-@supports (anchor-name: --a) {
-  .options {
-    inset: auto;
-    margin-top: 0.5rem;
-    position-anchor: --instrument-options;
-    position-area: bottom span-right;
-    position-try-fallbacks: flip-inline;
-  }
-}
-
 .group {
   display: grid;
   margin: 0;

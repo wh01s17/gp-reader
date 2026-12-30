@@ -29,6 +29,8 @@ interface PracticeState extends Preferences {
   trainer: TrainerConfig;
   trainerOn: boolean;
   laps: number;
+  /** Avance de 0 a 1 mientras se exporta audio. */
+  exporting: number | null;
 }
 
 /** Solo datos serializables. El Score y la API de alphaTab nunca entran aquí. */
@@ -54,5 +56,6 @@ export const usePracticeStore = defineStore('practice', {
     trainer: { ...DEFAULT_TRAINER },
     trainerOn: false,
     laps: 0,
+    exporting: null,
   }),
 });

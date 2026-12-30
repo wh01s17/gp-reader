@@ -10,9 +10,24 @@ const isTyping = (target: EventTarget | null) =>
 const isChoice = (target: EventTarget | null) =>
   target instanceof HTMLInputElement && (target.type === 'radio' || target.type === 'checkbox');
 
+/** Teclas que pulsan un botón de la pantalla, por su `data-shortcut`. */
+const COMMANDS: Record<string, string> = {
+  o: 'open',
+  'Ctrl+o': 'open',
+  'Ctrl+p': 'print',
+  '?': 'help',
+};
+
 /** Lee event.key, no la posición física, para que - y + sirvan en cualquier teclado. */
 export function handleShortcut(event: KeyboardEvent, session: Session): boolean {
-  if (event.metaKey || event.altKey || isTyping(event.target)) return false;
+  if (event.metaKey || isTyping(event.target) || document.querySelector('dialog[open]'))
+    return false;
+  const horizontal = { ArrowLeft: -1, ArrowRight: 1 }[event.key] as 1 | -1 | undefined;
+  if (event.altKey) {
+    if (!horizontal || !event.shiftKey) return false;
+    session.stepSection(horizontal);
+    return true;
+  }
   if (isChoice(event.target) && event.key.startsWith('Arrow')) return false;
   // Un deslizador con foco de teclado usa sus propias teclas.
   if (
@@ -21,28 +36,37 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
     /^(Arrow|Home|End|Page)/.test(event.key)
   )
     return false;
-  if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && !event.shiftKey) {
-    session.step(event.key === 'ArrowRight' ? 1 : -1, event.ctrlKey);
+  if (horizontal && !event.shiftKey) {
+    session.step(horizontal, event.ctrlKey);
     return true;
   }
-  if (event.key === 'o') {
-    // Un clic real: el menú se ancla a su botón y le devuelve el foco al cerrarse.
-    document.querySelector<HTMLElement>('[data-shortcut=open]')?.click();
+  const command = COMMANDS[(event.ctrlKey ? 'Ctrl+' : '') + event.key];
+  if (command) {
+    // Un clic real: los menús se anclan a su botón y le devuelven el foco al cerrarse.
+    document.querySelector<HTMLElement>(`[data-shortcut=${command}]`)?.click();
     return true;
   }
-  if (event.ctrlKey) return false;
+  if (event.ctrlKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+    session.stepTrack(event.key === 'ArrowDown' ? 1 : -1);
+    return true;
+  }
+  if (event.ctrlKey && ![' ', 'Home', 'End'].includes(event.key)) return false;
   const { store } = session;
   switch (event.key) {
     case ' ':
       // Con foco de teclado en un botón, Espacio pertenece a ese botón.
-      if (event.target instanceof HTMLButtonElement && !event.shiftKey) return false;
+      if (event.target instanceof HTMLButtonElement && !event.shiftKey && !event.ctrlKey)
+        return false;
       if (isChoice(event.target)) return false;
       if (event.repeat) return true;
-      if (event.shiftKey) session.toStart();
+      if (event.shiftKey || event.ctrlKey) session.toStart();
       session.togglePlay();
       return true;
     case 'Home':
       session.toStart();
+      return true;
+    case 'End':
+      session.toEnd();
       return true;
     case '-':
       session.nudgeSpeed(-1);
@@ -55,6 +79,7 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
       session.setSpeed(1);
       return true;
     case 'l':
+    case 'F9':
       session.toggleLoop();
       return true;
     case 'L':
@@ -74,6 +99,9 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
       return true;
     case 'k':
       session.setPreferences({ keyboard: !store.keyboard });
+      return true;
+    case 'g':
+      session.setPreferences({ map: !store.map });
       return true;
     case 'n':
       session.setPreferences({ metronome: !store.metronome });

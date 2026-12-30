@@ -1,0 +1,71 @@
+<script setup lang="ts">
+import { shallowRef, useId, useTemplateRef } from 'vue';
+
+/** Botón con icono que abre un panel anclado a él. El contenido se crea al abrir. */
+defineProps<{ label: string; title?: string; shortcut?: string; disabled?: boolean }>();
+const id = useId();
+const panel = useTemplateRef<HTMLDivElement>('panel');
+const open = shallowRef(false);
+const close = () => panel.value?.hidePopover();
+const anchor = `--pop-${id}`;
+</script>
+
+<template>
+  <button
+    type="button"
+    class="trigger"
+    :style="{ anchorName: anchor }"
+    :popovertarget="id"
+    :aria-label="label"
+    :title="title ?? label"
+    :data-shortcut="shortcut"
+    :disabled="disabled"
+  >
+    <slot name="icon" />
+  </button>
+  <div :id="id" ref="panel" popover class="panel" :style="{ positionAnchor: anchor }" @toggle="open = ($event as ToggleEvent).newState === 'open'">
+    <slot :open="open" :close="close" />
+  </div>
+</template>
+
+<style scoped>
+.trigger {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--control);
+  padding: 0;
+}
+
+.trigger :deep(svg) {
+  width: 1.375rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.panel {
+  /* Sin posicionamiento por ancla queda bajo la cabecera, a la derecha. */
+  inset: 3.75rem 1rem auto auto;
+  max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 5rem);
+  margin: 0;
+  padding: 0.75rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--ground);
+  color: var(--text);
+}
+
+@supports (anchor-name: --a) {
+  .panel {
+    inset: auto;
+    margin-top: 0.5rem;
+    position-area: bottom span-left;
+    position-try-fallbacks: flip-inline;
+  }
+}
+</style>

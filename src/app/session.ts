@@ -1,5 +1,6 @@
 import { type InjectionKey, inject, watch } from 'vue';
 import { normalizeRange, rangeContains } from '../domain/bars';
+import { nextSection } from '../domain/sections';
 import { songId } from '../domain/songId';
 import { clampSpeed, stepSpeed } from '../domain/speed';
 import { DEFAULT_TRAINER, normalizeTrainer, speedAfterLaps } from '../domain/trainer';
@@ -7,6 +8,7 @@ import {
   type BarRange,
   type InstrumentView,
   LoadError,
+  type Section,
   type TrackMix,
   type TrainerConfig,
 } from '../domain/types';
@@ -15,6 +17,7 @@ import { type Preferences, readPreferences, writePreferences } from '../storage/
 import { readSongSettings, writeSongSettings } from '../storage/songSettings';
 import { useLibraryStore } from '../store/library';
 import { usePracticeStore } from '../store/practice';
+import { saveFile } from '../ui/saveFile';
 
 type PositionListener = (position: EngineEvents['position']) => void;
 type InstrumentListener = (view: InstrumentView) => void;
@@ -81,6 +84,7 @@ export function createSession() {
 
   /** Con `fileName` se guarda en la biblioteca. */
   async function open(source: Blob, fileName?: string): Promise<void> {
+    exporting?.abort();
     store.loading = true;
     store.error = null;
     try {
@@ -172,6 +176,26 @@ export function createSession() {
   function step(direction: 1 | -1, byBar = false): void {
     setFollowing(true);
     engine?.step(byBar || store.playing ? 'bar' : 'beat', direction);
+  }
+
+  /** Va a la sección y la deja elegida como tramo: con el bucle activo, pasa a repetirla. */
+  function goToSection(section: Section, tick?: number): void {
+    if (!engine || !store.ready) return;
+    setFollowing(true);
+    store.loop = { start: section.start, end: section.end };
+    if (store.loopOn) engine.setLoop(store.loop);
+    if (tick === undefined) engine.seekBar(section.start);
+    else engine.seekTick(tick);
+  }
+
+  function stepSection(direction: 1 | -1): void {
+    const section = nextSection(store.info?.sections ?? [], store.bar, direction);
+    if (section) goToSection(section);
+  }
+
+  function toEnd(): void {
+    if (!store.info) return;
+    engine?.seekBar(store.loopOn && store.loop ? store.loop.end : store.info.barCount - 1);
   }
 
   let lastSought = -1;
@@ -282,6 +306,30 @@ export function createSession() {
     writePreferences(store);
   }
 
+  let exporting: AbortController | null = null;
+  async function saveAudio(): Promise<void> {
+    if (!engine || !store.info || exporting) return;
+    exporting = new AbortController();
+    const { signal } = exporting;
+    const { title } = store.info;
+    store.exporting = 0;
+    try {
+      const mixes = store.mixes.map((mix) => ({ ...mix }));
+      const loop = store.loopOn && store.loop ? { ...store.loop } : null;
+      const onProgress = (fraction: number) => {
+        if (!signal.aborted) store.exporting = fraction;
+      };
+      const wav = await engine.renderWav(mixes, loop, onProgress, signal);
+      const part = loop ? ` (${loop.start + 1}-${loop.end + 1})` : '';
+      saveFile(wav, `${title || 'Sin título'}${part}.wav`);
+    } catch {
+      if (!signal.aborted) store.error = 'No se pudo exportar el audio. Inténtalo otra vez.';
+    } finally {
+      exporting = null;
+      store.exporting = null;
+    }
+  }
+
   function setFollowing(following: boolean): void {
     if (store.following === following) return;
     store.following = following;
@@ -345,6 +393,15 @@ export function createSession() {
     selectTrack,
     toggleShown,
     seekNear,
+    goToSection,
+    stepSection,
+    toEnd,
+    stepTrack: (direction: 1 | -1) => selectTrack(store.track + direction),
+    playedBars: () => engine?.playedBars() ?? [],
+    print: () => engine?.print(),
+    saveMidi: () => engine?.saveMidi(),
+    saveAudio,
+    cancelExport: () => exporting?.abort(),
     ticksOf: (range: BarRange) => engine?.ticksOf(range) ?? null,
     toggleMix: (index: number, key: 'mute' | 'solo') =>
       setMix(index, { [key]: !store.mixes[index]?.[key] }),

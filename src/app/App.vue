@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, provide, useTemplateRef, watchEffect } from 'vue';
+import ExportNotice from '../features/export/ExportNotice.vue';
 import InstrumentPanel from '../features/instruments/InstrumentPanel.vue';
 import SoundPanel from '../features/mixer/SoundPanel.vue';
 import ScoreView from '../features/score-view/ScoreView.vue';
 import AppHeader from '../features/shell/AppHeader.vue';
 import EmptyState from '../features/shell/EmptyState.vue';
 import ErrorNotice from '../features/shell/ErrorNotice.vue';
+import ShortcutsDialog from '../features/shell/ShortcutsDialog.vue';
 import TrackList from '../features/tracks/TrackList.vue';
 import PracticeBar from '../features/transport/PracticeBar.vue';
 import { createSession, sessionKey } from './session';
@@ -17,6 +19,7 @@ provide(sessionKey, session);
 const { store } = session;
 
 const picker = useTemplateRef<HTMLInputElement>('picker');
+const help = useTemplateRef<InstanceType<typeof ShortcutsDialog>>('help');
 const pickFile = () => picker.value?.click();
 const { dragging } = useFileDrop(session.openFile);
 
@@ -52,16 +55,18 @@ onBeforeUnmount(() => {
       data-testid="file"
       @change="onPick"
     />
-    <AppHeader v-if="store.info" :info="store.info" @open="pickFile" />
+    <AppHeader v-if="store.info" :info="store.info" @open="pickFile" @help="help?.show()" />
+    <ShortcutsDialog ref="help" />
+    <ExportNotice />
     <ErrorNotice v-if="store.error" :message="store.error" @open="pickFile" @close="session.dismissError()" />
     <main class="stage">
       <div v-if="store.info" class="side">
-        <TrackList class="list" />
+        <TrackList class="track-area" />
         <SoundPanel />
       </div>
       <div class="main">
         <ScoreView class="sheet-area" />
-        <InstrumentPanel class="panel" v-if="store.info && (store.neck || store.keyboard)" />
+        <InstrumentPanel class="instrument-area" v-if="store.info && (store.neck || store.keyboard)" />
       </div>
       <EmptyState
         v-if="!store.info"
@@ -122,13 +127,13 @@ onBeforeUnmount(() => {
       min-height: 0;
     }
 
-    .panel {
+    .instrument-area {
       display: none;
     }
   }
 }
 
-.list {
+.track-area {
   flex: 1;
   min-height: 0;
 }
@@ -140,7 +145,7 @@ onBeforeUnmount(() => {
     min-height: 24rem;
   }
 
-  .stage:has(.panel) {
+  .stage:has(.instrument-area) {
     min-height: fit-content;
   }
 

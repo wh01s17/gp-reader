@@ -1,7 +1,8 @@
 import * as alphaTab from '@coderline/alphatab';
 import { nextStart } from '../domain/steps';
-import { type BarRange, LoadError, type TrackMix } from '../domain/types';
+import { type BarRange, LoadError, type PlayedBar, type TrackMix } from '../domain/types';
 import type { Notation } from '../domain/view';
+import { downloadMidi, printScore, renderWav } from './export';
 import { TrackTimeline } from './frames';
 import { toLoadError } from './loadError';
 import { Playhead } from './playhead';
@@ -256,6 +257,15 @@ export class AlphaTabEngine implements ScoreEngine {
     return { barIndex: bars[low]?.masterBar.index ?? 0, start: bars[low]?.start ?? 0 };
   }
 
+  playedBars(): PlayedBar[] {
+    const bars = this.#midiReady ? this.#api.tickCache?.masterBars : undefined;
+    return (bars ?? []).map(({ masterBar, start, end }) => ({
+      barIndex: masterBar.index,
+      start,
+      end,
+    }));
+  }
+
   ticksOf(range: BarRange): { start: number; end: number } | null {
     const first = this.#barSpan(range.start);
     const last = this.#barSpan(range.end);
@@ -347,6 +357,23 @@ export class AlphaTabEngine implements ScoreEngine {
     // Sin función de cambio no redibuja la hoja.
     this.#api.updateSettings();
     if (follow) this.#api.scrollToCursor();
+  }
+
+  print(): void {
+    printScore(this.#api);
+  }
+
+  saveMidi(): void {
+    downloadMidi(this.#api);
+  }
+
+  renderWav(
+    mixes: TrackMix[],
+    range: BarRange | null,
+    onProgress: (fraction: number) => void,
+    signal: AbortSignal,
+  ): Promise<Blob> {
+    return renderWav(this.#api, mixes, range && this.ticksOf(range), onProgress, signal);
   }
 
   on<E extends keyof EngineEvents>(event: E, fn: (payload: EngineEvents[E]) => void): () => void {

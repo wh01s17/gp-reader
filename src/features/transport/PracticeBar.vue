@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import SpeedControl from '../speed/SpeedControl.vue';
+import SongTimeline from '../timeline/SongTimeline.vue';
 import LoopControl from './LoopControl.vue';
 import PlaybackControls from './PlaybackControls.vue';
-import PositionBar from './PositionBar.vue';
 import TrainerControl from './TrainerControl.vue';
 </script>
 
 <template>
   <section class="practice" aria-label="Controles de práctica">
-    <PositionBar class="wide" />
+    <SongTimeline class="wide" />
     <PlaybackControls />
     <SpeedControl />
     <LoopControl />
