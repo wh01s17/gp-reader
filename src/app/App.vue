@@ -117,7 +117,7 @@ onBeforeUnmount(() => {
     <ExportNotice />
     <ErrorNotice v-if="store.error" :message="store.error" @open="pickFile" @close="session.dismissError()" />
     <main class="stage">
-      <div v-if="store.info" id="mixer" class="side" :class="{ open: mixing }" data-enter="side" @keydown.esc="mixing = false">
+      <div v-if="store.info" id="mixer" class="side" :class="{ open: mixing, collapsed: !store.sidebar }" data-enter="side" @keydown.esc="mixing = false">
         <TrackList class="track-area" />
         <SoundPanel />
       </div>
@@ -163,6 +163,10 @@ onBeforeUnmount(() => {
   display: flex;
   flex: 0 0 18rem;
   flex-direction: column;
+}
+
+.side.collapsed {
+  display: none;
 }
 
 .main {

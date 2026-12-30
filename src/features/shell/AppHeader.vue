@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useSession } from '../../app/session';
 import type { ScoreInfo } from '../../domain/types';
 import MoreMenu from '../export/MoreMenu.vue';
 import LibraryMenu from '../library/LibraryMenu.vue';
@@ -8,6 +9,11 @@ import TrackSwitch from '../tracks/TrackSwitch.vue';
 import ViewControls from '../view/ViewControls.vue';
 
 const props = defineProps<{ info: ScoreInfo }>();
+const session = useSession();
+const { store } = session;
+const sidebarLabel = computed(() =>
+  store.sidebar ? 'Ocultar panel de pistas y sonido' : 'Mostrar panel de pistas y sonido',
+);
 const credits = computed(() => [props.info.artist, props.info.album].filter(Boolean).join(', '));
 const mixing = defineModel<boolean>('mixing', { required: true });
 defineEmits<{ open: []; help: []; about: [] }>();
@@ -15,9 +21,26 @@ defineEmits<{ open: []; help: []; about: [] }>();
 
 <template>
   <header class="header">
-    <div class="song">
-      <h1 class="title" :title="info.title">{{ info.title || 'Sin título' }}</h1>
-      <p v-if="credits" class="artist" :title="credits">{{ credits }}</p>
+    <div class="identity">
+      <button
+        class="sidebar"
+        type="button"
+        aria-controls="mixer"
+        :aria-expanded="store.sidebar"
+        :aria-label="sidebarLabel"
+        :title="sidebarLabel"
+        @click="session.setPreferences({ sidebar: !store.sidebar })"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="2" />
+          <path d="M9 4v16" />
+          <path :d="store.sidebar ? 'm17 9-3 3 3 3' : 'm14 9 3 3-3 3'" />
+        </svg>
+      </button>
+      <div class="song">
+        <h1 class="title" :title="info.title">{{ info.title || 'Sin título' }}</h1>
+        <p v-if="credits" class="artist" :title="credits">{{ credits }}</p>
+      </div>
     </div>
     <ViewControls />
     <TrackSwitch v-model:open="mixing" />
@@ -35,6 +58,31 @@ defineEmits<{ open: []; help: []; about: [] }>();
   align-items: center;
   gap: 0.5rem 1.5rem;
   padding: 0.5rem 1rem;
+}
+
+.identity {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.sidebar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--control);
+  padding: 0;
+}
+
+.sidebar svg {
+  width: 1.375rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
 }
 
 .song {
@@ -75,21 +123,22 @@ defineEmits<{ open: []; help: []; about: [] }>();
     flex-wrap: wrap;
   }
 
-  .song {
+  .identity {
     flex: 1 0 calc(100% - 10.5rem);
+    order: -2;
   }
 
   .menus {
     order: -1;
   }
-
-  .song {
-    order: -2;
-  }
 }
 
 /* Teléfono */
 @media (max-width: 760px), (max-height: 430px) {
+  .sidebar {
+    display: none;
+  }
+
   .header {
     gap: 0.5rem;
   }
@@ -102,7 +151,7 @@ defineEmits<{ open: []; help: []; about: [] }>();
     padding-block: 0.25rem;
   }
 
-  .song {
+  .identity {
     flex: 1 1 5rem;
   }
 

@@ -95,3 +95,54 @@ test('in a single line the sheet follows the music sideways', async ({ page }) =
   await page.mouse.wheel(0, -300);
   await expect(button(page, 'Volver al cursor')).toBeVisible();
 });
+
+test('the sidebar gives the sheet its space and remembers the desktop choice', async ({ page }) => {
+  await open(page);
+  const tracks = page.getByRole('navigation', { name: 'Pistas' });
+  const sound = page.getByRole('region', { name: 'Sonido' });
+  const hide = button(page, 'Ocultar panel de pistas y sonido');
+  const show = button(page, 'Mostrar panel de pistas y sonido');
+  const width = () => page.locator('.viewport').evaluate((el) => el.clientWidth);
+  const initial = await width();
+  await button(page, 'Silenciar: Guitarra').click();
+  await button(page, 'Reproducir').click();
+  await hide.click();
+  await expect(show).toHaveAttribute('aria-expanded', 'false');
+  await expect(tracks).toBeHidden();
+  await expect(sound).toBeHidden();
+  await expect.poll(width).toBeGreaterThan(initial + 200);
+  await expect(button(page, 'Pausar')).toBeVisible();
+  await show.press('Enter');
+  await expect.poll(width).toBe(initial);
+  await expect(button(page, 'Silenciar: Guitarra')).toHaveAttribute('aria-pressed', 'true');
+  await hide.click();
+
+  await open(page);
+  await expect(show).toBeVisible();
+  await expect(tracks).toBeHidden();
+  await page.setViewportSize({ width: 390, height: 664 });
+  await expect(show).toBeHidden();
+  await button(page, 'Pistas y sonido: Guitarra').click();
+  await expect(tracks).toBeVisible();
+  await expect(sound).toBeVisible();
+  await page.setViewportSize({ width: 1360, height: 850 });
+  await expect(tracks).toBeHidden();
+  await show.click();
+  await expect(hide).toHaveAttribute('aria-expanded', 'true');
+  await expect(sound).toBeVisible();
+});
+
+test('solo and mute line up with the ends of the pan slider', async ({ page }) => {
+  // Las tres mediciones deben compartir posición aunque se hagan en cuadros distintos.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page);
+  for (const track of ['Guitarra', 'Bajo']) {
+    const solo = await button(page, `Solo: ${track}`).boundingBox();
+    const mute = await button(page, `Silenciar: ${track}`).boundingBox();
+    const pan = await page.getByRole('slider', { name: `Paneo: ${track}` }).boundingBox();
+    if (!solo || !mute || !pan) throw new Error('Missing mixer controls');
+    expect(solo.x).toBeCloseTo(pan.x, 0);
+    expect(mute.x + mute.width).toBeCloseTo(pan.x + pan.width, 0);
+    expect(solo.y + solo.height / 2).toBeCloseTo(mute.y + mute.height / 2, 0);
+  }
+});

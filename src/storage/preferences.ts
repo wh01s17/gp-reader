@@ -14,6 +14,8 @@ export interface Preferences {
   zoom: number;
   /** Todos los compases en una sola línea horizontal. */
   singleLine: boolean;
+  /** En el teléfono el panel se abre aparte sobre la hoja. */
+  sidebar: boolean;
   metronome: boolean;
   countIn: boolean;
   /** Volumen de todas las pistas juntas, sin el metrónomo. */
@@ -54,6 +56,7 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   notation: 'tab',
   zoom: 1,
   singleLine: false,
+  sidebar: true,
   metronome: false,
   countIn: false,
   songVolume: 1,

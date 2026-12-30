@@ -149,8 +149,9 @@ const sharedWith = (track: TrackView) =>
 }
 
 .track {
+  --mix-size: 1.75rem;
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr) 2.25rem 2.25rem;
+  grid-template-columns: 2.25rem minmax(0, 1fr) repeat(2, var(--mix-size));
   align-items: center;
   gap: 0 0.25rem;
   padding: 0.375rem 0.5rem 0.375rem 0;
@@ -278,10 +279,21 @@ const sharedWith = (track: TrackView) =>
 }
 
 .mix {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: var(--mix-size);
+  height: var(--mix-size);
   padding: 0;
+  font-size: var(--small);
   font-weight: 700;
+}
+
+@media (pointer: coarse), (max-width: 760px), (max-height: 430px) {
+  .track {
+    --mix-size: 2.25rem;
+  }
+
+  .mix {
+    font-size: 1rem;
+  }
 }
 
 .active .mix:not([aria-pressed="true"]) {
