@@ -179,9 +179,10 @@ test('the neck and the keyboard share a row while they fit', async ({ page }) =>
   await expect.poll(async () => (await box(neck(page))).width).toBeGreaterThan(1100);
   await page.keyboard.press('k');
   await page.setViewportSize({ width: 1150, height: 800 });
-  await expect
-    .poll(async () => (await box(keyboard(page))).y)
-    .toBeGreaterThan((await box(neck(page))).y + 100);
+  // Al apilarse se vuelven a crear: por un instante no están.
+  await expect(async () => {
+    expect((await box(keyboard(page))).y).toBeGreaterThan((await box(neck(page))).y + 100);
+  }).toPass({ timeout: 5000 });
 });
 
 test('the strings vibrate on any neck, and can be left still', async ({ page }) => {
