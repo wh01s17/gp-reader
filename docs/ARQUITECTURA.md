@@ -2,7 +2,7 @@
 
 ## Stack
 
-Versiones publicadas en npm el 2026-12-29. Las marcadas con ✔ se probaron juntas en una app mínima: build, tipos, prueba unitaria, lint y reproducción en Chromium. El resto se valida al incorporarlo. Si alguna no encaja con las demás, usa la última compatible y anótalo en `ESTADO.md`.
+Versiones publicadas en npm el 2026-12-29. Las marcadas con ✔ están en uso. Si al actualizar alguna no encaja con las demás, usa la última compatible y anótalo en `ESTADO.md`.
 
 | Pieza | Elección | Motivo |
 |---|---|---|
@@ -15,10 +15,10 @@ Versiones publicadas en npm el 2026-12-29. Las marcadas con ✔ se probaron junt
 | Estilos | `<style scoped>` + variables CSS | Sin dependencia adicional. Los temas son variables |
 | Persistencia | IndexedDB sin librería para los archivos, `localStorage` para ajustes | Son dos almacenes y cuatro operaciones (`src/storage/library.ts`): `dexie` no aporta |
 | Sin conexión | `src/offline/sw.js` propio, con la lista que escribe `tools/offline.ts` | Un solo caso de uso. Una versión nueva espera a que se cierren las pestañas y baja solo lo que cambió |
-| Pruebas | `vitest` 5.1.2 ✔, `@vue/test-utils` 2.6.0, `happy-dom` 21.0.4 ✔, `@playwright/test` 1.66.1 (`playwright-core` ✔) | |
+| Pruebas | `vitest` 5.1.2 ✔, `happy-dom` 21.0.4 ✔, `@playwright/test` 1.66.1 ✔ | Lógica en Vitest; los componentes se prueban en el navegador, contra el build |
 | Lint y formato | `@biomejs/biome` 2.6.12 ✔ | `noRestrictedImports` también detecta el import dentro de `.vue` |
 | Paquetes | `pnpm`, Node 26 | Instalados en este equipo |
-| Publicación | Cualquier hosting estático | No hay servidor. No necesita cabeceras COOP/COEP |
+| Publicación | Vercel, estático. Cada push a `main` despliega | No hay servidor. No necesita cabeceras COOP/COEP |
 
 ## Capas
 
@@ -31,7 +31,7 @@ store/ (pinia)    ◄──── engine/ (ScoreEngine) ────► eventos 
 domain/ (funciones puras)   │            ▼
                        editing/      @coderline/alphatab
                       (comandos)   (parser, render, synth)
-storage/ (dexie)
+storage/ (IndexedDB y localStorage)
 ```
 
 Las dependencias van hacia abajo. `domain/` no importa nada de las demás capas; por eso los tipos que comparten todas viven en `domain/types.ts`. `engine/` no importa Vue ni Pinia.
@@ -39,15 +39,20 @@ Las dependencias van hacia abajo. `domain/` no importa nada de las demás capas;
 ```
 src/
   app/          App.vue (solo composición), session.ts (une motor y store), shortcuts.ts, useFileDrop.ts, theme.css
-  engine/       ScoreEngine, types.ts, editable.ts, conversión de Score a vistas simples
-  domain/       types.ts, trainer.ts, fretboard.ts, keyboard.ts, pitch.ts, tempo.ts (puro y probado)
-  editing/      CommandBus, comandos, cursor (desde la fase 5)
-  store/        practice.ts (Pinia)
-  storage/      biblioteca y preferencias
-  features/     home/ shell/ view/ score-view/ speed/ transport/ tracks/ mixer/ fretboard/ keyboard/ library/
-  ui/           botones, deslizadores, paneles
-tests/          unit junto al código; e2e/ y fixtures/ (alphaTex) aquí
-tools/          scripts de desarrollo y spikes
+  engine/       ScoreEngine: alphaTabEngine.ts, scoreView.ts (Score a vistas simples), frames.ts y playhead.ts
+                (notas y posición en cada cuadro), theme.ts, export.ts, loadError.ts, types.ts
+  domain/       funciones puras y probadas: velocidad, entrenador, compases, mástil, teclado, alturas,
+                instrumentos, temas, acabados, disposiciones. types.ts, los tipos que comparten todos
+  editing/      CommandBus, comandos, cursor (desde la fase 5; aún no existe)
+  store/        practice.ts y library.ts (Pinia)
+  storage/      library.ts (IndexedDB), preferences.ts y songSettings.ts (localStorage)
+  features/     home/ shell/ settings/ library/ export/ view/ score-view/ timeline/ transport/ speed/
+                tracks/ mixer/ instruments/ (mástil y teclado)
+  ui/           piezas sin lógica de la app: deslizador, menú, diálogo, tamaños, applyTheme.ts, motion.ts
+  offline/      sw.js
+e2e/            pruebas de navegador. Las unitarias van junto al código
+tools/          offline.ts, fetch-corpus.mjs y spikes
+public/         iconos, manifiesto y ejercicio.alphatex, el fixture propio
 ```
 
 ## Diseño
@@ -57,10 +62,9 @@ Hay doce temas en `src/domain/themes.ts`, con Tokyo Night por defecto. Ese archi
 - Sobre un color de acento el texto va en su `--on-*`, que se calcula. Lo hundido (campos, mástil) va en `--well`.
 - Un `canvas` no se entera de que cambian las variables CSS: debe volver a dibujarse al cambiar `store.theme`.
 - Los mástiles están en `src/domain/neckFinish.ts` y los teclados en `src/domain/keyboardFinish.ts`. El color y el movimiento son ajustes separados, por pedido del usuario: cualquiera puede vibrar o hundirse.
-
 - El tamaño de toda la interfaz sale del `font-size` de `:root` en `theme.css`: 15,3 px, un 10 % menos que al principio, por pedido del usuario; 17 px en el teléfono. La hoja y los paneles, que se miden en píxeles, lo siguen con `src/ui/uiScale.ts`.
 - La **velocidad** va siempre a la vista junto a reproducir, en un solo control: `−`, número editable y `+`. Sin una segunda barra: el usuario la encontró de más.
-- Una clase puesta a un componente hijo desde fuera no debe existir dentro del hijo: el CSS `scoped` de ambos se aplica a su raíz. Ya rompió dos veces (`sheet`, `line`).
+- Una clase puesta a un componente hijo desde fuera no debe existir dentro del hijo: el CSS `scoped` de ambos se aplica a su raíz. Ya rompió tres veces (`sheet`, `line`, `instrument`).
 - El mástil va sobre la hoja y el teclado debajo, por pedido del usuario; las otras disposiciones están en `src/domain/layout.ts`. En la misma fila comparten el alto y un divisor reparte el ancho; si no caben con su mínimo legible, se apilan. Cada uno guarda su tamaño.
 - Cada pista de la lista tiene tres filas con sus iconos en una misma columna: nombre, instrumento con su afinación, y volumen con paneo. El panel de instrumentos se abre al costado para no tapar solo ni volumen, y no se cierra al elegir, para ir probando.
 - Metrónomo, cuenta y los volúmenes de canción, clic y general van al pie del panel lateral, por pedido del usuario. El de la canción multiplica el de cada pista sin cambiarlo, y no afecta al audio exportado.
@@ -146,13 +150,15 @@ El `CommandBus` pasa cada `execute` y `undo` por `edit()`, que después hace sie
 
 **Abrir:** archivo → `ArrayBuffer` → `ScoreLoader` → si falla, `LoadError` y el documento anterior sigue abierto → vistas de pistas al store → render de la primera pista → MIDI → `ready`.
 
+**Mezcla:** `session.setMix` cambia la pista y las que comparten su canal → el volumen que recibe el motor es el de la pista por el de la canción (`songVolume`) → `engine.setTrackMix`. Al exportar audio se usa la mezcla de las pistas, sin `songVolume` ni el general.
+
 **Velocidad:** tecla o clic → `session.setSpeed` → `store.speed` (redondeado a 1 % y limitado de 0,25 a 2) → `engine.setSpeed` → se guarda para la canción. No pausa ni regenera el MIDI. Los BPM mostrados son el tempo del compás actual por la velocidad.
 
 **Entrenador:** evento `loopCompleted` → `domain/trainer` calcula la velocidad siguiente (función pura) → mismo camino que la velocidad. Cambiarla a mano o apagar el bucle detiene el entrenador.
 
 **Bucle:** arrastre en la partitura, tecla `L` o campos numéricos → siempre compases completos. Un clic fuera del bucle lo apaga, pero el rango se recuerda para volver a activarlo.
 
-**Ajustes por canción:** `domain/songId` calcula un hash del contenido → `storage/songSettings` guarda velocidad, pista activa y pistas a la vista, compás, bucle, entrenador, volúmenes, paneos e instrumentos en `localStorage`. Lo que vale para todas las canciones (notación, zoom, metrónomo, volumen general) va en `storage/preferences`.
+**Ajustes por canción:** `domain/songId` calcula un hash del contenido → `storage/songSettings` guarda velocidad, pista activa y pistas a la vista, compás, bucle, entrenador, volúmenes, paneos e instrumentos en `localStorage`. Lo que vale para todas las canciones (tema, disposición, notación, zoom, metrónomo, volúmenes de la canción, del clic y general) va en `storage/preferences`.
 
 **Mástil durante la reproducción:** evento `frames` → filtrar por pista activa → `domain/fretboard` calcula posiciones → se actualizan atributos SVG por ref. En pausa, la fuente es el tiempo seleccionado, por la misma ruta.
 
@@ -173,5 +179,10 @@ El `CommandBus` pasa cada `execute` y `undo` por `edit()`, que después hace sie
 | 9 | Vue con Vite, sin Nuxt | Nuxt aporta SSR, rutas y servidor. Esta app es una sola pantalla, estática, y alphaTab necesita el navegador |
 | 10 | TypeScript 6.0.3 | 7.1.2 rompe `vue-tsc`. Revisar cuando `vue-tsc` lo soporte |
 | 11 | Práctica primero: velocidad, bucle, entrenador y tema oscuro en la fase 1 | El orden anterior los dejaba en las fases 2 y 4, y la app no servía para practicar hasta el final |
+
+| 12 | IndexedDB y `localStorage` sin librería | `dexie`, elegida en el plan: sobra para dos almacenes y cuatro operaciones |
+| 13 | Doce temas a elección | Un solo tema, Tokyo Night: era la decisión inicial; el usuario pidió poder elegir |
+| 14 | Seis disposiciones fijas, elegidas en miniatura | Arrastrar los paneles libremente: más complejo de usar para un resultado que cabe en seis casos |
+| 15 | Cambiar el instrumento como ajuste de práctica | Editar el `Score`: sería una edición, con deshacer y guardado, para algo que solo afecta a lo que se oye |
 
 Para cambiar una decisión, añade una fila con el motivo; no reescribas las anteriores.

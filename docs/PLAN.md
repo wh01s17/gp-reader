@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Una app para **practicar** con archivos de Guitar Pro en el navegador. Primero una versión mínima que ya sirva para practicar (fases 0 y 1, versión 0.1). Luego el **visor y reproductor** completo (fases 2 a 4, versión 1.0). El **editor** (fases 5 a 7, versión 2.0) es opcional: se decide después de usar la 1.0.
+Una app para **practicar** con archivos de Guitar Pro en el navegador. Primero una versión mínima que ya sirva para practicar (fases 0 y 1, versión 0.1). Luego el **visor y reproductor** completo (fases 2 a 4, versión 1.0). Ambos están terminados, y la 1.x sigue creciendo con lo que pide el usuario. El **editor** (fases 5 a 7, versión 2.0) es opcional y está pendiente por decisión del usuario.
 
 El usuario principal es un guitarrista que abre un archivo, elige su pista, la practica más lento, silencia su instrumento y mira en el mástil dónde van los dedos. Cambia la velocidad a cada rato, así que eso nunca puede quedar escondido.
 
@@ -19,6 +19,8 @@ El usuario principal es un guitarrista que abre un archivo, elige su pista, la p
 | Volumen, paneo y mezclador | 2 |
 | Mástil de guitarra ocultable | 3 |
 | Teclado ocultable | 3 |
+| Temas, tipos de mástil y de teclado, disposiciones | Después de la 1.0 |
+| Cambiar el instrumento de cada pista | Después de la 1.0 |
 | Editar (opcional) | 5 a 7 |
 
 ## Restricciones
@@ -89,9 +91,9 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 
 - [x] `tools/fetch-corpus.mjs`: descarga los archivos de prueba de alphaTab a `test-corpus/` (ignorado por git). `pnpm test:corpus` los abre todos en la aplicación.
 - [x] CI en GitHub Actions: check, test, build, e2e.
-- [x] Disposición: barra superior, partitura al centro, lista de pistas y zona inferior para instrumentos.
+- [x] Disposición: barra superior, partitura al centro, lista de pistas a la izquierda, y mástil y teclado alrededor de la hoja.
 - [x] Vista de una pista, varias o todas. Lista con nombre y afinación.
-- [x] Instrumento en la lista de pistas (al pasar el ratón, o a la vista si no tiene cuerdas). El color se descarta: en 46 de 69 archivos con varias pistas es el mismo para todas.
+- [x] Instrumento de cada pista a la vista en la lista. El color se descarta: en 46 de 69 archivos con varias pistas es el mismo para todas.
 - [x] Conmutar partitura y tablatura por separado. Al menos una queda siempre visible. En pistas sin cuerdas no se ofrece tablatura.
 - [x] Zoom.
 - [x] Disposición horizontal, en una sola línea.
@@ -100,9 +102,8 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 - [x] Barra de posición, con el tramo del bucle.
 - [x] El desplazamiento automático cede si el usuario se desplaza a mano, con un botón para volver a seguir.
 - [x] Metrónomo y cuenta previa, con volumen propio (compartido entre ambos).
-- [x] Volumen por pista, de la canción sin el metrónomo, del metrónomo y general.
+- [x] Volumen por pista y volumen general.
 - [x] Paneo por pista.
-- [x] Instrumento por pista, sin modificar la canción.
 - [x] **Pistas que comparten canal MIDI.** En 252 archivos solo ocurre con dos o más baterías; cada una recibe el canal de percusión de otro puerto (9, 25, 41…). Se cambia en el `Score` cargado: al exportar (fase 5) hay que devolver los originales.
 - [x] Sonido de la nota al pulsarla en pausa.
 
@@ -128,16 +129,25 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 - [x] Mapa global: rejilla de pistas por compases con densidad de notas y navegación por clic, alineada con la barra de posición. Apagado por defecto.
 - [x] El resto de los atajos (tabla en REFERENCIA-GP5) y panel de ayuda (`?`).
 - [x] Biblioteca local en IndexedDB: guardar los archivos, recientes y borrado con deshacer. Los ajustes por canción siguen en `localStorage`: se escriben al instante aunque se cierre la pestaña.
-- [x] Temas: doce, dos de ellos claros. Primero se descartaron; el usuario los pidió para la 1.3.
 - [x] PWA con funcionamiento sin conexión.
 - [x] Accesibilidad: todo operable con teclado, etiquetas ARIA, contraste AA. axe-core sin hallazgos en inicio, canción, menús y ayuda.
 - [x] Exportar a PDF por impresión del navegador, y a MIDI y WAV. El audio usa la mezcla actual y el bucle, a velocidad original: `exportAudio` no acepta otra.
 
 **Aceptación:** una sesión de práctica completa sin tocar el ratón. Abre y reproduce sin red tras la primera visita. **Publicar 1.0.**
 
+## Después de la 1.0: pedidos del usuario
+
+- [x] 1.1: inicio con un riff animado, logo, acerca de y licencia MIT.
+- [x] 1.2: mástil sobre la hoja y teclado debajo.
+- [x] 1.3: ajustes en un solo menú, doce temas (dos claros), trece mástiles, y cuerdas que vibran como ajuste aparte del color.
+- [x] 1.4: doce teclados, y teclas que se hunden como ajuste aparte.
+- [x] 1.5: seis disposiciones, con mástil y teclado en la misma fila si caben.
+- [x] 1.6: cambiar el instrumento de cada pista, sin modificar la canción. Panel lateral ordenado y riff del inicio en las seis cuerdas.
+- [x] 1.7: volumen de la canción aparte del metrónomo, e interfaz de escritorio al 90 %.
+
 ## Fase 5: base del editor
 
-Las fases 5 a 7 solo se hacen si, tras usar la 1.0, se echa de menos editar. Empieza por la infraestructura; sin ella no se añade ninguna herramienta de edición.
+**Pendiente por decisión del usuario.** Las fases 5 a 7 no se empiezan sin que las pida. Se parte por la infraestructura: sin ella no se añade ninguna herramienta de edición.
 
 - [ ] `CommandBus` con ejecutar, deshacer, rehacer y agrupar. Comandos inversos, no snapshots.
 - [ ] Prueba genérica: para todo comando, `ejecutar + deshacer` deja el JSON del modelo idéntico.
@@ -183,4 +193,4 @@ Orden según interés del usuario:
 | `vue-tsc` no funciona con TypeScript 7 | TypeScript 6.0.3 hasta que `vue-tsc` lo soporte |
 | Cambio de licencia o ruptura de API de alphaTab | Versión exacta y un único punto de contacto (`src/engine/`) |
 | Tipografía rota en producción aunque en desarrollo funcione | Ya ocurrió en el spike. E2E siempre contra el build |
-| Safari: diferencias de audio | Sin comprobar. Probar manualmente al cerrar las fases 1, 2 y 4 |
+| Safari: diferencias de audio | Sigue sin comprobar en ninguna versión |

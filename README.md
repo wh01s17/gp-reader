@@ -19,9 +19,10 @@ Practica con tus archivos de Guitar Pro en el navegador. La velocidad está siem
 - Doce temas: Tokyo Night, Catppuccin, Dracula, Gruvbox, Nord, Rosé Pine y más, dos de ellos claros.
 - Tablatura, partitura o ambas, de una o varias pistas.
 - Cambia el instrumento de cada pista entre 128, sin tocar el archivo.
-- Solo, silencio, volumen y paneo por pista. Metrónomo y cuenta previa, con volumen aparte del de la canción.
+- Solo, silencio, volumen y paneo por pista.
+- Metrónomo y cuenta previa, y volúmenes separados para la canción y el clic.
 - Mapa de la canción para ver qué toca cada pista y saltar a cualquier parte.
-- Guarda tus canciones en el navegador, cada una con su velocidad, bucle y pistas.
+- Guarda tus canciones en el navegador, cada una con su velocidad, bucle, pistas y mezcla.
 - Imprime o guarda en PDF, y exporta a MIDI y a audio con tu mezcla, por ejemplo sin tu guitarra.
 - Funciona sin conexión después de la primera visita, y se puede instalar como aplicación.
 
@@ -65,7 +66,9 @@ pnpm dev
 
 ## Desarrollo
 
-`pnpm check`, `pnpm test` y `pnpm test:e2e`. Para abrir los archivos de prueba de alphaTab en la aplicación: `node tools/fetch-corpus.mjs` y `pnpm test:corpus`. El plan está en [docs/PLAN.md](docs/PLAN.md).
+`pnpm check`, `pnpm test` y `pnpm test:e2e`. Para abrir los archivos de prueba de alphaTab en la aplicación: `node tools/fetch-corpus.mjs` y `pnpm test:corpus`. Cada push a `main` corre las pruebas y publica el sitio.
+
+El estado del proyecto está en [docs/ESTADO.md](docs/ESTADO.md), el plan en [docs/PLAN.md](docs/PLAN.md) y cómo está hecho en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
 ## Licencia
 

@@ -1,6 +1,6 @@
 # gp-reader: guía para agentes
 
-Aplicación web en **Vue 3** para **practicar** con archivos de Guitar Pro (`.gp3 .gp4 .gp5 .gpx .gp`): verlos, reproducirlos y, quizás más adelante, editarlos. Con mástil y teclado ocultables, mezclador de pistas (solo/mute), control de tempo y partitura/tablatura conmutables. Todo corre en el navegador; no hay backend.
+Aplicación web en **Vue 3** para **practicar** con archivos de Guitar Pro (`.gp3 .gp4 .gp5 .gpx .gp`): verlos, reproducirlos y, quizás más adelante, editarlos. Con mástil y teclado ocultables, mezclador de pistas con cambio de instrumento, control de tempo, partitura/tablatura conmutables y temas. Todo corre en el navegador; no hay backend.
 
 ## Cómo retomar el trabajo
 
@@ -44,6 +44,7 @@ La instalación en Wine es **solo referencia de comportamiento**. La carpeta `Gu
 | `pnpm format` | Formato y arreglos automáticos de Biome |
 | `pnpm test` | Pruebas unitarias (Vitest) |
 | `pnpm test:e2e` | Pruebas de navegador contra el build de producción (Playwright) |
+| `pnpm test:corpus` | Abre los archivos de prueba de alphaTab en la aplicación (antes: `node tools/fetch-corpus.mjs`). Repítelo si cambia `src/engine/` |
 | `pnpm build` | Build estático en `dist/` |
 
 Antes de dar una tarea por hecha: `pnpm check`, `pnpm test` y, si afecta a la UI, `pnpm test:e2e`.
