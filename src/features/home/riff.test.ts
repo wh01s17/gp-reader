@@ -11,6 +11,11 @@ describe('riff', () => {
     }
   });
 
+  it('gives every string a fair share of the notes', () => {
+    for (const string of [1, 2, 3, 4, 5, 6])
+      expect(riff(false).filter((note) => note.string === string).length).toBeGreaterThan(3);
+  });
+
   it('finds every note exactly once across loops', () => {
     const notes = riff(false);
     let count = 0;
