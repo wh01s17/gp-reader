@@ -13,6 +13,8 @@ export interface NeckFinish {
   nut: string;
   inlay: string;
   inlayShape: Inlay;
+  /** También hay marca en el primer traste. */
+  firstInlay?: boolean;
   /** Cuerdas lisas y entorchadas, y desde cuál empiezan estas en una guitarra. */
   plain: string;
   wound: string;
@@ -75,6 +77,7 @@ export const NECK_FINISHES = {
     text: '#f1ece6',
     inlay: '#a3ada8',
     inlayShape: 'block',
+    firstInlay: true,
   },
   acoustic: {
     ...ELECTRIC,

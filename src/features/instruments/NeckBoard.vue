@@ -54,6 +54,7 @@ const grain = computed(() => {
   <g>
     <rect class="wood" :x="Math.min(neck.x(0), neck.x(1))" y="0" :width="neck.length" :height="neck.boardHeight" />
     <path v-for="(vein, i) in grain" :key="i" class="grain" :d="vein.path" :stroke="finish?.grain" :stroke-width="vein.width" />
+    <path v-if="finish?.firstInlay" class="inlay" :d="inlayPath(1)" />
     <template v-for="marker in markers" :key="marker.fret">
       <template v-if="!finish || finish.inlayShape === 'dot' || (finish.inlayShape === 'diamond' && marker.double)">
         <template v-if="marker.double">
