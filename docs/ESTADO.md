@@ -6,7 +6,7 @@
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1): 12 pruebas unitarias y 8 de navegador.
+- Versión para practicar (fases 0 y 1): 13 pruebas unitarias y 9 de navegador.
 - Plan, arquitectura y referencia funcional.
 - Stack con Vue 3 validado en una app mínima temporal (no está en el repo). Versiones en [ARQUITECTURA.md](ARQUITECTURA.md#stack).
 - Spike de alphaTab: importación, exportación, edición del modelo, render y reproducción en Chromium. Resultados en [ALPHATAB.md](ALPHATAB.md), scripts en `tools/spikes/`.
@@ -15,6 +15,7 @@
 
 - Vue en lugar de React.
 - Práctica primero: la velocidad siempre a mano.
+- Colores de Tokyo Night.
 
 ## Supuestos tomados sin preguntar
 
@@ -37,7 +38,7 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
 
 ### 2026-12-29 (versión para practicar)
-Repositorio público creado y fases 0 y 1 programadas. Comprobado con las pruebas y con un `.gp5` real de 4 pistas y 186 compases en Chromium.
+Repositorio público creado y fases 0 y 1 programadas. Interfaz rehecha con las skills de diseño que instaló el usuario. Comprobado con las pruebas y con un `.gp5` real de 4 pistas y 186 compases en Chromium.
 
 ### 2026-12-29 (revisión del plan)
 Cambio a Vue 3 y plan reordenado: la fase 1 es ahora una versión mínima para practicar; CI y corpus pasan a la fase 2. Se completaron los contratos (`fret`, `TrackMix`, `ScoreInfo`, `LoadError`, acceso del editor y exportación). Comprobado: velocidad y bucle en vivo, build, tipos, lint y prueba unitaria con Vue. Pendiente: todo el código de la aplicación.

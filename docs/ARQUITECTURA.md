@@ -36,17 +36,27 @@ Las dependencias van hacia abajo. `domain/` no importa nada de las demás capas;
 
 ```
 src/
-  app/          App.vue, session.ts (une motor y store), shortcuts.ts, theme.css
+  app/          App.vue (solo composición), session.ts (une motor y store), shortcuts.ts, useFileDrop.ts, theme.css
   engine/       ScoreEngine, types.ts, editable.ts, conversión de Score a vistas simples
   domain/       types.ts, trainer.ts, fretboard.ts, keyboard.ts, pitch.ts, tempo.ts (puro y probado)
   editing/      CommandBus, comandos, cursor (desde la fase 5)
   store/        practice.ts (Pinia)
   storage/      biblioteca y preferencias
-  features/     score-view/ transport/ tracks/ mixer/ fretboard/ keyboard/ library/
+  features/     shell/ score-view/ speed/ transport/ tracks/ mixer/ fretboard/ keyboard/ library/
   ui/           botones, deslizadores, paneles
 tests/          unit junto al código; e2e/ y fixtures/ (alphaTex) aquí
 tools/          scripts de desarrollo y spikes
 ```
+
+## Diseño
+
+Los colores son los de Tokyo Night, el tema de VS Code, por elección del usuario. Los tokens están en `src/app/theme.css`; `src/engine/theme.ts` repite los de la hoja.
+
+- El **mástil de velocidad** es el elemento protagonista: un traste cada 5 % y doble punto en 100 %. Lo demás se mantiene callado.
+- Naranja (`--speed`) significa velocidad y azul (`--loop`) significa bucle. No usarlos para adornar.
+- Letra: Sofia Sans Semi Condensed, incluida en el paquete. Tres tamaños de texto, más el número de la velocidad y el título inicial.
+- Sin cajas para agrupar: se agrupa con espacio.
+- Todos los botones y campos de la barra miden `--control` de alto y comparten línea base. Cada campo lleva su etiqueta arriba y su unidad adentro (`src/ui/NumberField.vue`).
 
 ## Tres clases de estado
 

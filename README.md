@@ -34,4 +34,4 @@ pnpm dev
 
 `pnpm check`, `pnpm test` y `pnpm test:e2e`. El plan está en [docs/PLAN.md](docs/PLAN.md).
 
-La notación y el sonido son de [alphaTab](https://alphatab.net/) (MPL-2.0). Este proyecto no tiene relación con Guitar Pro ni con Arobas Music.
+La notación y el sonido son de [alphaTab](https://alphatab.net/) (MPL-2.0). Los colores son los de [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme). Este proyecto no tiene relación con Guitar Pro ni con Arobas Music.
