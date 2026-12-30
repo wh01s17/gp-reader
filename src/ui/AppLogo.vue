@@ -15,7 +15,7 @@ const STEP = 28 / 6;
       <rect x="0" :y="2 + (n - 1) * STEP" width="32" :height="STEP - 0.7" />
     </clipPath>
     <g v-for="n in 6" :key="n" class="band">
-      <path :d="PICK" :clip-path="`url(#${id}-${n})`" :fill="`var(--string-${n})`" />
+      <path :d="PICK" :clip-path="`url(#${id}-${n})`" fill="var(--speed)" />
     </g>
   </svg>
 </template>
