@@ -1,0 +1,32 @@
+import type { BarRange, LoadError, ScoreInfo, TrackMix, TrackView } from '../domain/types';
+
+export interface EngineEvents {
+  /** Varias veces por segundo durante la reproducción. Pintar de forma imperativa. */
+  position: { tick: number; timeMs: number; endMs: number; barIndex: number; tempo: number };
+  state: 'stopped' | 'playing' | 'paused';
+  /** El sintetizador y el MIDI están listos para sonar. */
+  ready: undefined;
+  beatClicked: { barIndex: number; tick: number };
+  barsSelected: BarRange;
+  loopCompleted: undefined;
+  error: LoadError;
+}
+
+export interface ScoreEngine {
+  destroy(): void;
+
+  /** Rechaza con LoadError y conserva el documento anterior si el archivo no se puede leer. */
+  load(data: Uint8Array, trackIndex: number): Promise<{ info: ScoreInfo; tracks: TrackView[] }>;
+  showTrack(index: number): void;
+
+  play(): void;
+  pause(): void;
+  seekTick(tick: number): void;
+  seekBar(barIndex: number): void;
+  /** Se aplica en vivo, sin pausar. */
+  setSpeed(multiplier: number): void;
+  setLoop(range: BarRange | null): void;
+  setTrackMix(index: number, mix: TrackMix): void;
+
+  on<E extends keyof EngineEvents>(event: E, fn: (payload: EngineEvents[E]) => void): () => void;
+}
