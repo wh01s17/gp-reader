@@ -79,8 +79,9 @@ onBeforeUnmount(() => {
         <SoundPanel />
       </div>
       <div class="main">
+        <InstrumentPanel v-if="store.info && store.neck" board="neck" class="instrument-area" />
         <ScoreView class="sheet-area" />
-        <InstrumentPanel class="instrument-area" v-if="store.info && (store.neck || store.keyboard)" />
+        <InstrumentPanel v-if="store.info && store.keyboard" board="keyboard" class="instrument-area" />
       </div>
       <HomeScreen
         v-if="!store.info"
@@ -138,6 +139,13 @@ onBeforeUnmount(() => {
     min-height: 11rem;
   }
 
+  /* Con los dos abiertos, el teclado cede primero. */
+  @container main (height < 17rem) {
+    .instrument-area ~ .instrument-area {
+      display: none;
+    }
+  }
+
   /* Sin lugar ni para un mástil mínimo, todo es para la hoja. */
   @container main (height < 14rem) {
     .sheet-area {
@@ -166,8 +174,8 @@ onBeforeUnmount(() => {
     min-height: fit-content;
   }
 
-  /* Alto propio: si creciera con la canción, el mástil quedaría al final de todo. */
-  .sheet-area:not(:last-child) {
+  /* Alto propio: si creciera con la canción, el teclado quedaría al final de todo. */
+  .main:has(.instrument-area) .sheet-area {
     flex: none;
     height: 45dvh;
     min-height: 15rem;

@@ -5,74 +5,84 @@ import { clampScale } from '../../storage/preferences';
 import KeyboardView from './KeyboardView.vue';
 import NeckView from './NeckView.vue';
 
+/** El mástil va sobre la hoja y el teclado debajo, cada uno en su panel y con su tamaño. */
+const props = defineProps<{ board: 'neck' | 'keyboard' }>();
 const session = useSession();
 const { store } = session;
-const NECK = 170;
-const KEYBOARD = 92;
+const BOARDS = {
+  neck: { name: 'mástil', label: 'Mástil', height: 170, scale: 'neckScale', grow: 1 },
+  keyboard: { name: 'teclado', label: 'Teclado', height: 92, scale: 'keyboardScale', grow: -1 },
+} as const;
 const HANDLE = 12;
 const GAP = 8;
 const MESSAGE = 40;
 
+const board = computed(() => BOARDS[props.board]);
 const track = computed(() => store.tracks[store.track]);
 const drums = computed(() => track.value?.kind === 'percussion');
-const showNeck = computed(() => store.neck && track.value?.kind === 'stringed');
-const showKeyboard = computed(() => store.keyboard && !drums.value);
+const shown = computed(() =>
+  props.board === 'neck' ? track.value?.kind === 'stringed' : !drums.value,
+);
 const message = computed(() => {
-  if (drums.value) return 'La percusión no se muestra en el mástil ni en el teclado.';
-  return store.neck && !showNeck.value ? 'Esta pista no tiene cuerdas: se ve en el teclado.' : '';
+  if (shown.value) return '';
+  if (!drums.value) return 'Esta pista no tiene cuerdas: se ve en el teclado.';
+  // Con los dos paneles abiertos basta con decirlo una vez.
+  return props.board === 'keyboard' && store.neck
+    ? ''
+    : 'La percusión no se muestra en el mástil ni en el teclado.';
 });
 
-const baseHeight = computed(
-  () => (showNeck.value ? NECK : 0) + (showKeyboard.value ? KEYBOARD : 0),
-);
+const scale = computed(() => store[board.value.scale]);
 /** Lo que pide el panel. Si no hay tanto espacio, se encoge antes que la hoja. */
-const basis = computed(() => {
-  const boards = [showNeck.value, showKeyboard.value].filter(Boolean).length;
-  const drawn = boards ? HANDLE + GAP * boards + baseHeight.value * store.instrumentScale : 0;
-  return `${drawn + (message.value ? MESSAGE : 0)}px`;
-});
-const setScale = (scale: number) => session.setPreferences({ instrumentScale: clampScale(scale) });
+const basis = computed(() =>
+  shown.value ? `${HANDLE + GAP + board.value.height * scale.value}px` : `${MESSAGE}px`,
+);
+const setScale = (value: number) =>
+  session.setPreferences({ [board.value.scale]: clampScale(value) });
 
 let drag: { y: number; scale: number } | null = null;
 function onPointerdown(event: PointerEvent) {
   (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-  drag = { y: event.clientY, scale: store.instrumentScale };
+  drag = { y: event.clientY, scale: scale.value };
 }
 function onPointermove(event: PointerEvent) {
-  if (drag) setScale(drag.scale + (drag.y - event.clientY) / baseHeight.value);
+  if (!drag) return;
+  const moved = (event.clientY - drag.y) * board.value.grow;
+  setScale(drag.scale + moved / board.value.height);
 }
 function onKeydown(event: KeyboardEvent) {
-  const direction = { ArrowUp: 1, ArrowDown: -1 }[event.key];
+  const direction = { ArrowUp: -1, ArrowDown: 1 }[event.key];
   if (!direction) return;
   event.preventDefault();
-  setScale(store.instrumentScale + direction * 0.1);
+  setScale(scale.value + direction * board.value.grow * 0.1);
 }
 </script>
 
 <template>
-  <section v-if="track" class="panel" :class="{ both: showNeck && showKeyboard }" aria-label="Mástil y teclado" :style="{ flexBasis: basis }">
-    <div
-      v-if="baseHeight"
-      class="handle"
-      role="separator"
-      tabindex="0"
-      aria-orientation="horizontal"
-      aria-label="Tamaño del mástil y el teclado"
-      :aria-valuenow="Math.round(store.instrumentScale * 100)"
-      aria-valuemin="70"
-      aria-valuemax="200"
-      title="Arrastra para cambiar el tamaño"
-      @pointerdown="onPointerdown"
-      @pointermove="onPointermove"
-      @pointerup="drag = null"
-      @pointercancel="drag = null"
-      @dblclick="setScale(1)"
-      @keydown="onKeydown"
-    />
+  <section v-if="track && (shown || message)" class="panel" :class="board.scale" :aria-label="board.label" :style="{ flexBasis: basis }">
     <p v-if="message" class="message">{{ message }}</p>
-    <NeckView v-if="showNeck" :key="track.index" class="board" :track="track" :style="{ flexGrow: NECK }" />
-    <KeyboardView v-if="showKeyboard" class="board" :track="track" :style="{ flexGrow: KEYBOARD }" />
-    <p v-if="baseHeight" class="message cramped">No hay espacio para el mástil o el teclado: agranda la ventana.</p>
+    <template v-else>
+      <div
+        class="handle"
+        role="separator"
+        tabindex="0"
+        aria-orientation="horizontal"
+        :aria-label="`Tamaño del ${board.name}`"
+        :aria-valuenow="Math.round(scale * 100)"
+        aria-valuemin="70"
+        aria-valuemax="200"
+        title="Arrastra para cambiar el tamaño"
+        @pointerdown="onPointerdown"
+        @pointermove="onPointermove"
+        @pointerup="drag = null"
+        @pointercancel="drag = null"
+        @dblclick="setScale(1)"
+        @keydown="onKeydown"
+      />
+      <NeckView v-if="props.board === 'neck'" :key="track.index" class="board" :track="track" />
+      <KeyboardView v-else class="board" :track="track" />
+      <p class="message cramped">No hay espacio para el {{ board.name }}: agranda la ventana.</p>
+    </template>
   </section>
 </template>
 
@@ -99,25 +109,30 @@ function onKeydown(event: KeyboardEvent) {
 
 /* Más chico que esto no se lee. */
 @container (height < 6rem) {
-  .board,
-  .handle {
+  .neckScale .board,
+  .neckScale .handle {
     display: none;
   }
 
-  .board ~ .cramped {
+  .neckScale .cramped {
     display: block;
   }
 }
 
-@container (height < 11rem) {
-  .both .board,
-  .both .handle {
+@container (height < 4.5rem) {
+  .keyboardScale .board,
+  .keyboardScale .handle {
     display: none;
   }
 
-  .both .cramped {
+  .keyboardScale .cramped {
     display: block;
   }
+}
+
+/* El tirador queda del lado de la hoja. */
+.neckScale .handle {
+  order: 1;
 }
 
 .handle {

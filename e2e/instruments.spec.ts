@@ -108,22 +108,36 @@ test('the options change the drawing and are remembered', async ({ page }) => {
   await expect(page.locator('.neck .pointed')).toHaveText('Mi6');
 });
 
+test('the neck sits above the sheet and the keyboard below it', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('k');
+  await expect(keyboard(page)).toBeVisible();
+  const [top, sheet, bottom] = await Promise.all(
+    [neck(page), page.locator('.viewport'), keyboard(page)].map((part) => part.boundingBox()),
+  );
+  if (!top || !sheet || !bottom) throw new Error('something is missing');
+  expect(top.y + top.height).toBeLessThanOrEqual(sheet.y);
+  expect(sheet.y + sheet.height).toBeLessThanOrEqual(bottom.y);
+});
+
 test('percussion says why there is nothing to show', async ({ page }) => {
   await open(page, '\\title "B" . \\track "Bat" \\instrument percussion :4 36 38 36 38');
   await expect(page.getByText('La percusión no se muestra')).toBeVisible();
   await expect(neck(page)).toHaveCount(0);
+  await page.keyboard.press('k');
+  await expect(page.getByText('La percusión no se muestra')).toHaveCount(1);
 });
 
 test('dragging the handle resizes the neck', async ({ page }) => {
   await open(page);
   const height = async () => (await neck(page).boundingBox())?.height ?? 0;
   const before = await height();
-  const handle = page.getByRole('separator', { name: 'Tamaño del mástil y el teclado' });
+  const handle = page.getByRole('separator', { name: 'Tamaño del mástil' });
   const box = await handle.boundingBox();
   if (!box) throw new Error('no handle');
   await page.mouse.move(box.x + box.width / 2, box.y + 6);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2, box.y - 54, { steps: 5 });
+  await page.mouse.move(box.x + box.width / 2, box.y + 66, { steps: 5 });
   await page.mouse.up();
   expect(await height()).toBeGreaterThan(before + 40);
   await handle.dblclick();

@@ -18,8 +18,9 @@ export interface Preferences {
   map: boolean;
   neck: boolean;
   keyboard: boolean;
-  /** Tamaño del mástil y el teclado; 1 es el normal. */
-  instrumentScale: number;
+  /** Tamaño de cada uno; 1 es el normal. */
+  neckScale: number;
+  keyboardScale: number;
   /** Además de lo que suena: nada, el resto del compás o la nota siguiente. */
   noteScope: NoteScope;
   noteNames: NoteNames;
@@ -42,7 +43,8 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   // En un teléfono no cabe junto a la hoja y la velocidad.
   neck: !globalThis.matchMedia?.('(max-width: 760px)').matches,
   keyboard: false,
-  instrumentScale: 1,
+  neckScale: 1,
+  keyboardScale: 1,
   noteScope: 'beat',
   noteNames: 'sounding',
   latinNames: false,
@@ -63,7 +65,8 @@ const CLAMPS: { [K in keyof Preferences]?: (value: number) => number } = {
   zoom: clampZoom,
   clickVolume: clampVolume,
   masterVolume: clampVolume,
-  instrumentScale: clampScale,
+  neckScale: clampScale,
+  keyboardScale: clampScale,
 };
 const KEYS = Object.keys(DEFAULT_PREFERENCES) as (keyof Preferences)[];
 
@@ -79,6 +82,9 @@ function repair(key: keyof Preferences, value: unknown): unknown {
 export function readPreferences(): Preferences {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, unknown>;
+    // Antes de la 1.2 compartían tamaño.
+    raw.neckScale ??= raw.instrumentScale;
+    raw.keyboardScale ??= raw.instrumentScale;
     return Object.fromEntries(
       KEYS.map((key) => [key, repair(key, raw[key])]),
     ) as unknown as Preferences;
