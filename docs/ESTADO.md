@@ -6,7 +6,7 @@
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1): 13 pruebas unitarias y 9 de navegador.
+- Versión para practicar (fases 0 y 1): 13 pruebas unitarias y 10 de navegador.
 - Plan, arquitectura y referencia funcional.
 - Stack con Vue 3 validado en una app mínima temporal (no está en el repo). Versiones en [ARQUITECTURA.md](ARQUITECTURA.md#stack).
 - Spike de alphaTab: importación, exportación, edición del modelo, render y reproducción en Chromium. Resultados en [ALPHATAB.md](ALPHATAB.md), scripts en `tools/spikes/`.
@@ -29,9 +29,9 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 
 ## Sin comprobar
 
-- Firefox y Safari.
+- Safari. En Firefox solo se comprobó abrir y reproducir.
 - Que solo y mute se oigan bien: las pruebas miran los botones, no el audio.
-- GP3, GP4, GPX y GP dentro de la aplicación. Con `.gp5` real sí.
+- GP3, GP4 y GPX dentro de la aplicación. Con `.gp5` y `.gp` reales sí.
 
 ## Registro
 

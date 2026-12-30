@@ -57,6 +57,7 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 14. **El plugin de Vite copia `font/` y `soundfont/` dentro de `public/`** en cada build. Están en `.gitignore`.
 15. **Un PDF y un `.gp5` cortado lanzan el mismo `EndOfReaderError`.** `src/engine/loadError.ts` los distingue por la firma del archivo.
 16. **El primer segundo de reproducción avanza más lento** (unos 1400 ticks/s en vez de 1600). Al medir la velocidad en una prueba, espera a que pase.
+17. **`midiLoaded` puede llegar antes de que `load` termine de resolverse.** Pasa desde la segunda canción, con los sonidos ya en memoria. Por eso el motor emite `ready` con `false` y `true`, y nadie más cambia ese estado.
 
 ## Comprobar con MuseScore
 

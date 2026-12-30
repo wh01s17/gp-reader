@@ -4,8 +4,8 @@ export interface EngineEvents {
   /** Varias veces por segundo durante la reproducción. Pintar de forma imperativa. */
   position: { tick: number; timeMs: number; endMs: number; barIndex: number; tempo: number };
   state: 'stopped' | 'playing' | 'paused';
-  /** El sintetizador y el MIDI están listos para sonar. */
-  ready: undefined;
+  /** `false` al cambiar de canción; `true` cuando el sintetizador y el MIDI pueden sonar. */
+  ready: boolean;
   beatClicked: { barIndex: number; tick: number };
   barsSelected: BarRange;
   loopCompleted: undefined;

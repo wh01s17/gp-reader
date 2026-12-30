@@ -67,6 +67,23 @@ test('a broken file explains itself and keeps the current song', async ({ page }
   await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
 });
 
+test('a second song opened while playing is ready to play', async ({ page }) => {
+  await openFile(page);
+  await page.keyboard.press('-');
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
+
+  const second = exercise.toString().replace('Ejercicio en Mi menor', 'Otra canción');
+  await page
+    .getByTestId('file')
+    .setInputFiles({ name: 'otra.alphatex', mimeType: 'text/plain', buffer: Buffer.from(second) });
+  await expect(page.getByRole('heading', { name: 'Otra canción' })).toBeVisible();
+  await expect(speed(page)).toHaveValue('100');
+  await page.getByRole('button', { name: 'Reproducir' }).click();
+  await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
+  await expect.poll(() => bar(page), { timeout: 10_000 }).toBeGreaterThan(1);
+});
+
 test('speed is one key away and halves the playback rate live', async ({ page }) => {
   await openFile(page);
   for (let i = 0; i < 6; i++) await page.keyboard.press('-');

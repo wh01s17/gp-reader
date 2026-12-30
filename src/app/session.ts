@@ -24,8 +24,8 @@ export function createSession() {
     const { AlphaTabEngine } = await import('../engine/alphaTabEngine');
     if (!host.isConnected) return;
     engine = new AlphaTabEngine(host, scrollParent);
-    engine.on('ready', () => {
-      store.ready = true;
+    engine.on('ready', (ready) => {
+      store.ready = ready;
     });
     engine.on('state', (state) => {
       store.playing = state === 'playing';
@@ -55,6 +55,8 @@ export function createSession() {
   function unmount(): void {
     engine?.destroy();
     engine = null;
+    // Sin motor no hay canción abierta: también pasa al recargar módulos en desarrollo.
+    store.$reset();
     engineReady = new Promise((resolve) => {
       resolveEngine = resolve;
     });
@@ -80,7 +82,6 @@ export function createSession() {
         tracks,
         mixes: tracks.map(() => ({ mute: false, solo: false })),
         track: tracks[saved.track ?? 0] ? (saved.track ?? 0) : 0,
-        ready: false,
         playing: false,
         speed: saved.speed ?? 1,
         tempo: info.tempo,

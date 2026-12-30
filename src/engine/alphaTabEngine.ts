@@ -80,7 +80,7 @@ export class AlphaTabEngine implements ScoreEngine {
     api.midiLoaded.on(() => {
       this.#midiReady = true;
       this.#applyPlayback();
-      this.#emit('ready', undefined);
+      this.#emit('ready', true);
     });
     api.playerStateChanged.on((e) => {
       const playing = e.state === alphaTab.synth.PlayerState.Playing;
@@ -126,6 +126,7 @@ export class AlphaTabEngine implements ScoreEngine {
 
     if (this.#api.score) this.#api.stop();
     this.#midiReady = false;
+    this.#emit('ready', false);
     this.#loop = null;
     this.#pendingBar = null;
     this.#pendingTick = null;
