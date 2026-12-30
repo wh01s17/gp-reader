@@ -1,0 +1,32 @@
+{
+  "name": "gp-reader",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "check": "vue-tsc --noEmit && biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@coderline/alphatab": "1.10.0",
+    "pinia": "4.1.1",
+    "vue": "3.5.48"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@coderline/alphatab-vite": "1.10.0",
+    "@playwright/test": "1.66.1",
+    "@types/node": "26.6.12",
+    "@vitejs/plugin-vue": "6.1.2",
+    "happy-dom": "21.0.4",
+    "typescript": "6.0.3",
+    "vite": "8.4.6",
+    "vitest": "5.1.2",
+    "vue-tsc": "3.4.5"
+  }
+}
