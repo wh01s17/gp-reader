@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { useSession } from '../../app/session';
-import VolumeSlider from '../../ui/VolumeSlider.vue';
+import MiniSlider from '../../ui/MiniSlider.vue';
 
 const session = useSession();
 const { store } = session;
+const percent = (value: number) => `${Math.round(value * 100)} %`;
 </script>
 
 <template>
@@ -18,11 +19,11 @@ const { store } = session;
     </div>
     <div class="row">
       <span aria-hidden="true">Clic</span>
-      <VolumeSlider label="Volumen del metrónomo y la cuenta" :value="store.clickVolume" @change="session.setPreferences({ clickVolume: $event })" />
+      <MiniSlider label="Volumen del metrónomo y la cuenta" :value="store.clickVolume" :text="percent(store.clickVolume)" @change="session.setPreferences({ clickVolume: $event })" />
     </div>
     <div class="row">
       <span aria-hidden="true">General</span>
-      <VolumeSlider label="Volumen general" :value="store.masterVolume" @change="session.setPreferences({ masterVolume: $event })" />
+      <MiniSlider label="Volumen general" :value="store.masterVolume" :text="percent(store.masterVolume)" @change="session.setPreferences({ masterVolume: $event })" />
     </div>
   </section>
 </template>

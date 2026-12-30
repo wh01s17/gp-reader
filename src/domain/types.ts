@@ -7,6 +7,8 @@ export interface TrackView {
   /** MIDI de cada cuerda. Índice 0 = cuerda más aguda. */
   tuning: number[];
   capo: number;
+  /** Paneo que trae la canción: 0 izquierda, 0.5 centro, 1 derecha. */
+  balance: number;
   /** Otras pistas que comparten su canal MIDI: solo y mute las afectan juntas. */
   sharesChannelWith: number[];
 }
@@ -14,6 +16,7 @@ export interface TrackView {
 export interface ScoreInfo {
   title: string;
   artist: string;
+  album: string;
   /** BPM iniciales, sin aplicar la velocidad de práctica. */
   tempo: number;
   barCount: number;
@@ -30,6 +33,8 @@ export interface TrackMix {
   solo: boolean;
   /** De 0 a 1, sobre el volumen que trae la canción. */
   volume: number;
+  /** Como `TrackView.balance`. `null` deja el de la canción. */
+  balance: number | null;
 }
 
 export type LoadErrorKind = 'unsupported-format' | 'corrupt-file' | 'soundfont' | 'unknown';

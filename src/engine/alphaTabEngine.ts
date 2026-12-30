@@ -3,7 +3,7 @@ import { nextStart } from '../domain/steps';
 import { type BarRange, LoadError, type TrackMix } from '../domain/types';
 import type { Notation } from '../domain/view';
 import { toLoadError } from './loadError';
-import { applyNotation, describeScore, describeTracks } from './scoreView';
+import { applyNotation, describeScore, describeTracks, separateDrums } from './scoreView';
 import { SHEET_COLORS } from './theme';
 import type { EngineEvents, ScoreEngine } from './types';
 
@@ -29,7 +29,7 @@ function createSettings(scrollParent: HTMLElement): alphaTab.Settings {
     const color = alphaTab.model.Color.fromJson(hex);
     if (color) settings.display.resources[name as keyof typeof SHEET_COLORS] = color;
   }
-  // Título y artista ya están en la cabecera de la aplicación.
+  // La cabecera y la lista de pistas ya muestran estos datos.
   for (const element of [
     alphaTab.NotationElement.ScoreTitle,
     alphaTab.NotationElement.ScoreSubTitle,
@@ -39,6 +39,7 @@ function createSettings(scrollParent: HTMLElement): alphaTab.Settings {
     alphaTab.NotationElement.ScoreMusic,
     alphaTab.NotationElement.ScoreWordsAndMusic,
     alphaTab.NotationElement.TrackNames,
+    alphaTab.NotationElement.GuitarTuning,
   ]) {
     settings.notation.elements.set(element, false);
   }
@@ -103,9 +104,10 @@ export class AlphaTabEngine implements ScoreEngine {
         this.#seekTarget = null;
       this.#emit('position', {
         tick: e.currentTick,
+        endTick: e.endTick,
         timeMs: e.currentTime,
         endMs: e.endTime,
-        barIndex: this.#barAt(e.currentTick),
+        barIndex: this.barAt(e.currentTick).barIndex,
         tempo: e.originalTempo,
       });
       if (e.isSeek) this.#revealTick(e.currentTick);
@@ -140,9 +142,10 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#api.destroy();
   }
 
-  async load(data: Uint8Array, trackIndex: number) {
+  async load(data: Uint8Array, trackIndexes: number[]) {
     const score = parse(data, this.#api.settings);
     applyNotation(score, this.#notation);
+    separateDrums(score);
 
     if (this.#api.score) this.#api.stop();
     this.#midiReady = false;
@@ -152,17 +155,17 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#pendingTick = null;
     this.#seekTarget = null;
 
-    const track = score.tracks[trackIndex] ? trackIndex : 0;
+    const shown = trackIndexes.filter((index) => score.tracks[index]);
     this.#revealAfterRender = true;
-    this.#api.renderScore(score, [track]);
+    this.#api.renderScore(score, shown.length ? shown : [0]);
     return { info: describeScore(score), tracks: describeTracks(score) };
   }
 
-  showTrack(index: number): void {
-    const track = this.#api.score?.tracks[index];
-    if (!track) return;
+  showTracks(indexes: number[]): void {
+    const tracks = this.#api.score?.tracks.filter((track) => indexes.includes(track.index));
+    if (!tracks?.length) return;
     this.#revealAfterRender = true;
-    this.#api.renderTracks([track]);
+    this.#api.renderTracks(tracks);
   }
 
   play(): void {
@@ -190,6 +193,24 @@ export class AlphaTabEngine implements ScoreEngine {
     else this.seekTick(tick);
   }
 
+  barAt(tick: number): { barIndex: number; start: number } {
+    const bars = this.#api.tickCache?.masterBars ?? [];
+    let low = 0;
+    let high = bars.length - 1;
+    while (low < high) {
+      const mid = (low + high + 1) >> 1;
+      if ((bars[mid]?.start ?? 0) <= tick) low = mid;
+      else high = mid - 1;
+    }
+    return { barIndex: bars[low]?.masterBar.index ?? 0, start: bars[low]?.start ?? 0 };
+  }
+
+  ticksOf(range: BarRange): { start: number; end: number } | null {
+    const first = this.#barSpan(range.start);
+    const last = this.#barSpan(range.end);
+    return first && last && { start: first.start, end: last.end };
+  }
+
   /** alphaTab solo desplaza la hoja al reproducir. No hace nada si el compás ya se ve. */
   #revealTick(tick: number): void {
     if (this.#api.playerState === alphaTab.synth.PlayerState.Playing) return;
@@ -197,10 +218,10 @@ export class AlphaTabEngine implements ScoreEngine {
     if (beat) this.#api.scrollToBeat(beat);
   }
 
-  step(unit: 'beat' | 'bar', direction: 1 | -1): void {
+  step(unit: 'beat' | 'bar', direction: 1 | -1, trackIndex: number): void {
     if (!this.#midiReady) return;
     const range = this.#api.isLooping ? this.#api.playbackRange : null;
-    const starts = (unit === 'bar' ? this.#barStarts() : this.#beatStarts()).filter(
+    const starts = (unit === 'bar' ? this.#barStarts() : this.#beatStarts(trackIndex)).filter(
       (start) => !range || (start >= range.startTick && start < range.endTick),
     );
     // Sonando, el compás actual ya avanzó al pulsar la tecla: una negra de margen permite seguir atrás.
@@ -227,6 +248,7 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#api.changeTrackMute([track], mix.mute);
     this.#api.changeTrackSolo([track], mix.solo);
     this.#api.changeTrackVolume([track], mix.volume);
+    this.#api.changeTrackBalance([track], mix.balance === null ? null : mix.balance * 16);
   }
 
   setMasterVolume(volume: number): void {
@@ -255,6 +277,16 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#revealAfterRender = true;
     this.#api.updateSettings((settings) => {
       settings.display.scale = scale;
+    });
+  }
+
+  setSingleLine(on: boolean): void {
+    const { LayoutMode } = alphaTab;
+    const mode = on ? LayoutMode.Horizontal : LayoutMode.Page;
+    if (this.#api.settings.display.layoutMode === mode) return;
+    this.#revealAfterRender = true;
+    this.#api.updateSettings((settings) => {
+      settings.display.layoutMode = mode;
     });
   }
 
@@ -291,16 +323,15 @@ export class AlphaTabEngine implements ScoreEngine {
   }
 
   #applyLoop(): void {
-    const first = this.#loop && this.#barSpan(this.#loop.start);
-    const last = this.#loop && this.#barSpan(this.#loop.end);
-    this.#api.isLooping = Boolean(first && last);
-    if (!first || !last) {
+    const span = this.#loop && this.ticksOf(this.#loop);
+    this.#api.isLooping = Boolean(span);
+    if (!span) {
       this.#api.playbackRange = null;
       return;
     }
     const range = new alphaTab.synth.PlaybackRange();
-    range.startTick = first.start;
-    range.endTick = last.end;
+    range.startTick = span.start;
+    range.endTick = span.end;
     this.#api.playbackRange = range;
   }
 
@@ -312,9 +343,9 @@ export class AlphaTabEngine implements ScoreEngine {
     return this.#api.tickCache?.masterBars.map((bar) => bar.start) ?? [];
   }
 
-  /** Inicios de las notas y silencios de la pista visible, en el orden en que suenan. */
-  #beatStarts(): number[] {
-    const visible = this.#visibleTracks();
+  /** Inicios de las notas y silencios de una pista, en el orden en que suenan. */
+  #beatStarts(trackIndex: number): number[] {
+    const visible = new Set([trackIndex]);
     const starts: number[] = [];
     for (const bar of this.#api.tickCache?.masterBars ?? []) {
       for (let slice = bar.firstBeat; slice; slice = slice.nextBeat)
@@ -327,18 +358,6 @@ export class AlphaTabEngine implements ScoreEngine {
   #barSpan(barIndex: number): { start: number; end: number } | null {
     const bar = this.#api.tickCache?.masterBars.find((b) => b.masterBar.index === barIndex);
     return bar ? { start: bar.start, end: bar.end } : null;
-  }
-
-  #barAt(tick: number): number {
-    const bars = this.#api.tickCache?.masterBars ?? [];
-    let low = 0;
-    let high = bars.length - 1;
-    while (low < high) {
-      const mid = (low + high + 1) >> 1;
-      if ((bars[mid]?.start ?? 0) <= tick) low = mid;
-      else high = mid - 1;
-    }
-    return bars[low]?.masterBar.index ?? 0;
   }
 
   #listenToPointer(): void {

@@ -8,7 +8,10 @@ interface PracticeState extends Preferences {
   info: ScoreInfo | null;
   tracks: TrackView[];
   mixes: TrackMix[];
+  /** Pista activa: la de los atajos y las flechas. */
   track: number;
+  /** Pistas dibujadas en la hoja. Siempre incluye la activa. */
+  shown: number[];
 
   loading: boolean;
   ready: boolean;
@@ -37,6 +40,7 @@ export const usePracticeStore = defineStore('practice', {
     tracks: [],
     mixes: [],
     track: 0,
+    shown: [0],
     loading: false,
     ready: false,
     playing: false,

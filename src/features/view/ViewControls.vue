@@ -5,8 +5,8 @@ import { MAX_ZOOM, MIN_ZOOM, stepZoom, toggleNotation } from '../../domain/view'
 
 const session = useSession();
 const { store } = session;
-// Sin cuerdas no hay tablatura: esa pista siempre va en partitura.
-const stringed = computed(() => store.tracks[store.track]?.kind === 'stringed');
+// Sin cuerdas no hay tablatura: esas pistas siempre van en partitura.
+const stringed = computed(() => store.shown.some((i) => store.tracks[i]?.kind === 'stringed'));
 const zoom = computed(() => Math.round(store.zoom * 100));
 
 const toggle = (part: 'tab' | 'score') =>
@@ -25,6 +25,9 @@ const changeZoom = (direction: 1 | -1) =>
         Partitura
       </button>
     </div>
+    <button type="button" class="step" :aria-pressed="store.singleLine" aria-label="Todo en una línea" title="Todo en una línea" @click="session.setPreferences({ singleLine: !store.singleLine })">
+      <svg class="sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10h16M5.5 6.5 2 10l3.5 3.5M14.5 6.5 18 10l-3.5 3.5" /></svg>
+    </button>
     <div class="group" role="group" aria-label="Tamaño de la hoja">
       <button type="button" class="step" aria-label="Achicar la hoja" title="Achicar la hoja" :disabled="store.zoom <= MIN_ZOOM" @click="changeZoom(-1)">
         <svg class="sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" /></svg>
@@ -64,6 +67,7 @@ const changeZoom = (direction: 1 | -1) =>
   stroke: currentColor;
   stroke-width: 2.25;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .zoom {

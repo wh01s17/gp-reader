@@ -4,6 +4,8 @@ import { clampVolume, clampZoom, type Notation } from '../domain/view';
 export interface Preferences {
   notation: Notation;
   zoom: number;
+  /** Todos los compases en una sola línea horizontal. */
+  singleLine: boolean;
   metronome: boolean;
   countIn: boolean;
   /** Volumen del metrónomo y de la cuenta previa. */
@@ -14,6 +16,7 @@ export interface Preferences {
 export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   notation: 'tab',
   zoom: 1,
+  singleLine: false,
   metronome: false,
   countIn: false,
   clickVolume: 0.7,
@@ -32,6 +35,7 @@ export function readPreferences(): Preferences {
     if (typeof raw.clickVolume === 'number') preferences.clickVolume = clampVolume(raw.clickVolume);
     if (typeof raw.masterVolume === 'number')
       preferences.masterVolume = clampVolume(raw.masterVolume);
+    preferences.singleLine = raw.singleLine === true;
     preferences.metronome = raw.metronome === true;
     preferences.countIn = raw.countIn === true;
   } catch {

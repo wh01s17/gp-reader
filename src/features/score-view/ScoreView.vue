@@ -15,11 +15,21 @@ onBeforeUnmount(() => session.unmount());
 /** Si el usuario mueve la hoja mientras suena, dejamos de arrastrarlo de vuelta al cursor. */
 function onManualScroll() {
   const el = viewport.value;
-  if (store.playing && el && el.scrollHeight > el.clientHeight) session.setFollowing(false);
+  if (!store.playing || !el) return;
+  if (el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth)
+    session.setFollowing(false);
+}
+function onWheel(event: WheelEvent) {
+  const el = viewport.value;
+  // Con todo en una línea, la rueda recorre la canción hacia los lados.
+  if (el && store.singleLine && !event.deltaX && el.scrollHeight <= el.clientHeight)
+    el.scrollLeft += event.deltaY;
+  onManualScroll();
 }
 function onPointerdown(event: PointerEvent) {
   const el = viewport.value;
-  if (el && event.target === el && event.offsetX >= el.clientWidth) onManualScroll();
+  if (!el || event.target !== el) return;
+  if (event.offsetX >= el.clientWidth || event.offsetY >= el.clientHeight) onManualScroll();
 }
 </script>
 
@@ -31,7 +41,7 @@ function onPointerdown(event: PointerEvent) {
     role="region"
     aria-label="Tablatura"
     :tabindex="store.info ? 0 : -1"
-    @wheel.passive="onManualScroll"
+    @wheel.passive="onWheel"
     @touchmove.passive="onManualScroll"
     @pointerdown="onPointerdown"
   >

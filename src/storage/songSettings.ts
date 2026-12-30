@@ -6,12 +6,16 @@ import { clampVolume } from '../domain/view';
 export interface SongSettings {
   speed: number;
   track: number;
+  /** Pistas dibujadas en la hoja. */
+  shown: number[];
   bar: number;
   loop: BarRange | null;
   loopOn: boolean;
   trainer: TrainerConfig;
   /** Volumen de cada pista. Solo y mute no se guardan: abrir una canción muda desconcierta. */
   volumes: number[];
+  /** Paneo de cada pista; `null` deja el de la canción. */
+  balances: (number | null)[];
 }
 
 const key = (songId: string) => `gp-reader:song:${songId}`;
@@ -24,10 +28,14 @@ export function readSongSettings(songId: string): Partial<SongSettings> {
     return {
       ...(typeof raw.speed === 'number' && { speed: clampSpeed(raw.speed) }),
       ...(isBar(raw.track) && { track: raw.track }),
+      ...(Array.isArray(raw.shown) && { shown: raw.shown.filter(isBar) }),
       ...(isBar(raw.bar) && { bar: raw.bar }),
       loop,
       loopOn: Boolean(raw.loopOn && loop),
       ...(Array.isArray(raw.volumes) && { volumes: raw.volumes.map(clampVolume) }),
+      ...(Array.isArray(raw.balances) && {
+        balances: raw.balances.map((b) => (typeof b === 'number' ? clampVolume(b) : null)),
+      }),
       ...(raw.trainer && { trainer: normalizeTrainer(raw.trainer) }),
     };
   } catch {

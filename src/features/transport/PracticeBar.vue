@@ -5,6 +5,7 @@ import SpeedControl from '../speed/SpeedControl.vue';
 import SpeedNeck from '../speed/SpeedNeck.vue';
 import LoopControl from './LoopControl.vue';
 import PlaybackControls from './PlaybackControls.vue';
+import PositionBar from './PositionBar.vue';
 import TrainerControl from './TrainerControl.vue';
 
 const session = useSession();
@@ -14,8 +15,9 @@ const target = computed(() => (store.trainerOn ? store.trainer : null));
 
 <template>
   <section class="practice" aria-label="Controles de práctica">
+    <PositionBar class="wide" />
     <SpeedNeck
-      class="neck"
+      class="wide"
       :speed="store.speed"
       :target="target"
       @change="session.setSpeed"
@@ -38,7 +40,7 @@ const target = computed(() => (store.trainerOn ? store.trainer : null));
   padding: 0.75rem 1rem 1rem;
 }
 
-.neck {
+.wide {
   flex: 1 0 100%;
 }
 </style>

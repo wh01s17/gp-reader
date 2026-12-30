@@ -3,7 +3,14 @@ import type { Notation } from '../domain/view';
 
 export interface EngineEvents {
   /** Varias veces por segundo durante la reproducción. Pintar de forma imperativa. */
-  position: { tick: number; timeMs: number; endMs: number; barIndex: number; tempo: number };
+  position: {
+    tick: number;
+    endTick: number;
+    timeMs: number;
+    endMs: number;
+    barIndex: number;
+    tempo: number;
+  };
   state: 'stopped' | 'playing' | 'paused';
   /** `false` al cambiar de canción; `true` cuando el sintetizador y el MIDI pueden sonar. */
   ready: boolean;
@@ -17,15 +24,18 @@ export interface ScoreEngine {
   destroy(): void;
 
   /** Rechaza con LoadError y conserva el documento anterior si el archivo no se puede leer. */
-  load(data: Uint8Array, trackIndex: number): Promise<{ info: ScoreInfo; tracks: TrackView[] }>;
-  showTrack(index: number): void;
+  load(data: Uint8Array, trackIndexes: number[]): Promise<{ info: ScoreInfo; tracks: TrackView[] }>;
+  showTracks(indexes: number[]): void;
 
   play(): void;
   pause(): void;
   seekTick(tick: number): void;
   seekBar(barIndex: number): void;
-  /** Avanza o retrocede una nota o un compás, sin salir del bucle. */
-  step(unit: 'beat' | 'bar', direction: 1 | -1): void;
+  /** Compás que suena en ese momento, contando repeticiones, y dónde empieza. */
+  barAt(tick: number): { barIndex: number; start: number };
+  ticksOf(range: BarRange): { start: number; end: number } | null;
+  /** Avanza o retrocede una nota de esa pista o un compás, sin salir del bucle. */
+  step(unit: 'beat' | 'bar', direction: 1 | -1, trackIndex: number): void;
   /** Se aplica en vivo, sin pausar. */
   setSpeed(multiplier: number): void;
   setLoop(range: BarRange | null): void;
@@ -38,6 +48,8 @@ export interface ScoreEngine {
   /** Las pistas sin cuerdas siempre muestran partitura. */
   setNotation(notation: Notation): void;
   setZoom(scale: number): void;
+  /** Todos los compases en una sola línea horizontal. */
+  setSingleLine(on: boolean): void;
   /** Si la hoja sigue al cursor durante la reproducción. */
   setFollow(follow: boolean): void;
 

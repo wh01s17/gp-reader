@@ -154,3 +154,43 @@ test('the sheet stays usable in a small window', async ({ page }) => {
   const box = await page.locator('.viewport').boundingBox();
   expect(box?.height).toBeGreaterThan(150);
 });
+
+test('panning moves a track to one side and double click restores it', async ({ page }) => {
+  await page.addInitScript(() => {
+    const sides: AnalyserNode[] = [];
+    Object.assign(window, { sides });
+    const connect = AudioNode.prototype.connect as (...a: unknown[]) => AudioNode;
+    AudioNode.prototype.connect = function (this: AudioNode, ...args: unknown[]) {
+      if (args[0] instanceof AudioDestinationNode && !sides.length) {
+        const splitter = this.context.createChannelSplitter(2);
+        connect.call(this, splitter);
+        for (const channel of [0, 1]) {
+          const side = this.context.createAnalyser();
+          side.fftSize = 32768;
+          connect.call(splitter, side, channel);
+          sides.push(side);
+        }
+      }
+      return connect.apply(this, args);
+    } as typeof AudioNode.prototype.connect;
+  });
+  await open(page);
+  await button(page, 'Solo: Guitarra').click();
+  const pan = page.getByRole('slider', { name: 'Paneo: Guitarra' });
+  await pan.fill('0');
+  await expect(pan).toHaveAttribute('aria-valuetext', '100 % a la izquierda');
+  await button(page, 'Bucle').click();
+  await button(page, 'Reproducir').click();
+  await page.waitForTimeout(2200);
+  const [left = 0, right = 0] = await page.evaluate(() =>
+    (window as unknown as { sides: AnalyserNode[] }).sides.map((side) => {
+      const samples = new Float32Array(side.fftSize);
+      side.getFloatTimeDomainData(samples);
+      return samples.reduce((peak, sample) => Math.max(peak, Math.abs(sample)), 0);
+    }),
+  );
+  expect(left).toBeGreaterThan(0.02);
+  expect(right).toBeLessThan(left / 5);
+  await pan.dblclick();
+  await expect(pan).toHaveAttribute('aria-valuetext', 'centro');
+});

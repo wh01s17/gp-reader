@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import type { ScoreInfo } from '../../domain/types';
 import ViewControls from '../view/ViewControls.vue';
 
-defineProps<{ info: ScoreInfo }>();
+const props = defineProps<{ info: ScoreInfo }>();
+const credits = computed(() => [props.info.artist, props.info.album].filter(Boolean).join(', '));
 defineEmits<{ open: [] }>();
 </script>
 
@@ -10,7 +12,7 @@ defineEmits<{ open: [] }>();
   <header class="header">
     <div class="song">
       <h1 class="title">{{ info.title || 'Sin título' }}</h1>
-      <p v-if="info.artist" class="artist">{{ info.artist }}</p>
+      <p v-if="credits" class="artist">{{ credits }}</p>
     </div>
     <ViewControls />
     <button type="button" class="open" aria-label="Abrir archivo" title="Abrir archivo" @click="$emit('open')">

@@ -3,7 +3,7 @@ import { normalizeRange, rangeContains } from '../domain/bars';
 import { songId } from '../domain/songId';
 import { clampSpeed, stepSpeed } from '../domain/speed';
 import { DEFAULT_TRAINER, normalizeTrainer, speedAfterLaps } from '../domain/trainer';
-import { LoadError, type TrackMix, type TrainerConfig } from '../domain/types';
+import { type BarRange, LoadError, type TrackMix, type TrainerConfig } from '../domain/types';
 import type { EngineEvents, ScoreEngine } from '../engine/types';
 import { type Preferences, readPreferences, writePreferences } from '../storage/preferences';
 import { readSongSettings, writeSongSettings } from '../storage/songSettings';
@@ -72,7 +72,9 @@ export function createSession() {
       const id = songId(bytes);
       const saved = readSongSettings(id);
       const target = await engineReady;
-      const { info, tracks } = await target.load(bytes, saved.track ?? 0);
+      const wanted = [...new Set([saved.track ?? 0, ...(saved.shown ?? [])])].sort((a, b) => a - b);
+      const { info, tracks } = await target.load(bytes, wanted);
+      const track = tracks[saved.track ?? 0] ? (saved.track ?? 0) : 0;
 
       const loop = saved.loop
         ? normalizeRange(saved.loop.start, saved.loop.end, info.barCount)
@@ -86,8 +88,10 @@ export function createSession() {
           mute: false,
           solo: false,
           volume: saved.volumes?.[i] ?? 1,
+          balance: saved.balances?.[i] ?? null,
         })),
-        track: tracks[saved.track ?? 0] ? (saved.track ?? 0) : 0,
+        track,
+        shown: wanted.some((i) => tracks[i]) ? wanted.filter((i) => tracks[i]) : [0],
         playing: false,
         speed: saved.speed ?? 1,
         tempo: info.tempo,
@@ -99,7 +103,7 @@ export function createSession() {
         laps: 0,
       });
       store.mixes.forEach((mix, i) => {
-        if (mix.volume !== 1) target.setTrackMix(i, { ...mix });
+        if (mix.volume !== 1 || mix.balance !== null) target.setTrackMix(i, { ...mix });
       });
       target.setSpeed(store.speed);
       target.setLoop(store.loopOn ? loop : null);
@@ -140,7 +144,19 @@ export function createSession() {
   /** Sonando salta de compás en compás: una nota sería demasiado poco para notarlo. */
   function step(direction: 1 | -1, byBar = false): void {
     setFollowing(true);
-    engine?.step(byBar || store.playing ? 'bar' : 'beat', direction);
+    engine?.step(byBar || store.playing ? 'bar' : 'beat', direction, store.track);
+  }
+
+  let lastSought = -1;
+  /** Salta al compás de ese momento. Al arrastrar llega muchas veces por compás: se busca una sola. */
+  function seekNear(tick: number): void {
+    if (!engine || !store.ready) return;
+    const { barIndex, start } = engine.barAt(tick);
+    if (start === lastSought && barIndex === store.bar) return;
+    lastSought = start;
+    setFollowing(true);
+    if (store.loopOn && store.loop && !rangeContains(store.loop, barIndex)) setLoopOn(false);
+    engine.seekTick(start);
   }
 
   function applySpeed(speed: number): void {
@@ -190,7 +206,24 @@ export function createSession() {
   function selectTrack(index: number): void {
     if (!store.tracks[index] || index === store.track) return;
     store.track = index;
-    engine?.showTrack(index);
+    if (!store.shown.includes(index)) showTracks([index]);
+  }
+
+  function showTracks(indexes: number[]): void {
+    store.shown = indexes;
+    engine?.showTracks(indexes);
+  }
+
+  /** Agrega o quita una pista de la hoja. Siempre queda al menos una. */
+  function toggleShown(index: number): void {
+    if (!store.tracks[index]) return;
+    const shown = store.shown.includes(index)
+      ? store.shown.filter((i) => i !== index)
+      : [...store.shown, index].sort((a, b) => a - b);
+    const [first] = shown;
+    if (first === undefined) return;
+    if (!shown.includes(store.track)) store.track = first;
+    showTracks(shown);
   }
 
   function setMix(index: number, change: Partial<TrackMix>): void {
@@ -210,11 +243,20 @@ export function createSession() {
     if (change.notation && (change.notation !== before || !store.info))
       engine.setNotation(store.notation);
     if (change.zoom !== undefined) engine.setZoom(store.zoom);
+    if (change.singleLine !== undefined) engine.setSingleLine(store.singleLine);
     if (change.masterVolume !== undefined) engine.setMasterVolume(store.masterVolume);
     engine.setMetronome(store.metronome ? store.clickVolume : 0);
     engine.setCountIn(store.countIn ? store.clickVolume : 0);
-    const { notation, zoom, metronome, countIn, clickVolume, masterVolume } = store;
-    writePreferences({ notation, zoom, metronome, countIn, clickVolume, masterVolume });
+    const { notation, zoom, singleLine, metronome, countIn, clickVolume, masterVolume } = store;
+    writePreferences({
+      notation,
+      zoom,
+      singleLine,
+      metronome,
+      countIn,
+      clickVolume,
+      masterVolume,
+    });
   }
 
   function setFollowing(following: boolean): void {
@@ -232,13 +274,25 @@ export function createSession() {
       store.loop,
       store.loopOn,
       store.trainer,
-      store.mixes.map((mix) => mix.volume),
+      store.shown,
+      store.mixes.map((mix) => [mix.volume, mix.balance]),
     ],
     () => {
       if (!store.songId) return;
-      const { speed, track, bar, loop, loopOn, trainer } = store;
+      const { speed, track, shown, bar, loop, loopOn, trainer } = store;
       const volumes = store.mixes.map((mix) => mix.volume);
-      writeSongSettings(store.songId, { speed, track, bar, loop, loopOn, trainer, volumes });
+      const balances = store.mixes.map((mix) => mix.balance);
+      writeSongSettings(store.songId, {
+        speed,
+        track,
+        shown,
+        bar,
+        loop,
+        loopOn,
+        trainer,
+        volumes,
+        balances,
+      });
     },
   );
 
@@ -265,9 +319,13 @@ export function createSession() {
     toggleTrainer: () => setTrainerOn(!store.trainerOn),
     setTrainer,
     selectTrack,
+    toggleShown,
+    seekNear,
+    ticksOf: (range: BarRange) => engine?.ticksOf(range) ?? null,
     toggleMix: (index: number, key: 'mute' | 'solo') =>
       setMix(index, { [key]: !store.mixes[index]?.[key] }),
     setTrackVolume: (index: number, volume: number) => setMix(index, { volume }),
+    setTrackBalance: (index: number, balance: number | null) => setMix(index, { balance }),
     setPreferences,
     setFollowing,
     onPosition(fn: PositionListener): () => void {
