@@ -122,14 +122,14 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 
 ## Fase 4: pulido y versión 1.0
 
-- [ ] Marcadores y secciones: lista, salto, y bucle de una sección con un clic.
-- [ ] Mapa global: rejilla de pistas por compases con densidad de notas y navegación por clic.
-- [ ] El resto de los atajos (tabla en REFERENCIA-GP5) y panel de ayuda.
+- [x] Marcadores y secciones: sobre la barra de posición, solo si la canción los trae. Un clic salta y deja la sección elegida como tramo; con el bucle activo, pasa a repetirla.
+- [x] Mapa global: rejilla de pistas por compases con densidad de notas y navegación por clic, alineada con la barra de posición. Apagado por defecto.
+- [x] El resto de los atajos (tabla en REFERENCIA-GP5) y panel de ayuda (`?`).
 - [x] Biblioteca local en IndexedDB: guardar los archivos, recientes y borrado con deshacer. Los ajustes por canción siguen en `localStorage`: se escriben al instante aunque se cierre la pestaña.
 - [x] Tema claro: descartado. El usuario pidió solo los colores de Tokyo Night, sin selector.
 - [x] PWA con funcionamiento sin conexión.
-- [ ] Accesibilidad: todo operable con teclado, etiquetas ARIA, contraste AA.
-- [ ] Exportar a PDF por impresión del navegador, y a MIDI y WAV.
+- [x] Accesibilidad: todo operable con teclado, etiquetas ARIA, contraste AA. axe-core sin hallazgos en inicio, canción, menús y ayuda.
+- [x] Exportar a PDF por impresión del navegador, y a MIDI y WAV. El audio usa la mezcla actual y el bucle, a velocidad original: `exportAudio` no acepta otra.
 
 **Aceptación:** una sesión de práctica completa sin tocar el ratón. Abre y reproduce sin red tras la primera visita. **Publicar 1.0.**
 

@@ -2,12 +2,19 @@
 
 Practica con tus archivos de Guitar Pro en el navegador. La velocidad está siempre a mano y cambia mientras suena.
 
+![gp-reader tocando un ejercicio, con el mástil marcando la nota que suena](docs/captura.png)
+
+## Qué hace
+
 - Abre `.gp3`, `.gp4`, `.gp5`, `.gpx` y `.gp`. Los archivos no salen de tu equipo.
-- Tablatura en modo oscuro.
-- Velocidad de 25 % a 200 %, bucle por compases y un entrenador que la sube solo.
-- Mástil y teclado que muestran las notas de la pista mientras suena.
-- Solo, silencio, volumen y paneo por pista.
+- Cambia la velocidad de 25 % a 200 % mientras suena.
+- Repite compases o secciones, con un entrenador que sube la velocidad solo.
+- Muestra las notas en el mástil y el teclado mientras suenan, también para zurdos.
+- Tablatura, partitura o ambas, de una o varias pistas.
+- Solo, silencio, volumen y paneo por pista. Metrónomo y cuenta previa.
+- Mapa de la canción para ver qué toca cada pista y saltar a cualquier parte.
 - Guarda tus canciones en el navegador, cada una con su velocidad, bucle y pistas.
+- Imprime o guarda en PDF, y exporta a MIDI y a audio con tu mezcla, por ejemplo sin tu guitarra.
 - Funciona sin conexión después de la primera visita, y se puede instalar como aplicación.
 
 ## Usarlo
@@ -40,8 +47,13 @@ pnpm dev
 | `P` | Mostrar u ocultar la partitura |
 | `N` | Metrónomo |
 | `C` | Cuenta previa |
-| `Inicio` | Volver al inicio |
+| `Alt+Mayús+←` / `Alt+Mayús+→` | Sección anterior o siguiente |
+| `Ctrl+↑` / `Ctrl+↓` | Pista anterior o siguiente |
+| `G` | Mostrar u ocultar el mapa |
+| `Inicio` / `Fin` | Primer o último compás |
 | `O` | Abrir un archivo o una canción reciente |
+| `Ctrl+P` | Imprimir |
+| `?` | Ver todos los atajos |
 
 ## Desarrollo
 

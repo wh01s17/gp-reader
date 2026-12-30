@@ -64,6 +64,7 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 21. **`midiLoaded` no significa que ya suene.** El SoundFont carga aparte: antes de tenerlo, `playBeat` no hace nada ("no sound font is loaded"). Hay que esperar también `isReadyForPlayback`.
 22. **Hay más de 16 canales.** El sintetizador agrega puertos de 16 y trata como percusión el canal 9 de cada uno. Medido con `canon.gp5`: con `Drums` muda en el 9, `Percussion` suena en el 25.
 23. **La posición llega cada 67 ms** y `activeBeatsChanged` depende de ella: quien la espere cambia de nota 55 ms tarde en promedio (hasta 89). El cursor lo compensa con su animación. `Playhead` calcula la posición en cada cuadro; medido, el desfase baja a 3 ms en Firefox y 6 en Chromium.
+24. **`downloadMidi` escribe el canal tal cual**, y un archivo MIDI solo tiene 16: con las baterías separadas (trampa 22) saldría corrupto. `src/engine/export.ts` las devuelve al 9 mientras escribe.
 
 ## Comprobar con MuseScore
 

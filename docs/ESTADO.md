@@ -1,14 +1,15 @@
 # Estado
 
-**Fase actual:** 4 (pulido y versión 1.0). Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
-**Siguiente tarea:** marcadores de sección y mapa global.
+**Fase actual:** 4 terminada: versión 1.0. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Siguiente tarea:** usar la 1.0 y decidir si hace falta editar (fases 5 a 7).
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1): 35 pruebas unitarias y 35 de navegador.
+- Versión para practicar (fases 0 y 1): 37 pruebas unitarias y 42 de navegador.
 - Fase 2: metrónomo, cuenta previa, volúmenes, paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
+- Fase 4: biblioteca local, uso sin conexión e instalación, secciones, mapa, ayuda, impresión y exportación a MIDI y WAV.
 - Los 245 archivos GP3 a GP8 de alphaTab abren y quedan listos para reproducir en la aplicación.
 - Plan, arquitectura y referencia funcional.
 - Stack con Vue 3 validado en una app mínima temporal (no está en el repo). Versiones en [ARQUITECTURA.md](ARQUITECTURA.md#stack).
