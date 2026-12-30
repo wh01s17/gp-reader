@@ -47,11 +47,22 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 
 - MusicXML, TablEdit y Capella con canciones reales de usuarios: se probaron los archivos de alphaTab, casi todos cortos, y de Capella hay uno solo.
 - Safari y teléfonos reales. Los tamaños de teléfono se revisaron en Chromium, emulados: de 360 × 600 a 844 × 340.
-- Firefox, que es el navegador del usuario: se comprobó a mano abrir, reproducir, flechas, `Espacio`, metrónomo, notación y volumen antes de la 1.1. Lo posterior (temas, mástiles, teclados, disposiciones e instrumentos) solo se probó en Chromium, donde corren las pruebas.
+- Firefox, que es el navegador del usuario. Falta repetir en escritorio el recorrido con teclado que falló en Firefox 162 sin interfaz gráfica y probar el resto de la suite. La integración continua solo usa Chromium.
 
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-30 (revisión de la 1.9.2)
+
+Sin cambios en la aplicación. Pasaron tipos, lint, 367 pruebas unitarias y 64 de navegador en Chromium. En Firefox 162.0.1 pasaron 9 de 10 pruebas seleccionadas con una configuración temporal de Playwright, incluidas velocidad en vivo, bucle, entrenador, biblioteca, temas, instrumentos y disposición de los paneles.
+
+Quedaron cuatro comportamientos por revisar en el build de producción.
+
+- En la sesión con teclado de `e2e/keyboard-session.spec.ts`, al pulsar `O` desde el entrenador se abre la biblioteca y el foco sigue en el entrenador. Para llegar a «Elegir archivo» hicieron falta 12 pulsaciones de Tab en Chromium. En Firefox sin interfaz gráfica no se llegó en 75.
+- En Chromium, `Mayús+Espacio` durante la reproducción vuelve al inicio y deja la canción en pausa. La ayuda indica que reproduce desde el inicio.
+- Si se abre el ejercicio al 75 %, se recarga y se vuelve a probar con el inicio al 100 %, el ejercicio conserva el 75 %.
+- Al quitar de recientes la canción abierta se borran el archivo de la biblioteca y sus ajustes. Si se cambia la velocidad mientras sigue abierta, los ajustes vuelven a guardarse y reaparecen al abrir el mismo archivo.
 
 ### 2026-12-30 (versiones 1.0 a 1.9)
 
