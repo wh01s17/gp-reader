@@ -1,12 +1,25 @@
+<div align="center">
+
 <img src="public/icon.svg" width="72" alt="">
 
 # GP Reader
 
 Abre tus tablaturas en el navegador y practícalas a la velocidad que quieras.
 
+<p>
+  <a href="https://gp-reader-six.vercel.app"><img src="https://img.shields.io/website?url=https%3A%2F%2Fgp-reader-six.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=ca%C3%ADdo&up_color=9ece6a&style=flat-square&labelColor=1a1b26" alt="Sitio"></a>
+  <a href="https://github.com/wh01s17/gp-reader/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/wh01s17/gp-reader/ci.yml?branch=main&label=pruebas&style=flat-square&labelColor=1a1b26" alt="Pruebas"></a>
+  <a href="https://github.com/wh01s17/gp-reader/blob/main/package.json"><img src="https://img.shields.io/github/package-json/v/wh01s17/gp-reader?label=versi%C3%B3n&color=7aa2f7&style=flat-square&labelColor=1a1b26" alt="Versión"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/wh01s17/gp-reader?label=licencia&color=bb9af7&style=flat-square&labelColor=1a1b26" alt="Licencia MIT"></a>
+  <a href="https://vuejs.org"><img src="https://img.shields.io/badge/Vue-3.5-4fc08d?logo=vuedotjs&style=flat-square&labelColor=1a1b26" alt="Vue 3.5"></a>
+  <a href="https://alphatab.net"><img src="https://img.shields.io/badge/alphaTab-1.10-ff9e64?style=flat-square&labelColor=1a1b26" alt="alphaTab 1.10"></a>
+</p>
+
 **[Abrir GP Reader](https://gp-reader-six.vercel.app)**
 
-![GP Reader tocando un ejercicio, con el mástil marcando la nota que suena](docs/captura.png)
+![Inicio de GP Reader, con un riff que viaja en perspectiva hacia el mástil](docs/inicio.png)
+
+</div>
 
 ## Formatos
 
@@ -20,6 +33,8 @@ Abre tus tablaturas en el navegador y practícalas a la velocidad que quieras.
 Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el mástil. Los MIDI no se pueden abrir.
 
 ## Qué hace
+
+![GP Reader tocando un ejercicio, con el mástil marcando la nota que suena](docs/captura.png)
 
 **Practicar**
 - Velocidad de 25 % a 200 %, que cambia mientras suena.
@@ -41,8 +56,6 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Cada canción recuerda su velocidad, bucle, pistas y mezcla.
 - Impresión o PDF, y exportación a MIDI y a audio con tu mezcla, por ejemplo sin tu guitarra.
 - Se instala como aplicación y funciona sin conexión después de la primera visita.
-
-![Inicio de GP Reader, con un riff que viaja en perspectiva hacia el mástil](docs/inicio.png)
 
 ## Atajos
 
