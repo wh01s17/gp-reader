@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 6 en curso: versión 1.37.0. Hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; elegir tiempos y transponer; texto, letra y secciones. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 6 en curso: versión 1.38.0. Hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; elegir tiempos y transponer; texto, letra y secciones. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 561 pruebas unitarias y 162 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 570 pruebas unitarias y 163 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -72,6 +72,11 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (digitación automática, 1.38)
+
+- `domain/handPath.ts` compara las formas de tocar cada momento y elige el camino con menos esfuerzo en todo el pasaje, no nota por nota. Lo ligado o deslizado va en una sola cuerda. Los armónicos naturales, las notas muertas y lo enlazado con algo de fuera del pasaje no se mueven.
+- No considera que dos voces compartan la mano: cada una se digita aparte.
 
 ### 2026-12-31 (buscador de escalas, 1.37)
 

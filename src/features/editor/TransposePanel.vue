@@ -4,6 +4,7 @@ import { useSession } from '../../app/session';
 import { beatsText, type TransposeScope } from '../../domain/editing';
 import { rangeName } from '../../domain/tabs';
 import ChoiceGroup from '../../ui/ChoiceGroup.vue';
+import NumberField from '../../ui/NumberField.vue';
 import PopMenu from '../../ui/PopMenu.vue';
 import { useChosenBars } from './chosenBars';
 
@@ -39,24 +40,49 @@ const STEPS = [
 ] as const;
 const move = (semitones: number) =>
   session.edit((editor) => editor.transpose(semitones, scope.value, bars.value));
+
+const near = shallowRef(5);
+/** Ya estaba en el mejor lugar: sin decirlo, parecería que el botón no hace nada. */
+const same = shallowRef(false);
+const strings = computed(
+  () =>
+    scope.value === 'song' ||
+    Boolean(store.tracks[store.edit?.cursor.track ?? 0]?.tuning.length && !store.edit?.drums),
+);
+const refinger = (fret: number | null) =>
+  session.edit((editor) => {
+    same.value = !editor.refinger(fret, scope.value, bars.value);
+  });
 const onOpen = () => {
+  same.value = false;
   wanted.value = chosen.value ? 'beats' : 'bars';
 };
 </script>
 
 <template>
-  <PopMenu solid label="Transponer" title="Subir o bajar lo escrito" :disabled="!store.edit" @open="onOpen">
+  <PopMenu solid label="Transponer" title="Subir o bajar lo escrito, o tocarlo en otras cuerdas" :disabled="!store.edit" @open="onOpen">
     <template #icon>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20V5M3 9l4-4 4 4M17 4v15m-4-4 4 4 4-4" /></svg>
       <span class="name">Transponer</span>
     </template>
     <template #default="{ open }">
       <div v-if="open" class="transpose">
-        <ChoiceGroup v-model="scope" legend="Qué se transpone" :options="scopes" />
+        <ChoiceGroup v-model="scope" legend="Qué se cambia" :options="scopes" />
         <div class="steps">
           <button v-for="[semitones, name] in STEPS" :key="semitones" type="button" class="step" :disabled="drums" @click="move(semitones)">{{ name }}</button>
         </div>
         <p class="hint">{{ drums ? 'La batería no tiene alturas.' : scope === 'song' ? 'Cambia también la tonalidad. La batería queda igual.' : 'Lo que el instrumento no alcanza cambia de octava.' }}</p>
+        <template v-if="strings">
+          <p class="hint heading">Las mismas notas en otras cuerdas</p>
+          <div class="steps">
+            <button type="button" class="step" @click="refinger(null)">Donde sea más cómodo</button>
+            <div class="near">
+              <button type="button" class="step" @click="refinger(near)">Cerca del traste</button>
+              <NumberField label="Traste donde tocar" :value="near" :min="1" :max="15" @commit="near = $event" />
+            </div>
+          </div>
+          <p v-if="same" class="hint" role="status">Ya estaba en el mejor lugar.</p>
+        </template>
       </div>
     </template>
   </PopMenu>
@@ -73,7 +99,7 @@ const onOpen = () => {
 .transpose {
   display: grid;
   gap: 0.75rem;
-  width: 18rem;
+  width: 22rem;
   max-width: 100%;
 }
 
@@ -86,6 +112,21 @@ const onOpen = () => {
 .step {
   padding: 0 0.5rem;
   font-size: var(--small);
+}
+
+.near {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.near .step {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.heading {
+  margin-top: 0.5rem;
 }
 
 .hint {

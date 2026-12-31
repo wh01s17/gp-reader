@@ -4,6 +4,11 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.38.0 (2026-12-31)
+
+**Nuevo**
+- Digitación automática, en el botón Transponer: pasa las mismas notas a las cuerdas donde la mano se mueve menos, o cerca del traste que pidas. Vale para los tiempos elegidos, los compases, el instrumento o toda la canción. Los ligados, los slides y los armónicos quedan como están.
+
 ## 1.37.0 (2026-12-31)
 
 **Nuevo**

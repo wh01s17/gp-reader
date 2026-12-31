@@ -4,8 +4,8 @@ import { shallowRef, useId, watch } from 'vue';
 const props = defineProps<{
   /** Nombre completo, para lectores de pantalla. */
   label: string;
-  /** Texto corto que se ve sobre el campo. */
-  caption: string;
+  /** Texto corto que se ve sobre el campo. Sin él, lo dice algo que está al lado. */
+  caption?: string;
   value: number;
   min: number;
   max: number;
@@ -43,7 +43,7 @@ function cancel(event: Event) {
 
 <template>
   <label class="field">
-    <span :id="captionId" class="caption" aria-hidden="true">{{ caption }}</span>
+    <span v-if="caption" :id="captionId" class="caption" aria-hidden="true">{{ caption }}</span>
     <span class="box">
       <input
         v-model="text"

@@ -35,6 +35,7 @@ import { bendAt, dynamicOn, effectsAt, setBend, setDynamic, toggleEffect } from 
 import { firstOf, isGrace } from './grace';
 import * as passage from './passage';
 import { beatsOf } from './reading';
+import { refinger } from './refinger';
 import { Selection } from './selection';
 import * as staffNotes from './staffNotes';
 import { TrackEditor } from './trackEditor';
@@ -762,16 +763,27 @@ export class Editor {
       return;
     }
     if (scope === 'song') this.#run(passage.transposeSong(bar, semitones));
-    else {
-      const { staves } = this.#staff.track;
-      const { start, end } = scope === 'bars' ? range : { start: 0, end: undefined };
-      const bars = staves.flatMap((each) =>
-        each.bars.slice(start, end === undefined ? undefined : end + 1),
-      );
-      this.#run(passage.transpose(beatsOf(bars), semitones));
-    }
+    else this.#run(passage.transpose(this.#beatsIn(scope, range), semitones));
     this.#toNearestNote();
     this.publish();
+  }
+
+  /** Las mismas notas donde la mano se mueva menos, o cerca de ese traste. `false` si ya están así. */
+  refinger(near: number | null, scope: TransposeScope, range: BarRange = this.#here): boolean {
+    this.#typing.reset();
+    if (scope === 'beats') return this.#runOnTargets(refinger(this.#targets, near));
+    return this.#run(refinger(this.#beatsIn(scope, range), near));
+  }
+
+  #beatsIn(scope: Exclude<TransposeScope, 'beats'>, range: BarRange): Beat[] {
+    const { track } = this.#staff;
+    const staves =
+      scope === 'song' ? track.score.tracks.flatMap((each) => each.staves) : track.staves;
+    return beatsOf(
+      staves.flatMap(({ bars }) =>
+        scope === 'bars' ? bars.slice(range.start, range.end + 1) : bars,
+      ),
+    );
   }
 
   get #here(): BarRange {

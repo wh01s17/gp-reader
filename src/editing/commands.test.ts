@@ -12,6 +12,7 @@ import * as commands from './commands';
 import { changeHit, toggleHit } from './drums';
 import { dynamicOn, toggleEffect } from './effects';
 import { beatsBetween, removeBeats, silence, transpose, transposeSong } from './passage';
+import { refinger } from './refinger';
 import { setCapo, setProgram, setTuning } from './setup';
 import * as staffNotes from './staffNotes';
 import { setText, setVerse } from './words';
@@ -76,6 +77,8 @@ function everyCommand(
   // Copian el pentagrama entero: basta con algunos tiempos.
   const onPassage = () => [
     transpose(passage, 1),
+    refinger(passage),
+    refinger(passage, 9),
     transpose(passage, -12),
     transposeSong(voice.bar, 3),
     removeBeats(passage),

@@ -513,6 +513,24 @@ test('a chord is chosen, written with its drawing and undone', async ({ page }) 
   expect([undone?.chord, undone?.notes.length]).toEqual([null, 1]);
 });
 
+test('the same notes move to other strings, and back with undo', async ({ page }) => {
+  await open(page);
+  await type(page, 'Shift+E');
+  const before = read((await download(page)).bytes);
+  await button(page, 'Transponer').click();
+  await page.getByLabel('Traste donde tocar').click();
+  await page.keyboard.type('9');
+  await page.keyboard.press('Enter');
+  await button(page, 'Cerca del traste').click();
+  await expect(button(page, 'Deshacer')).toBeEnabled();
+  await page.keyboard.press('Escape');
+  const after = read((await download(page)).bytes);
+  expect(after[0]).not.toBe(before[0]);
+  expect(after.slice(1)).toEqual(before.slice(1));
+  await page.keyboard.press('Control+z');
+  expect(read((await download(page)).bytes)).toEqual(before);
+});
+
 test('a drum kit is added and written with numbers, pads and clicks', async ({ page }) => {
   await open(page);
   await button(page, 'Agregar instrumento').click();
