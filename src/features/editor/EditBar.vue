@@ -13,7 +13,7 @@ const edit = computed(() => store.edit);
 const stringed = computed(() => store.tracks[edit.value?.cursor.track ?? 0]?.kind === 'stringed');
 const locked = computed(() => !edit.value || edit.value.locked);
 /** Con la partitura a la vista. No depende del cursor: así la hoja no salta al pasar de una a otra. */
-const staffTools = computed(() => store.notation !== 'tab' || !stringed.value);
+const staffTools = computed(() => store.sheetNotation !== 'tab' || !stringed.value);
 /** El problema del compás donde se está; si no tiene, el primero que haya. */
 const wrong = computed(() => {
   const all = store.wrongBars.filter(({ track }) => track === edit.value?.cursor.track);

@@ -41,6 +41,9 @@ async function metadataOf(font: MusicFont): Promise<Metadata> {
   };
 }
 
+/** Los instrumentos en el margen: con la letra de la aplicación se leen mejor que con la cursiva de alphaTab. */
+const NAME_FONT = new Font('"Sofia Sans Semi Condensed Variable", sans-serif', 16);
+
 /** Lista para `font-family` del texto con símbolos. */
 export const musicFamily = (font: MusicFont) => `"${MUSIC_FONT_INFO[font].family}", alphaTab`;
 
@@ -61,7 +64,8 @@ export async function prepareStyle(
     resources.engravingSettings.fillFromSmufl(metadata);
     resources.tablatureFont = new Font(digits.family, digits.size, FontStyle.Plain, weight);
     resources.graceFont = new Font(digits.family, digits.size - 2, FontStyle.Plain, weight);
-    for (const [element, font] of RenderingResources.defaultFonts) {
+    for (const [element, normal] of RenderingResources.defaultFonts) {
+      const font = element === alphaTab.NotationElement.TrackNames ? NAME_FONT : normal;
       // Los números de compás van pegados al borde: a mano quedan cortados.
       const byHand = handwritten && element !== alphaTab.NotationElement.BarNumber;
       resources.elementFonts.set(

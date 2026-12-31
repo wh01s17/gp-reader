@@ -1,6 +1,7 @@
 import * as alphaTab from '@coderline/alphatab';
 import type { TrackMix } from '../domain/types';
 import { toPcm16, wavHeader } from '../domain/wav';
+import { dressedCopy } from './orchestraSheet';
 
 const SAMPLE_RATE = 44100;
 const CHUNK_MS = 2000;
@@ -49,7 +50,11 @@ function sheetFontRules(): string {
  * Abre una ventana con la hoja y el diálogo de impresión, que también guarda en PDF.
  * `musicFamily`: la tipografía de la hoja, o vacío si es la de alphaTab.
  */
-export function printScore(api: alphaTab.AlphaTabApi, musicFamily: string): void {
+export function printScore(
+  api: alphaTab.AlphaTabApi,
+  orchestra: boolean,
+  musicFamily: string,
+): void {
   // alphaTab no devuelve la ventana que abre.
   const open = window.open;
   let paper: Window | null = null;
@@ -59,8 +64,16 @@ export function printScore(api: alphaTab.AlphaTabApi, musicFamily: string): void
   };
   try {
     const stretchForce = api.settings.display.stretchForce * PAPER_STRETCH;
+    if (orchestra && api.score) {
+      const { tracks } = dressedCopy(api.score, api.settings);
+      const shown = api.tracks.flatMap(({ index }) => tracks[index] ?? []);
+      // `print` toma de aquí lo que va a dibujar.
+      Object.defineProperty(api, 'tracks', { value: shown, configurable: true });
+    }
     api.print('190mm', { ...PAPER, display: { ...PAPER.display, stretchForce } });
   } finally {
+    // Vuelve a verse la de la clase.
+    Reflect.deleteProperty(api, 'tracks');
     window.open = open;
   }
   const page = (paper as Window | null)?.document;

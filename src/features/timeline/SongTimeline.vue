@@ -10,8 +10,7 @@ import TrackMap from './TrackMap.vue';
 const session = useSession();
 const { store } = session;
 const bars = computed(() => (store.ready ? session.playedBars() : []));
-const zoom = (direction: 1 | -1) =>
-  session.setPreferences({ zoom: stepZoom(store.zoom, direction) });
+const zoom = (direction: 1 | -1) => session.setZoom(stepZoom(store.sheetZoom, direction));
 const fullScreenLabel = computed(() =>
   store.fullScreen ? 'Salir de pantalla completa' : 'Pantalla completa',
 );
@@ -44,10 +43,10 @@ onBeforeUnmount(() => stop());
     <span ref="time" class="elapsed" data-testid="time">0:00</span>
     <PositionBar />
     <span ref="total" class="duration">0:00</span>
-    <button type="button" class="toggle zoom" aria-label="Alejar la hoja" title="Alejar la hoja" :disabled="store.zoom <= MIN_ZOOM" @click="zoom(-1)">
+    <button type="button" class="toggle zoom" aria-label="Alejar la hoja" title="Alejar la hoja" :disabled="store.sheetZoom <= MIN_ZOOM" @click="zoom(-1)">
       <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M13 13l4 4M6 8.5h5" /><circle cx="8.5" cy="8.5" r="6" /></svg>
     </button>
-    <button type="button" class="toggle zoom" aria-label="Acercar la hoja" title="Acercar la hoja" :disabled="store.zoom >= MAX_ZOOM" @click="zoom(1)">
+    <button type="button" class="toggle zoom" aria-label="Acercar la hoja" title="Acercar la hoja" :disabled="store.sheetZoom >= MAX_ZOOM" @click="zoom(1)">
       <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M13 13l4 4M6 8.5h5M8.5 6v5" /><circle cx="8.5" cy="8.5" r="6" /></svg>
     </button>
     <button type="button" class="toggle" :aria-pressed="store.map" aria-label="Mapa de la canción" title="Mapa de la canción (G)" @click="session.setPreferences({ map: !store.map })">

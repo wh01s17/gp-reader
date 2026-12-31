@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 6 en curso: versión 1.23.1. Hechas la canción nueva, los compases y la escritura en la partitura; siguen los efectos, las pistas y copiar y pegar. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 6 en curso: versión 1.24.0. Hechas la canción nueva, los compases y la escritura en la partitura; siguen los efectos, las pistas y copiar y pegar. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 457 pruebas unitarias y 143 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 461 pruebas unitarias y 146 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -72,6 +72,13 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (vista de orquesta, 1.24)
+
+El usuario pidió ver y componer con todos los instrumentos a la vez, como en Sibelius. Va en dos entregas: esta es la vista; la siguiente, agregar, quitar y ordenar instrumentos, y partir una canción nueva con un conjunto.
+
+- Las notas se ven a su altura real también en clarinete, trompeta y trompa (sin transportar).
+- Queda por probar en un teléfono real y en Firefox.
 
 ### 2026-12-31 (rendimiento, 1.23.1)
 

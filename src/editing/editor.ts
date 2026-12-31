@@ -230,18 +230,35 @@ export class Editor {
     if (!this.#voice.beats.every(isBlank)) this.addBar();
   }
 
-  /** Hacia abajo, la cuerda más grave o la línea siguiente. Lejos, pasa al otro pentagrama. */
+  /** Hacia abajo, la cuerda más grave o la línea siguiente. Lejos, pasa al pentagrama de al lado. */
   moveUpDown(direction: 1 | -1): void {
-    if (!this.#onStaff) {
-      this.moveTo({ string: this.#cursor.string + direction });
-      return;
-    }
+    const { string } = this.#cursor;
     const line = this.#cursor.line + direction;
-    const staff = this.#cursor.staff + direction;
-    const other = this.#context.score.tracks[this.#cursor.track]?.staves[staff];
-    const past = direction > 0 ? line > BOTTOM_LINE + BETWEEN : line < -BETWEEN;
-    if (other && past) this.moveTo({ staff, line: direction > 0 ? -2 : BOTTOM_LINE + 2 });
-    else this.moveTo({ line });
+    const past = this.#onStaff
+      ? direction > 0
+        ? line > BOTTOM_LINE + BETWEEN
+        : line < -BETWEEN
+      : !this.#staff.tuning[string + direction - 1];
+    const beside = past && this.#staffBeside(direction);
+    if (beside)
+      this.moveTo({
+        ...beside,
+        line: direction > 0 ? -2 : BOTTOM_LINE + 2,
+        string: direction > 0 ? 1 : Number.MAX_SAFE_INTEGER,
+      });
+    else this.moveTo(this.#onStaff ? { line } : { string: string + direction });
+  }
+
+  /** El otro pentagrama del piano o el del instrumento vecino en la hoja. */
+  #staffBeside(direction: 1 | -1): Pick<EditCursor, 'track' | 'staff'> | null {
+    const { track, staff } = this.#cursor;
+    const { tracks } = this.#context.score;
+    if (tracks[track]?.staves[staff + direction]) return { track, staff: staff + direction };
+    const shown = this.#engine.shownTracks();
+    const next = shown[shown.indexOf(track) + direction];
+    const staves = next === undefined ? undefined : tracks[next]?.staves;
+    if (next === undefined || !staves) return null;
+    return { track: next, staff: direction > 0 ? 0 : staves.length - 1 };
   }
 
   toStart(): void {

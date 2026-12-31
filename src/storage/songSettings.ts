@@ -10,6 +10,8 @@ export interface SongSettings {
   track: number;
   /** Pistas dibujadas en la hoja. */
   shown: number[];
+  /** Todos los instrumentos juntos, como en una partitura de orquesta. */
+  orchestra: boolean;
   bar: number;
   loop: BarRange | null;
   loopOn: boolean;
@@ -45,6 +47,7 @@ export function readSongSettings(songId: string): Partial<SongSettings> {
       ...(isBar(raw.bar) && { bar: raw.bar }),
       loop,
       loopOn: Boolean(raw.loopOn && loop),
+      orchestra: raw.orchestra === true,
       ...(raw.scale && { scale: readScale(raw.scale) }),
       ...(Array.isArray(raw.volumes) && { volumes: raw.volumes.map(clampVolume) }),
       ...(Array.isArray(raw.balances) && {

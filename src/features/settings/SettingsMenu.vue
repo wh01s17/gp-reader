@@ -21,7 +21,7 @@ import {
   stepUiSize,
   stepZoom,
 } from '../../domain/view';
-import type { NoteNames, NoteScope } from '../../storage/preferences';
+import { DEFAULT_PREFERENCES, type NoteNames, type NoteScope } from '../../storage/preferences';
 import ChoiceGroup from '../../ui/ChoiceGroup.vue';
 import PopMenu from '../../ui/PopMenu.vue';
 import { onPhone } from '../../ui/phone';
@@ -162,7 +162,7 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
           <template v-else-if="tab === 'sheet'">
             <div class="line">
               <span>Tamaño</span>
-              <SizeStepper of="la hoja" :value="store.zoom" :min="MIN_ZOOM" :max="MAX_ZOOM" @step="set({ zoom: stepZoom(store.zoom, $event) })" @reset="set({ zoom: 1 })" />
+              <SizeStepper of="la hoja" :value="store.sheetZoom" :min="MIN_ZOOM" :max="MAX_ZOOM" @step="session.setZoom(stepZoom(store.sheetZoom, $event))" @reset="session.setZoom(store.orchestra ? DEFAULT_PREFERENCES.orchestraZoom : 1)" />
             </div>
             <label class="check">
               <input type="checkbox" :checked="store.singleLine" @change="set({ singleLine: checked($event) })" />

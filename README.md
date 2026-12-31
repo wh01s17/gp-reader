@@ -47,6 +47,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 
 **Ver**
 - Tablatura, partitura o ambas, de una o varias pistas.
+- Vista de orquesta: todos los instrumentos a la vez, con su nombre y agrupados por familia, para leer, escribir o imprimir.
 - Mástil y teclado con las notas que suenan, también para zurdos.
 - Escalas en el mástil y el teclado, con nombres de notas o intervalos.
 - Nombre y digitación del acorde que suena.
@@ -111,6 +112,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 | `N` | Metrónomo |
 | `C` | Cuenta previa |
 | `P` | Mostrar u ocultar la partitura |
+| `Mayús+O` | Ver todos los instrumentos a la vez |
 | `G` | Mostrar u ocultar el mapa |
 | `O` | Abrir un archivo o una canción reciente |
 | `Mayús+W` | Cerrar la pestaña |

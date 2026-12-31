@@ -60,7 +60,7 @@ export function createEditing(
       return;
     }
     const { editor } = document;
-    editor.enter(store.notation);
+    editor.enter(store.sheetNotation);
     // Al volver al mismo compás se conserva el tiempo exacto.
     if (editor.cursor.bar === store.bar && editor.cursor.track === store.track) editor.publish();
     else editor.moveTo({ track: store.track, staff: 0, bar: store.bar, beat: 0 });

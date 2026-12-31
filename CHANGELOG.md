@@ -4,6 +4,15 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.24.0 (2026-12-31)
+
+**Nuevo**
+- Botón «Orquesta»: todos los instrumentos a la vez, uno bajo otro, con su nombre en el margen y agrupados por familia, como en una partitura de orquesta. En el teléfono está sobre la lista de instrumentos. También con `Mayús` + `O`.
+- Al editar se escribe en cualquiera de ellos: con un clic, o bajando con las flechas de un instrumento al siguiente.
+- Se imprime tal como se ve.
+
+La vista recuerda su propio tamaño y si muestra partitura o tablatura. Al salir, tu hoja queda como estaba.
+
 ## 1.23.1 (2026-12-31)
 
 **Más liviana**

@@ -6,6 +6,8 @@ import { transposeText } from '../../domain/transpose';
 import type { TrackView } from '../../domain/types';
 import MiniSlider from '../../ui/MiniSlider.vue';
 import PopMenu from '../../ui/PopMenu.vue';
+import { onPhone } from '../../ui/phone';
+import OrchestraButton from '../view/OrchestraButton.vue';
 import InstrumentList from './InstrumentList.vue';
 import TuningPanel from './TuningPanel.vue';
 
@@ -48,6 +50,7 @@ const sharedWith = (track: TrackView) =>
 
 <template>
   <nav class="tracks" aria-label="Pistas">
+    <OrchestraButton v-if="onPhone()" class="together" />
     <ul class="list">
       <li
         v-for="track in store.tracks"
@@ -155,6 +158,11 @@ const sharedWith = (track: TrackView) =>
 <style scoped>
 .tracks {
   overflow: auto;
+}
+
+.together {
+  width: calc(100% - 1rem);
+  margin: 0 0.5rem 0.5rem;
 }
 
 .list {

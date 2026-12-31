@@ -9,6 +9,7 @@ test('restores what was saved, per song', () => {
     speed: 0.7,
     track: 1,
     shown: [0, 1],
+    orchestra: true,
     bar: 5,
     loop: { start: 4, end: 7 },
     loopOn: true,
@@ -33,7 +34,12 @@ test('ignores damaged entries', () => {
     'gp-reader:song:a',
     '{"speed":99,"track":-1,"loop":{"start":"x"},"loopOn":true}',
   );
-  expect(readSongSettings('a')).toEqual({ speed: 2, loop: null, loopOn: false });
+  expect(readSongSettings('a')).toEqual({
+    speed: 2,
+    loop: null,
+    loopOn: false,
+    orchestra: false,
+  });
 });
 
 test('ignores damaged tunings', () => {

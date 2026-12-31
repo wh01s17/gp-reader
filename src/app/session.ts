@@ -20,8 +20,9 @@ import {
   type TrackMix,
   type TrainerConfig,
 } from '../domain/types';
+import type { Notation } from '../domain/view';
 import type { Editor } from '../editing/editor';
-import type { EngineEvents, ScoreEngine } from '../engine/types';
+import type { EngineEvents, ScoreEngine, SheetView } from '../engine/types';
 import { readDraft } from '../storage/library';
 import { type Preferences, readPreferences, writePreferences } from '../storage/preferences';
 import { readSongSettings, writeSongSettings } from '../storage/songSettings';
@@ -44,6 +45,7 @@ interface Practice {
   transpose: number;
   track: number;
   shown: number[];
+  orchestra: boolean;
   speed: number;
   bar: number;
   /** Lugar exacto; si falta, el inicio de `bar`. */
@@ -179,12 +181,13 @@ export function createSession() {
     // Recién abierta el motor aún no llegó a su lugar: vale el que tenía.
     const tick = engine?.currentTick() ?? before?.tick ?? null;
     const bar = engine?.currentTick() == null ? (before?.bar ?? store.bar) : store.bar;
-    const { mixes, transpose, track, shown, speed, loop, loopOn, trainer, trainerOn, laps, scale } =
-      store;
+    const { mixes, transpose, track, shown, orchestra, speed, loop, loopOn } = store;
+    const { trainer, trainerOn, laps, scale } = store;
     // Copia: el store sigue cambiando.
     return JSON.parse(
       JSON.stringify({
-        ...{ mixes, transpose, track, shown, speed, loop, loopOn, trainer, trainerOn, laps, scale },
+        ...{ mixes, transpose, track, shown, orchestra, speed, loop, loopOn },
+        ...{ trainer, trainerOn, laps, scale },
         bar,
         tick,
       }),
@@ -204,12 +207,21 @@ export function createSession() {
     await editing.flushDraft();
     // Antes de cargar: después el motor ya tiene la otra.
     if (leaving?.editor) leaving.kept = target.keep();
-    const { info, tracks } = await target.load(
-      document.kept ?? document.draft ?? document.bytes,
-      wanted,
-      tab.range,
-      practice.mixes?.map((mix) => mix.tuning),
-    );
+    const orchestra = Boolean(practice.orchestra);
+    const loading = () => {
+      target.setSheetView(sheetView(orchestra), null);
+      return target.load(
+        document.kept ?? document.draft ?? document.bytes,
+        wanted,
+        tab.range,
+        practice.mixes?.map((mix) => mix.tuning),
+      );
+    };
+    const { info, tracks } = await loading().catch((error) => {
+      // Sigue a la vista la de antes, como se veía.
+      target.setSheetView(sheetView(store.orchestra), null);
+      throw error;
+    });
     exporting?.abort();
     if (leaving && left) leaving.practice = left;
 
@@ -247,6 +259,7 @@ export function createSession() {
       transpose: practice.transpose ?? 0,
       track,
       shown: wanted.some((i) => tracks[i]) ? wanted.filter((i) => tracks[i]) : [0],
+      orchestra,
       playing: false,
       speed: practice.speed ?? 1,
       tempo: info.tempo,
@@ -571,7 +584,9 @@ export function createSession() {
   function selectTrack(index: number): void {
     if (!store.tracks[index] || index === store.track) return;
     setActiveTrack(index);
-    if (!store.shown.includes(index)) showTracks([index]);
+    if (store.shown.includes(index)) return;
+    if (store.orchestra) toggleShown(index);
+    else showTracks([index]);
   }
 
   function setActiveTrack(index: number): void {
@@ -598,6 +613,27 @@ export function createSession() {
     if (!shown.includes(store.track)) setActiveTrack(first);
     showTracks(shown);
   }
+
+  const sheetView = (orchestra: boolean): SheetView => ({
+    orchestra,
+    notation: orchestra ? store.orchestraNotation : store.notation,
+    scale: (orchestra ? store.orchestraZoom : store.zoom) * uiScale(),
+  });
+
+  /** Todos los instrumentos a la vez. Al salir queda el elegido. */
+  function setOrchestra(on: boolean): void {
+    if (!store.info || on === store.orchestra) return;
+    store.orchestra = on;
+    store.shown = on ? store.tracks.map((track) => track.index) : [store.track];
+    engine?.setSheetView(sheetView(on), store.shown);
+    editing.withEditor((editor) => editor.setNotation(store.sheetNotation));
+  }
+
+  /** De la hoja que se ve: la de orquesta recuerda lo suyo. */
+  const setNotation = (notation: Notation) =>
+    setPreferences(store.orchestra ? { orchestraNotation: notation } : { notation });
+  const setZoom = (zoom: number) =>
+    setPreferences(store.orchestra ? { orchestraZoom: zoom } : { zoom });
 
   const volumeOf = (mix: TrackMix) => mix.volume * store.songVolume;
   /** Semitonos que se corre lo que se oye de una pista. */
@@ -649,7 +685,7 @@ export function createSession() {
   }
 
   function setPreferences(change: Partial<Preferences>): void {
-    const before = store.notation;
+    const before = store.sheetNotation;
     // Con un objeto, `$patch` mezcla los que van adentro: quitar un acento no tendría efecto.
     store.$patch((state) => {
       Object.assign(state, change);
@@ -661,11 +697,13 @@ export function createSession() {
       return;
     }
     if (change.theme) engine.setTheme(themeOf(change.theme));
-    if (change.notation && (change.notation !== before || !store.info)) {
-      engine.setNotation(store.notation);
-      editing.withEditor((editor) => editor.setNotation(store.notation));
+    const notation = store.sheetNotation;
+    if (notation !== before || (change.notation && !store.info)) {
+      engine.setNotation(notation);
+      editing.withEditor((editor) => editor.setNotation(notation));
     }
-    if (change.zoom !== undefined) engine.setZoom(store.zoom * uiScale());
+    if (change.zoom !== undefined || change.orchestraZoom !== undefined)
+      engine.setZoom(store.sheetZoom * uiScale());
     if (SHEET_STYLE_KEYS.some((key) => change[key] !== undefined)) {
       const { musicFont, tabDigits, tabRhythm, noteSpacing } = store;
       engine.setSheetStyle({ musicFont, tabDigits, tabRhythm, noteSpacing });
@@ -713,7 +751,7 @@ export function createSession() {
     engine?.setFollow(following);
   }
 
-  const stopScaling = watch(uiScale, (scale) => engine?.setZoom(store.zoom * scale));
+  const stopScaling = watch(uiScale, (scale) => engine?.setZoom(store.sheetZoom * scale));
 
   // Un archivo ajeno que solo se practica no se revisa: puede traer compases así a propósito.
   const stopChecking = watch(
@@ -731,6 +769,7 @@ export function createSession() {
       store.loopOn,
       store.trainer,
       store.shown,
+      store.orchestra,
       store.mixes.map((mix) => [mix.volume, mix.balance, mix.program, mix.transpose, mix.tuning]),
       store.transpose,
       store.scale,
@@ -738,7 +777,8 @@ export function createSession() {
     () => {
       // Quitada de recientes con la canción abierta: sus ajustes no deben volver.
       if (!store.songId || library.removed.includes(store.songId)) return;
-      const { speed, track, shown, bar, loop, loopOn, trainer, transpose, scale } = store;
+      const { speed, track, shown, orchestra, bar, loop, loopOn, trainer, transpose, scale } =
+        store;
       const volumes = store.mixes.map((mix) => mix.volume);
       const balances = store.mixes.map((mix) => mix.balance);
       const programs = store.mixes.map((mix) => mix.program);
@@ -748,6 +788,7 @@ export function createSession() {
         speed,
         track,
         shown,
+        orchestra,
         bar,
         loop,
         loopOn,
@@ -812,6 +853,9 @@ export function createSession() {
     setTrainer,
     selectTrack,
     toggleShown,
+    setOrchestra,
+    setNotation,
+    setZoom,
     seekNear,
     goToSection,
     stepSection,

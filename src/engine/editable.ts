@@ -17,6 +17,8 @@ export interface EditableEngine {
    * `null` sale del modo edición.
    */
   showEditCursor(cursor: EditCursor | null): void;
+  /** Las pistas de la hoja, de arriba abajo. */
+  shownTracks(): number[];
   /** Hace sonar un tiempo recién escrito, si la canción está en pausa. */
   hear(beat: alphaTab.model.Beat): void;
 }

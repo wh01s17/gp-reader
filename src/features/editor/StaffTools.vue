@@ -37,7 +37,7 @@ const isOn = (alter: number) => {
 </script>
 
 <template>
-  <div v-if="store.notation === 'both' && stringed" class="group" role="group" aria-label="Escribir en">
+  <div v-if="store.sheetNotation === 'both' && stringed" class="group" role="group" aria-label="Escribir en">
     <button type="button" class="tool" :aria-pressed="edit?.cursor.on === 'tab'" aria-label="Escribir en la tablatura" title="Escribir trastes en la tablatura" @click="session.edit((e) => e.writeOn('tab'))">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h20M2 9h3m9 0h8M2 15h8m9 0h3M2 20h20" /><path d="M8 6.5h3L9 9c3.5-.6 2.6 3-1 2.5M16 12.5h-3V15c4-1.5 4 3.5 0 2.5" /></svg>
     </button>

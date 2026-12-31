@@ -24,6 +24,8 @@ interface PracticeState extends Preferences {
   track: number;
   /** Pistas dibujadas en la hoja. Siempre incluye la activa. */
   shown: number[];
+  /** Todos los instrumentos juntos, como en una partitura de orquesta. */
+  orchestra: boolean;
 
   /** Si el navegador está a pantalla completa. */
   fullScreen: boolean;
@@ -83,6 +85,7 @@ export const usePracticeStore = defineStore('practice', {
     transpose: 0,
     track: 0,
     shown: [0],
+    orchestra: false,
     fullScreen: false,
     tuner: false,
     loading: false,
@@ -110,4 +113,9 @@ export const usePracticeStore = defineStore('practice', {
     wrongBars: [],
     saveMessage: null,
   }),
+  getters: {
+    /** Lo que se ve en la hoja: la vista de orquesta recuerda lo suyo aparte. */
+    sheetNotation: (state) => (state.orchestra ? state.orchestraNotation : state.notation),
+    sheetZoom: (state) => (state.orchestra ? state.orchestraZoom : state.zoom),
+  },
 });

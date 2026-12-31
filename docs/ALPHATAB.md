@@ -88,6 +88,9 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 41. **`finish` no se deshace volviendo a llamarlo.** Convierte en nota normal una ligadura sin origen, copia trastes a las ligadas, arrastra let ring y palm mute a los silencios y conserva enlaces viejos de hammer y slide. Llamarlo dos veces sí da lo mismo que una.
 42. **Un calderón se contagia** a los tiempos de las demás pistas que caen en el mismo lugar.
 43. **`Gp7Exporter` conserva** notas, efectos, textos, letra, acordes, tempo y mezcla de los 245 archivos del corpus. Pierde la doble barra del último compás, el cambio de instrumento de un primer tiempo que repite el de la pista, y las curvas de más de cuatro puntos. No se comprobó con Guitar Pro.
+44. **Las llaves solo unen pistas seguidas con el mismo instrumento MIDI** (`GroupSimilarInstruments`): violín y violonchelo quedan separados. `renderer.renderScore` copia la canción en el acto, así que se puede cambiar antes y reponer después.
+45. **`print` dibuja más tarde**, cuando cargan las letras de la ventana: ahí hay que pasarle una copia de la canción.
+46. **El nombre de una pista sin `style` sale del color de lo último dibujado.** Un `TrackStyle` lo arregla.
 
 ## Comprobar con MuseScore
 

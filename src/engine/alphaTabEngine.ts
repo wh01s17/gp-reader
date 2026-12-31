@@ -14,6 +14,7 @@ import { downloadMidi, printScore, renderWav } from './export';
 import { wrongBars } from './fill';
 import { TrackTimeline } from './frames';
 import { toLoadError } from './loadError';
+import { dressed } from './orchestraSheet';
 import { Playhead } from './playhead';
 import { countLossyCurves, toGp } from './saveGp';
 import {
@@ -26,7 +27,7 @@ import {
 import { musicFamily, prepareStyle } from './sheetStyle';
 import { colorSheet } from './theme';
 import { retune } from './tuning';
-import type { EngineEvents, GpFile, KeptScore, ScoreEngine } from './types';
+import type { EngineEvents, GpFile, KeptScore, ScoreEngine, SheetView } from './types';
 
 type Beat = alphaTab.model.Beat;
 type Listeners = { [E in keyof EngineEvents]: Set<(payload: EngineEvents[E]) => void> };
@@ -57,7 +58,6 @@ function createSettings(scrollParent: HTMLElement): alphaTab.Settings {
     alphaTab.NotationElement.ScoreWords,
     alphaTab.NotationElement.ScoreMusic,
     alphaTab.NotationElement.ScoreWordsAndMusic,
-    alphaTab.NotationElement.TrackNames,
     alphaTab.NotationElement.GuitarTuning,
   ]) {
     settings.notation.elements.set(element, false);
@@ -117,6 +117,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
   /** Destino de la última búsqueda: el sintetizador tarda en confirmarla. */
   #seekTarget: number | null = null;
   #notation: Notation = 'tab';
+  #orchestra = false;
   #theme: Theme | null = null;
   #clicks: [Subdivision, Accents] = [1, {}];
   #style: SheetStyle | null = null;
@@ -150,6 +151,15 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     const api = new alphaTab.AlphaTabApi(host, settings);
     this.#api = api;
     this.#host = host;
+    // Todo dibujo pasa por aquí, también los que alphaTab pide solo.
+    const { renderer } = api;
+    const render = renderer.renderScore.bind(renderer);
+    renderer.renderScore = (score, ...rest) =>
+      score
+        ? dressed(score, this.#orchestra, settings.display.resources.mainGlyphColor, () =>
+            render(score, ...rest),
+          )
+        : render(score, ...rest);
     this.#editCursor = new EditCursorLayer(api, host);
 
     api.midiLoad.on((midi) => placeClicks(midi, ...this.#clicks));
@@ -379,6 +389,10 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
 
   hear(beat: Beat): void {
     if (this.#api.playerState !== alphaTab.synth.PlayerState.Playing) this.#api.playBeat(beat);
+  }
+
+  shownTracks(): number[] {
+    return this.#api.tracks.map((track) => track.index);
   }
 
   showTracks(indexes: number[]): void {
@@ -638,6 +652,20 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     this.#draw();
   }
 
+  setSheetView({ orchestra, notation, scale }: SheetView, trackIndexes: number[] | null): void {
+    this.#orchestra = orchestra;
+    this.#notation = notation;
+    const { settings, score } = this.#api;
+    if (settings.display.scale !== scale) {
+      settings.display.scale = scale;
+      // Sin función de cambio no redibuja: lo hace `showTracks`, una sola vez.
+      this.#api.updateSettings();
+    }
+    if (!score || !trackIndexes) return;
+    applyNotation(score, notation);
+    this.showTracks(trackIndexes);
+  }
+
   setTheme(theme: Theme): void {
     if (this.#theme === theme) return;
     this.#theme = theme;
@@ -694,7 +722,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
   }
 
   print(): void {
-    printScore(this.#api, this.#host.style.getPropertyValue('--music-font'));
+    printScore(this.#api, this.#orchestra, this.#host.style.getPropertyValue('--music-font'));
   }
 
   saveMidi(): void {

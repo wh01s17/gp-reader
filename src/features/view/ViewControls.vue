@@ -4,13 +4,14 @@ import { useSession } from '../../app/session';
 import { toggleNotation } from '../../domain/view';
 import { onPhone } from '../../ui/phone';
 import ScaleMenu from '../instruments/ScaleMenu.vue';
+import OrchestraButton from './OrchestraButton.vue';
 
 const session = useSession();
 const { store } = session;
 // Sin cuerdas no hay tablatura: esas pistas siempre van en partitura.
 const stringed = computed(() => store.shown.some((i) => store.tracks[i]?.kind === 'stringed'));
 const toggle = (part: 'tab' | 'score') =>
-  session.setPreferences({ notation: toggleNotation(store.notation, part) });
+  session.setNotation(toggleNotation(store.sheetNotation, part));
 /** En un teléfono caben la hoja y un panel: al abrir uno se cierra el otro. */
 function toggleBoard(board: 'neck' | 'keyboard') {
   const on = !store[board];
@@ -22,14 +23,14 @@ function toggleBoard(board: 'neck' | 'keyboard') {
 <template>
   <div class="view">
     <div class="group" role="group" aria-label="Notación">
-      <button type="button" :disabled="!stringed" :aria-pressed="stringed && store.notation !== 'score'" @click="toggle('tab')">
+      <button type="button" :disabled="!stringed" :aria-pressed="stringed && store.sheetNotation !== 'score'" @click="toggle('tab')">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M2 4h20M2 9h3m9 0h8M2 15h8m9 0h3M2 20h20" />
           <path d="M8 6.5h3L9 9c3.5-.6 2.6 3-1 2.5M16 12.5h-3V15c4-1.5 4 3.5 0 2.5" />
         </svg>
         Tablatura
       </button>
-      <button type="button" :disabled="!stringed" :aria-pressed="!stringed || store.notation !== 'tab'" @click="toggle('score')">
+      <button type="button" :disabled="!stringed" :aria-pressed="!stringed || store.sheetNotation !== 'tab'" @click="toggle('score')">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M8 17.5V5l12-2v12.5M8 9l12-2" />
           <ellipse cx="5.5" cy="18" rx="2.75" ry="2.25" fill="currentColor" />
@@ -37,6 +38,7 @@ function toggleBoard(board: 'neck' | 'keyboard') {
         </svg>
         Partitura
       </button>
+      <OrchestraButton class="orchestra" />
     </div>
     <div class="group boards" role="group" aria-label="Instrumentos">
       <button type="button" :aria-pressed="store.neck" title="Mostrar el mástil (F)" @click="toggleBoard('neck')">
@@ -96,6 +98,11 @@ svg {
 
 /* Teléfono */
 @media (max-width: 760px), (max-height: 430px) {
+  /* Está sobre la lista de instrumentos. */
+  .group > .orchestra {
+    display: none;
+  }
+
   .view {
     flex: 1 0 auto;
     gap: 0.5rem;
@@ -128,7 +135,7 @@ svg {
   }
 }
 
-/* No cabe uno más: está en el menú de Escala. */
+/* No caben más: Acorde está en el menú de Escala. */
 @media (max-width: 459px) {
   .group > .chord {
     display: none;

@@ -53,6 +53,14 @@ export interface GpFile {
   lossyCurves: number;
 }
 
+/** Cómo se ve la hoja. */
+export interface SheetView {
+  /** Con los nombres en el margen y los instrumentos agrupados por familia. */
+  orchestra: boolean;
+  notation: Notation;
+  scale: number;
+}
+
 export interface ScoreEngine {
   destroy(): void;
 
@@ -113,6 +121,8 @@ export interface ScoreEngine {
 
   /** Las pistas sin cuerdas siempre muestran partitura. */
   setNotation(notation: Notation): void;
+  /** Todo de una vez, con un solo dibujo. Sin pistas, vale desde la próxima canción que se cargue. */
+  setSheetView(view: SheetView, trackIndexes: number[] | null): void;
   setTheme(theme: Theme): void;
   /** Carga la tipografía si hace falta y redibuja, sin pausar. Si no puede, deja la que había. */
   setSheetStyle(style: SheetStyle): void;

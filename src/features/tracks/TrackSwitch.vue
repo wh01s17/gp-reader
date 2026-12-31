@@ -9,9 +9,9 @@ const { store } = session;
 const track = computed(() => store.tracks[store.track]);
 const mix = computed(() => store.mixes[store.track]);
 
-// Elegida la pista, lo que sigue es verla.
+// Elegida la pista o la vista, lo que sigue es verla.
 watch(
-  () => store.track,
+  () => [store.track, store.orchestra],
   () => {
     open.value = false;
   },

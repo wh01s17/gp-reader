@@ -173,7 +173,7 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
   gap: 0.25rem;
 }
 
-@container app (width < 62.75rem) {
+@container app (width < 84rem) {
   .header {
     flex-wrap: wrap;
   }

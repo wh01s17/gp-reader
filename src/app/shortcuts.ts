@@ -120,7 +120,7 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
       session.toggleMix(store.track, 'mute');
       return true;
     case 'p':
-      session.setPreferences({ notation: toggleNotation(store.notation, 'score') });
+      session.setNotation(toggleNotation(store.sheetNotation, 'score'));
       return true;
     case 'f':
       session.setPreferences({ neck: !store.neck });
@@ -152,6 +152,9 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
       return true;
     case 'E':
       if (!event.repeat) void session.setEditing(!store.editing);
+      return true;
+    case 'O':
+      if (store.orchestra || store.tracks.length > 1) session.setOrchestra(!store.orchestra);
       return true;
     case 'g':
       session.setPreferences({ map: !store.map });

@@ -40,7 +40,7 @@ Las dependencias van hacia abajo. `domain/` no importa nada de las demás capas;
 src/
   app/          App.vue (solo composición), session.ts (une motor y store), shortcuts.ts, editing.ts y
                 editShortcuts.ts (modo edición), fullScreen.ts, soundBank.ts, useFileDrop.ts, theme.css
-  engine/       ScoreEngine: alphaTabEngine.ts, scoreView.ts (Score a vistas simples), excerpt.ts (recorta compases),
+  engine/       ScoreEngine: alphaTabEngine.ts, scoreView.ts (Score a vistas simples), orchestraSheet.ts (la vista de orquesta), excerpt.ts (recorta compases),
                 tuning.ts (cambia la afinación), clicks.ts (coloca los clics del metrónomo),
                 editable.ts (la puerta al Score), editCursor.ts (cursor sobre la hoja), saveGp.ts, frames.ts y playhead.ts
                 (notas y posición en cada cuadro), theme.ts, sheetStyle.ts (tipografía, números, plicas y
@@ -144,6 +144,7 @@ export interface InstrumentView {
 - Antes de `finish`, `relink` suelta los enlaces que ya no llevan a la nota siguiente.
 - **Un comando nuevo** se agrega a `everyCommand` en `commands.test.ts`: la prueba genérica lo deshace y rehace sobre una canción y sobre todo el corpus.
 - **Dos lugares donde escribir:** `EditCursor.on` dice si se escribe en la tablatura (`string`) o en el pentagrama (`line`: 0 es la línea de arriba y crece hacia abajo). Lo decide lo que esté a la vista; con ambas, el último clic. `domain/staff.ts` pasa de línea a altura y de vuelta, y elige cuerda y traste; `staffNotes.ts` agrega lo que depende del modelo: clave, armadura, transposición, 8va y alteraciones anteriores. Su prueba dibuja las notas con alphaTab y compara la línea.
+- **Vista de orquesta:** `setSheetView` cambia notación, tamaño y pistas con un solo dibujo. Los nombres, las llaves por familia y las barras largas se ponen en la canción justo antes de cada dibujo (`dressed`) y se quitan después: alphaTab la copia al dibujar, así que no llegan al sonido ni al archivo. La notación y el tamaño de esta vista son preferencias aparte; se leen con `store.sheetNotation` y `store.sheetZoom`.
 - **Compases mal medidos:** los revisa el motor (`engine/fill.ts`) después de cada dibujo, en las pistas a la vista, si `setBarChecks` está activo. La sesión lo activa al editar y en canciones editadas; un archivo ajeno que solo se practica no se revisa. `EditCursorLayer` los pinta y `store.wrongBars` alimenta los avisos.
 - **Un clic en el pentagrama solo mueve el cursor**; el segundo en el mismo lugar escribe. Así recorrer la hoja no agrega notas.
 - **Los comandos de compases** (`bars.ts`) cambian todas las pistas. Para no copiar la canción entera, su `Scope` limita las notas que se copian a unos compases alrededor; de los demás solo se anotan índices y vecinos. Después se redibuja todo.

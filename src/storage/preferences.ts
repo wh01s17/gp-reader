@@ -20,6 +20,9 @@ export interface Preferences extends SheetStyle {
   theme: ThemeId;
   notation: Notation;
   zoom: number;
+  /** Lo mismo en la vista de orquesta, donde hay que ver muchos pentagramas. */
+  orchestraNotation: Notation;
+  orchestraZoom: number;
   /** Tamaño de toda la interfaz, sobre el normal. No se aplica en un teléfono. */
   uiSize: number;
   /** Todos los compases en una sola línea horizontal. */
@@ -73,6 +76,8 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   theme: 'tokyo-night',
   notation: 'tab',
   zoom: 1,
+  orchestraNotation: 'score',
+  orchestraZoom: 0.7,
   uiSize: 1,
   singleLine: false,
   musicFont: 'bravura',
@@ -118,6 +123,7 @@ const CHOICES: { [K in keyof Preferences]?: readonly Preferences[K][] } = {
   neckStyle: NECK_STYLES,
   keyboardStyle: KEYBOARD_STYLES,
   notation: ['tab', 'score', 'both'],
+  orchestraNotation: ['tab', 'score', 'both'],
   noteScope: ['beat', 'bar', 'next'],
   noteNames: ['none', 'sounding', 'all'],
   musicFont: MUSIC_FONTS,
@@ -127,6 +133,7 @@ const CHOICES: { [K in keyof Preferences]?: readonly Preferences[K][] } = {
 };
 const CLAMPS: { [K in keyof Preferences]?: (value: number) => number } = {
   zoom: clampZoom,
+  orchestraZoom: clampZoom,
   uiSize: clampUiSize,
   songVolume: clampVolume,
   clickVolume: clampVolume,

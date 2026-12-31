@@ -49,7 +49,7 @@ const LETTERS = 'cdefgab';
 /** Mientras el editor carga todavía no hay cursor: manda lo que se ve. */
 function isOnStaff({ store }: Session): boolean {
   if (store.edit) return store.edit.cursor.on === 'staff';
-  return store.notation === 'score' || store.tracks[store.track]?.kind !== 'stringed';
+  return store.sheetNotation === 'score' || store.tracks[store.track]?.kind !== 'stringed';
 }
 
 /** Escribiendo música, `-`, `+` y `0` son de las notas: la velocidad queda en Alt. */
