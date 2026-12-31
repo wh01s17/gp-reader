@@ -77,13 +77,15 @@ function* partsOf(
 
 function capture(context: EditContext, scope: Scope): Map<object, Fields> {
   const all = new Map<object, Fields>();
-  for (const part of partsOf(context, scope)) {
-    const fields: Fields = {};
-    for (const key of Object.keys(part))
-      if (!SKIPPED.has(key)) fields[key] = copy((part as Fields)[key]);
-    all.set(part, fields);
-  }
+  for (const part of partsOf(context, scope)) all.set(part, fieldsOf(part as Fields));
   return all;
+}
+
+function fieldsOf(part: Fields): Fields {
+  const fields: Fields = {};
+  for (const key in part)
+    if (Object.hasOwn(part, key) && !SKIPPED.has(key)) fields[key] = copy(part[key]);
+  return fields;
 }
 
 interface Difference {
@@ -92,22 +94,32 @@ interface Difference {
   after: Fields;
 }
 
-function compare(before: Map<object, Fields>, after: Map<object, Fields>): Difference[] {
+/** Contra la canción misma y no contra otra copia: en un tema largo, copiarla es la mitad de lo que tarda una nota. */
+function compare(before: Map<object, Fields>, parts: Iterable<object>): Difference[] {
   const differences: Difference[] = [];
-  for (const [target, now] of after) {
+  const seen = new Set<object>();
+  for (const target of parts) {
+    if (seen.has(target)) continue;
+    seen.add(target);
+    const live = target as Fields;
     const old = before.get(target);
     // Lo que se creó o se quitó se guarda entero: fuera del documento nadie lo mantiene al día.
     if (!old) {
-      differences.push({ target, before: now, after: now });
+      const whole = fieldsOf(live);
+      differences.push({ target, before: whole, after: whole });
       continue;
     }
-    const changed = Object.keys(now).filter((key) => !same(old[key], now[key]));
-    if (!changed.length) continue;
-    const pick = (from: Fields) => Object.fromEntries(changed.map((key) => [key, from[key]]));
-    differences.push({ target, before: pick(old), after: pick(now) });
+    let change: Difference | null = null;
+    for (const key in live) {
+      if (!Object.hasOwn(live, key) || SKIPPED.has(key) || same(old[key], live[key])) continue;
+      change ??= { target, before: {}, after: {} };
+      change.before[key] = old[key];
+      change.after[key] = copy(live[key]);
+    }
+    if (change) differences.push(change);
   }
   for (const [target, old] of before)
-    if (!after.has(target)) differences.push({ target, before: old, after: old });
+    if (!seen.has(target)) differences.push({ target, before: old, after: old });
   return differences;
 }
 
@@ -134,7 +146,7 @@ export class Change {
       context.score.finish(context.settings);
       throw error;
     }
-    const differences = compare(before, capture(context, scope));
+    const differences = compare(before, partsOf(context, scope));
     const real = differences.some(
       ({ before: old, after: now }) =>
         old === now || Object.keys(now).some((key) => !REBUILT.has(key)),

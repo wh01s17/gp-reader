@@ -151,10 +151,7 @@ test('the pendulum swings with the beat while the metronome is on', async ({ pag
   const turns = (ms: number) =>
     page.getByTestId('pendulum').evaluate(async (arm, time) => {
       const angle = () => {
-        const { a, b } = (arm as SVGGraphicsElement).transform.baseVal.consolidate()?.matrix ?? {
-          a: 1,
-          b: 0,
-        };
+        const { a, b } = new DOMMatrix(getComputedStyle(arm).transform);
         return Math.atan2(b, a);
       };
       let count = 0;

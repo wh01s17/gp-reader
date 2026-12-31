@@ -76,7 +76,8 @@ const percent = (value: number) => `${Math.round(value * 100)} %`;
   gap: 0.375rem;
 }
 
-.toggles svg:not(.trigger svg) {
+.toggles svg:not(.trigger svg),
+.toggles :deep(.metronome svg) {
   flex: none;
   width: 1.125rem;
   fill: none;

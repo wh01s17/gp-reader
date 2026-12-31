@@ -11,7 +11,7 @@ import { VibratingString } from '../../ui/VibratingString';
 import NeckBoard from '../instruments/NeckBoard.vue';
 import { GUTTER, neckGeometry } from '../instruments/neckGeometry';
 import { stringColor } from '../instruments/stringColor';
-import { drawHighway, type Scene, vanishingPoint } from './highway';
+import { drawHighway, prepareStage, type Scene, type Stage, vanishingPoint } from './highway';
 import { notesBetween, RIFF_TEMPO, riff, SHORT_NECK } from './riff';
 
 const props = defineProps<{ dragging: boolean; speed: number; playing: boolean }>();
@@ -23,6 +23,7 @@ const TUNING = [64, 59, 55, 50, 45, 40];
 
 const root = useTemplateRef<HTMLDivElement>('root');
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas');
+const wires = useTemplateRef<HTMLCanvasElement>('wires');
 const sky = useTemplateRef<HTMLDivElement>('sky');
 const glow = useTemplateRef<HTMLDivElement>('glow');
 const lines = useTemplateRef<SVGGElement[]>('lines');
@@ -153,11 +154,11 @@ function open() {
 
 /** `flow` sigue a la velocidad elegida con suavidad: se ve frenar y acelerar. */
 const clock = { beat: -2.5, flow: 0 };
-let scene: Scene | null = null;
+let stage: Stage | null = null;
 
 function paint() {
   const context = canvas.value?.getContext('2d');
-  if (context && scene) drawHighway(context, scene, notes.value, clock.beat);
+  if (context && stage) drawHighway(context, stage, notes.value, clock.beat);
 }
 
 /** El lienzo cubre desde el borde de arriba de la página hasta el pie del mástil. */
@@ -165,13 +166,14 @@ function measure() {
   const host = root.value;
   const element = canvas.value;
   const context = element?.getContext('2d');
+  const still = wires.value?.getContext('2d');
   const page = host?.offsetParent;
-  if (!host || !element || !context || !page || !width.value) return;
+  if (!host || !element || !context || !still || !page || !width.value) return;
   const text = host.previousElementSibling as HTMLElement | null;
   const ratio = Math.min(2, devicePixelRatio);
   const styles = getComputedStyle(host);
   const color = (name: string) => styles.getPropertyValue(name).trim();
-  scene = {
+  const scene: Scene = {
     width: page.clientWidth,
     height: host.offsetTop + host.offsetHeight,
     left: host.offsetLeft,
@@ -184,28 +186,29 @@ function measure() {
     narrow: !beside(),
     horizon: text ? text.offsetTop + text.offsetHeight : 0,
   };
-  element.width = scene.width * ratio;
-  // Bajo el texto el lienzo parte más abajo: mientras más chico, más fluido en un teléfono.
-  const skipped = scene.narrow ? Math.max(0, Math.floor(vanishingPoint(scene).y)) : 0;
-  element.height = (scene.height - skipped) * ratio;
+  // Sobre el fondo del camino no hay nada que dibujar: mientras más chico el lienzo, más fluido.
+  const skipped = Math.max(0, Math.floor(vanishingPoint(scene).y));
   const cover = {
     left: `${-scene.left}px`,
     top: `${-scene.top}px`,
     width: `${scene.width}px`,
     height: `${scene.height}px`,
   };
-  Object.assign(element.style, {
-    ...cover,
-    top: `${skipped - scene.top}px`,
-    height: `${scene.height - skipped}px`,
-  });
+  for (const layer of [context, still]) {
+    layer.canvas.width = scene.width * ratio;
+    layer.canvas.height = (scene.height - skipped) * ratio;
+    Object.assign(layer.canvas.style, {
+      ...cover,
+      top: `${skipped - scene.top}px`,
+      height: `${scene.height - skipped}px`,
+    });
+    layer.setTransform(ratio, 0, 0, ratio, 0, -skipped * ratio);
+  }
   // La luz llega hasta el pie de la página, bajo los controles. Un píxel menos, por el redondeo.
   const below = (host.nextElementSibling as HTMLElement | null)?.offsetHeight ?? 0;
   if (sky.value)
     Object.assign(sky.value.style, { ...cover, height: `${scene.height + below - 1}px` });
-  context.setTransform(ratio, 0, 0, ratio, 0, -skipped * ratio);
-  context.textAlign = 'center';
-  context.textBaseline = 'middle';
+  stage = prepareStage(context, still, scene);
   if (glow.value) {
     const end = vanishingPoint(scene);
     Object.assign(glow.value.style, {
@@ -218,7 +221,7 @@ function measure() {
 }
 
 function advance(_time: number, delta: number) {
-  if (!scene || clock.flow < 0.001) return;
+  if (!stage || clock.flow < 0.001) return;
   const before = clock.beat;
   clock.beat += (Math.min(delta, 100) / 60_000) * RIFF_TEMPO * clock.flow;
   if (!store.loading && !props.dragging)
@@ -342,6 +345,8 @@ onMounted(() => {
   if (page) layout.observe(page);
   if (root.value?.previousElementSibling) layout.observe(root.value.previousElementSibling);
   gsap.ticker.add(advance);
+  // Los números del camino se dibujan una vez: que sea con la letra definitiva.
+  document.fonts.ready.then(measure);
 });
 onBeforeUnmount(() => {
   layout.disconnect();
@@ -376,6 +381,7 @@ onBeforeUnmount(() => {
       </g>
       <text class="drop" :class="{ shown: dragging }" :x="neck.x(0.5)" :y="neck.boardHeight / 2">Suelta el archivo</text>
     </svg>
+    <canvas ref="wires" class="highway" />
     <canvas ref="canvas" class="highway" />
   </div>
 </template>
@@ -410,6 +416,7 @@ onBeforeUnmount(() => {
   aspect-ratio: 1.4;
   background: radial-gradient(closest-side, var(--string-2), transparent);
   opacity: 0.14;
+  will-change: opacity;
   translate: -50% -50%;
 }
 

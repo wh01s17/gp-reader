@@ -37,13 +37,129 @@ export function vanishingPoint({ left, top, neck, narrow, horizon }: Scene) {
     : { x: left + neck.x(0.73), y: Math.max(70, top * 0.16) };
 }
 
+type Line = [x1: number, y1: number, x2: number, y2: number];
+
+/** Lo que no cambia de un cuadro a otro. Prepararlo una vez es lo que deja el camino fluido en un equipo modesto. */
+export interface Stage {
+  scene: Scene;
+  /** Un pulso cruza el camino de un extremo al otro. */
+  from: number;
+  to: number;
+  pulse: CanvasGradient | string;
+  shades: string[];
+  numbers: Map<string, HTMLCanvasElement>;
+}
+
+/** Un degradado con la opacidad que tiene el color en cada punto, de 0 a 1. */
+function shade(
+  context: CanvasRenderingContext2D,
+  [x1, y1, x2, y2]: Line,
+  shades: string[],
+  alphaAt: (part: number) => number,
+) {
+  const gradient = context.createLinearGradient(x1, y1, x2, y2);
+  for (let i = 0; i <= 8; i++)
+    gradient.addColorStop(i / 8, shades[Math.round(alphaAt(i / 8) * 100)] ?? 'transparent');
+  return gradient;
+}
+
+/** El texto queda a la izquierda: bajo él, un pulso solo se ve cerca del mástil. */
+const pulseShade = (
+  context: CanvasRenderingContext2D,
+  width: number,
+  shades: string[],
+  least: number,
+) =>
+  shade(context, [width * 0.42, 0, width * 0.6, 0], shades, (part) =>
+    Math.max(smooth(0, 1, part), least),
+  );
+
+/** `still` es otro lienzo, debajo: los trastes no se mueven y se dibujan solo aquí. */
+export function prepareStage(
+  context: CanvasRenderingContext2D,
+  still: CanvasRenderingContext2D,
+  scene: Scene,
+): Stage {
+  const { width, left, top, neck, narrow, lane } = scene;
+  const end = vanishingPoint(scene);
+  const shades = Array.from(
+    { length: 101 },
+    (_, alpha) => `color-mix(in srgb, ${lane} ${alpha}%, transparent)`,
+  );
+  const xs = Array.from(
+    { length: neck.frets + 1 },
+    (_, fret) => left + neck.x(fret ? fretWire(fret, neck.frets) : 0),
+  );
+  const far = narrow ? 0.1 : 1 / 17;
+  const fade = (x: number, y: number, scale: number) => {
+    const beside = narrow ? 1 : smooth(width * 0.42, width * 0.6, x);
+    return Math.max(beside, smooth(top - 70, top, y) * 0.8) * smooth(0.1, 0.5, scale);
+  };
+  const lines = xs.map(
+    (x): Line => [x, top, end.x + (x - end.x) * far, end.y + (top - end.y) * far],
+  );
+  const styled = (line: Line) =>
+    shade(still, line, shades, (part) =>
+      fade(
+        line[0] + (line[2] - line[0]) * part,
+        line[1] + (line[3] - line[1]) * part,
+        1 + (far - 1) * part,
+      ),
+    );
+  // Con poco ancho las líneas solo se apagan con la altura: un degradado sirve para todas.
+  const wires = narrow
+    ? [{ style: styled([0, top, 0, end.y + (top - end.y) * far]), lines }]
+    : lines.map((line) => ({ style: styled(line), lines: [line] }));
+  for (const wire of wires) {
+    still.strokeStyle = wire.style;
+    still.beginPath();
+    for (const [x1, y1, x2, y2] of wire.lines) {
+      still.moveTo(x1, y1);
+      still.lineTo(x2, y2);
+    }
+    still.stroke();
+  }
+  return {
+    scene,
+    from: xs[0] ?? 0,
+    to: xs.at(-1) ?? 0,
+    pulse: narrow ? lane : pulseShade(context, width, shades, 0),
+    shades,
+    numbers: new Map(),
+  };
+}
+
+const NUMBER = { width: 28, height: 20 };
+
+/** El número de un traste como imagen. Escribirlo de un tamaño distinto en cada cuadro es lo más caro del camino. */
+function numberOf({ scene, numbers }: Stage, fret: number, ink: string, ratio: number) {
+  const key = `${fret} ${ink}`;
+  const known = numbers.get(key);
+  if (known) return known;
+  const image = document.createElement('canvas');
+  image.width = NUMBER.width * ratio;
+  image.height = NUMBER.height * ratio;
+  const context = image.getContext('2d');
+  if (context) {
+    context.scale(ratio, ratio);
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.font = `700 14px ${scene.font}`;
+    context.fillStyle = ink;
+    context.fillText(String(fret), NUMBER.width / 2, NUMBER.height / 2);
+  }
+  numbers.set(key, image);
+  return image;
+}
+
 /** Dibuja el camino por donde vienen las notas hacia el mástil, con los trastes en perspectiva. */
 export function drawHighway(
   context: CanvasRenderingContext2D,
-  scene: Scene,
+  stage: Stage,
   notes: RiffNote[],
   beat: number,
 ) {
+  const { scene, shades } = stage;
   const { width, height, left, top, neck, narrow } = scene;
   const end = vanishingPoint(scene);
   context.clearRect(0, 0, width, height);
@@ -51,56 +167,20 @@ export function drawHighway(
   const scaleAt = (beats: number) => 1 / (1 + Math.max(0, beats) * 0.5);
   const px = (x: number, scale: number) => end.x + (x - end.x) * scale;
   const py = (scale: number) => end.y + (top - end.y) * scale;
-  // Las líneas se apagan hacia el fondo y donde está el texto.
-  const fade = (x: number, scale: number) => {
-    const y = py(scale);
-    const beside = narrow ? 1 : smooth(width * 0.42, width * 0.6, x);
-    return Math.max(beside, smooth(top - 70, top, y) * 0.8) * smooth(0.1, 0.5, scale);
-  };
-  const segment = (x1: number, s1: number, x2: number, s2: number) => {
-    const alpha = fade(px((x1 + x2) / 2, (s1 + s2) / 2), (s1 + s2) / 2);
-    if (alpha < 0.02) return;
-    context.globalAlpha = alpha;
-    context.beginPath();
-    context.moveTo(px(x1, s1), py(s1));
-    context.lineTo(px(x2, s2), py(s2));
-    context.stroke();
-  };
 
-  const wires = Array.from(
-    { length: neck.frets + 1 },
-    (_, fret) => left + neck.x(fret ? fretWire(fret, neck.frets) : 0),
-  );
-  context.strokeStyle = scene.lane;
-  context.lineWidth = 1;
-  if (narrow) {
-    // Aquí las líneas solo se apagan con la altura: un trazo con degradado en vez de cien, por el teléfono.
-    const far = 0.1;
-    const shade = context.createLinearGradient(0, py(far), 0, top);
-    for (let i = 0; i <= 8; i++) {
-      const alpha = Math.round(fade(0, far + ((1 - far) * i) / 8) * 100);
-      shade.addColorStop(i / 8, `color-mix(in srgb, ${scene.lane} ${alpha}%, transparent)`);
-    }
-    context.strokeStyle = shade;
-    context.beginPath();
-    for (const wire of wires) {
-      context.moveTo(px(wire, 1), py(1));
-      context.lineTo(px(wire, far), py(far));
-    }
-    context.stroke();
-    context.strokeStyle = scene.lane;
-  } else {
-    for (const wire of wires)
-      for (let i = 0; i < 16; i++) segment(wire, 1 - i / 17, wire, 1 - (i + 1) / 17);
-  }
   // Una línea por pulso: es lo que deja ver la velocidad.
   for (let b = Math.ceil(beat); b < beat + AHEAD; b++) {
     const scale = scaleAt(b - beat);
+    const y = py(scale);
+    context.globalAlpha = smooth(0.1, 0.5, scale);
+    if (context.globalAlpha < 0.02) continue;
+    const least = narrow ? 0 : smooth(top - 70, top, y) * 0.8;
+    context.strokeStyle = least ? pulseShade(context, width, shades, least) : stage.pulse;
     context.lineWidth = b % 4 === 0 ? 2.5 : 1;
-    if (narrow) segment(wires[0] ?? 0, scale, wires.at(-1) ?? 0, scale);
-    else
-      for (let i = 1; i < wires.length; i++)
-        segment(wires[i - 1] ?? 0, scale, wires[i] ?? 0, scale);
+    context.beginPath();
+    context.moveTo(px(stage.from, scale), y);
+    context.lineTo(px(stage.to, scale), y);
+    context.stroke();
   }
 
   const coming = notesBetween(notes, beat, beat + AHEAD).sort((a, b) => b.at - a.at);
@@ -132,9 +212,10 @@ export function drawHighway(
     context.fill();
     if (scale > 0.4) {
       context.globalAlpha = visible * smooth(0.4, 0.6, scale);
-      context.fillStyle = scene.inks[note.string - 1] ?? scene.lane;
-      context.font = `700 ${14 * scale}px ${scene.font}`;
-      context.fillText(String(note.fret), px(x, scale), y + scale);
+      const ink = scene.inks[note.string - 1] ?? scene.lane;
+      const [w, h] = [NUMBER.width * scale, NUMBER.height * scale];
+      const image = numberOf(stage, note.fret, ink, context.getTransform().a);
+      context.drawImage(image, px(x, scale) - w / 2, y + scale - h / 2, w, h);
     }
   }
   context.globalAlpha = 1;

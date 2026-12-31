@@ -1,6 +1,6 @@
 # Estado
 
-**Fase actual:** 6 en curso: versión 1.23.0. Hechas la canción nueva, los compases y la escritura en la partitura; siguen los efectos, las pistas y copiar y pegar. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 6 en curso: versión 1.23.1. Hechas la canción nueva, los compases y la escritura en la partitura; siguen los efectos, las pistas y copiar y pegar. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
@@ -72,6 +72,24 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (rendimiento, 1.23.1)
+
+Trabajo del hilo principal en ms por segundo, con `canon.gp5`, Chromium, tarjeta gráfica real y el procesador frenado 4 veces (el teléfono, simulado a 390 px y 6 veces):
+
+| Escena | Antes | Ahora |
+|---|---|---|
+| Inicio | 705 | 307 |
+| Inicio en teléfono | 785 | 336 |
+| En pausa, con metrónomo | 268 | 13 |
+| Sonando, mástil y metrónomo | 352 | 185 |
+| Sonando, mástil, teclado y metrónomo | 455 | 234 |
+
+- **Inicio:** escribir los números con un tamaño distinto en cada cuadro era lo más caro; ahora son imágenes. Los trastes no se mueven y tienen su propio lienzo.
+- **Péndulo:** es una animación del navegador. En un SVG, Chrome delega `transform` en la tarjeta gráfica, pero no `rotate`.
+- **Deshacer:** al anotar un cambio se compara con la canción misma y no con una segunda copia. Una nota pasó de 60 a 38 ms (sin frenar).
+- **Sin cambios:** los demás clics probados se ven en menos de 110 ms con el procesador frenado, y la práctica ya iba a 60 cuadros por segundo.
+- Al medir: Chromium sin ventana dibuja sin tarjeta gráfica salvo con `--use-angle=gl-egl`, y un `requestAnimationFrame` dentro de la página impide ver el ahorro de las animaciones delegadas. Falta medir en Firefox y en un teléfono real.
 
 ### 2026-12-31 (compases incompletos en rojo, 1.23)
 

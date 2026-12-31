@@ -4,6 +4,13 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.23.1 (2026-12-31)
+
+**Más liviana**
+- La animación del inicio usa menos de la mitad del procesador, también en el teléfono. En un equipo modesto llegaba a trabarse.
+- El péndulo del metrónomo casi no gasta. Antes trabajaba tanto como el resto de la página, incluso en pausa.
+- Escribir una nota en una canción larga responde más rápido.
+
 ## 1.23.0 (2026-12-31)
 
 **Nuevo**
