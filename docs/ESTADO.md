@@ -1,15 +1,16 @@
 # Estado
 
-**Fase actual:** 4 terminada: versión 1.15.0. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
-**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15). Sigue [metrónomo y sonido](PLAN.md#metrónomo-y-sonido). El orden de lo que queda da igual, según el usuario. El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
+**Fase actual:** 4 terminada: versión 1.16.0. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), y el metrónomo con subdivisiones y acentos (1.16). Siguen los SoundFonts propios y el EQ por pista, en [metrónomo y sonido](PLAN.md#metrónomo-y-sonido). El orden de lo que queda da igual, según el usuario. El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 404 pruebas unitarias y 112 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 412 pruebas unitarias y 115 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
+- Metrónomo con subdivisiones y acentos por compás.
 - Práctica a pantalla completa, lupas para la hoja y tamaño de la interfaz.
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
@@ -63,6 +64,12 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (metrónomo, 1.16)
+
+Botón ⋮ junto a Metrónomo: qué figura marca el clic y qué pulsos se acentúan. Se puede cambiar mientras suena. La cuenta previa sigue marcando solo los pulsos.
+
+Comprobado grabando el audio: separación de los clics y las tres fuerzas en 4/4 y 6/8, en varias vueltas del bucle, al 50 % y al pasar de la cuenta a la canción. También `pnpm check`, `pnpm test` (412), `pnpm test:e2e` (115), `pnpm test:corpus` (27) y capturas a 1360, 640 y 360 px.
 
 ### 2026-12-31 (versiones y documentación)
 

@@ -61,7 +61,7 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 15. **Un PDF y un `.gp5` cortado lanzan el mismo `EndOfReaderError`.** `src/engine/loadError.ts` los distingue por la firma del archivo.
 16. **El primer segundo de reproducción avanza más lento** (unos 1400 ticks/s en vez de 1600). Al medir la velocidad en una prueba, espera a que pase.
 17. **`midiLoaded` puede llegar antes de que `load` termine de resolverse.** Pasa desde la segunda canción, con los sonidos ya en memoria. Por eso el motor emite `ready` con `false` y `true`, y nadie más cambia ese estado.
-18. **El metrónomo suena a la mitad de la música.** Pico medido con volumen 1: 0,046 contra 0,10. El motor lo multiplica por 3 (`CLICK_GAIN`).
+18. **El metrónomo suena a la mitad de la música.** Pico medido con volumen 1: 0,046 contra 0,10. El motor multiplica por 3 la cuenta previa y por 2,25 el metrónomo, que superpone clics (trampa 34).
 19. **En pausa la hoja no sigue al cursor**, y el cursor del DOM se mueve con retraso. Usa `scrollToBeat` con la nota de destino.
 20. **Los cursores usan `z-index` altos** y tapan lo que flote sobre la hoja. El contenedor lleva `isolation: isolate`.
 21. **`midiLoaded` no significa que ya suene.** El SoundFont carga aparte: antes de tenerlo, `playBeat` no hace nada ("no sound font is loaded"). Hay que esperar también `isReadyForPlayback`.
@@ -78,6 +78,7 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 31. **Para recortar compases no basta con acortar las listas**: las notas guardan enlaces (ligadura, slide, hammer-on) hacia las que ya no están. Pasar por `JsonConverter` los rehace, y los que apuntan fuera desaparecen. Antes hay que heredar lo que se anota solo donde cambia (tempo, `beamingRules`, automatizaciones de instrumento, volumen y paneo), copiar las notas de los compases con `simileMark` y reescribir la letra, que se cuenta desde la primera sílaba. Lo hace `src/engine/excerpt.ts`, probado con tres cortes en cada archivo del corpus.
 32. **`contextmenu` en Linux y Mac llega al apretar, no al soltar**: un `popover="auto"` abierto ahí se cierra al soltar el botón. El menú de compases usa `manual`.
 33. **La marca de alphaTab no sale en canciones de hasta 10 compases** con una o dos pistas a la vista: es así en la propia biblioteca, y por eso no se ve en el ejercicio. En las demás va al final del primer sistema. Un fragmento corto de una canción larga la perdería, así que `excerpt.ts` escribe el crédito al pie, en la hoja y en la impresión.
+34. **Los clics del metrónomo se pueden reescribir en `midiLoad`**, que llega antes de cargar el MIDI: son los `AlphaTabMetronomeEvent`, y si hay alguno el sintetizador no genera los suyos. Solo tienen dos fuerzas: 120 si `metronomeNumerator` es exactamente 0 y 70 si no. Dos en el mismo instante se suman. La cuenta previa sale del primer clic desde donde se empieza y dura `(pulsos del compás + metronomeNumerator) × duración` menos lo que falte para ese clic: si el número miente, la cuenta dura de más o de menos. Sus propios clics no se pueden cambiar.
 
 ## Comprobar con MuseScore
 

@@ -40,11 +40,11 @@ Las dependencias van hacia abajo. `domain/` no importa nada de las demás capas;
 src/
   app/          App.vue (solo composición), session.ts (une motor y store), shortcuts.ts, fullScreen.ts, useFileDrop.ts, theme.css
   engine/       ScoreEngine: alphaTabEngine.ts, scoreView.ts (Score a vistas simples), excerpt.ts (recorta compases),
-                tuning.ts (cambia la afinación),
+                tuning.ts (cambia la afinación), clicks.ts (coloca los clics del metrónomo),
                 frames.ts y playhead.ts
                 (notas y posición en cada cuadro), theme.ts, export.ts, loadError.ts, types.ts
   domain/       funciones puras y probadas: velocidad, entrenador, compases, pestañas, mástil, teclado, alturas,
-                instrumentos, afinaciones, afinador, tono, escalas,
+                instrumentos, afinaciones, afinador, tono, metrónomo, escalas,
                 acordes, temas, acabados, disposiciones. types.ts, los tipos que comparten todos
   editing/      CommandBus, comandos, cursor (desde la fase 5; aún no existe)
   store/        practice.ts y library.ts (Pinia)
@@ -177,6 +177,8 @@ El `CommandBus` pasa cada `execute` y `undo` por `edit()`, que después hace sie
 
 **Acorde:** `ChordCard` va junto al mástil, o al teclado si no hay mástil. `domain/chords.ts` nombra las notas que suenan a la vez en la pista elegida, con las alturas que se oyen, y ordena los nombres posibles: primero los completos y con la fundamental en el bajo. La digitación sale de los trastes escritos, contados desde la cejilla.
 
+**Metrónomo:** `session.setPreferences` con `subdivision` o `accents` → `engine.setClicks` → se vuelve a generar el MIDI desde el mismo lugar, como con la afinación → `engine/clicks.ts` reescribe los clics en `midiLoad`, antes de que lleguen al sintetizador. Los acentos se guardan por compás (`domain/metronome.ts`) y solo si no son los habituales.
+
 **Afinador:** `session.openTuner` pausa la canción y abre `features/tuner/TunerDialog.vue` → `microphone.ts` pide el micrófono sin los filtros para voz y entrega 4096 muestras cada 50 ms → `domain/tuner.ts` halla la frecuencia (YIN) y la compara con la afinación de la pista elegida. No pasa por el motor ni por alphaTab. Al cerrar, por cualquier vía, se detiene el micrófono.
 
 **Mezcla:** `session.setMix` cambia la pista y las que comparten su canal → el volumen que recibe el motor es el de la pista por el de la canción (`songVolume`) → `engine.setTrackMix`. El tono es la suma de `store.transpose` (canción) y `mix.transpose` (pista), siempre 0 en la batería; la hoja y los trastes siguen como están escritos, y el mástil y el teclado reciben las alturas que se oyen (`domain/transpose.ts`). La afinación (`mix.tuning`, `null` = la del archivo) sí cambia el `Score`: `engine.setTuning` conserva los trastes, regenera el MIDI y sigue desde el mismo lugar sin repetir la cuenta. Por eso también vale en la partitura y en el MIDI exportado. Al exportar audio se usa la mezcla de las pistas, sin `songVolume` ni el general.
@@ -216,5 +218,6 @@ El `CommandBus` pasa cada `execute` y `undo` por `edit()`, que después hace sie
 | 17 | Un motor que recarga al cambiar de pestaña | Un motor por pestaña: cada uno con su sintetizador, su banco de sonidos y su hoja en memoria |
 | 18 | Cambiar la afinación en el `Score` cargado | Transponer el canal: movería todas las cuerdas por igual, y Drop D baja solo una |
 | 19 | Afinador propio con YIN, sin librería | Una dependencia para una función pura que con ondas generadas falla menos de 1 cent |
+| 20 | Superponer clics de alphaTab para los acentos y subdivisiones | Un metrónomo propio con Web Audio: habría que sincronizarlo con la velocidad, el bucle y las búsquedas del sintetizador |
 
 Para cambiar una decisión, añade una fila con el motivo; no reescribas las anteriores.

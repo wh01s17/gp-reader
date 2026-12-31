@@ -39,7 +39,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 **Practicar**
 - Velocidad de 25 % a 200 %, que cambia mientras suena.
 - Bucle por compases o secciones, y un entrenador que sube la velocidad en cada vuelta.
-- Metrónomo y cuenta previa.
+- Metrónomo con subdivisiones y acentos a elección, y cuenta previa.
 - Avance y retroceso por compases. Para saltar a uno, pulsa el número de compás y escribe el destino.
 - Mapa de la canción para ver qué toca cada pista y saltar a cualquier parte.
 - Varias tablaturas en pestañas. Cada una conserva su velocidad, bucle, pistas y posición.

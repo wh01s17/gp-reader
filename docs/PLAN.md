@@ -160,7 +160,7 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 
 ## Próximas mejoras de práctica en la 1.x
 
-Lo marcado está en la aplicación (1.11 a 1.15) y lo que falta va sin orden fijo. El editor de las fases 5 a 7 sigue aplazado. Todas las funciones deben conservar el archivo original y mantener la velocidad junto a reproducir.
+Lo marcado está en la aplicación (1.11 a 1.16) y lo que falta va sin orden fijo. El editor de las fases 5 a 7 sigue aplazado. Todas las funciones deben conservar el archivo original y mantener la velocidad junto a reproducir.
 
 ### Pestañas y fragmentos
 
@@ -210,7 +210,7 @@ Lo marcado está en la aplicación (1.11 a 1.15) y lo que falta va sin orden fij
 
 ### Metrónomo y sonido
 
-- [ ] **Metrónomo con subdivisiones y acentos.** Elegir la subdivisión del pulso y marcar qué pulsos se acentúan. Se proponen corcheas, tresillos y semicorcheas. Seguir los cambios de compás, tempo y velocidad, la cuenta previa y los reinicios del bucle. Conservar el control de volumen del clic.
+- [x] **Metrónomo con subdivisiones y acentos.** Elegir la subdivisión del pulso y marcar qué pulsos se acentúan. Se proponen corcheas, tresillos y semicorcheas. Seguir los cambios de compás, tempo y velocidad, la cuenta previa y los reinicios del bucle. Conservar el control de volumen del clic.
 - [ ] **SoundFonts propios.** Cargar un banco local, mostrar el banco activo y poder volver al incluido. Probar archivos `.sf2` y `.sf3` con alphaTab antes de anunciar compatibilidad. Si falla la carga, recuperar el banco anterior y mostrar un error útil.
 - [ ] **Botón EQ por pista.** Abrir desde el mezclador un ecualizador que identifique la pista y permita ajustar sus bandas mientras suena, desactivar el efecto y restablecer los valores. Conservar los ajustes por canción y pista.
 
@@ -220,7 +220,9 @@ Lo marcado está en la aplicación (1.11 a 1.15) y lo que falta va sin orden fij
 - Probar un banco válido, uno dañado y la vuelta al predeterminado. Comprobar el sonido en reproducción y verificar qué banco usa la exportación WAV.
 - Con dos pistas sonando, medir que ajustar una banda afecta solo a la pista elegida. Comprobar que la otra pista y el metrónomo conservan su sonido y que desactivar el EQ recupera la señal inicial.
 
-**Pruebas técnicas previas.** Evaluar `changeTrackTranspositionPitch` y `loadSoundFont` en el motor. Para el EQ, comprobar primero si se puede procesar el audio de cada pista por separado antes de la mezcla final. Un filtro sobre la salida general afectaría también a las demás pistas. Medir latencia y consumo, y documentar qué ajustes se aplican al WAV.
+**Cómo quedó el metrónomo.** La cuenta previa dura lo mismo y sigue marcando solo los pulsos, con el primero acentuado: alphaTab genera sus clics aparte y no admite otros. Los acentos valen para todas las canciones con ese compás. Medido en `e2e/metronome.spec.ts`.
+
+**Pruebas técnicas previas.** Evaluar `loadSoundFont` en el motor. Para el EQ, comprobar primero si se puede procesar el audio de cada pista por separado antes de la mezcla final. Un filtro sobre la salida general afectaría también a las demás pistas. Medir latencia y consumo, y documentar qué ajustes se aplican al WAV.
 
 ## Fase 5: base del editor
 

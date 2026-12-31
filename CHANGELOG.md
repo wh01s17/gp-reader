@@ -4,6 +4,16 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.16.0 (2026-12-31)
+
+**Nuevo**
+- El metrónomo puede marcar corcheas, tresillos o semicorcheas, además del pulso. Se elige en el botón ⋮ junto a Metrónomo.
+- Acentos del metrónomo a elección, con un juego propio para cada compás (4/4, 6/8…).
+
+**Cambios**
+- En 6/8, 9/8 y 12/8 el metrónomo acentúa un pulso de cada tres. Antes solo acentuaba el primero.
+- Los pulsos sin acento suenan un poco más fuertes, para distinguirlos de las subdivisiones.
+
 ## 1.15.0 (2026-12-31)
 
 **Nuevo**

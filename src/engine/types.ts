@@ -1,3 +1,4 @@
+import type { Accents, Subdivision } from '../domain/metronome';
 import type { Theme } from '../domain/themes';
 import type {
   BarRange,
@@ -76,6 +77,8 @@ export interface ScoreEngine {
   /** 0 los apaga. */
   setMetronome(volume: number): void;
   setCountIn(volume: number): void;
+  /** Clics por pulso y pulsos acentuados del metrónomo. Conserva el lugar y la reproducción. */
+  setClicks(subdivision: Subdivision, accents: Accents): void;
 
   /** Las pistas sin cuerdas siempre muestran partitura. */
   setNotation(notation: Notation): void;

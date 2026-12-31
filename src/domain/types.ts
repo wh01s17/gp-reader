@@ -1,3 +1,5 @@
+import type { Meter } from './metronome';
+
 export type TrackKind = 'stringed' | 'pitched' | 'percussion';
 
 export interface TrackView {
@@ -30,6 +32,8 @@ export interface ScoreInfo {
   /** BPM iniciales, sin aplicar la velocidad de práctica. */
   tempo: number;
   barCount: number;
+  /** El de cada compás. */
+  meters: Meter[];
   /** En orden y sin superponerse. Vacío si la canción no las trae. */
   sections: Section[];
 }

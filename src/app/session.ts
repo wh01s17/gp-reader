@@ -568,6 +568,8 @@ export function createSession() {
     if (change.masterVolume !== undefined) engine.setMasterVolume(store.masterVolume);
     engine.setMetronome(store.metronome ? store.clickVolume : 0);
     engine.setCountIn(store.countIn ? store.clickVolume : 0);
+    if (change.subdivision || change.accents)
+      engine.setClicks(store.subdivision, { ...store.accents });
     writePreferences(store);
   }
 

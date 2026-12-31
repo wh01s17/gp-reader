@@ -1,5 +1,6 @@
 import { KEYBOARD_STYLES, type KeyboardStyle } from '../domain/keyboardFinish';
 import { LAYOUT_IDS, type LayoutId } from '../domain/layout';
+import { type Accents, readAccents, readSubdivision, type Subdivision } from '../domain/metronome';
 import { NECK_STYLES, type NeckStyle } from '../domain/neckFinish';
 import { THEME_IDS, type ThemeId } from '../domain/themes';
 import { clampUiSize, clampVolume, clampZoom, type Notation } from '../domain/view';
@@ -19,6 +20,10 @@ export interface Preferences {
   /** En el teléfono el panel se abre aparte sobre la hoja. */
   sidebar: boolean;
   metronome: boolean;
+  /** Clics por pulso. */
+  subdivision: Subdivision;
+  /** Solo los compases con acentos distintos de los habituales. */
+  accents: Accents;
   countIn: boolean;
   /** Volumen de todas las pistas juntas, sin el metrónomo. */
   songVolume: number;
@@ -65,6 +70,8 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   singleLine: false,
   sidebar: true,
   metronome: false,
+  subdivision: 1,
+  accents: {},
   countIn: false,
   songVolume: 1,
   clickVolume: 0.7,
@@ -117,6 +124,8 @@ const KEYS = Object.keys(DEFAULT_PREFERENCES) as (keyof Preferences)[];
 
 /** El valor guardado si sirve; si no, el de siempre. */
 function repair(key: keyof Preferences, value: unknown): unknown {
+  if (key === 'accents') return readAccents(value);
+  if (key === 'subdivision') return readSubdivision(value);
   const fallback = DEFAULT_PREFERENCES[key];
   if (typeof value !== typeof fallback) return fallback;
   if (typeof value === 'number') return CLAMPS[key]?.(value) ?? value;
@@ -145,7 +154,9 @@ export function readPreferences(): Preferences {
 /** Acepta el store entero y guarda solo las preferencias. */
 export function writePreferences(source: Preferences): void {
   try {
-    localStorage.setItem(KEY, JSON.stringify(source, KEYS));
+    // Sin pasar `KEYS` a `stringify`: también filtraría lo de adentro de `accents`.
+    const kept = Object.fromEntries(KEYS.map((key) => [key, source[key]]));
+    localStorage.setItem(KEY, JSON.stringify(kept));
   } catch {
     // Sin espacio o en modo privado: solo no se recuerda.
   }

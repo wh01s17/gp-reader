@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useSession } from '../../app/session';
 import MiniSlider from '../../ui/MiniSlider.vue';
+import ClickMenu from './ClickMenu.vue';
 import TransposeStepper from './TransposeStepper.vue';
 
 const session = useSession();
@@ -11,9 +12,12 @@ const percent = (value: number) => `${Math.round(value * 100)} %`;
 <template>
   <section class="sound" aria-label="Sonido">
     <div class="toggles">
-      <button type="button" :aria-pressed="store.metronome" title="Metrónomo (N)" @click="session.setPreferences({ metronome: !store.metronome })">
-        Metrónomo
-      </button>
+      <div class="split">
+        <button type="button" :aria-pressed="store.metronome" title="Metrónomo (N)" @click="session.setPreferences({ metronome: !store.metronome })">
+          Metrónomo
+        </button>
+        <ClickMenu />
+      </div>
       <button type="button" :aria-pressed="store.countIn" title="Un compás de cuenta antes de empezar (C)" @click="session.setPreferences({ countIn: !store.countIn })">
         Cuenta
       </button>
@@ -59,6 +63,20 @@ const percent = (value: number) => `${Math.round(value * 100)} %`;
 .toggles button {
   height: 2rem;
   font-size: var(--small);
+}
+
+.split {
+  display: flex;
+  gap: 2px;
+}
+
+.split :deep(.trigger) {
+  height: auto;
+}
+
+.split > :first-child {
+  flex: 1;
+  padding: 0 0.25rem;
 }
 
 .row {

@@ -79,6 +79,10 @@ export function describeScore(score: alphaTab.model.Score): ScoreInfo {
     album: score.album.trim(),
     tempo: score.tempo,
     barCount: score.masterBars.length,
+    meters: score.masterBars.map((bar) => ({
+      numerator: bar.timeSignatureNumerator,
+      denominator: bar.timeSignatureDenominator,
+    })),
     sections: sectionsOf(score),
   };
 }

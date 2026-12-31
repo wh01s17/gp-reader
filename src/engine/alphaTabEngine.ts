@@ -1,8 +1,10 @@
 import * as alphaTab from '@coderline/alphatab';
+import type { Accents, Subdivision } from '../domain/metronome';
 import { nextStart } from '../domain/steps';
 import type { Theme } from '../domain/themes';
 import { type BarRange, LoadError, type PlayedBar, type TrackMix } from '../domain/types';
 import type { Notation } from '../domain/view';
+import { placeClicks } from './clicks';
 import { excerpt } from './excerpt';
 import { downloadMidi, printScore, renderWav } from './export';
 import { TrackTimeline } from './frames';
@@ -67,7 +69,9 @@ function parse(data: Uint8Array, settings: alphaTab.Settings): alphaTab.model.Sc
 
 const QUARTER_TICKS = 960;
 /** A volumen 1 el clic de alphaTab llega a la mitad de la música y no se oye al practicar. */
-const CLICK_GAIN = 3;
+const COUNT_IN_GAIN = 3;
+/** Menor, porque sus acentos superponen dos clics: así el primer pulso suena igual en ambos. */
+const METRONOME_GAIN = 2.25;
 
 export class AlphaTabEngine implements ScoreEngine {
   readonly #api: alphaTab.AlphaTabApi;
@@ -89,12 +93,13 @@ export class AlphaTabEngine implements ScoreEngine {
   #pendingTick: number | null = null;
   #pendingBar: number | null = null;
   #midiReady = false;
-  /** Sonaba al cambiar la afinación: hay que seguir en cuanto esté el MIDI nuevo. */
+  /** Sonaba al cambiar la afinación o los clics: hay que seguir en cuanto esté el MIDI nuevo. */
   #resume = false;
   /** Destino de la última búsqueda: el sintetizador tarda en confirmarla. */
   #seekTarget: number | null = null;
   #notation: Notation = 'tab';
   #theme: Theme | null = null;
+  #clicks: [Subdivision, Accents] = [1, {}];
   #activeTrack = 0;
   /** Se arma al pedirla y se descarta al cambiar de canción o de pista. */
   #timeline: TrackTimeline | null = null;
@@ -113,6 +118,7 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#api = api;
     this.#host = host;
 
+    api.midiLoad.on((midi) => placeClicks(midi, ...this.#clicks));
     api.midiLoaded.on(() => {
       this.#midiReady = true;
       this.#timeline = null;
@@ -367,17 +373,22 @@ export class AlphaTabEngine implements ScoreEngine {
     const track = score?.tracks[index];
     if (!score || !track) return [];
     if (retune(track, tuning)) {
-      const tick = this.currentTick();
-      if (tick !== null) this.#pendingTick = tick;
-      this.#resume ||= this.#api.playerState === alphaTab.synth.PlayerState.Playing;
-      this.#midiReady = false;
-      this.#seekTarget = null;
       score.finish(settings);
       this.#revealAfterRender = true;
       this.#api.render();
-      this.#api.loadMidiForScore();
+      this.#reloadMidi();
     }
     return describeTracks(score);
+  }
+
+  /** Sigue desde el mismo lugar y, si sonaba, sonando. */
+  #reloadMidi(): void {
+    const tick = this.currentTick();
+    if (tick !== null) this.#pendingTick = tick;
+    this.#resume ||= this.#api.playerState === alphaTab.synth.PlayerState.Playing;
+    this.#midiReady = false;
+    this.#seekTarget = null;
+    this.#api.loadMidiForScore();
   }
 
   /** Sin repetir la cuenta de entrada: la reproducción nunca se detuvo para quien toca. */
@@ -395,11 +406,17 @@ export class AlphaTabEngine implements ScoreEngine {
   }
 
   setMetronome(volume: number): void {
-    this.#api.metronomeVolume = volume * CLICK_GAIN;
+    this.#api.metronomeVolume = volume * METRONOME_GAIN;
   }
 
   setCountIn(volume: number): void {
-    this.#api.countInVolume = volume * CLICK_GAIN;
+    this.#api.countInVolume = volume * COUNT_IN_GAIN;
+  }
+
+  setClicks(subdivision: Subdivision, accents: Accents): void {
+    const same = JSON.stringify([subdivision, accents]) === JSON.stringify(this.#clicks);
+    this.#clicks = [subdivision, accents];
+    if (!same && this.#api.score) this.#reloadMidi();
   }
 
   setNotation(notation: Notation): void {
