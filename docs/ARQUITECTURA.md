@@ -38,20 +38,22 @@ Las dependencias van hacia abajo. `domain/` no importa nada de las demás capas;
 
 ```
 src/
-  app/          App.vue (solo composición), session.ts (une motor y store), shortcuts.ts, fullScreen.ts, soundBank.ts, useFileDrop.ts, theme.css
+  app/          App.vue (solo composición), session.ts (une motor y store), shortcuts.ts, editing.ts y
+                editShortcuts.ts (modo edición), fullScreen.ts, soundBank.ts, useFileDrop.ts, theme.css
   engine/       ScoreEngine: alphaTabEngine.ts, scoreView.ts (Score a vistas simples), excerpt.ts (recorta compases),
                 tuning.ts (cambia la afinación), clicks.ts (coloca los clics del metrónomo),
-                frames.ts y playhead.ts
+                editable.ts (la puerta al Score), editCursor.ts (cursor sobre la hoja), saveGp.ts, frames.ts y playhead.ts
                 (notas y posición en cada cuadro), theme.ts, sheetStyle.ts (tipografía, números, plicas y
                 separación; medidas en fonts/), export.ts, loadError.ts, types.ts
   domain/       funciones puras y probadas: velocidad, entrenador, compases, pestañas, mástil, teclado, alturas,
                 instrumentos, afinaciones, afinador, tono, metrónomo, escalas,
                 acordes, temas, acabados, disposiciones. types.ts, los tipos que comparten todos
-  editing/      CommandBus, comandos, cursor (desde la fase 5; aún no existe)
+  editing/      editor.ts (cursor, historial y qué hace cada acción), commands.ts, change.ts (anota y deshace),
+                relink.ts (enlaces entre notas), fill.ts (compases cortos o largos), commandBus.ts
   store/        practice.ts y library.ts (Pinia)
   storage/      library.ts (IndexedDB: canciones y banco de sonidos), preferences.ts y songSettings.ts (localStorage)
   features/     home/ shell/ tabs/ settings/ library/ export/ view/ score-view/ timeline/ transport/ speed/
-                tracks/ mixer/ tuner/ instruments/ (mástil, teclado, escala y acorde)
+                tracks/ mixer/ tuner/ editor/ instruments/ (mástil, teclado, escala y acorde)
   ui/           piezas sin lógica de la app: deslizador, menú, diálogo, tamaños, applyTheme.ts, motion.ts
   offline/      sw.js
 e2e/            pruebas de navegador y sus archivos propios (fixtures/). Las unitarias van junto al código
@@ -114,12 +116,6 @@ El código manda: `src/domain/types.ts` (datos) y `src/engine/types.ts` (`ScoreE
 - Un mensaje de `LoadError` dice qué pasa y qué puede hacer el usuario. Un formato nuevo se agrega en `loadError.ts`, en el `accept` de `App.vue`, en el texto del inicio y en el README.
 - `TrackView.tuning[0]` es la cuerda más aguda.
 
-Por añadir:
-
-| Fase | Qué |
-|---|---|
-| 5 | `exportGp()` con las banderas de vista originales restauradas, y la edición |
-
 ```ts
 export interface ActiveNote {
   /** 1 = cuerda más aguda (convención de guitarrista). null si no hay cuerdas. */
@@ -140,27 +136,19 @@ export interface InstrumentView {
 }
 ```
 
-`src/engine/editable.ts` (fase 5) será la única puerta al `Score`, y solo la importará `src/editing/`:
+`src/engine/editable.ts` es la única puerta al `Score`, y solo la importa `src/editing/`. `Editor` recibe el motor y lo trata como `EditableEngine`; el resto de la aplicación ve `EditState`, un objeto plano.
 
-```ts
-export interface EditContext {
-  readonly score: model.Score; // de alphaTab
-  readonly settings: Settings;
-}
+## Edición
 
-export interface EditableEngine extends ScoreEngine {
-  /** Ejecuta fn y después hace finish, renderiza y programa el MIDI. */
-  edit(fn: (ctx: EditContext) => void): void;
-}
-
-export interface EditCommand {
-  readonly label: string; // "Cambiar traste", para el menú deshacer
-  execute(ctx: EditContext): void; // guarda aquí lo necesario para deshacer
-  undo(ctx: EditContext): void;
-}
-```
-
-El `CommandBus` pasa cada `execute` y `undo` por `edit()`, que después hace siempre lo mismo: `score.finish(settings)`, renderiza las pistas visibles y programa la regeneración de MIDI con un retardo de unos 300 ms (inmediata si se pulsa reproducir).
+- **Un comando** (`ScoreCommand`) es un nombre, el compás que cambia y una función que modifica el modelo. No escribe su inverso: `Change.record` copia los campos antes y después de `finish` y guarda solo lo distinto. Hace falta porque `finish` también cambia notas vecinas (ligaduras, enlaces, let ring) y no lo revierte.
+- Antes de `finish`, `relink` suelta los enlaces que ya no llevan a la nota siguiente.
+- **Un comando nuevo** se agrega a `everyCommand` en `commands.test.ts`: la prueba genérica lo deshace y rehace sobre una canción y sobre todo el corpus.
+- **Después de cada cambio** el motor redibuja desde el compás anterior y rehace el MIDI tras 300 ms, o al pulsar reproducir. En `canon.gp5` (224 compases) son unos 55 ms de cambio y 60 de dibujo.
+- **Mientras alphaTab dibuja no se edita:** `engine.whenDrawn` pone la acción en cola (trampa 40). Guardar y salir pasan por la misma cola.
+- **En pausa**, la reproducción sigue al cursor de escribir, así que Espacio toca desde ahí y al pausar vuelve.
+- **Borrador:** 1,5 s después del último cambio, en pausa, la canción se guarda como `.gp` en IndexedDB (`draft:<id>`). Al abrirla se carga el borrador en vez del original, que sigue intacto. El identificador de la canción es siempre el del original.
+- **Pestañas:** al dejar una canción editada, el motor entrega un `KeptScore` opaco y la sesión lo guarda junto a su `Editor`; así vuelve con su historial.
+- **Al guardar**, `asWritten` repone lo que la práctica cambió en el `Score`: qué pentagramas se ven, los canales de las baterías y la afinación.
 
 ## Flujos
 

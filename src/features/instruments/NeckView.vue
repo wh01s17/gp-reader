@@ -15,7 +15,8 @@ import { useInstrumentView } from './useInstrumentView';
 import { useNoteLabel } from './useNoteLabel';
 
 const props = defineProps<{ track: TrackView }>();
-const { store } = useSession();
+const session = useSession();
+const { store } = session;
 const root = useTemplateRef<HTMLDivElement>('root');
 const { width, height } = useSize(root);
 const view = useInstrumentView();
@@ -125,6 +126,14 @@ function onPointermove(event: PointerEvent) {
   };
 }
 
+/** Editando, un clic escribe la nota o la quita. Detrás de la cejilla, la cuerda al aire. */
+function onClick(event: MouseEvent) {
+  const box = root.value?.getBoundingClientRect();
+  if (!box || !store.editing) return;
+  const { string, fret } = neck.value.at(event.clientX - box.left, event.clientY - box.top);
+  session.edit((editor) => editor.writeFret(string, Math.max(0, fret - props.track.capo)));
+}
+
 /** El rótulo de la nota señalada, sin salirse del mástil. */
 const tip = computed(() => {
   const { x, name } = pointed.value ?? { x: 0, name: '' };
@@ -142,10 +151,12 @@ const spoken = computed(
   <div
     ref="root"
     class="neck"
+    :class="{ writable: store.editing }"
     data-practice-neck
     role="img"
     :aria-label="store.playing ? 'Mástil' : `Mástil: ${spoken}`"
     @pointermove="onPointermove"
+    @click="onClick"
     @pointerleave="onPointerleave"
   >
     <svg v-if="width && height" class="drawing" :viewBox="`0 0 ${width} ${height}`" aria-hidden="true" :style="colors">
@@ -178,6 +189,10 @@ const spoken = computed(
 .neck {
   /* En píxeles es lo legible: al agrandar la interfaz no necesita más. */
   min-width: min(45rem, 765px);
+}
+
+.writable {
+  cursor: pointer;
 }
 
 .drawing {

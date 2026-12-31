@@ -4,6 +4,19 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.19.0 (2026-12-31)
+
+**Nuevo**
+- Modo edición: el botón Editar o `Mayús+E`. Sirve para corregir una tablatura o escribir encima.
+  - Los trastes se escriben con los números, o con un clic en el mástil o el teclado. Las flechas mueven el cursor y un clic en la hoja lo lleva ahí.
+  - Figuras, puntillo, tresillo, silencios y ligaduras. Insertar y borrar tiempos, borrar notas y pasarlas a otra cuerda sin cambiar cómo suenan.
+  - Deshacer y rehacer, y dos salidas: guardar los cambios o descartarlos.
+  - Un compás con música de más o de menos se marca en la hoja y dice cuánto tiene.
+- Tus cambios quedan guardados en el navegador y el archivo original no se toca: siempre puedes volver a él.
+- Descargar la canción como `.gp` con `Ctrl+S`, editada o no. Se abre en Guitar Pro 7 y 8.
+
+Por ahora se edita la primera voz de cada compás, y la batería todavía no.
+
 ## 1.18.0 (2026-12-31)
 
 **Nuevo**

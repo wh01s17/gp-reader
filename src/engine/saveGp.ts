@@ -5,8 +5,14 @@ import { asWritten } from './scoreView';
 const CURVE_POINTS = 4;
 
 /** El archivo `.gp` de la canción, sin los ajustes de práctica. */
-export function toGp(score: alphaTab.model.Score, settings: alphaTab.Settings): Uint8Array {
-  return asWritten(score, () => new alphaTab.exporter.Gp7Exporter().export(score, settings));
+export function toGp(
+  score: alphaTab.model.Score,
+  settings: alphaTab.Settings,
+): Uint8Array<ArrayBuffer> {
+  return asWritten(
+    score,
+    () => new Uint8Array(new alphaTab.exporter.Gp7Exporter().export(score, settings)),
+  );
 }
 
 /** Bends y palancas con más vueltas de las que caben en un `.gp`: es lo único que no se guarda igual. */

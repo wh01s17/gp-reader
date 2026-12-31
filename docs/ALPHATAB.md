@@ -84,6 +84,10 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 37. **La tipografía musical se puede cambiar en vivo**, aunque alphaTab solo la elige al arrancar. Son dos partes: las medidas, con `engravingSettings.fillFromSmufl(...)` dentro de `updateSettings`, y la letra, con una regla CSS más específica que `.at-surface.at .at`. Ninguna tipografía trae todos los símbolos (a Leland le faltan 104 de 287): hay que mezclar sus medidas con las de Bravura y dejar `alphaTab` al final de `font-family`.
 38. **La ventana de impresión no hereda los estilos de la página ni sus tipografías.** `printScore` se las copia. `api.print` no devuelve la ventana, así que se toma de `window.open`.
 39. **La marca de alphaTab es un trazado dentro de las líneas del pentagrama**, no texto: cambiar las letras no la toca. `NotationElement.BarNumber` solo da la letra de su etiqueta opcional (`attributionLabel`), que aquí va vacía.
+40. **No se puede quitar un tiempo mientras alphaTab dibuja.** El worker devuelve medidas por índice y se leen sobre el `Score` como esté en ese momento: si falta un tiempo, lanza `Cannot read properties of undefined (reading 'voice')`.
+41. **`finish` no se deshace volviendo a llamarlo.** Convierte en nota normal una ligadura sin origen, copia trastes a las ligadas, arrastra let ring y palm mute a los silencios y conserva enlaces viejos de hammer y slide. Llamarlo dos veces sí da lo mismo que una.
+42. **Un calderón se contagia** a los tiempos de las demás pistas que caen en el mismo lugar.
+43. **`Gp7Exporter` conserva** notas, efectos, textos, letra, acordes, tempo y mezcla de los 245 archivos del corpus. Pierde la doble barra del último compás, el cambio de instrumento de un primer tiempo que repite el de la pista, y las curvas de más de cuatro puntos. No se comprobó con Guitar Pro.
 
 ## Comprobar con MuseScore
 

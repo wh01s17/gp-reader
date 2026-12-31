@@ -59,7 +59,7 @@ function onContextmenu(event: MouseEvent) {
     @pointerdown="onPointerdown"
     @contextmenu="onContextmenu"
   >
-    <div ref="host" class="sheet" />
+    <div ref="host" class="sheet" :class="{ writing: store.editing && !store.playing }" />
   </div>
   <button v-if="store.playing && !store.following" type="button" class="follow" @click="session.setFollowing(true)">Volver al cursor</button>
   <BarMenu v-if="store.barMenu" v-bind="store.barMenu" />
@@ -128,6 +128,38 @@ function onContextmenu(event: MouseEvent) {
 .sheet :deep(.at-cursor-beat) {
   width: 2px;
   background: var(--speed);
+}
+
+.sheet :deep(.edit-layer) {
+  position: absolute;
+  inset: 0;
+  z-index: 1001;
+  pointer-events: none;
+}
+
+.sheet :deep(.edit-layer > *) {
+  position: absolute;
+}
+
+.sheet :deep(.edit-cursor) {
+  scroll-margin: 5rem 3rem;
+  border: 2px solid var(--speed);
+  border-radius: 3px;
+}
+
+.sheet :deep(.edit-line) {
+  border-left: 1px dashed var(--speed);
+}
+
+/* En pausa manda el cursor de escribir: dos a la vez confunden. */
+.writing :deep(.at-cursors) {
+  opacity: 0;
+}
+
+/* Más música o menos de la que cabe en el compás. */
+.sheet :deep(.edit-wrong) {
+  border-bottom: 3px solid var(--loop);
+  background: color-mix(in srgb, var(--loop) 12%, transparent);
 }
 
 .sheet :deep(.at-selection div) {

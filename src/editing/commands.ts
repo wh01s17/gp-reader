@@ -1,8 +1,10 @@
 import * as alphaTab from '@coderline/alphatab';
-import type { NoteValue } from '../domain/editing';
+import type { EditCursor, NoteValue } from '../domain/editing';
 import type { EditContext } from '../engine/editable';
-import { Change } from './change';
+import { writtenTuning } from '../engine/tuning';
+import { Change, type Scope } from './change';
 import type { EditCommand } from './commandBus';
+import { isBlank } from './fill';
 
 const { Beat, Note, SimileMark } = alphaTab.model;
 type Beat = alphaTab.model.Beat;
@@ -13,16 +15,20 @@ type Staff = alphaTab.model.Staff;
 /** Un cambio al modelo con nombre. Deshacer y rehacer salen de lo que el cambio dejó anotado. */
 export class ScoreCommand implements EditCommand<EditContext> {
   #change: Change | null = null;
+  /** Dónde estaba el cursor: deshacer lleva ahí. */
+  place: EditCursor | null = null;
 
   constructor(
     readonly label: string,
-    readonly staff: Staff,
+    /** El que cambia. Los demás, a lo más, por arrastre de este. */
+    readonly bar: alphaTab.model.Bar,
     readonly mutate: () => void,
+    readonly scope: Scope = { staves: [bar.staff] },
   ) {}
 
   execute(context: EditContext): boolean {
     if (this.#change) this.#change.redo(context);
-    else this.#change = Change.record(context, [this.staff], this.mutate);
+    else this.#change = Change.record(context, this.scope, this.mutate);
     return this.#change !== null;
   }
 
@@ -33,11 +39,14 @@ export class ScoreCommand implements EditCommand<EditContext> {
 
 const staffOf = (voice: Voice) => voice.bar.staff;
 
-function setValue(beat: Beat, { duration, dots, triplet }: NoteValue): void {
-  beat.duration = duration as unknown as alphaTab.model.Duration;
-  beat.dots = dots;
-  beat.tupletNumerator = triplet ? 3 : -1;
-  beat.tupletDenominator = triplet ? 2 : -1;
+/** Solo lo indicado: cambiar el puntillo no deshace un quintillo que ya estaba. */
+function setValue(beat: Beat, { duration, dots, triplet }: Partial<NoteValue>): void {
+  if (duration !== undefined) beat.duration = duration as unknown as alphaTab.model.Duration;
+  if (dots !== undefined) beat.dots = dots;
+  if (triplet !== undefined) {
+    beat.tupletNumerator = triplet ? 3 : -1;
+    beat.tupletDenominator = triplet ? 2 : -1;
+  }
   // Un MusicXML puede traer el tiempo que ocupa por separado: ya no vale.
   beat.overrideDisplayDuration = undefined;
 }
@@ -46,7 +55,7 @@ function setValue(beat: Beat, { duration, dots, triplet }: NoteValue): void {
 function ensureBeat(voice: Voice, index: number, value: NoteValue): Beat {
   voice.bar.simileMark = SimileMark.None;
   const found = voice.beats[index];
-  if (found && !found.isEmpty) return found;
+  if (found && !isBlank(found)) return found;
   const beat = found ?? new Beat();
   if (!found) voice.addBeat(beat);
   setValue(beat, value);
@@ -75,7 +84,7 @@ export function writeFret(
 ): ScoreCommand {
   const staff = staffOf(voice);
   const label = noteOn(staff, voice.beats[index], string) ? 'Cambiar traste' : 'Escribir nota';
-  return new ScoreCommand(label, staff, () => {
+  return new ScoreCommand(label, voice.bar, () => {
     const beat = ensureBeat(voice, index, value);
     let note = noteOn(staff, beat, string);
     if (!note) {
@@ -96,7 +105,7 @@ export function writePitch(
   value: NoteValue,
 ): ScoreCommand {
   const staff = staffOf(voice);
-  return new ScoreCommand('Escribir nota', staff, () => {
+  return new ScoreCommand('Escribir nota', voice.bar, () => {
     const beat = ensureBeat(voice, index, value);
     const written = midi + staff.transpositionPitch;
     const note = new Note();
@@ -108,20 +117,18 @@ export function writePitch(
 
 /** Sin notas, el tiempo queda como silencio: el compás no se acorta. */
 export function removeNote(note: Note): ScoreCommand {
-  return new ScoreCommand('Borrar nota', staffOf(note.beat.voice), () =>
-    note.beat.removeNote(note),
-  );
+  return new ScoreCommand('Borrar nota', note.beat.voice.bar, () => note.beat.removeNote(note));
 }
 
 export function writeRest(voice: Voice, index: number, value: NoteValue): ScoreCommand {
-  return new ScoreCommand('Escribir silencio', staffOf(voice), () => {
+  return new ScoreCommand('Escribir silencio', voice.bar, () => {
     const beat = ensureBeat(voice, index, value);
     for (const note of [...beat.notes]) beat.removeNote(note);
   });
 }
 
-export function changeValue(beat: Beat, value: NoteValue): ScoreCommand {
-  return new ScoreCommand('Cambiar duración', staffOf(beat.voice), () => setValue(beat, value));
+export function changeValue(beat: Beat, value: Partial<NoteValue>): ScoreCommand {
+  return new ScoreCommand('Cambiar duración', beat.voice.bar, () => setValue(beat, value));
 }
 
 /** Hasta dónde busca alphaTab la nota de la que viene una ligadura. */
@@ -150,7 +157,7 @@ export function toggleTie(
   const staff = staffOf(voice);
   const tied = noteOn(staff, voice.beats[index], string)?.isTieDestination;
   if (!tied && !hasNoteBefore(voice, index, modelString(staff, string))) return null;
-  return new ScoreCommand(tied ? 'Quitar ligadura' : 'Ligar nota', staff, () => {
+  return new ScoreCommand(tied ? 'Quitar ligadura' : 'Ligar nota', voice.bar, () => {
     const beat = ensureBeat(voice, index, value);
     let note = noteOn(staff, beat, string);
     if (tied && note) return untie(note);
@@ -172,7 +179,9 @@ function reindex(voice: Voice): void {
 
 /** Un silencio antes del cursor. */
 export function insertBeat(voice: Voice, index: number, value: NoteValue): ScoreCommand {
-  return new ScoreCommand('Insertar tiempo', staffOf(voice), () => {
+  const next = voice.beats[index];
+  if (next && isBlank(next)) return writeRest(voice, index, value);
+  return new ScoreCommand('Insertar tiempo', voice.bar, () => {
     voice.bar.simileMark = SimileMark.None;
     const beat = new Beat();
     beat.voice = voice;
@@ -186,7 +195,7 @@ export function insertBeat(voice: Voice, index: number, value: NoteValue): Score
 /** Un compás nunca se queda sin tiempos: el último se vacía. */
 export function removeBeat(beat: Beat): ScoreCommand {
   const { voice } = beat;
-  return new ScoreCommand('Borrar tiempo', staffOf(voice), () => {
+  return new ScoreCommand('Borrar tiempo', voice.bar, () => {
     for (const note of [...beat.notes]) beat.removeNote(note);
     if (voice.beats.length === 1) {
       const empty = new Beat();
@@ -204,12 +213,14 @@ export function removeBeat(beat: Beat): ScoreCommand {
 export function moveToString(note: Note, string: number): ScoreCommand | null {
   const staff = staffOf(note.beat.voice);
   const target = modelString(staff, string);
-  const open = staff.tuning[string - 1];
-  const from = staff.tuning[staff.tuning.length - note.string];
+  // La del archivo: la de práctica no se guarda, y con ella la nota quedaría en otra altura.
+  const tuning = writtenTuning(staff);
+  const open = tuning[string - 1];
+  const from = tuning[tuning.length - note.string];
   if (open === undefined || from === undefined) return null;
   const fret = note.fret + from - open;
   if (fret < 0 || noteOn(staff, note.beat, string)) return null;
-  return new ScoreCommand('Cambiar de cuerda', staff, () => {
+  return new ScoreCommand('Cambiar de cuerda', note.beat.voice.bar, () => {
     const { beat } = note;
     // El índice por cuerda del tiempo se arma al agregar la nota.
     const { notes } = beat;
@@ -225,3 +236,6 @@ export function moveToString(note: Note, string: number): ScoreCommand | null {
     for (const each of notes) beat.addNote(each);
   });
 }
+
+/** La altura escrita en el modelo para una que suena. */
+export const pitchOf = (note: Note) => note.realValueWithoutHarmonic;

@@ -53,7 +53,13 @@ export interface EditState {
   isTied: boolean;
   /** Si el cursor tiene una nota debajo. */
   hasNote: boolean;
+  /** La batería todavía no se edita. */
+  locked: boolean;
   wrong: WrongBar[];
+  /** Con cambios sobre el archivo original. */
+  edited: boolean;
+  /** Con cambios desde que se empezó a editar. */
+  changed: boolean;
   undoLabel: string | null;
   redoLabel: string | null;
 }
@@ -91,4 +97,22 @@ const quarters = (value: number) =>
 export function describeWrongBar({ bar, has, needs }: WrongBar): string {
   const problem = has < needs ? 'Falta' : 'Sobra';
   return `${problem} música en el compás ${bar + 1}: tiene ${quarters(has)} de ${quarters(needs)} negras`;
+}
+
+/**
+ * Dónde tocar una altura con cuerdas: en la más cercana a la del cursor. `taken` son las que ya tienen nota.
+ * `null` si no se alcanza.
+ */
+export function positionFor(
+  midi: number,
+  tuning: number[],
+  capo: number,
+  near: number,
+  taken: number[] = [],
+): { string: number; fret: number } | null {
+  const options = tuning
+    .map((open, i) => ({ string: i + 1, fret: midi - open - capo }))
+    .filter(({ string, fret }) => fret >= 0 && fret + capo <= 24 && !taken.includes(string))
+    .sort((a, b) => Math.abs(a.string - near) - Math.abs(b.string - near) || a.fret - b.fret);
+  return options[0] ?? null;
 }

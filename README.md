@@ -64,6 +64,11 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - 128 instrumentos para cambiar el de cada pista sin tocar el archivo.
 - Volúmenes separados para la canción y el metrónomo.
 
+**Editar**
+- Escribe trastes con los números o con un clic en el mástil o el teclado, y cambia figuras, silencios y ligaduras.
+- Deshacer y rehacer, y aviso en los compases que quedan cortos o largos.
+- Los cambios se guardan en el navegador sin tocar tu archivo. Puedes descargarlos como `.gp`.
+
 **Guardar**
 - Cada canción recuerda su velocidad, bucle, pistas, mezcla, afinación, tono y escala.
 - Impresión o PDF, y exportación a MIDI y a audio con tu mezcla, por ejemplo sin tu guitarra.
@@ -85,6 +90,8 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 | `T` | Afinador |
 | `E` | Escala |
 | `A` | Acorde que suena |
+| `Mayús` + `E` | Editar |
+| `Ctrl` + `S` | Descargar como `.gp` |
 | `?` | Ver todos los atajos |
 
 <details>

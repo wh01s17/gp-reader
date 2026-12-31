@@ -18,7 +18,9 @@ import {
   type TrackMix,
   type TrainerConfig,
 } from '../domain/types';
+import type { Editor } from '../editing/editor';
 import type { EngineEvents, ScoreEngine } from '../engine/types';
+import { readDraft } from '../storage/library';
 import { type Preferences, readPreferences, writePreferences } from '../storage/preferences';
 import { readSongSettings, writeSongSettings } from '../storage/songSettings';
 import { useLibraryStore } from '../store/library';
@@ -27,6 +29,7 @@ import { applyTheme } from '../ui/applyTheme';
 import { onPhone } from '../ui/phone';
 import { saveFile } from '../ui/saveFile';
 import { setUiSize, uiScale } from '../ui/uiScale';
+import { createEditing, type EditedDocument } from './editing';
 import { createFullScreen } from './fullScreen';
 import { createSoundBank } from './soundBank';
 
@@ -51,7 +54,7 @@ interface Practice {
   laps: number;
 }
 
-interface OpenDocument {
+interface OpenDocument extends EditedDocument {
   songId: string;
   /** El archivo completo, también en un fragmento. */
   bytes: Uint8Array;
@@ -69,6 +72,15 @@ export function createSession() {
   const documents = new Map<string, OpenDocument>();
   const fullScreen = createFullScreen(store);
   const soundBank = createSoundBank(store, () => engine);
+  const editing = createEditing(
+    store,
+    () => engine,
+    () => (store.tab === null ? undefined : documents.get(store.tab)),
+    (track, bar) => {
+      if (track !== store.track) setActiveTrack(track);
+      if (store.loopOn && store.loop && !rangeContains(store.loop, bar)) setLoopOn(false);
+    },
+  );
   let resolveEngine: (engine: ScoreEngine) => void = () => {};
   let engineReady = new Promise<ScoreEngine>((resolve) => {
     resolveEngine = resolve;
@@ -100,6 +112,14 @@ export function createSession() {
     engine.on('beatClicked', ({ barIndex, tick }) => {
       if (store.loopOn && store.loop && !rangeContains(store.loop, barIndex)) setLoopOn(false);
       engine?.seekTick(tick);
+    });
+    engine.on('editPicked', (place) => {
+      if (!store.shown.includes(place.track)) return;
+      editing.withEditor((editor) => editor.moveTo(place));
+    });
+    engine.on('edited', ({ info, tracks }) => {
+      store.info = info;
+      store.tracks = tracks;
     });
     engine.on('barsSelected', ({ start, end }) => setLoop(start, end));
     engine.on('loopCompleted', () => {
@@ -173,8 +193,12 @@ export function createSession() {
     const wanted = [...new Set([practice.track ?? 0, ...(practice.shown ?? [])])].sort(
       (a, b) => a - b,
     );
+    editing.leave();
+    await editing.flushDraft();
+    // Antes de cargar: después el motor ya tiene la otra.
+    if (leaving?.editor) leaving.kept = target.keep();
     const { info, tracks } = await target.load(
-      document.bytes,
+      document.kept ?? document.draft ?? document.bytes,
       wanted,
       tab.range,
       practice.mixes?.map((mix) => mix.tuning),
@@ -226,6 +250,9 @@ export function createSession() {
       trainerOn: Boolean(loopOn && practice.trainerOn),
       laps: practice.laps ?? 0,
       scale: practice.scale ?? null,
+      edited: document.editor?.edited ?? Boolean(document.draft),
+      draft: null,
+      saveMessage: null,
     });
     store.mixes.forEach((mix, i) => {
       const { mute, solo, balance, program } = mix;
@@ -266,10 +293,14 @@ export function createSession() {
           tuning: tunings?.[i] ?? null,
         }));
         const title = fileName?.replace(/\.[^.]+$/, '') ?? 'Sin título';
-        await show(
-          { id, title, range: null },
-          { songId: id, bytes, practice: { ...saved, mixes } },
-        );
+        const tabView = { id, title, range: null };
+        const document = { songId: id, bytes, practice: { ...saved, mixes } };
+        const draft = await readDraft(id).catch(() => undefined);
+        await show(tabView, { ...document, draft }).catch((error) => {
+          // Los cambios guardados no se pueden leer: queda el archivo, que siempre está.
+          if (!draft) throw error;
+          return show(tabView, document);
+        });
         // El título de la canción se conoce al leerla.
         const tab = store.tabs.find((t) => t.id === id);
         if (tab && store.info?.title) tab.title = store.info.title;
@@ -287,13 +318,32 @@ export function createSession() {
       if (!tab || !source) return;
       const part = rangeInSong(range, tab.range);
       const id = tabId(source.songId, part);
-      if (documents.has(id)) return showOpen(id);
+      // Con cambios, el fragmento que ya estaba abierto quedó atrás.
+      const edited = store.edited && !tab.range;
+      if (documents.has(id) && !edited) return showOpen(id);
+      const bytes = (edited && engine?.saveGp()?.bytes) || source.bytes;
       const start = { bar: 0, tick: null, loop: null, loopOn: false, trainerOn: false, laps: 0 };
       await show(
         { id, title: tab.title, range: part },
-        { ...source, practice: { ...currentPractice(source.practice), ...start } },
+        {
+          songId: source.songId,
+          bytes,
+          practice: { ...currentPractice(source.practice), ...start },
+        },
         tab.id,
       );
+    });
+  }
+
+  /** Vuelve al archivo tal como se abrió. */
+  function revertEdits(): Promise<void> {
+    return inTurn(async () => {
+      const tab = store.tabs.find((t) => t.id === store.tab);
+      const document = tab && !tab.range && documents.get(tab.id);
+      if (!tab || !document) return;
+      await editing.discard();
+      const { songId, bytes } = document;
+      await show(tab, { songId, bytes, practice: currentPractice(document.practice) });
     });
   }
 
@@ -369,8 +419,16 @@ export function createSession() {
     store.tuner = true;
   }
 
+  /** Editando en pausa, los controles de siempre mueven el cursor de escribir. */
+  function moveCursor(work: (editor: Editor) => void): boolean {
+    if (!store.editing || store.playing) return false;
+    editing.withEditor(work);
+    return true;
+  }
+
   function toStart(): void {
     setFollowing(true);
+    if (moveCursor((editor) => editor.toStart())) return;
     engine?.seekBar(store.loopOn && store.loop ? store.loop.start : 0);
   }
 
@@ -390,6 +448,8 @@ export function createSession() {
   /** Sonando salta de compás en compás: una nota sería demasiado poco para notarlo. */
   function step(direction: 1 | -1, byBar = false): void {
     setFollowing(true);
+    if (moveCursor((editor) => (byBar ? editor.moveBar(direction) : editor.moveBeat(direction))))
+      return;
     engine?.step(byBar || store.playing ? 'bar' : 'beat', direction);
   }
 
@@ -399,6 +459,7 @@ export function createSession() {
     setFollowing(true);
     store.loop = { start: section.start, end: section.end };
     if (store.loopOn) engine.setLoop(store.loop);
+    if (moveCursor((editor) => editor.moveTo({ bar: section.start, beat: 0 }))) return;
     if (tick === undefined) engine.seekBar(section.start);
     else engine.seekTick(tick);
   }
@@ -411,6 +472,7 @@ export function createSession() {
   function toEnd(): void {
     if (!store.info) return;
     setFollowing(true);
+    if (moveCursor((editor) => editor.toEnd())) return;
     engine?.seekBar(store.loopOn && store.loop ? store.loop.end : store.info.barCount - 1);
   }
 
@@ -419,6 +481,7 @@ export function createSession() {
     if (!Number.isInteger(barIndex) || barIndex < 0 || barIndex >= store.info.barCount) return;
     setFollowing(true);
     if (store.loopOn && store.loop && !rangeContains(store.loop, barIndex)) setLoopOn(false);
+    if (moveCursor((editor) => editor.moveTo({ bar: barIndex, beat: 0 }))) return;
     if (tick === undefined) engine.seekBar(barIndex);
     else engine.seekTick(tick);
   }
@@ -486,6 +549,9 @@ export function createSession() {
   function setActiveTrack(index: number): void {
     store.track = index;
     engine?.setActiveTrack(index);
+    editing.withEditor((editor) => {
+      if (editor.cursor.track !== index) editor.moveTo({ track: index, staff: 0 });
+    });
   }
 
   function showTracks(indexes: number[]): void {
@@ -565,7 +631,7 @@ export function createSession() {
     }
     if (change.theme) engine.setTheme(themeOf(change.theme));
     if (change.notation && (change.notation !== before || !store.info))
-      engine.setNotation(store.notation);
+      engine.setNotation(editing.shownNotation());
     if (change.zoom !== undefined) engine.setZoom(store.zoom * uiScale());
     if (SHEET_STYLE_KEYS.some((key) => change[key] !== undefined)) {
       const { musicFont, tabDigits, tabRhythm, noteSpacing } = store;
@@ -658,6 +724,11 @@ export function createSession() {
     },
   );
 
+  const onHide = () => {
+    if (document.visibilityState === 'hidden') void editing.flushDraft();
+  };
+  document.addEventListener('visibilitychange', onHide);
+
   return {
     store,
     mount,
@@ -665,6 +736,7 @@ export function createSession() {
     dispose: () => {
       stopSaving();
       stopScaling();
+      document.removeEventListener('visibilitychange', onHide);
       fullScreen.dispose();
       unmount();
     },
@@ -705,6 +777,15 @@ export function createSession() {
     stepTrack: (direction: 1 | -1) => selectTrack(store.track + direction),
     playedBars: () => engine?.playedBars() ?? [],
     print: () => engine?.print(),
+    setEditing: editing.setEditing,
+    /** Una acción del editor, si está abierto. */
+    edit: editing.withEditor,
+    revertEdits,
+    discardEdits: editing.discardAndLeave,
+    saveGp: editing.saveGp,
+    dismissSaveMessage: () => {
+      store.saveMessage = null;
+    },
     saveMidi: () => engine?.saveMidi(),
     saveAudio,
     cancelExport: () => exporting?.abort(),

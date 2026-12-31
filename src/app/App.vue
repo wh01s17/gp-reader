@@ -11,6 +11,8 @@ import {
 } from 'vue';
 import { fitsRow, layoutOf } from '../domain/layout';
 import { tabName } from '../domain/tabs';
+import EditBar from '../features/editor/EditBar.vue';
+import SaveNotice from '../features/editor/SaveNotice.vue';
 import ExportNotice from '../features/export/ExportNotice.vue';
 import { enterPractice } from '../features/home/enterPractice';
 import HomeScreen from '../features/home/HomeScreen.vue';
@@ -120,6 +122,8 @@ onBeforeUnmount(() => {
     <ShortcutsDialog ref="help" />
     <AboutDialog ref="about" />
     <TunerDialog />
+    <EditBar v-if="store.editing" />
+    <SaveNotice />
     <ExportNotice />
     <ErrorNotice v-if="store.error" :message="store.error" @open="pickFile" @close="session.dismissError()" />
     <main class="stage">

@@ -44,7 +44,7 @@ Una pista, varias (se marcan en la mezcla) o todas. Modos de página, pergamino 
 
 ## Atajos
 
-Los que dicen «editor» son para las fases 5 a 7 y no existen todavía. La lista vigente es la de `src/app/shortcuts.ts`, y se ve en la aplicación con `?`.
+Los que dicen «editor» valen solo editando. La lista vigente es la de `src/app/shortcuts.ts` y `src/app/editShortcuts.ts`, y se ve en la aplicación con `?`.
 
 Los nuestros siguen a GP5 salvo cuando el navegador o el sistema reservan la combinación.
 
@@ -67,7 +67,7 @@ Los nuestros siguen a GP5 salvo cuando el navegador o el sistema reservan la com
 | Cerrar la pestaña | No tiene | Mayús+W |
 | Pantalla completa | Sin atajo directo identificado | Mayús+F. Salir: también Esc |
 | Imprimir | Ctrl+P | Igual |
-| Guardar | Ctrl+S | Editor: igual |
+| Guardar | Ctrl+S | Igual, siempre: descarga un `.gp` |
 | Partitura nueva | Ctrl+N | Editor: desde el menú |
 | Información | F5 | Sin atajo: está en la cabecera |
 | Preferencias | F12 | Sin atajo: botón Ajustes |
@@ -79,7 +79,7 @@ Los atajos leen `event.key`, no la posición física, para que `-` y `+` funcion
 
 Solo GP Reader: `S` solo, `M` mute, `P` partitura, `F` mástil, `K` teclado, `G` mapa, `T` afinador, `E` escala, `A` acorde que suena. Con el editor, solo en modo lectura.
 
-Editor (sin hacer), igual que GP5:
+Editor, igual que GP5. Hechos: 0 a 9, R, L, Ins (también I), Ctrl+Supr y Alt+↑/↓, más `-`/`+` para la figura, `.` puntillo, `/` tresillo y Supr. El resto llega con la fase 6; ahí `I` tendrá que dejar de insertar para ser let ring:
 
 | Tecla | Acción | Tecla | Acción |
 |---|---|---|---|

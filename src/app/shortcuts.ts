@@ -1,4 +1,5 @@
 import { toggleNotation } from '../domain/view';
+import { handleEditShortcut } from './editShortcuts';
 import type { Session } from './session';
 
 const isTyping = (target: EventTarget | null) =>
@@ -9,6 +10,13 @@ const isTyping = (target: EventTarget | null) =>
 
 const isChoice = (target: EventTarget | null) =>
   target instanceof HTMLInputElement && (target.type === 'radio' || target.type === 'checkbox');
+
+/** Un deslizador o una opción con foco de teclado usa sus propias teclas. */
+const isAdjusting = ({ key, target }: KeyboardEvent) =>
+  (isChoice(target) && key.startsWith('Arrow')) ||
+  (target instanceof HTMLInputElement &&
+    target.type === 'range' &&
+    /^(Arrow|Home|End|Page)/.test(key));
 
 /** Teclas que pulsan un botón de la pantalla, por su `data-shortcut`. */
 const COMMANDS: Record<string, string> = {
@@ -48,20 +56,19 @@ function handleHome(event: KeyboardEvent): boolean {
 export function handleShortcut(event: KeyboardEvent, session: Session): boolean {
   if (event.metaKey || isTyping(event.target) || document.querySelector('dialog[open]'))
     return false;
+  if (event.ctrlKey && !event.altKey && event.key === 's') {
+    session.saveGp();
+    return true;
+  }
+  if (session.store.editing && !isAdjusting(event) && handleEditShortcut(event, session))
+    return true;
   const horizontal = { ArrowLeft: -1, ArrowRight: 1 }[event.key] as 1 | -1 | undefined;
   if (event.altKey) {
     if (!horizontal || !event.shiftKey) return false;
     session.stepSection(horizontal);
     return true;
   }
-  if (isChoice(event.target) && event.key.startsWith('Arrow')) return false;
-  // Un deslizador con foco de teclado usa sus propias teclas.
-  if (
-    event.target instanceof HTMLInputElement &&
-    event.target.type === 'range' &&
-    /^(Arrow|Home|End|Page)/.test(event.key)
-  )
-    return false;
+  if (isAdjusting(event)) return false;
   if (horizontal && !event.shiftKey) {
     session.step(horizontal, event.ctrlKey);
     return true;
@@ -142,6 +149,9 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
       return true;
     case 'W':
       if (store.tab && !event.repeat) void session.closeTab(store.tab);
+      return true;
+    case 'E':
+      if (!event.repeat) void session.setEditing(!store.editing);
       return true;
     case 'g':
       session.setPreferences({ map: !store.map });

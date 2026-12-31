@@ -3,6 +3,7 @@ import * as alphaTab from '@coderline/alphatab';
 import { expect, test } from 'vitest';
 import { QUARTER } from '../domain/editing';
 import type { EditContext } from '../engine/editable';
+import { insertBar, removeBar } from './bars';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
 
@@ -59,6 +60,9 @@ function everyCommand(context: EditContext, bar: number, index: number, track = 
     beat ? commands.changeValue(beat, { duration: 16, dots: 1, triplet: false }) : null,
     beat ? commands.changeValue(beat, { duration: 8, dots: 0, triplet: true }) : null,
     beat ? commands.removeBeat(beat) : null,
+    insertBar(voice.bar, bar),
+    insertBar(voice.bar, context.score.masterBars.length),
+    removeBar(voice.bar),
   ];
 }
 
@@ -159,12 +163,89 @@ test('joined commands are undone together', () => {
   const voice = voiceOf(context, 0);
   bus.run(commands.writeFret(voice, 0, 1, 1, QUARTER), context);
   bus.run(commands.writeFret(voice, 0, 1, 12, QUARTER), context, true);
-  expect(bus.undoLabel).toBe('Escribir nota');
+  expect(bus.nextUndo?.label).toBe('Escribir nota');
   bus.undo(context);
   expect(json(context)).toBe(before);
-  expect(bus.undoLabel).toBeNull();
+  expect(bus.pristine).toBe(true);
   bus.redo(context);
   expect(written(context, 0)).toBe('12.4 r.4 r.4 r.4');
+});
+
+test('rolling back returns to the mark, also after undoing past it', () => {
+  const context = read('r r r r');
+  const bus = new CommandBus<EditContext>();
+  const voice = voiceOf(context, 0);
+  const write = (index: number, fret: number) =>
+    bus.run(commands.writeFret(voice, index, 1, fret, QUARTER), context);
+  write(0, 1);
+  write(1, 2);
+  bus.mark();
+  const marked = json(context);
+  expect(bus.changedSinceMark).toBe(false);
+  write(2, 3);
+  bus.rollback(context);
+  expect(json(context)).toBe(marked);
+
+  bus.undo(context);
+  write(3, 9);
+  expect(bus.changedSinceMark).toBe(true);
+  bus.rollback(context);
+  expect(json(context)).toBe(marked);
+  expect(bus.changedSinceMark).toBe(false);
+  bus.undo(context);
+  bus.undo(context);
+  expect(bus.pristine).toBe(true);
+});
+
+test('a long session can still be discarded whole', () => {
+  const context = read('r r r r');
+  const before = json(context);
+  const bus = new CommandBus<EditContext>();
+  const voice = voiceOf(context, 0);
+  bus.mark();
+  for (let i = 0; i < 520; i++) bus.run(commands.writeFret(voice, 0, 1, i % 20, QUARTER), context);
+  bus.rollback(context);
+  expect(json(context)).toBe(before);
+});
+
+test('a new bar is empty and like the one before, in every track', () => {
+  const context = read(
+    '\\ts 3 4 \\ks gmajor 5.3.4 r r | 7.3.4 r r | 8.3.4 r r\n\\track "B" \\staff {tabs} \\instrument 33 \\tuning g2 d2 a1 e1\n:1 r | r | r',
+  );
+  const { score } = context;
+  insertBar(voiceOf(context, 0).bar, 1).execute(context);
+  expect(score.masterBars.map((bar) => bar.index)).toEqual([0, 1, 2, 3]);
+  expect(score.masterBars.map((bar) => bar.start)).toEqual([0, 2880, 5760, 8640]);
+  expect(score.masterBars[1]?.timeSignatureNumerator).toBe(3);
+  expect(staffOf(context).bars[1]?.keySignature).toBe(1);
+  expect([0, 1, 2, 3].map((bar) => written(context, bar).split(' ')[0])).toEqual([
+    '5.4',
+    '_.4',
+    '7.4',
+    '8.4',
+  ]);
+  expect(staffOf(context, 1).bars).toHaveLength(4);
+});
+
+test('the first bar passes its tempo on, and the last one stays', () => {
+  const context = read('5.3.1 | 7.3.1');
+  const { score } = context;
+  removeBar(voiceOf(context, 0).bar)?.execute(context);
+  expect([score.masterBars.length, score.tempo, written(context, 0)]).toEqual([1, 100, '7.1']);
+  expect(removeBar(voiceOf(context, 0).bar)).toBeNull();
+  insertBar(voiceOf(context, 0).bar, 0).execute(context);
+  expect(score.tempo).toBe(100);
+  expect(score.masterBars.map((bar) => bar.tempoAutomations.length)).toEqual([1, 0]);
+});
+
+test('changing one part of the value keeps the rest', () => {
+  const context = read(':8 {tu 5} 5.3 6.3 7.3 8.3 9.3 | r');
+  const beat = voiceOf(context, 0).beats[0];
+  if (!beat) throw new Error('Sin tiempo');
+  commands.changeValue(beat, { dots: 1 }).execute(context);
+  expect([beat.duration, beat.dots, beat.tupletNumerator, beat.tupletDenominator]).toEqual([
+    8, 1, 5, 4,
+  ]);
 });
 
 test('typing the same fret again is not a change', () => {
@@ -182,6 +263,9 @@ test.runIf(process.env.CORPUS && existsSync(LONG))('a long song is edited in tim
     commands.writeFret(voiceOf(context, bar), 0, 1, 7, QUARTER).execute(context);
     times.push(performance.now() - start);
   }
+  const bar = performance.now();
+  insertBar(voiceOf(context, 30).bar, 30).execute(context);
+  expect(performance.now() - bar, 'ms por compás').toBeLessThan(TARGET * 3);
   const middle = times.sort((a, b) => a - b)[10] ?? 0;
   expect(middle, 'ms por cambio').toBeLessThan(TARGET);
 });

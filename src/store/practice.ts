@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import type { EditState } from '../domain/editing';
 import type { ScaleChoice } from '../domain/scales';
 import type { SoundBank } from '../domain/soundBank';
 import type { TabView } from '../domain/tabs';
@@ -53,6 +54,17 @@ interface PracticeState extends Preferences {
   bankMessage: string | null;
   /** Avance de 0 a 1 mientras se exporta audio. */
   exporting: number | null;
+
+  /** Modo edición. */
+  editing: boolean;
+  /** Cursor e historial. `null` hasta que carga el editor. */
+  edit: EditState | null;
+  /** La canción a la vista tiene cambios sobre su archivo. */
+  edited: boolean;
+  /** En qué va la copia de los cambios en este navegador. */
+  draft: 'pending' | 'saved' | 'failed' | null;
+  /** Qué pasó al guardar el archivo. */
+  saveMessage: string | null;
 }
 
 /** Solo datos serializables. El Score y la API de alphaTab nunca entran aquí. */
@@ -89,5 +101,10 @@ export const usePracticeStore = defineStore('practice', {
     bankLoading: false,
     bankMessage: null,
     exporting: null,
+    editing: false,
+    edit: null,
+    edited: false,
+    draft: null,
+    saveMessage: null,
   }),
 });

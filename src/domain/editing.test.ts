@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { describeWrongBar, FretTyping, stepDuration } from './editing';
+import { describeWrongBar, FretTyping, positionFor, stepDuration } from './editing';
 
 test('two quick digits make one fret', () => {
   const typing = new FretTyping();
@@ -33,4 +33,13 @@ test('a wrong bar says what it has and what it needs', () => {
     'Falta música en el compás 5: tiene 3,5 de 4 negras',
   );
   expect(describeWrongBar({ bar: 0, has: 5, needs: 4 })).toContain('Sobra');
+});
+
+test('a pitch goes to the free string closest to the cursor', () => {
+  const guitar = [64, 59, 55, 50, 45, 40];
+  expect(positionFor(64, guitar, 0, 1)).toEqual({ string: 1, fret: 0 });
+  expect(positionFor(64, guitar, 0, 1, [1])).toEqual({ string: 2, fret: 5 });
+  expect(positionFor(64, guitar, 0, 3)).toEqual({ string: 3, fret: 9 });
+  expect(positionFor(45, guitar, 2, 3)).toEqual({ string: 6, fret: 3 });
+  expect(positionFor(30, guitar, 0, 3)).toBeNull();
 });

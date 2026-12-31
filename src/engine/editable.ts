@@ -1,4 +1,5 @@
 import type * as alphaTab from '@coderline/alphatab';
+import type { EditCursor } from '../domain/editing';
 
 /** Lo que un comando puede cambiar. Solo `src/editing/` lo recibe: el `Score` no sale de ahí. */
 export interface EditContext {
@@ -11,4 +12,11 @@ export interface EditableEngine {
   editContext(): EditContext | null;
   /** Tras cambiar el modelo: redibuja desde ese compás y renueva el audio sin perder el lugar. */
   refresh(firstBar: number): void;
+  /**
+   * El cursor de edición y los compases mal medidos, sobre la hoja. En pausa, la reproducción lo acompaña.
+   * `null` sale del modo edición.
+   */
+  showEditCursor(cursor: EditCursor | null, wrongBars?: number[]): void;
+  /** Hace sonar un tiempo recién escrito, si la canción está en pausa. */
+  hear(beat: alphaTab.model.Beat): void;
 }

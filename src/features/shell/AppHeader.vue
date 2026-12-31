@@ -41,12 +41,24 @@ defineEmits<{ open: []; help: []; about: [] }>();
       </button>
       <div class="song">
         <h1 class="title" :title="info.title">{{ info.title || 'Sin título' }}</h1>
+        <p v-if="store.edited" class="edited">Editada</p>
         <p v-if="excerpt" class="excerpt">{{ rangeName(excerpt) }}</p>
         <p v-if="credits" class="artist" :title="credits">{{ credits }}</p>
       </div>
     </div>
     <ViewControls />
     <TrackSwitch v-model:open="mixing" />
+    <button
+      type="button"
+      class="editing"
+      :disabled="!store.songId"
+      :aria-pressed="store.editing"
+      :title="store.songId ? 'Escribir y cambiar notas (Mayús + E)' : 'Los fragmentos no se editan: abre la canción completa'"
+      @click="session.setEditing(!store.editing)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 1-5L16 4l4 4L9 19zM13 7l4 4" /></svg>
+      Editar
+    </button>
     <div class="menus">
       <SettingsMenu />
       <LibraryMenu @pick="$emit('open')" />
@@ -79,13 +91,30 @@ defineEmits<{ open: []; help: []; about: [] }>();
   padding: 0;
 }
 
-.sidebar svg {
+.sidebar svg,
+.editing svg {
   width: 1.375rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.75;
   stroke-linejoin: round;
   stroke-linecap: round;
+}
+
+.editing {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.editing svg {
+  width: 1.25rem;
+}
+
+.edited {
+  color: var(--text-dim);
+  font-size: var(--small);
 }
 
 .song {

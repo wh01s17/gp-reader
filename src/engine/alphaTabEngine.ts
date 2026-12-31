@@ -1,4 +1,5 @@
 import * as alphaTab from '@coderline/alphatab';
+import type { EditCursor } from '../domain/editing';
 import type { Accents, Subdivision } from '../domain/metronome';
 import { SHEET_STYLE_KEYS, type SheetStyle } from '../domain/sheetStyle';
 import { nextStart } from '../domain/steps';
@@ -6,11 +7,14 @@ import type { Theme } from '../domain/themes';
 import { type BarRange, LoadError, type PlayedBar, type TrackMix } from '../domain/types';
 import type { Notation } from '../domain/view';
 import { placeClicks } from './clicks';
+import type { EditableEngine, EditContext } from './editable';
+import { EditCursorLayer } from './editCursor';
 import { excerpt } from './excerpt';
 import { downloadMidi, printScore, renderWav } from './export';
 import { TrackTimeline } from './frames';
 import { toLoadError } from './loadError';
 import { Playhead } from './playhead';
+import { countLossyCurves, toGp } from './saveGp';
 import {
   applyNotation,
   describeScore,
@@ -21,7 +25,7 @@ import {
 import { musicFamily, prepareStyle } from './sheetStyle';
 import { colorSheet } from './theme';
 import { retune } from './tuning';
-import type { EngineEvents, ScoreEngine } from './types';
+import type { EngineEvents, GpFile, KeptScore, ScoreEngine } from './types';
 
 type Beat = alphaTab.model.Beat;
 type Listeners = { [E in keyof EngineEvents]: Set<(payload: EngineEvents[E]) => void> };
@@ -71,13 +75,18 @@ function parse(data: Uint8Array, settings: alphaTab.Settings): alphaTab.model.Sc
   }
 }
 
+const keptScores = new WeakMap<KeptScore, alphaTab.model.Score>();
+
 const QUARTER_TICKS = 960;
+/** Lo que se espera tras una edición para rehacer el audio: al escribir seguido, una sola vez. */
+const MIDI_DELAY = 300;
+const DRAW_LIMIT = 3000;
 /** A volumen 1 el clic de alphaTab llega a la mitad de la música y no se oye al practicar. */
 const COUNT_IN_GAIN = 3;
 /** Menor, porque sus acentos superponen dos clics: así el primer pulso suena igual en ambos. */
 const METRONOME_GAIN = 2.25;
 
-export class AlphaTabEngine implements ScoreEngine {
+export class AlphaTabEngine implements ScoreEngine, EditableEngine {
   readonly #api: alphaTab.AlphaTabApi;
   readonly #host: HTMLElement;
   readonly #listeners: Listeners = {
@@ -88,6 +97,8 @@ export class AlphaTabEngine implements ScoreEngine {
     beatClicked: new Set(),
     barsSelected: new Set(),
     loopCompleted: new Set(),
+    editPicked: new Set(),
+    edited: new Set(),
     error: new Set(),
   };
 
@@ -99,6 +110,8 @@ export class AlphaTabEngine implements ScoreEngine {
   #midiReady = false;
   /** Sonaba al cambiar la afinación o los clics: hay que seguir en cuanto esté el MIDI nuevo. */
   #resume = false;
+  /** Se pidió reproducir mientras se rehacía el audio. */
+  #playWhenReady = false;
   /** Destino de la última búsqueda: el sintetizador tarda en confirmarla. */
   #seekTarget: number | null = null;
   #notation: Notation = 'tab';
@@ -120,6 +133,12 @@ export class AlphaTabEngine implements ScoreEngine {
   /** Tras redibujar por zoom, notación o canción nueva, el cursor debe quedar a la vista. */
   #revealAfterRender = false;
   #drag: { from: Beat; to: Beat } | null = null;
+  readonly #editCursor: EditCursorLayer;
+  /** alphaTab está dibujando la hoja en otro hilo. */
+  #drawing: ReturnType<typeof setTimeout> | null = null;
+  #afterDrawing: (() => void)[] = [];
+  /** Hay ediciones que el audio todavía no tiene. */
+  #staleMidi: ReturnType<typeof setTimeout> | null = null;
 
   /** `compact` quita casi todo el margen de la hoja: en un teléfono hace falta el espacio. */
   constructor(host: HTMLElement, scrollParent: HTMLElement, compact = false) {
@@ -128,6 +147,7 @@ export class AlphaTabEngine implements ScoreEngine {
     const api = new alphaTab.AlphaTabApi(host, settings);
     this.#api = api;
     this.#host = host;
+    this.#editCursor = new EditCursorLayer(api, host);
 
     api.midiLoad.on((midi) => placeClicks(midi, ...this.#clicks));
     api.midiLoaded.on(() => {
@@ -135,7 +155,10 @@ export class AlphaTabEngine implements ScoreEngine {
       this.#timeline = null;
       this.#applyPlayback();
       this.#announceReady();
-      this.#continue();
+      if (this.#resume) this.#continue();
+      else this.#followEditCursor();
+      if (this.#playWhenReady) this.#api.play();
+      this.#playWhenReady = false;
     });
     api.playerReady.on(() => this.#announceReady());
     api.playerStateChanged.on((e) => {
@@ -143,7 +166,11 @@ export class AlphaTabEngine implements ScoreEngine {
       this.#emit('state', playing ? 'playing' : e.stopped ? 'stopped' : 'paused');
       cancelAnimationFrame(this.#animation);
       if (playing) this.#animate();
-      else this.#showFrame(this.#activeTimeline().indexAt(api.tickPosition));
+      else {
+        this.#showFrame(this.#activeTimeline().indexAt(api.tickPosition));
+        // Editando, escuchar un pasaje no pierde el lugar donde se escribe.
+        this.#followEditCursor();
+      }
     });
     api.playerPositionChanged.on((e) => {
       if (!e.isSeek || Math.abs(e.currentTick - (this.#seekTarget ?? 0)) <= 1)
@@ -170,6 +197,8 @@ export class AlphaTabEngine implements ScoreEngine {
       this.#revealAfterRender = true;
     });
     api.postRenderFinished.on(() => {
+      this.#editCursor.draw();
+      this.#drawn();
       if (!this.#revealAfterRender) return;
       this.#revealAfterRender = false;
       this.#revealTick(this.#api.tickPosition);
@@ -203,6 +232,9 @@ export class AlphaTabEngine implements ScoreEngine {
   }
 
   destroy(): void {
+    this.#dropStaleMidi();
+    this.#afterDrawing = [];
+    this.#drawn();
     cancelAnimationFrame(this.#animation);
     for (const set of Object.values(this.#listeners)) set.clear();
     this.#style = null;
@@ -210,13 +242,14 @@ export class AlphaTabEngine implements ScoreEngine {
   }
 
   async load(
-    data: Uint8Array,
+    data: Uint8Array | KeptScore,
     trackIndexes: number[],
     range: BarRange | null = null,
     tunings: (number[] | null)[] = [],
   ) {
     await this.#styled;
-    const whole = parse(data, this.#api.settings);
+    const kept = data instanceof Uint8Array ? null : keptScores.get(data);
+    const whole = kept ?? parse(data as Uint8Array, this.#api.settings);
     const score = range ? excerpt(whole, range, this.#api.settings) : whole;
     applyNotation(score, this.#notation);
     separateDrums(score);
@@ -224,12 +257,15 @@ export class AlphaTabEngine implements ScoreEngine {
     if (retuned.length) score.finish(this.#api.settings);
 
     if (this.#api.score) this.#api.stop();
+    this.#dropStaleMidi();
+    this.#afterDrawing = [];
     this.#midiReady = false;
     this.#emit('ready', false);
     this.#loop = null;
     this.#pendingBar = null;
     this.#pendingTick = null;
     this.#resume = false;
+    this.#playWhenReady = false;
     this.#seekTarget = null;
     this.#timeline = null;
 
@@ -237,6 +273,87 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#revealAfterRender = true;
     this.#api.renderScore(score, shown.length ? shown : [0]);
     return { info: describeScore(score), tracks: describeTracks(score) };
+  }
+
+  keep(): KeptScore | null {
+    const { score } = this.#api;
+    if (!score) return null;
+    const handle: KeptScore = { kept: true };
+    keptScores.set(handle, score);
+    return handle;
+  }
+
+  saveGp(): GpFile | null {
+    const { score, settings } = this.#api;
+    return score && { bytes: toGp(score, settings), lossyCurves: countLossyCurves(score) };
+  }
+
+  editContext(): EditContext | null {
+    const { score, settings } = this.#api;
+    return score && { score, settings };
+  }
+
+  /**
+   * Las medidas de un dibujo llegan después y se leen sobre la canción tal como esté entonces: si ya le falta
+   * un tiempo, alphaTab falla. Por eso no se edita hasta que termine, que son unas decenas de milisegundos.
+   */
+  whenDrawn(work: () => void): void {
+    if (this.#drawing === null && !this.#afterDrawing.length) work();
+    else this.#afterDrawing.push(work);
+  }
+
+  #draw(hints?: alphaTab.rendering.RenderHints): void {
+    if (this.#drawing !== null) clearTimeout(this.#drawing);
+    // Con la hoja oculta el dibujo puede no terminar nunca.
+    this.#drawing = setTimeout(() => this.#drawn(), DRAW_LIMIT);
+    this.#api.render(hints);
+  }
+
+  #drawn(): void {
+    if (this.#drawing !== null) clearTimeout(this.#drawing);
+    this.#drawing = null;
+    // Una acción que vuelve a dibujar deja esperando a las que siguen.
+    while (this.#drawing === null && this.#afterDrawing.length) this.#afterDrawing.shift()?.();
+  }
+
+  refresh(firstBar: number): void {
+    this.#draw({ firstChangedMasterBar: firstBar, reuseViewport: true });
+    this.#dropStaleMidi();
+    this.#staleMidi = setTimeout(() => this.#updateMidi(), MIDI_DELAY);
+  }
+
+  #dropStaleMidi(): void {
+    if (this.#staleMidi !== null) clearTimeout(this.#staleMidi);
+    this.#staleMidi = null;
+  }
+
+  #updateMidi(): void {
+    this.#dropStaleMidi();
+    const { score } = this.#api;
+    if (!score) return;
+    this.#reloadMidi();
+    this.#emit('edited', { info: describeScore(score), tracks: describeTracks(score) });
+  }
+
+  showEditCursor(cursor: EditCursor | null, wrongBars: number[] = []): void {
+    this.#editCursor.show(cursor, wrongBars);
+    if (this.#api.playerState === alphaTab.synth.PlayerState.Playing) return;
+    this.#editCursor.reveal();
+    this.#followEditCursor();
+  }
+
+  /** En pausa, reproducir parte desde el cursor, y el mástil y el teclado muestran su tiempo. */
+  #followEditCursor(): void {
+    const { beat } = this.#editCursor;
+    if (!beat || !this.#midiReady || this.#staleMidi !== null) return;
+    if (this.#api.playerState === alphaTab.synth.PlayerState.Playing) return;
+    // Cero también es «no se sabe»: entonces, el inicio del compás.
+    const start = this.#api.tickCache?.getBeatStart(beat) || this.#barSpan(barOf(beat))?.start;
+    if (start !== undefined && start !== this.currentTick()) this.seekTick(start);
+  }
+
+  hear(beat: Beat): void {
+    if (this.#api.playerState !== alphaTab.synth.PlayerState.Playing) this.#api.playBeat(beat);
   }
 
   showTracks(indexes: number[]): void {
@@ -276,10 +393,15 @@ export class AlphaTabEngine implements ScoreEngine {
   }
 
   play(): void {
-    this.#api.play();
+    // Con ediciones recientes, primero el audio nuevo: sigue solo en cuanto esté.
+    if (this.#staleMidi !== null) this.#updateMidi();
+    if (this.#midiReady) this.#api.play();
+    else this.#playWhenReady = true;
   }
 
   pause(): void {
+    this.#resume = false;
+    this.#playWhenReady = false;
     this.#api.pause();
   }
 
@@ -350,6 +472,10 @@ export class AlphaTabEngine implements ScoreEngine {
   /** alphaTab solo desplaza la hoja al reproducir. No hace nada si el compás ya se ve. */
   #revealTick(tick: number): void {
     if (this.#api.playerState === alphaTab.synth.PlayerState.Playing) return;
+    if (this.#editCursor.cursor) {
+      this.#editCursor.reveal();
+      return;
+    }
     const beat = this.#api.tickCache?.findBeat(this.#visibleTracks(), tick)?.beat;
     if (beat) this.#api.scrollToBeat(beat);
   }
@@ -396,7 +522,7 @@ export class AlphaTabEngine implements ScoreEngine {
     if (retune(track, tuning)) {
       score.finish(settings);
       this.#revealAfterRender = true;
-      this.#api.render();
+      this.#draw();
       this.#reloadMidi();
     }
     return describeTracks(score);
@@ -484,7 +610,7 @@ export class AlphaTabEngine implements ScoreEngine {
     if (!score) return;
     applyNotation(score, notation);
     this.#revealAfterRender = true;
-    this.#api.render();
+    this.#draw();
   }
 
   setTheme(theme: Theme): void {
@@ -618,11 +744,20 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#host.addEventListener('contextmenu', () => {
       this.#drag = null;
     });
+    let dragged = false;
+    this.#host.addEventListener('click', ({ clientX, clientY }) => {
+      const place = dragged ? null : this.#editCursor.pick(clientX, clientY);
+      if (place) this.#emit('editPicked', place);
+    });
+    this.#host.addEventListener('pointerdown', () => {
+      dragged = false;
+    });
     this.#api.beatMouseDown.on((beat) => {
       this.#drag = { from: beat, to: beat };
     });
     this.#api.beatMouseMove.on((beat) => {
       if (!this.#drag || this.#drag.to === beat) return;
+      dragged = true;
       this.#drag.to = beat;
       this.#api.highlightPlaybackRange(this.#drag.from, beat);
     });
@@ -633,6 +768,8 @@ export class AlphaTabEngine implements ScoreEngine {
       this.#api.clearPlaybackRangeHighlight();
       const from = barOf(drag.from);
       if (drag.from === drag.to) {
+        // Editando importa el punto exacto, y ese llega con el clic.
+        if (this.#editCursor.cursor) return;
         const tick = this.#api.tickCache?.getBeatStart(drag.from) ?? 0;
         if (this.#api.playerState !== alphaTab.synth.PlayerState.Playing)
           this.#api.playBeat(drag.from);

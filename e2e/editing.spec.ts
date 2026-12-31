@@ -1,0 +1,196 @@
+import { readFileSync } from 'node:fs';
+// biome-ignore lint/style/noRestrictedImports: reads the saved file back, outside the app
+import { importer, Settings } from '@coderline/alphatab';
+import { expect, type Page, test } from '@playwright/test';
+
+const button = (page: Page, name: string | RegExp) =>
+  page.getByRole('button', { name, exact: true });
+const editBar = (page: Page) => page.getByRole('region', { name: 'Edición' });
+const tabs = (page: Page) => page.getByRole('navigation', { name: 'Tablaturas abiertas' });
+const neckNotes = (page: Page) => page.getByTestId('neck-note');
+const TITLE = 'Para editar';
+const SONG = `\\title "${TITLE}" . \\track "Guitarra" \\staff {tabs} :4 5.3 7.3 r r | 3.4 r r r | r.1 | r.1`;
+
+const failures: string[] = [];
+test.beforeEach(({ page }) => {
+  failures.length = 0;
+  page.on('pageerror', (error) => failures.push(error.message));
+});
+test.afterEach(() => expect(failures).toEqual([]));
+
+async function open(page: Page, song = SONG, title = TITLE) {
+  if (page.url() === 'about:blank') await page.goto('/');
+  await page
+    .getByTestId('file')
+    .setInputFiles({ name: 'cancion.alphatex', mimeType: 'text/plain', buffer: Buffer.from(song) });
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  await expect(button(page, 'Reproducir')).toBeEnabled({ timeout: 15_000 });
+}
+
+async function type(page: Page, keys: string) {
+  for (const key of keys.split(' ')) await page.keyboard.press(key);
+}
+
+async function download(page: Page) {
+  const file = page.waitForEvent('download');
+  await page.keyboard.press('Control+s');
+  const saved = await file;
+  return { name: saved.suggestedFilename(), bytes: readFileSync(await saved.path()) };
+}
+
+/** Por compás, cada tiempo como `cuerda:traste/figura`, `r` si es silencio y `=` si viene ligado. */
+function read(bytes: Buffer): string[] {
+  const score = importer.ScoreLoader.loadScoreFromBytes(new Uint8Array(bytes), new Settings());
+  const staff = score.tracks[0]?.staves[0];
+  return (staff?.bars ?? []).map((bar) =>
+    (bar.voices[0]?.beats ?? [])
+      .map((beat) => {
+        const notes = beat.notes.map(
+          (n) => `${n.isTieDestination ? '=' : ''}${7 - n.string}:${n.fret}`,
+        );
+        const triplet = beat.hasTuplet ? 't' : '';
+        return `${notes.join('+') || 'r'}/${beat.duration}${'.'.repeat(beat.dots)}${triplet}`;
+      })
+      .join(' '),
+  );
+}
+
+test('eight bars are written with the keyboard alone, saved, and open again', async ({ page }) => {
+  const empty = `\\title "${TITLE}" . \\track "Guitarra" \\staff {tabs} ${Array(8).fill('r.1').join(' | ')}`;
+  await open(page, empty);
+  await type(page, 'Shift+E');
+  await expect(editBar(page)).toBeVisible();
+  // Los compases traen un silencio de redonda: se escribe encima con la figura elegida.
+  await type(page, '0 ArrowRight 3 ArrowRight 5 ArrowRight r ArrowRight');
+  await type(page, '- 1 2 ArrowDown 1 2 ArrowRight l ArrowRight');
+  await type(page, '. 7 ArrowRight . + 5 ArrowRight');
+  await type(page, '+ 1 ArrowRight 2 ArrowRight 3 ArrowRight 4 ArrowRight');
+  await type(page, '5 ArrowRight 6 ArrowRight 7 ArrowRight 8 ArrowRight');
+  await type(page, '/ - 5 ArrowRight 7 ArrowRight 8 ArrowRight / - r ArrowRight');
+  await type(page, '- 1 0 ArrowRight ArrowUp - 3 ArrowDown 3 ArrowDown 2 ArrowRight 0 ArrowRight');
+  await type(page, 'ArrowDown ArrowDown ArrowDown 1 2');
+  const { name, bytes } = await download(page);
+  expect(name).toBe(`${TITLE} (editado).gp`);
+  const written = read(bytes);
+  expect(written).toEqual([
+    '1:0/4 1:3/4 1:5/4 r/4',
+    '1:12+2:12/2 =2:12/2',
+    '2:7/2. 2:5/4',
+    '2:1/8 2:2/8 2:3/8 2:4/8 2:5/8 2:6/8 2:7/8 2:8/8',
+    '2:5/4t 2:7/4t 2:8/4t r/2',
+    '2:10/1',
+    '1:3+2:3+3:2/1',
+    '3:0+6:12/1',
+  ]);
+
+  await page
+    .getByTestId('file')
+    .setInputFiles({ name: 'guardada.gp', mimeType: 'application/octet-stream', buffer: bytes });
+  await expect(tabs(page).getByRole('button', { name: /^Cerrar/ })).toHaveCount(2);
+  await expect(button(page, 'Reproducir')).toBeEnabled({ timeout: 15_000 });
+  expect(read((await download(page)).bytes)).toEqual(written);
+});
+
+test('changes stay after closing the page, and the original can come back', async ({ page }) => {
+  await open(page);
+  await expect(neckNotes(page)).toHaveCount(1);
+  await type(page, 'Shift+E ArrowDown ArrowDown 9');
+  await expect(editBar(page)).toContainText('Cambios guardados en este navegador');
+  await page.reload();
+  await page
+    .getByRole('list', { name: 'Canciones recientes' })
+    .getByRole('button', { name: new RegExp(`^${TITLE}`) })
+    .click();
+  await expect(page.getByText('Editada', { exact: true })).toBeVisible();
+  await expect(button(page, 'Reproducir')).toBeEnabled({ timeout: 15_000 });
+  expect(read((await download(page)).bytes)[0]).toBe('3:9/4 3:7/4 r/4 r/4');
+
+  await button(page, 'Editar').click();
+  await button(page, 'Descartar y salir').click();
+  await button(page, 'Volver al archivo original').click();
+  await expect(page.getByText('Editada', { exact: true })).toBeHidden();
+  await expect(editBar(page)).toBeHidden();
+  await expect(button(page, 'Reproducir')).toBeEnabled({ timeout: 15_000 });
+  expect(read((await download(page)).bytes)[0]).toBe('3:5/4 3:7/4 r/4 r/4');
+});
+
+test('leaving can keep the changes or discard only those of now', async ({ page }) => {
+  await open(page);
+  // Sin cambios no pregunta.
+  await button(page, 'Editar').click();
+  await button(page, 'Descartar y salir').click();
+  await expect(editBar(page)).toBeHidden();
+
+  await type(page, 'Shift+E 1');
+  await button(page, 'Guardar y salir').click();
+  await expect(editBar(page)).toBeHidden();
+  expect(read((await download(page)).bytes)[0]).toBe('3:5+1:1/4 3:7/4 r/4 r/4');
+
+  await type(page, 'Shift+E Control+z 4 ArrowRight 8');
+  await button(page, 'Descartar y salir').click();
+  await button(page, 'Descartar los cambios de ahora').click();
+  await expect(editBar(page)).toBeHidden();
+  expect(read((await download(page)).bytes)[0]).toBe('3:5+1:1/4 3:7/4 r/4 r/4');
+});
+
+test('typing fast loses nothing, and everything can be undone', async ({ page }) => {
+  await open(page);
+  await type(page, 'Shift+E Control+Delete Control+Delete Control+Delete 1 2 + + / Alt+ArrowDown');
+  await type(page, 'Insert r Control+Delete Alt+-');
+  await expect(page.getByLabel('Velocidad en porcentaje')).toHaveValue('95');
+  await expect(editBar(page)).toContainText('Falta música en el compás 1');
+  const undo = button(page, 'Deshacer');
+  while (await undo.isEnabled()) await undo.click();
+  await expect(page.getByText('Editada', { exact: true })).toBeHidden();
+  expect(read((await download(page)).bytes)[0]).toBe('3:5/4 3:7/4 r/4 r/4');
+});
+
+test('the neck and the sheet take clicks, and the result sounds', async ({ page }) => {
+  await open(page);
+  await button(page, 'Editar').click();
+  const neck = page.locator('[data-practice-neck]');
+  const box = await neck.boundingBox();
+  if (!box) throw new Error('No neck');
+  const press = () => page.mouse.click(box.x + 6, box.y + 6);
+  await press();
+  await expect(editBar(page)).toContainText('Compás 1, tiempo 1, cuerda 1');
+  await expect(neckNotes(page)).toHaveCount(2);
+  await press();
+  await expect(neckNotes(page)).toHaveCount(1);
+  await press();
+  await page.keyboard.press('Space');
+  await expect(button(page, 'Pausar')).toBeVisible();
+  await page.keyboard.press('Space');
+  // Vuelve a donde se escribe.
+  await expect(neckNotes(page)).toHaveCount(2);
+
+  const mark = page.locator('.edit-cursor');
+  const at = await mark.boundingBox();
+  await type(page, 'ArrowRight ArrowDown ArrowDown');
+  await expect(editBar(page)).toContainText('Compás 1, tiempo 2, cuerda 3');
+  if (!at) throw new Error('No cursor');
+  await page.mouse.click(at.x + at.width / 2, at.y + at.height / 2);
+  await expect(editBar(page)).toContainText('Compás 1, tiempo 1, cuerda 1');
+});
+
+test('a song keeps its changes and history while another tab is open', async ({ page }) => {
+  await open(page);
+  await type(page, 'Shift+E 1');
+  await expect(page.getByText('Editada', { exact: true })).toBeVisible();
+  await open(page, SONG.replace(TITLE, 'Otra'), 'Otra');
+  await expect(editBar(page)).toBeHidden();
+  await expect(page.getByText('Editada', { exact: true })).toBeHidden();
+  await tabs(page).getByRole('button', { name: TITLE, exact: true }).click();
+  await expect(page.getByRole('heading', { name: TITLE })).toBeVisible();
+  await expect(page.getByText('Editada', { exact: true })).toBeVisible();
+  await page.keyboard.press('Shift+E');
+  await button(page, 'Deshacer').click();
+  await expect(page.getByText('Editada', { exact: true })).toBeHidden();
+});
+
+test('drums say they cannot be edited yet', async ({ page }) => {
+  await open(page, `\\title "${TITLE}" . \\track "Bat" \\instrument percussion :4 36 38 36 38`);
+  await type(page, 'Shift+E 5 r Control+Delete');
+  await expect(editBar(page)).toContainText('La batería todavía no se puede editar');
+  await expect(button(page, 'Deshacer')).toBeDisabled();
+});

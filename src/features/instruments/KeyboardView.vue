@@ -19,7 +19,8 @@ const props = defineProps<{
   /** Solo las octavas de la pista, aunque no se haya pedido: con menos ancho, 88 teclas no se leen. */
   fit?: boolean;
 }>();
-const { store } = useSession();
+const session = useSession();
+const { store } = session;
 const root = useTemplateRef<HTMLDivElement>('root');
 const { width, height } = useSize(root);
 const view = useInstrumentView();
@@ -126,6 +127,13 @@ const tip = computed(() => {
     x: Math.min(width.value - wide / 2 - 2, Math.max(wide / 2 + 2, middle)),
   };
 });
+/** Editando, un clic escribe la nota o la quita. La tecla es lo que se oye; se escribe sin transponer. */
+function onKey(key: Key) {
+  if (!store.editing) return;
+  const written = key.midi - session.transposeOf(store.track);
+  session.edit((editor) => editor.writePitch(written));
+}
+
 const spoken = computed(
   () =>
     [...current.value].map((midi) => pitchNameWithOctave(midi, store.latinNames)).join(', ') ||
@@ -137,12 +145,13 @@ const spoken = computed(
   <div
     ref="root"
     class="keyboard"
+    :class="{ writable: store.editing }"
     role="img"
     :aria-label="store.playing ? 'Teclado' : `Teclado: ${spoken}`"
     @pointerleave="pointed = null"
   >
     <svg v-if="width && height" class="drawing" :class="{ animated: store.keyboardMotion }" :style="colors" :viewBox="`0 0 ${width} ${height}`" aria-hidden="true">
-      <g v-for="key in keys" :key="key.midi" :class="[key.black ? 'black' : 'white', state(key)]" :data-midi="key.midi" :style="noteColors?.get(key.midi)" @pointerenter="pointed = key">
+      <g v-for="key in keys" :key="key.midi" :class="[key.black ? 'black' : 'white', state(key)]" :data-midi="key.midi" :style="noteColors?.get(key.midi)" @pointerenter="pointed = key" @click="onKey(key)">
         <rect v-if="!key.black" class="edge" :x="key.x + 0.5" y="0" :width="Math.max(1, key.width - 1)" :height="height" rx="3" />
         <g class="cap">
           <rect class="key" :x="key.x + 0.5" y="-8" :width="Math.max(1, key.width - 1)" :height="key.height + 8" rx="3" />
@@ -163,6 +172,10 @@ const spoken = computed(
 .keyboard {
   /* Como el mástil: en píxeles es lo legible. */
   min-width: min(45rem, 765px);
+}
+
+.writable {
+  cursor: pointer;
 }
 
 .drawing {

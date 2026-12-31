@@ -1,3 +1,4 @@
+import type { EditCursor } from '../domain/editing';
 import type { Accents, Subdivision } from '../domain/metronome';
 import type { SheetStyle } from '../domain/sheetStyle';
 import type { Theme } from '../domain/themes';
@@ -30,7 +31,22 @@ export interface EngineEvents {
   beatClicked: { barIndex: number; tick: number };
   barsSelected: BarRange;
   loopCompleted: undefined;
+  /** En modo edición, un clic en la hoja. No sale `beatClicked`. */
+  editPicked: EditCursor;
+  /** Poco después de editar: los datos de la canción y sus pistas ya cambiados. */
+  edited: { info: ScoreInfo; tracks: TrackView[] };
   error: LoadError;
+}
+
+/** La canción abierta tal como está, con sus ediciones. Opaca: solo sirve para volver a cargarla. */
+export interface KeptScore {
+  readonly kept: true;
+}
+
+export interface GpFile {
+  bytes: Uint8Array<ArrayBuffer>;
+  /** Bends y palancas que el formato simplifica. */
+  lossyCurves: number;
 }
 
 export interface ScoreEngine {
@@ -41,12 +57,17 @@ export interface ScoreEngine {
    * abre solo esos compases, como si fueran una canción completa.
    */
   load(
-    data: Uint8Array,
+    data: Uint8Array | KeptScore,
     trackIndexes: number[],
     range?: BarRange | null,
     /** Por pista; `null` deja la del archivo. */
     tunings?: (number[] | null)[],
   ): Promise<{ info: ScoreInfo; tracks: TrackView[] }>;
+  /** Ya, o en cuanto termine el dibujo en curso. Al cargar otra canción se olvida lo que espera. */
+  whenDrawn(work: () => void): void;
+  keep(): KeptScore | null;
+  /** La canción como archivo de Guitar Pro 7, sin los ajustes de práctica. */
+  saveGp(): GpFile | null;
   showTracks(indexes: number[]): void;
   /** La pista que siguen `step` y `instrumentView`. */
   setActiveTrack(index: number): void;

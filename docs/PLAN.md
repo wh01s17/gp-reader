@@ -160,7 +160,7 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 
 ## Próximas mejoras de práctica en la 1.x
 
-Lo marcado está en la aplicación (1.11 a 1.18) y lo que falta va sin orden fijo. El editor de las fases 5 a 7 sigue aplazado. Todas las funciones deben conservar el archivo original y mantener la velocidad junto a reproducir.
+Lo marcado está en la aplicación (1.11 a 1.18) y lo que falta va sin orden fijo. El editor va en las fases 5 a 7. Todas las funciones deben conservar el archivo original y mantener la velocidad junto a reproducir.
 
 ### Pestañas y fragmentos
 
@@ -232,17 +232,19 @@ Lo marcado está en la aplicación (1.11 a 1.18) y lo que falta va sin orden fij
 
 ## Fase 5: base del editor
 
-**Pendiente por decisión del usuario.** Las fases 5 a 7 no se empiezan sin que las pida. Se parte por la infraestructura: sin ella no se añade ninguna herramienta de edición.
+Pedida por el usuario el 2026-12-31 y publicada en la 1.19.
 
-- [ ] `CommandBus` con ejecutar, deshacer, rehacer y agrupar. Comandos inversos, no snapshots.
-- [ ] Prueba genérica: para todo comando, `ejecutar + deshacer` deja el JSON del modelo idéntico.
-- [ ] Modo lectura/edición. Cursor de edición por cuerda y tiempo, movible con teclado.
-- [ ] Introducir trastes con números (dos dígitos si se teclean rápido), borrar, silencio, duración, puntillo, tresillo y ligadura.
-- [ ] Añadir y quitar notas desde el mástil y el teclado.
-- [ ] Compás incompleto o excedido señalado visualmente.
-- [ ] Guardar como `.gp`, con aviso de las pérdidas conocidas, y autoguardado en IndexedDB.
+- [x] `CommandBus` con ejecutar, deshacer, rehacer y agrupar. Cada comando anota la diferencia exacta de los campos que cambiaron, también en las notas vecinas.
+- [x] Prueba genérica: para todo comando, `ejecutar + deshacer` deja el JSON del modelo idéntico.
+- [x] Modo lectura/edición. Cursor de edición por cuerda y tiempo, movible con teclado.
+- [x] Introducir trastes con números (dos dígitos si se teclean rápido), borrar, silencio, duración, puntillo, tresillo y ligadura.
+- [x] Añadir y quitar notas desde el mástil y el teclado.
+- [x] Compás incompleto o excedido señalado visualmente.
+- [x] Guardar como `.gp`, con aviso de las pérdidas conocidas, y autoguardado en IndexedDB.
 
 **Aceptación:** transcribir 8 compases solo con teclado, guardar, reabrir y obtener las mismas notas. El archivo exportado abre en MuseScore con el mismo número de notas (procedimiento en [ALPHATAB.md](ALPHATAB.md#comprobar-con-musescore)).
+
+Comprobado todo menos MuseScore, que ya no está instalado en este equipo. En su lugar, los 245 archivos de Guitar Pro del corpus se guardan y se releen con las mismas notas, textos, letras, acordes y mezcla.
 
 ## Fase 6: editor completo
 

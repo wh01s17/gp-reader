@@ -28,16 +28,27 @@ export const useLibraryStore = defineStore('library', {
     /** Borra el archivo y sus ajustes. `undoRemove` los devuelve mientras no se quite otra. */
     async remove(id: string): Promise<void> {
       const song = this.songs.find((s) => s.id === id);
-      const bytes = await this.read(id);
       if (!song) return;
-      await storage.deleteSong(id);
+      // Antes de tocar el disco: lo que cambie desde ahora en la canción abierta ya no se guarda.
       this.removed.push(id);
       const restoreSettings = takeSongSettings(id);
+      const [bytes, draft] = await Promise.all([
+        this.read(id),
+        storage.readDraft(id).catch(() => undefined),
+      ]);
+      try {
+        await storage.deleteSong(id);
+      } catch {
+        restoreSettings();
+        this.keep(id);
+        return;
+      }
       restore = async () => {
         // Primero los ajustes: si sigue abierta, lo que cambie desde ahora ya se guarda.
         restoreSettings();
         this.keep(id);
         if (bytes) await storage.saveSong({ ...song }, bytes);
+        if (draft) await storage.saveDraft(id, draft);
       };
       this.lastRemoved = { title: song.title };
       await this.load();

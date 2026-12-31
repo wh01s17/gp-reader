@@ -1,0 +1,158 @@
+import type * as alphaTab from '@coderline/alphatab';
+import type { EditCursor } from '../domain/editing';
+
+type BarBounds = alphaTab.rendering.BarBounds;
+type BeatBounds = alphaTab.rendering.BeatBounds;
+
+/** Lo que mide el cursor alrededor de un número de la tablatura, en espacios entre cuerdas. */
+const WIDTH = 1.5;
+
+const isTab = (bar: BarBounds) => bar.staffId === 'tab';
+const firstVoice = (bar: BarBounds): BeatBounds[] =>
+  bar.beats.filter((beat) => beat.beat.voice.index === 0);
+
+/** El cursor de edición y las marcas de los compases mal medidos, dibujados sobre la hoja. */
+export class EditCursorLayer {
+  readonly #api: alphaTab.AlphaTabApi;
+  readonly #host: HTMLElement;
+  readonly #layer = document.createElement('div');
+  readonly #mark = document.createElement('div');
+  readonly #line = document.createElement('div');
+  #cursor: EditCursor | null = null;
+  #wrong: number[] = [];
+
+  constructor(api: alphaTab.AlphaTabApi, host: HTMLElement) {
+    this.#api = api;
+    this.#host = host;
+    this.#layer.className = 'edit-layer';
+    this.#layer.setAttribute('aria-hidden', 'true');
+    this.#mark.className = 'edit-cursor';
+    this.#line.className = 'edit-line';
+  }
+
+  get cursor(): EditCursor | null {
+    return this.#cursor;
+  }
+
+  /** El tiempo bajo el cursor; en el lugar libre, el último del compás. */
+  get beat(): alphaTab.model.Beat | null {
+    if (!this.#cursor) return null;
+    const { track, staff, bar, beat } = this.#cursor;
+    const beats = this.#api.score?.tracks[track]?.staves[staff]?.bars[bar]?.voices[0]?.beats;
+    return beats?.[beat] ?? beats?.at(-1) ?? null;
+  }
+
+  show(cursor: EditCursor | null, wrong: number[]): void {
+    this.#cursor = cursor && { ...cursor };
+    this.#wrong = wrong;
+    this.draw();
+  }
+
+  /** También después de cada dibujo de la hoja: los compases pudieron moverse. */
+  draw(): void {
+    const surface = this.#host.querySelector('.at-surface');
+    if (!this.#cursor || !surface) {
+      this.#layer.remove();
+      return;
+    }
+    // Sin medidas todavía: queda lo que había hasta el próximo dibujo.
+    if (!this.#api.boundsLookup) return;
+    if (this.#layer.parentElement !== surface) surface.append(this.#layer);
+    this.#layer.replaceChildren(...this.#wrong.flatMap((bar) => this.#drawWrong(bar)));
+    this.#drawCursor(this.#cursor);
+  }
+
+  /** Lleva la vista al cursor si quedó fuera. */
+  reveal(): void {
+    if (this.#mark.isConnected) this.#mark.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
+  #barsAt(index: number): BarBounds[] {
+    const { track, staff } = this.#cursor ?? {};
+    const bars = this.#api.boundsLookup?.findMasterBarByIndex(index)?.bars ?? [];
+    return bars.filter(({ bar }) => bar.staff.index === staff && bar.staff.track.index === track);
+  }
+
+  #drawWrong(index: number): HTMLElement[] {
+    return this.#barsAt(index).map(({ visualBounds }) => {
+      const band = document.createElement('div');
+      band.className = 'edit-wrong';
+      const { x, y, w, h } = visualBounds;
+      // Un poco más abajo, para no tachar los números de la cuerda grave.
+      place(band, x, y - 9, w, h + 21);
+      return band;
+    });
+  }
+
+  #drawCursor({ bar: index, beat, string }: EditCursor): void {
+    const bars = this.#barsAt(index);
+    const target = bars.find(isTab) ?? bars[0];
+    if (!target) return;
+    const beats = firstVoice(target);
+    const found = beats.find((bounds) => bounds.beat.index === beat);
+    const last = beats.at(-1);
+    const { x: left, w: wide } = target.visualBounds;
+    let x = found?.onNotesX ?? left + wide / 2;
+    if (!found && last) {
+      // Entre el último tiempo y la barra, sin salirse del compás.
+      const end = left + wide;
+      x = Math.min(end - target.lineSpacing, (last.onNotesX + end) / 2);
+      x = Math.max(x, last.onNotesX + target.lineSpacing * WIDTH);
+    }
+    const first = bars.reduce((a, b) => (b.visualBounds.y < a.visualBounds.y ? b : a));
+    const lowest = bars.reduce((a, b) => (b.visualBounds.y > a.visualBounds.y ? b : a));
+    const top = first.visualBounds.y - 6;
+    place(this.#line, x, top, 0, lowest.visualBounds.y + lowest.visualBounds.h + 6 - top);
+    this.#layer.append(this.#line);
+    const size = target.lineSpacing * WIDTH;
+    if (isTab(target))
+      place(this.#mark, x - size / 2, target.getLineY(string - 1) - size / 2, size, size);
+    else {
+      const { y, h } = target.visualBounds;
+      place(this.#mark, x - size, y - 4, size * 2, h + 8);
+    }
+    this.#layer.append(this.#mark);
+  }
+
+  /** El lugar de la hoja en ese punto de la ventana. Sin tablatura debajo, conserva la cuerda. */
+  pick(clientX: number, clientY: number): EditCursor | null {
+    const box = this.#host.querySelector('.at-surface')?.getBoundingClientRect();
+    const lookup = this.#api.boundsLookup;
+    if (!box || !lookup || !this.#cursor) return null;
+    const x = clientX - box.left;
+    const y = clientY - box.top;
+    const within = (from: number, size: number, at: number) => at >= from && at <= from + size;
+    const system = lookup.staffSystems.find(({ realBounds }) =>
+      within(realBounds.y, realBounds.h, y),
+    );
+    const master = system?.bars.find(({ realBounds }) => within(realBounds.x, realBounds.w, x));
+    const away = ({ visualBounds }: BarBounds) =>
+      Math.max(visualBounds.y - y, y - visualBounds.y - visualBounds.h, 0);
+    const target = master?.bars.toSorted((a, b) => away(a) - away(b))[0];
+    if (!target) return null;
+    const beats = firstVoice(target);
+    const last = beats.at(-1);
+    const near = beats.findLast(({ realBounds }) => realBounds.x <= x) ?? beats[0];
+    // Bien pasado el último tiempo, el lugar libre: si no lo hay, el editor vuelve al último.
+    const past = near && near === last && x > near.onNotesX + target.lineSpacing * WIDTH * 1.5;
+    const { bar } = target;
+    const lines = bar.staff.tuning.length;
+    const line = Math.round((y - target.firstLineY) / target.lineSpacing) + 1;
+    return {
+      track: bar.staff.track.index,
+      staff: bar.staff.index,
+      bar: bar.index,
+      beat: (near?.beat.index ?? 0) + (past ? 1 : 0),
+      string: isTab(target) ? Math.min(lines, Math.max(1, line)) : this.#cursor.string,
+    };
+  }
+}
+
+function place(element: HTMLElement, x: number, y: number, width: number, height: number): void {
+  Object.assign(element.style, {
+    left: `${x}px`,
+    top: `${y}px`,
+    width: `${width}px`,
+    height: `${height}px`,
+  });
+}

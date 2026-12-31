@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 4 terminada: versión 1.18.0. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
-**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó. El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
+**Fase actual:** 5 terminada: versión 1.19.0. Sigue la 6, partiendo por crear una canción desde cero. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 416 pruebas unitarias y 118 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 438 pruebas unitarias y 132 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -15,6 +15,7 @@
 - Práctica a pantalla completa, lupas para la hoja y tamaño de la interfaz.
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
+- Fase 5: modo edición con cursor, deshacer y rehacer, copia automática de los cambios y descarga en `.gp`.
 - Fase 4: biblioteca local, uso sin conexión e instalación, secciones, mapa, ayuda, impresión y exportación a MIDI y WAV.
 - Inicio con un riff en perspectiva que recorre las seis cuerdas y sigue la velocidad elegida y un mástil que responde al puntero, acerca de y animaciones con GSAP.
 - Ajustes en un solo menú: doce temas, trece mástiles, doce teclados, movimiento de cuerdas y teclas, y seis disposiciones del mástil y el teclado, dos de ellas en la misma fila.
@@ -41,7 +42,8 @@
 - Incorporar al plan de práctica las pestañas, el menú contextual para crear fragmentos y la pantalla completa.
 - Planificar el afinador con micrófono, afinaciones alternativas, transposición, escalas en el mástil, intervalos, identificación y diagramas de acordes.
 - Metrónomo con subdivisiones y acentos, y SoundFonts propios. El EQ por pista se descartó: exigía un parche de alphaTab.
-- El editor queda pendiente.
+- El editor, desde el 2026-12-31. Su barra tiene que ofrecer descartar y salir.
+- Botón para una canción nueva en el inicio, con una guía para configurar lo básico. El estilo de música propone valores: con jazz, las corcheas van con swing, y se puede apagar.
 
 ## Supuestos tomados sin preguntar
 
@@ -56,6 +58,8 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 
 ## Sin comprobar
 
+- Los `.gp` guardados, en Guitar Pro 7 u 8 y en MuseScore, que ya no está instalado en este equipo.
+- El editor en Firefox y en un teléfono de verdad. En el teléfono se escribe tocando el mástil; no hay teclado de números en pantalla.
 - SoundFonts grandes, de cientos de MB: se probaron de hasta 4,3 MB.
 - El afinador con un micrófono y un instrumento reales: las pruebas usan un micrófono simulado.
 - MusicXML, TablEdit y Capella con canciones reales de usuarios: se probaron los archivos de alphaTab, casi todos cortos, y de Capella hay uno solo.
@@ -66,6 +70,14 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (modo edición, 1.19)
+
+El usuario pidió empezar el editor. Está la fase 5 completa: cómo funciona, en [ARQUITECTURA.md](ARQUITECTURA.md#edición); lo aprendido de alphaTab, en las trampas 40 a 43.
+
+- Comprobado con `pnpm check`, unitarias, navegador y corpus: transcribir ocho compases solo con teclado, guardarlos y reabrirlos da las mismas notas, y cada comando se deshace en todos los archivos del corpus.
+- Límites: solo la primera voz, sin batería y sin agregar compases. Los fragmentos no se editan.
+- Un compás que solo tiene un silencio de redonda cuenta como vacío: se escribe encima.
 
 ### 2026-12-31 (estilos de la hoja, 1.18)
 

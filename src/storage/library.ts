@@ -89,9 +89,25 @@ export async function deleteSoundBank(): Promise<void> {
   await run('readwrite', (_, files) => files.delete(BANK));
 }
 
+/** La versión editada de una canción, junto al original que nunca se toca. */
+const draftKey = (id: string) => `draft:${id}`;
+
+export async function readDraft(id: string): Promise<Uint8Array<ArrayBuffer> | undefined> {
+  return run('readonly', (_, files) => files.get(draftKey(id)));
+}
+
+export async function saveDraft(id: string, bytes: Uint8Array): Promise<void> {
+  await run('readwrite', (_, files) => files.put(bytes, draftKey(id)));
+}
+
+export async function deleteDraft(id: string): Promise<void> {
+  await run('readwrite', (_, files) => files.delete(draftKey(id)));
+}
+
 export async function deleteSong(id: string): Promise<void> {
   await run('readwrite', (songs, files) => {
     files.delete(id);
+    files.delete(draftKey(id));
     return songs.delete(id);
   });
 }

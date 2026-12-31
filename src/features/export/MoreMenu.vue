@@ -18,6 +18,8 @@ const { store } = session;
         <button type="button" class="item" data-shortcut="print" @click="close(), session.print()">
           Imprimir o guardar como PDF
         </button>
+        <button type="button" class="item" @click="close(), session.saveGp()">Guardar como .gp</button>
+        <p class="hint">Con tus cambios, si la editaste. Se abre aquí y en Guitar Pro 7 u 8.</p>
         <button type="button" class="item" @click="close(), session.saveMidi()">Exportar MIDI</button>
         <button type="button" class="item" :disabled="!store.ready || store.exporting !== null" @click="close(), session.saveAudio()">
           Exportar audio {{ store.loopOn ? 'del bucle' : '' }} (WAV)

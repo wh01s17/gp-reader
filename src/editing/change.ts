@@ -5,6 +5,14 @@ import { relink } from './relink';
 type Staff = alphaTab.model.Staff;
 type Fields = Record<string, unknown>;
 
+/** Lo que un comando puede tocar. Sin límites, los pentagramas enteros. */
+export interface Scope {
+  staves: Staff[];
+  /** Primer y último compás cuyas notas pueden cambiar. */
+  from?: number;
+  to?: number;
+}
+
 /** `finish` los crea de nuevo cada vez: que cambien no significa que cambió la música. */
 const REBUILT = new Set(['tupletGroup', 'graceGroup', 'effectSlur', 'effectSlurSegment']);
 /** Índice interno de alphaTab que `finish` siempre rehace. */
@@ -29,7 +37,10 @@ function same(a: unknown, b: unknown): boolean {
 }
 
 /** Todo lo que un comando sobre esos pentagramas, o `finish` después, podría tocar. */
-function* partsOf({ score }: EditContext, staves: Staff[]): Generator<object> {
+function* partsOf(
+  { score }: EditContext,
+  { staves, from = 0, to = Number.POSITIVE_INFINITY }: Scope,
+): Generator<object> {
   yield score;
   for (const bar of score.masterBars) {
     yield bar;
@@ -48,6 +59,7 @@ function* partsOf({ score }: EditContext, staves: Staff[]): Generator<object> {
   for (const staff of staves)
     for (const bar of staff.bars) {
       yield bar;
+      if (bar.index < from || bar.index > to) continue;
       for (const voice of bar.voices) {
         yield voice;
         for (const beat of voice.beats) {
@@ -63,9 +75,9 @@ function* partsOf({ score }: EditContext, staves: Staff[]): Generator<object> {
     }
 }
 
-function capture(context: EditContext, staves: Staff[]): Map<object, Fields> {
+function capture(context: EditContext, scope: Scope): Map<object, Fields> {
   const all = new Map<object, Fields>();
-  for (const part of partsOf(context, staves)) {
+  for (const part of partsOf(context, scope)) {
     const fields: Fields = {};
     for (const key of Object.keys(part))
       if (!SKIPPED.has(key)) fields[key] = copy((part as Fields)[key]);
@@ -111,18 +123,18 @@ export class Change {
   }
 
   /** Hace el cambio y lo anota. `null` si la música quedó igual. */
-  static record(context: EditContext, staves: Staff[], mutate: () => void): Change | null {
-    const before = capture(context, staves);
+  static record(context: EditContext, scope: Scope, mutate: () => void): Change | null {
+    const before = capture(context, scope);
     try {
       mutate();
-      for (const staff of staves) relink(staff);
+      for (const staff of scope.staves) relink(staff);
       context.score.finish(context.settings);
     } catch (error) {
       restore(before);
       context.score.finish(context.settings);
       throw error;
     }
-    const differences = compare(before, capture(context, staves));
+    const differences = compare(before, capture(context, scope));
     const real = differences.some(
       ({ before: old, after: now }) =>
         old === now || Object.keys(now).some((key) => !REBUILT.has(key)),
