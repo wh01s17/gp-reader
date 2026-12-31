@@ -19,7 +19,7 @@ const setPeak = (value: number) =>
 </script>
 
 <template>
-  <PopMenu solid label="Efectos" title="Ligados, slides, bends, vibrato, adornos, armónicos, acentos y dinámica" :disabled="!edit || edit.locked" :on="Boolean(edit?.effects.length)">
+  <PopMenu solid label="Efectos" title="Ligados, slides, bends, vibrato, adornos, armónicos, acentos y dinámica" :disabled="!edit" :on="Boolean(edit?.effects.length)">
     <template #icon>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8c2-4 3-4 5 0s3 4 5 0 3-4 5 0 3 4 5 0M4 20l16-6" /></svg>
       Efectos

@@ -1,6 +1,7 @@
 import type * as alphaTab from '@coderline/alphatab';
 import type { Feel, Key } from '../domain/barMarks';
 import { type CurvePoint, sameCurve } from '../domain/bend';
+import { drumAtLine, drumBeside, drumForKey, drumLineBeside } from '../domain/drums';
 import {
   DURATIONS,
   type Duration,
@@ -26,6 +27,7 @@ import { insertBar, removeBar } from './bars';
 import { type Clip, canPaste, clearBars, clipText, copyBars, pasteBars } from './clipboard';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
+import * as drums from './drums';
 import { bendAt, effectsAt, setBend, setDynamic, toggleEffect } from './effects';
 import { firstOf, isGrace } from './grace';
 import * as staffNotes from './staffNotes';
@@ -140,10 +142,11 @@ export class Editor {
   }
 
   get #stringed(): boolean {
-    return this.#staff.isStringed && !this.#locked;
+    return this.#staff.isStringed && !this.#drums;
   }
 
-  get #locked(): boolean {
+  /** En la batería cada línea es un tambor o un platillo, no una altura. */
+  get #drums(): boolean {
     return this.#staff.isPercussion;
   }
 
@@ -153,6 +156,7 @@ export class Editor {
 
   /** La de la cuerda o la línea del cursor. */
   get #note(): Note | undefined {
+    if (this.#drums) return drums.hitAtLine(this.#beat, this.#cursor.line);
     return this.#onStaff
       ? staffNotes.noteAtLine(this.#beat, this.#cursor.line)
       : commands.noteOn(this.#staff, this.#beat, this.#cursor.string);
@@ -205,9 +209,12 @@ export class Editor {
     this.publish();
   }
 
+  readonly #lineOf = (note: Note): number =>
+    note.isPercussion ? drums.lineOfHit(note) : staffNotes.noteLine(note);
+
   #toNearestNote(): void {
     const { line } = this.#cursor;
-    const lines = this.#beat?.notes.map(staffNotes.noteLine) ?? [];
+    const lines = this.#beat?.notes.map(this.#lineOf) ?? [];
     this.#cursor.line = lines.sort((a, b) => Math.abs(a - line) - Math.abs(b - line)).at(0) ?? line;
   }
 
@@ -243,7 +250,7 @@ export class Editor {
   /** Lo escrito desde el mástil o el teclado: el cursor del pentagrama va a esa nota. */
   #follow(note: Note | undefined): void {
     if (!this.#onStaff || !note) return;
-    this.#cursor.line = staffNotes.noteLine(note);
+    this.#cursor.line = this.#lineOf(note);
     this.publish();
   }
 
@@ -274,11 +281,10 @@ export class Editor {
   /** Hacia abajo, la cuerda más grave o la línea siguiente. Lejos, pasa al pentagrama de al lado. */
   moveUpDown(direction: 1 | -1): void {
     const { string } = this.#cursor;
-    const line = this.#cursor.line + direction;
+    const drum = this.#drums ? this.#drumLine(direction) : undefined;
+    const line = drum ?? this.#cursor.line + direction;
     const past = this.#onStaff
-      ? direction > 0
-        ? line > BOTTOM_LINE + BETWEEN
-        : line < -BETWEEN
+      ? drum === null || (direction > 0 ? line > BOTTOM_LINE + BETWEEN : line < -BETWEEN)
       : !this.#staff.tuning[string + direction - 1];
     const beside = past && this.#staffBeside(direction);
     if (beside)
@@ -287,7 +293,17 @@ export class Editor {
         line: direction > 0 ? -2 : BOTTOM_LINE + 2,
         string: direction > 0 ? 1 : Number.MAX_SAFE_INTEGER,
       });
-    else this.moveTo(this.#onStaff ? { line } : { string: string + direction });
+    else if (drum !== null) this.moveTo(this.#onStaff ? { line } : { string: string + direction });
+  }
+
+  /** La próxima con algo que tocar o ya escrito. `null` si no hay más. */
+  #drumLine(direction: 1 | -1): number | null {
+    const { line } = this.#cursor;
+    const lines = (this.#beat?.notes.map(drums.lineOfHit) ?? [])
+      .concat(drumLineBeside(line, direction) ?? [])
+      .filter((each) => (each - line) * direction > 0)
+      .sort((a, b) => (a - b) * direction);
+    return lines[0] ?? null;
   }
 
   /** El otro pentagrama del piano o el del instrumento vecino en la hoja. */
@@ -313,11 +329,6 @@ export class Editor {
   // Escribir.
 
   #run(command: commands.ScoreCommand | null, join = false): boolean {
-    return !this.#locked && this.#runAnywhere(command, join);
-  }
-
-  /** También en la batería, que se puede mover o quitar aunque no se escriba. */
-  #runAnywhere(command: commands.ScoreCommand | null, join = false): boolean {
     if (!command) return false;
     command.place = { ...this.#cursor };
     if (!this.#bus.run(command, this.#context, join)) return false;
@@ -361,6 +372,11 @@ export class Editor {
   }
 
   typeDigit(digit: number, now: number): void {
+    if (this.#drums) {
+      const piece = drumForKey(String(digit));
+      if (piece) this.writeHit(piece.midi);
+      return;
+    }
     // Un número es un traste: con solo partitura no se vería dónde queda.
     if (!this.#stringed || this.#notation === 'score') return;
     if (this.#onStaff) this.writeOn('tab');
@@ -391,9 +407,18 @@ export class Editor {
     this.#hear();
   }
 
+  /** Un golpe de la batería: lo escribe junto a los del tiempo o, si ya está, lo quita. */
+  writeHit(midi: number): void {
+    if (!this.#drums) return;
+    this.#typing.reset();
+    this.#run(drums.toggleHit(this.#voice, this.#cursor.beat, midi, this.#value));
+    this.#follow(this.#beat?.notes.find((note) => drums.midiOfHit(note) === midi));
+    this.#hear();
+  }
+
   /** Desde el teclado: escribe esa altura o, si ya está, la quita. */
   writePitch(midi: number): void {
-    if (this.#locked) return;
+    if (this.#drums) return;
     this.#typing.reset();
     const found = this.#beat?.notes.find((note) => commands.pitchOf(note) === midi);
     if (found) {
@@ -417,12 +442,14 @@ export class Editor {
 
   /** Escribe la nota de la línea del cursor, junto a las que haya en el tiempo. */
   writeHere(): void {
-    if (this.#onStaff && !this.#note) this.#writeSpelling(false);
+    if (!this.#onStaff || this.#note) return;
+    if (!this.#drums) this.#writeSpelling(false);
+    else if (this.#hit !== null) this.writeHit(this.#hit);
   }
 
   /** La nota con esa letra (0 es Do) más cercana, en lugar de lo que haya en el tiempo. */
   writeLetter(degree: number): void {
-    if (this.#locked) return;
+    if (this.#drums) return;
     const clef = this.#voice.bar.clef as unknown as number;
     this.#cursor.line = nearestLine(this.#cursor.line, clef, degree);
     this.#writeSpelling(true);
@@ -440,7 +467,7 @@ export class Editor {
 
   /** Sostenido, bemol o natural: a la nota del cursor o a la próxima. Otra vez, lo quita. */
   setAlter(alter: number): void {
-    if (!this.#onStaff) return;
+    if (!this.#onStaff || this.#drums) return;
     const note = this.#note;
     if (!note) {
       this.#alter = this.#alter === alter ? null : alter;
@@ -451,9 +478,13 @@ export class Editor {
     this.#respell(note, { step, alter: now === alter ? 0 : alter });
   }
 
-  /** Medio tono arriba (-1) o abajo (1). En la tablatura, a la cuerda de al lado sin cambiar cómo suena. */
+  /**
+   * Medio tono arriba (-1) o abajo (1). En la tablatura, a la cuerda de al lado sin cambiar cómo suena. En la
+   * batería, al golpe que se escribe al lado.
+   */
   shift(direction: 1 | -1): void {
-    if (!this.#onStaff) this.#shiftString(direction);
+    if (this.#drums) this.#shiftHit(direction);
+    else if (!this.#onStaff) this.#shiftString(direction);
     else if (this.#note)
       this.#respell(this.#note, staffNotes.semitone(this.#note, direction > 0 ? -1 : 1));
   }
@@ -462,6 +493,15 @@ export class Editor {
   nudge(direction: 1 | -1): void {
     if (this.#note) this.shift(direction);
     else this.moveUpDown(direction);
+  }
+
+  #shiftHit(direction: 1 | -1): void {
+    this.#typing.reset();
+    const note = this.#note;
+    const next = note && drumBeside(drums.midiOfHit(note), direction);
+    if (!note || !next || !this.#run(drums.changeHit(note, next.midi))) return;
+    this.#follow(note);
+    this.#hear();
   }
 
   #respell(note: Note, spelling: Spelling): void {
@@ -479,6 +519,8 @@ export class Editor {
 
   tie(): void {
     this.#typing.reset();
+    // Un golpe no se alarga.
+    if (this.#drums) return;
     const { beat, string, line } = this.#cursor;
     const voice = this.#voice;
     if (!this.#onStaff) {
@@ -537,7 +579,7 @@ export class Editor {
     if (this.#run(removeBar(this.#voice.bar))) this.moveTo({ beat: 0 });
   }
 
-  // Copiar y pegar compases enteros. Sin rango, el del cursor. También en la batería.
+  // Copiar y pegar compases enteros. Sin rango, el del cursor.
 
   /** Los de su instrumento o, con `all`, los de todos. */
   copyBars(range: BarRange = this.#here, all = false): void {
@@ -548,13 +590,13 @@ export class Editor {
   /** Copia y deja esos compases vacíos. */
   cutBars(range: BarRange = this.#here, all = false): void {
     this.copyBars(range, all);
-    this.#runAnywhere(clearBars(this.#voice.bar, range, all));
+    this.#run(clearBars(this.#voice.bar, range, all));
   }
 
   /** Desde el compás del cursor, encima de lo que haya o antes de él en compases nuevos. */
   pasteBars(insert: boolean): void {
     this.#typing.reset();
-    if (!clip || !this.#runAnywhere(pasteBars(this.#voice.bar, clip, insert))) return;
+    if (!clip || !this.#run(pasteBars(this.#voice.bar, clip, insert))) return;
     this.moveTo({ beat: 0 });
   }
 
@@ -562,7 +604,7 @@ export class Editor {
     return { start: this.#cursor.bar, end: this.#cursor.bar };
   }
 
-  // Lo que vale para todos los instrumentos desde el compás del cursor: también en la batería.
+  // Lo que vale para todos los instrumentos desde el compás del cursor.
 
   setMeter(meter: Meter): void {
     this.#mark((bar) => barMarks.setMeter(bar, meter));
@@ -605,26 +647,26 @@ export class Editor {
 
   #mark(command: (bar: Bar) => commands.ScoreCommand | null): void {
     this.#typing.reset();
-    this.#runAnywhere(command(this.#voice.bar));
+    this.#run(command(this.#voice.bar));
   }
 
   // Instrumentos.
 
   addTrack(part: Part): void {
     this.#typing.reset();
-    this.#runAnywhere(addTrack(this.#voice.bar, part));
+    this.#run(addTrack(this.#voice.bar, part));
   }
 
   /** Quita el instrumento del cursor. */
   removeTrack(): void {
     this.#typing.reset();
-    this.#runAnywhere(removeTrack(this.#voice.bar));
+    this.#run(removeTrack(this.#voice.bar));
   }
 
   /** -1: más arriba en la partitura. */
   moveTrack(direction: 1 | -1): void {
     this.#typing.reset();
-    this.#runAnywhere(moveTrack(this.#voice.bar, direction));
+    this.#run(moveTrack(this.#voice.bar, direction));
   }
 
   /** Cambia el tiempo del cursor. Si está vacío, queda elegido para lo próximo que se escriba. */
@@ -727,8 +769,16 @@ export class Editor {
   }
 
   #isReachable(): boolean {
-    if (!this.#onStaff || this.#locked || this.#note) return true;
+    if (this.#drums) return this.#hit !== null;
+    if (!this.#onStaff || this.#note) return true;
     return staffNotes.canPlay(this.#voice, this.#cursor.beat, this.#spelling);
+  }
+
+  /** El golpe del cursor o el que se escribiría ahí. */
+  get #hit(): number | null {
+    if (!this.#drums) return null;
+    const note = this.#note;
+    return note ? drums.midiOfHit(note) : (drumAtLine(this.#cursor.line)?.midi ?? null);
   }
 
   /** Avisa cómo quedó todo y lo muestra en la hoja. */
@@ -740,14 +790,14 @@ export class Editor {
       cursor: { ...this.#cursor },
       value: { ...this.#value },
       isRest: Boolean(beat && !isBlank(beat) && !beat.notes.length),
-      spelling: this.#onStaff && !this.#locked ? this.#spelling : null,
+      spelling: this.#onStaff && !this.#drums ? this.#spelling : null,
       reachable: this.#isReachable(),
       alter: this.#alter,
       isTied: Boolean(this.#note?.isTieDestination),
       hasNote: Boolean(this.#note),
       hasNotes: Boolean(beat?.notes.length),
       effects: on,
-      effectsHere: this.#locked ? [] : available,
+      effectsHere: available,
       dynamic: beat?.notes.length ? beat.dynamics : null,
       bend: bendAt(beat, this.#note),
       step:
@@ -755,7 +805,8 @@ export class Editor {
       isGrace: isGrace(beat),
       clip: clip && { text: clipText(clip), fits: canPaste(clip, this.#voice.bar) },
       marks: barMarks.marksOf(this.#voice.bar),
-      locked: this.#locked,
+      drums: this.#drums,
+      hit: this.#hit,
       edited: this.edited,
       changed: this.#bus.changedSinceMark,
       undoLabel: this.#bus.nextUndo?.label ?? null,

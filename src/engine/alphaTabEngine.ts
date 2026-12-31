@@ -358,6 +358,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
       this.#api.changeTrackMute(gone, false);
       this.#api.changeTrackSolo(gone, false);
     }
+    separateDrums(score);
     applyNotation(score, this.#notation);
     this.#emit('edited', { info: describeScore(score), tracks: describeTracks(score) });
     this.#startDrawing();
@@ -391,7 +392,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
 
   #checkBars(): void {
     const staves = this.#checksBars ? this.#api.tracks.flatMap((track) => track.staves) : [];
-    const wrong = staves.filter((staff) => !staff.isPercussion).flatMap(wrongBars);
+    const wrong = staves.flatMap(wrongBars);
     this.#editCursor.markWrong(wrong);
     this.#emit('wrongBars', wrong);
   }

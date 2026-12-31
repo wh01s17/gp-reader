@@ -1,4 +1,4 @@
-import { partOf } from '../domain/ensembles';
+import { DRUM_KIT, partOf } from '../domain/ensembles';
 import { NEW_MIX, type TrackMix } from '../domain/types';
 import type { Arrangement } from '../editing/editor';
 import type { ScoreEngine } from '../engine/types';
@@ -41,8 +41,8 @@ export function createArranging(
 /** Desde la lista de instrumentos: si no se está editando, empieza a editar. */
 export async function addInstrument(
   editing: ReturnType<typeof createEditing>,
-  program: number,
+  program: number | 'drums',
 ): Promise<void> {
   await editing.setEditing(true);
-  editing.withEditor((editor) => editor.addTrack(partOf(program)));
+  editing.withEditor((editor) => editor.addTrack(program === 'drums' ? DRUM_KIT : partOf(program)));
 }

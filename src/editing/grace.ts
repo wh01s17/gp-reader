@@ -35,6 +35,10 @@ const APART = 2;
 /** Un tono más abajo en la misma cuerda; en los primeros trastes, más arriba. */
 function neighbour(note: Note): Note {
   const near = new Note();
+  if (note.isPercussion) {
+    near.percussionArticulation = note.percussionArticulation;
+    return near;
+  }
   if (note.isStringed) {
     near.string = note.string;
     near.fret = note.fret + (note.fret < APART ? APART : -APART);

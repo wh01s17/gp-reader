@@ -234,6 +234,10 @@ export const isBendShape = (id: EffectId): id is BendShape => SHAPES.includes(id
 const GRACES: readonly string[] = ['grace', 'graceOnBeat'];
 export const isGraceEffect = (id: EffectId): boolean => GRACES.includes(id);
 
+/** Lo que tiene sentido en un tambor o un platillo. */
+const ON_DRUMS: readonly string[] = ['ghost', 'accent', 'heavyAccent', 'grace', 'graceOnBeat'];
+export const worksOnDrums = (id: EffectId): boolean => ON_DRUMS.includes(id);
+
 export const needsStrings = (id: EffectId): boolean => 'strings' in EFFECTS[id];
 
 /** De más suave a más fuerte, con el número de alphaTab. */

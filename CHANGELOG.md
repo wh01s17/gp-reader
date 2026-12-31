@@ -4,6 +4,17 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.31.0 (2026-12-31)
+
+**Nuevo**
+- Batería: agrégala desde «Agregar instrumento» o márcala al crear una canción, y escribe en ella.
+- Donde iban el mástil y el teclado, ahora la batería muestra sus golpes: se encienden al sonar y, al editar, un clic los escribe o los quita.
+- Con los números: 1 bombo, 2 caja, 3 y 4 charles cerrado y abierto, 5 ride, 6 crash, 7, 8 y 9 toms, y 0 aro. También con un clic en su línea de la partitura.
+- Acentos, notas fantasma, apoyaturas y dinámica en la batería.
+
+**Cambia**
+- Los compases de batería que quedan cortos o largos también se marcan en rojo.
+
 ## 1.30.0 (2026-12-31)
 
 **Nuevo**

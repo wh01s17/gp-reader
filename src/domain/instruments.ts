@@ -35,13 +35,18 @@ export interface InstrumentFamily {
 
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 
+/** Si el texto tiene todas las palabras buscadas, sin mirar tildes ni mayúsculas. */
+export function matches(text: string, query: string): boolean {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  return words.every((word) => plain(text).includes(word));
+}
+
 /** Los instrumentos por familia. Con texto, los que lo contienen en su nombre o en el de su familia. */
 export function findInstruments(query = ''): InstrumentFamily[] {
-  const words = plain(query).split(/\s+/).filter(Boolean);
   return FAMILIES.map((name, family) => ({
     name,
     instruments: NAMES.slice(family * FAMILY_SIZE, (family + 1) * FAMILY_SIZE)
       .map((instrument, i) => ({ program: family * FAMILY_SIZE + i, name: instrument }))
-      .filter((item) => words.every((word) => plain(`${item.name} ${name}`).includes(word))),
+      .filter((item) => matches(`${item.name} ${name}`, query)),
   })).filter((family) => family.instruments.length);
 }

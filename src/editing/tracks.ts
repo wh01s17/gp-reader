@@ -8,6 +8,7 @@ type Score = alphaTab.model.Score;
 type Track = alphaTab.model.Track;
 
 const CLEFS: Record<Clef, alphaTab.model.Clef> = {
+  n: alphaTab.model.Clef.Neutral,
   g2: alphaTab.model.Clef.G2,
   f4: alphaTab.model.Clef.F4,
   c3: alphaTab.model.Clef.C3,
@@ -22,8 +23,12 @@ function reindex(score: Score): void {
   });
 }
 
+type Channels = [number, number];
+/** Todas las baterías se guardan en él. El motor le da a cada una el suyo mientras está abierta. */
+const DRUM_CHANNEL = 9;
+
 /** Los dos primeros canales libres. El 9 de cada puerto de 16 es de la batería. */
-function freeChannels({ tracks }: Score): [number, number] {
+function freeChannels({ tracks }: Score): Channels {
   const taken = new Set(
     tracks.flatMap(({ playbackInfo }) => [
       playbackInfo.primaryChannel,
@@ -32,15 +37,15 @@ function freeChannels({ tracks }: Score): [number, number] {
   );
   const free: number[] = [];
   for (let channel = 0; free.length < 2; channel++)
-    if (channel % 16 !== 9 && !taken.has(channel)) free.push(channel);
-  return free as [number, number];
+    if (channel % 16 !== DRUM_CHANNEL && !taken.has(channel)) free.push(channel);
+  return free as Channels;
 }
 
 /** La armadura es de toda la canción: se toma de otra pista que la tenga. */
 function emptyBar(like: Bar | undefined, clef: Clef): Bar {
   const bar = new Bar();
   bar.clef = CLEFS[clef];
-  if (like) {
+  if (like && clef !== 'n') {
     bar.keySignature = like.keySignature;
     bar.keySignatureType = like.keySignatureType;
   }
@@ -59,10 +64,12 @@ function build(score: Score, part: Part): Track {
     score.tracks.map(({ name }) => name),
   );
   track.playbackInfo.program = part.program;
-  [track.playbackInfo.primaryChannel, track.playbackInfo.secondaryChannel] = freeChannels(score);
+  const channels = part.drums ? [DRUM_CHANNEL, DRUM_CHANNEL] : freeChannels(score);
+  [track.playbackInfo.primaryChannel, track.playbackInfo.secondaryChannel] = channels as Channels;
   const like = score.tracks.find((other) => !other.isPercussion)?.staves[0];
   for (const clef of part.clefs) {
     const staff = new Staff();
+    staff.isPercussion = part.drums === true;
     staff.displayTranspositionPitch = part.sounding;
     staff.showStandardNotation = true;
     staff.showTablature = part.tuning !== null;
@@ -84,7 +91,8 @@ export function addTrack(near: Bar, part: Part): ScoreCommand {
       const programs = score.tracks.map((other) =>
         other.isPercussion ? null : other.playbackInfo.program,
       );
-      const index = placeFor(part.program, programs);
+      // La batería va al final, como en la partitura de una banda.
+      const index = part.drums ? score.tracks.length : placeFor(part.program, programs);
       track.score = score;
       // Arreglo nuevo: el motor compara el de antes con el de después.
       score.tracks = score.tracks.toSpliced(index, 0, track);

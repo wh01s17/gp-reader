@@ -21,8 +21,9 @@ function channelsOf(track: Track): number[] {
 }
 
 /** Hasta qué traste y entre qué notas se mueve la pista, y cuánto toca en cada compás. */
-function extentOf(track: Track): Pick<TrackView, 'fretCount' | 'range' | 'notesPerBar'> {
+function extentOf(track: Track): Pick<TrackView, 'fretCount' | 'range' | 'notesPerBar' | 'hits'> {
   const notesPerBar: number[] = [];
+  const hits = new Set<number>();
   let fretCount = MIN_FRETS;
   let low = Number.POSITIVE_INFINITY;
   let high = Number.NEGATIVE_INFINITY;
@@ -32,6 +33,7 @@ function extentOf(track: Track): Pick<TrackView, 'fretCount' | 'range' | 'notesP
         for (const beat of voice.beats)
           for (const note of beat.notes) {
             notesPerBar[bar.index] = (notesPerBar[bar.index] ?? 0) + 1;
+            if (note.isPercussion) hits.add(note.realValue);
             if (note.isStringed) fretCount = Math.max(fretCount, note.fret + staff.capo);
             low = Math.min(low, note.realValue);
             high = Math.max(high, note.realValue);
@@ -40,6 +42,7 @@ function extentOf(track: Track): Pick<TrackView, 'fretCount' | 'range' | 'notesP
   return {
     fretCount,
     range: low <= high ? { low, high } : null,
+    hits: [...hits].sort((a, b) => a - b),
     notesPerBar: Array.from({ length: bars }, (_, i) => notesPerBar[i] ?? 0),
   };
 }

@@ -7,6 +7,7 @@ import {
   type EffectId,
   harmonicNode,
   needsStrings,
+  worksOnDrums,
 } from '../domain/effects';
 import { ScoreCommand, soundOf } from './commands';
 import { dropGraces, graceOf, putGrace } from './grace';
@@ -200,6 +201,7 @@ function isOn(id: EffectId, beat: Beat, notes: Note[]): boolean {
 /** Si se puede poner ahí. Quitar siempre se puede. */
 function fits(id: EffectId, notes: Note[]): boolean {
   if (!notes.length) return false;
+  if (notes.some((note) => note.isPercussion)) return worksOnDrums(id);
   if (needsStrings(id) && !notes.every((note) => note.isStringed)) return false;
   return id !== 'natural' || notes.every((note) => harmonicNode(note.fret) !== null);
 }

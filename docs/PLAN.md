@@ -254,7 +254,8 @@ Comprobado todo menos MuseScore, que ya no está instalado en este equipo. En su
 - [x] Compases: cambiar compás, tonalidad, repeticiones, finales alternativos, tempo y triplet feel (1.29).
 - [x] Vista de orquesta: todos los instrumentos a la vez, con nombres y llaves por familia, para leer, escribir e imprimir (1.24).
 - [x] Pistas: crear, borrar y reordenar, y canción nueva con un conjunto (1.26).
-- [ ] Pistas: agregar una batería, editar la afinación del archivo (conservar trastes o conservar notas), cejilla e instrumento.
+- [x] Pistas: agregar una batería y escribir en ella (1.31).
+- [ ] Pistas: editar la afinación del archivo (conservar trastes o conservar notas), cejilla e instrumento.
 - [x] Marcar compases, copiarlos, cortarlos y pegarlos, también entre pistas y canciones (1.30).
 - [ ] Selección de tiempos sueltos dentro de un compás. Voces 1 y 2 (hasta 4).
 - [x] Escribir en la partitura: por línea o por letra, alteraciones, acordes y ligaduras, también en piano (1.21).
@@ -271,7 +272,7 @@ Orden según interés del usuario:
 - [ ] Escalas sobre el teclado y buscador de escala de un pasaje.
 - [ ] Digitación automática.
 - [ ] Sincronizar con una grabación de audio (alphaTab ya trae pista de fondo y puntos de sincronía).
-- [ ] Entrada por MIDI (Web MIDI). Editor de percusión.
+- [ ] Entrada por MIDI (Web MIDI). La percusión ya se escribe desde la 1.31.
 - [ ] Importar archivos MIDI (alphaTab no los lee, y no dicen cuerda ni traste). MusicXML, TablEdit y Capella ya abren desde la 1.8.
 
 ---

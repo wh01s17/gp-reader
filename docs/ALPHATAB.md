@@ -105,6 +105,7 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 58. **Un `.gp` guarda una sola armadura por compás**, la del primer pentagrama. Las demás salen de su transposición, y una canción que tenía otra cosa vuelve distinta.
 59. **Un final alternativo sigue valiendo en los compases sin marcar** al reproducir, pero su corchete solo cubre los marcados. Una repetición sin inicio vuelve al inicio del grupo, que puede ser el compás 1.
 60. **`JsonConverter` conserva los números internos (`id`) de tiempos y notas.** Si la copia vuelve a la misma canción hay que darles otros, o la hoja y el sonido confunden una nota con la otra.
+61. **El número de un golpe (`percussionArticulation`) depende de la pista.** Es un lugar en `track.percussionArticulations` o, si esa lista no llega hasta ahí, el número de la batería común, que en los golpes habituales es el de General MIDI. Al llevar un golpe a otra pista hay que buscarlo en la suya (`src/editing/drums.ts` y `clipboard.ts`). La batería común solo se obtiene con `registerDefaultPercussionArticulations`.
 
 ## Comprobar con MuseScore
 

@@ -19,6 +19,8 @@ export interface TrackView {
   range: { low: number; high: number } | null;
   /** Cuántas notas tiene en cada compás. */
   notesPerBar: number[];
+  /** Los golpes que usa, en General MIDI. Vacío si no es percusión. */
+  hits: number[];
   /** Paneo que trae la canción: 0 izquierda, 0.5 centro, 1 derecha. */
   balance: number;
   /** Otras pistas que comparten su canal MIDI: solo y mute las afectan juntas. */

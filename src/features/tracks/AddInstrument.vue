@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, shallowRef, useTemplateRef } from 'vue';
-import { findInstruments } from '../../domain/instruments';
+import { findInstruments, matches } from '../../domain/instruments';
 
 /** Los instrumentos que se pueden sumar a la canción, con búsqueda. */
-const emit = defineEmits<{ pick: [program: number] }>();
+const emit = defineEmits<{ pick: [program: number | 'drums'] }>();
 const query = shallowRef('');
 const families = computed(() => findInstruments(query.value));
+/** No es un instrumento General MIDI: tiene su propio canal. */
+const drums = computed(() => matches('Batería, percusión y tambores', query.value));
 const search = useTemplateRef<HTMLInputElement>('search');
 
 /** Enter elige el único que queda, o el primero. */
 function pickFirst() {
-  const first = query.value.trim() ? families.value[0]?.instruments[0] : undefined;
-  if (first) emit('pick', first.program);
+  if (!query.value.trim()) return;
+  const first = drums.value ? 'drums' : families.value[0]?.instruments[0]?.program;
+  if (first !== undefined) emit('pick', first);
 }
 
 onMounted(async () => {
@@ -24,11 +27,12 @@ onMounted(async () => {
   <div class="picker">
     <input ref="search" v-model="query" class="search" type="text" placeholder="Buscar instrumento" aria-label="Buscar instrumento" autocomplete="off" @keydown.enter="pickFirst" />
     <div class="list">
+      <button v-if="drums" type="button" class="item" @click="emit('pick', 'drums')">Batería</button>
       <section v-for="family in families" :key="family.name" :aria-label="family.name">
         <h3 class="family">{{ family.name }}</h3>
         <button v-for="item in family.instruments" :key="item.program" type="button" class="item" @click="emit('pick', item.program)">{{ item.name }}</button>
       </section>
-      <p v-if="!families.length" class="empty">Ningún instrumento se llama así.</p>
+      <p v-if="!families.length && !drums" class="empty">Ningún instrumento se llama así.</p>
     </div>
   </div>
 </template>

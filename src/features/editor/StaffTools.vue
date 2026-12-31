@@ -2,13 +2,22 @@
 import { computed } from 'vue';
 import { useSession } from '../../app/session';
 
-/** Lo que solo se puede hacer en el pentagrama: alturas y alteraciones. */
+/** Lo que solo se puede hacer en el pentagrama: alturas y alteraciones. En la batería, subir y bajar de golpe. */
 const session = useSession();
 const { store } = session;
 const edit = computed(() => store.edit);
 const stringed = computed(() => store.tracks[edit.value?.cursor.track ?? 0]?.kind === 'stringed');
 /** Con el cursor en la tablatura siguen a la vista, para que la hoja no salte de lugar. */
-const off = computed(() => !edit.value || edit.value.locked || edit.value.cursor.on !== 'staff');
+const off = computed(() => edit.value?.cursor.on !== 'staff');
+const drums = computed(() => Boolean(edit.value?.drums));
+const up = computed(() => {
+  if (!edit.value?.hasNote) return 'Subir el cursor';
+  return drums.value ? 'Cambiar al golpe de arriba' : 'Subir medio tono';
+});
+const down = computed(() => {
+  if (!edit.value?.hasNote) return 'Bajar el cursor';
+  return drums.value ? 'Cambiar al golpe de abajo' : 'Bajar medio tono';
+});
 const SIGNS = [
   {
     alter: -1,
@@ -49,13 +58,13 @@ const isOn = (alter: number) => {
     <button type="button" class="tool" :disabled="off || edit?.hasNote || !edit?.reachable" aria-label="Escribir nota" title="Escribir la nota donde está el cursor (Enter, u otro clic en el mismo lugar)" @click="session.edit((e) => e.writeHere())">
       <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="7" cy="18" rx="3.75" ry="2.75" transform="rotate(-20 7 18)" fill="currentColor" /><path d="M10.6 17V3M18 5v8M14 9h8" /></svg>
     </button>
-    <button type="button" class="tool" :disabled="off" :aria-label="edit?.hasNote ? 'Subir medio tono' : 'Subir el cursor'" :title="edit?.hasNote ? 'Subir medio tono (Alt + ↑)' : 'Subir el cursor (↑)'" @click="session.edit((e) => e.nudge(-1))">
+    <button type="button" class="tool" :disabled="off" :aria-label="up" :title="`${up} (${edit?.hasNote ? 'Alt + ' : ''}↑)`" @click="session.edit((e) => e.nudge(-1))">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4M6 10l6-6 6 6" /></svg>
     </button>
-    <button type="button" class="tool" :disabled="off" :aria-label="edit?.hasNote ? 'Bajar medio tono' : 'Bajar el cursor'" :title="edit?.hasNote ? 'Bajar medio tono (Alt + ↓)' : 'Bajar el cursor (↓)'" @click="session.edit((e) => e.nudge(1))">
+    <button type="button" class="tool" :disabled="off" :aria-label="down" :title="`${down} (${edit?.hasNote ? 'Alt + ' : ''}↓)`" @click="session.edit((e) => e.nudge(1))">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M6 14l6 6 6-6" /></svg>
     </button>
-    <button v-for="{ alter, name, hint, path } in SIGNS" :key="alter" type="button" class="tool" :disabled="off" :aria-pressed="isOn(alter)" :aria-label="name" :title="`${name}: ${hint}`" @click="session.edit((e) => e.setAlter(alter))">
+    <button v-for="{ alter, name, hint, path } in drums ? [] : SIGNS" :key="alter" type="button" class="tool" :disabled="off" :aria-pressed="isOn(alter)" :aria-label="name" :title="`${name}: ${hint}`" @click="session.edit((e) => e.setAlter(alter))">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path :d="path" /></svg>
     </button>
   </div>

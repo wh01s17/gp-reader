@@ -24,12 +24,13 @@ export interface NewSong {
   figure: Figure;
   key: SongKey;
   bars: number;
-  /** Con qué instrumentos. Los tres que siguen valen con `band`. */
+  /** Con qué instrumentos. Los cuatro que siguen valen con `band`. */
   ensemble: EnsembleId;
   /** Afinación de cada una; `null` si no está. */
   guitar: number[] | null;
   bass: number[] | null;
   piano: boolean;
+  drums: boolean;
 }
 
 /** Lo que propone un estilo. Todo se puede cambiar después. */
@@ -130,6 +131,7 @@ export const newSong = (): NewSong => ({
   guitar: STANDARD_GUITAR,
   bass: null,
   piano: false,
+  drums: false,
 });
 
 /** «Sin título», o con número si ya hay otra: en Recientes se tienen que distinguir. */
@@ -224,10 +226,12 @@ export function toAlphaTex(song: NewSong, mark: string): string {
   const band = !parts.length;
   if (band && song.guitar) parts.push(strings('Guitarra', guitarSound, song.guitar, 'g2'));
   if (band && song.bass) parts.push(strings('Bajo', bassSound, song.bass, 'f4'));
-  if ((band && song.piano) || !parts.length)
+  if ((band && song.piano) || !(parts.length || song.drums))
     parts.push(
       `\\track "Piano" \\staff {score} \\instrument 0\n${meter} ${key} \\clef g2\n${empty}\n\\staff {score}\n${key} \\clef f4\n${empty}`,
     );
+  if (band && song.drums)
+    parts.push(`\\track "Batería" \\instrument percussion\n${meter} \\clef neutral\n${empty}`);
   const artist = song.artist.trim() ? `\\artist ${quote(song.artist)}\n` : '';
   return `// ${mark}\n\\title ${quote(song.title || 'Sin título')}\n${artist}\\tempo ${song.tempo}\n.\n${parts.join('\n')}`;
 }

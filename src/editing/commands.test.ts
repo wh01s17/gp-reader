@@ -7,6 +7,7 @@ import * as barMarks from './barMarks';
 import { insertBar, removeBar } from './bars';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
+import { changeHit, toggleHit } from './drums';
 import { toggleEffect } from './effects';
 import * as staffNotes from './staffNotes';
 
@@ -67,7 +68,13 @@ function everyCommand(context: EditContext, bar: number, index: number, track = 
     beat ? commands.changeValue(beat, { duration: 8, dots: 0, triplet: true }) : null,
     beat ? commands.removeBeat(beat) : null,
     ...(drums
-      ? []
+      ? [
+          toggleHit(voice, index, 38, EIGHTH),
+          toggleHit(voice, index, 46, EIGHTH),
+          toggleHit(voice, index, 64, EIGHTH),
+          note ? changeHit(note, 49) : null,
+          toggleEffect(beat, note, 'ghost'),
+        ]
       : [
           staffNotes.writeSpelling(voice, index, at(5, null), EIGHTH, false),
           staffNotes.writeSpelling(voice, index, at(9, 1), EIGHTH, true),

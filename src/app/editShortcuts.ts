@@ -61,9 +61,11 @@ const ALT_KEYS: Record<string, Action> = {
 const LETTERS = 'cdefgab';
 
 /** Mientras el editor carga todavía no hay cursor: manda lo que se ve. */
-function isOnStaff({ store }: Session): boolean {
-  if (store.edit) return store.edit.cursor.on === 'staff';
-  return store.sheetNotation === 'score' || store.tracks[store.track]?.kind !== 'stringed';
+function writesLetters({ store }: Session): boolean {
+  if (store.edit) return store.edit.cursor.on === 'staff' && !store.edit.drums;
+  const kind = store.tracks[store.track]?.kind;
+  if (kind === 'percussion') return false;
+  return store.sheetNotation === 'score' || kind !== 'stringed';
 }
 
 /** Escribiendo música, `-`, `+` y `0` son de las notas: la velocidad queda en Alt. */
@@ -101,7 +103,7 @@ export function handleEditShortcut(event: KeyboardEvent, session: Session): bool
     return true;
   }
   const degree = plain && !shiftKey && key.length === 1 ? LETTERS.indexOf(key.toLowerCase()) : -1;
-  if (degree >= 0 && isOnStaff(session)) {
+  if (degree >= 0 && writesLetters(session)) {
     session.edit((editor) => editor.writeLetter(degree));
     return true;
   }

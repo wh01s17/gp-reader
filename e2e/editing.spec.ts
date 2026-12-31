@@ -380,11 +380,38 @@ test('a song keeps its changes and history while another tab is open', async ({ 
   await expect(page.getByText('Editada', { exact: true })).toBeHidden();
 });
 
-test('drums say they cannot be edited yet', async ({ page }) => {
-  await open(page, `\\title "${TITLE}" . \\track "Bat" \\instrument percussion :4 36 38 36 38`);
-  await type(page, 'Shift+E 5 r Control+Delete');
-  await expect(editBar(page)).toContainText('La batería todavía no se puede editar');
-  await expect(button(page, 'Deshacer')).toBeDisabled();
+test('a drum kit is added and written with numbers, pads and clicks', async ({ page }) => {
+  await open(page);
+  await button(page, 'Agregar instrumento').click();
+  await page.getByPlaceholder('Buscar instrumento').fill('bateria');
+  await page.keyboard.press('Enter');
+  await expect(button(page, 'Batería')).toHaveAttribute('aria-current', 'true');
+  const pad = (name: string) => page.getByRole('button', { name });
+
+  await type(page, '1 3');
+  await expect(pad('Bombo')).toHaveAttribute('aria-pressed', 'true');
+  await expect(pad('Charles cerrado')).toHaveAttribute('aria-pressed', 'true');
+  await expect(editBar(page)).toContainText('charles cerrado');
+  await page.keyboard.press('ArrowRight');
+  await pad('Caja').click();
+  await pad('Crash').click();
+  // Al golpe de al lado, y Enter escribe el de la línea.
+  await page.keyboard.press('Alt+ArrowDown');
+  await expect(editBar(page)).toContainText('splash');
+  await type(page, 'ArrowRight ArrowDown ArrowDown');
+  await expect(editBar(page)).toContainText('Enter u otro clic lo escribe');
+  await type(page, 'Enter ArrowRight r');
+  await expect(button(page, 'Ligar')).toBeDisabled();
+
+  const { bytes } = await download(page);
+  const { tracks } = importer.ScoreLoader.loadScoreFromBytes(new Uint8Array(bytes), new Settings());
+  const beats = tracks[1]?.staves[0]?.bars[0]?.voices[0]?.beats ?? [];
+  const hits = beats.map((beat) => beat.notes.map((note) => note.realValue).sort((a, b) => a - b));
+  expect(hits[0]).toEqual([36, 42]);
+  expect(hits[1]).toEqual([38, 55]);
+  expect(hits[2]).toHaveLength(1);
+  expect(hits[3]).toEqual([]);
+  expect(tracks[1]?.playbackInfo.primaryChannel).toBe(9);
 });
 
 test('a bar that does not add up is marked in red, also while practising', async ({ page }) => {

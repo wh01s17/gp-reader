@@ -8,10 +8,11 @@ import ResizeHandle from '../../ui/ResizeHandle.vue';
 import { uiScale } from '../../ui/uiScale';
 import { useSize } from '../../ui/useSize';
 import ChordCard from './ChordCard.vue';
+import DrumPads from './DrumPads.vue';
 import KeyboardView from './KeyboardView.vue';
 import NeckView from './NeckView.vue';
 
-/** El mástil, el teclado o los dos en una fila, con su tamaño y su lado de la hoja. */
+/** El mástil, el teclado o los dos en una fila, con su tamaño y su lado de la hoja. En la batería, sus golpes. */
 const props = defineProps<{ board: 'neck' | 'keyboard' | 'both' }>();
 const session = useSession();
 const { store } = session;
@@ -44,22 +45,24 @@ const track = computed(() => {
 });
 const drums = computed(() => track.value?.kind === 'percussion');
 const shown = computed(() =>
-  props.board === 'keyboard' ? !drums.value : track.value?.kind === 'stringed',
+  // Con los dos paneles abiertos, los golpes van una sola vez.
+  drums.value
+    ? props.board !== 'keyboard' || !store.neck
+    : props.board !== 'neck' || track.value?.kind === 'stringed',
 );
 /** Una sola vez: junto al mástil, que tiene alto para la digitación, o junto al teclado si no hay. */
 const chord = computed(
   () =>
-    store.chord && (props.board !== 'keyboard' || !store.neck || track.value?.kind !== 'stringed'),
+    !drums.value &&
+    store.chord &&
+    (props.board !== 'keyboard' || !store.neck || track.value?.kind !== 'stringed'),
 );
 const message = computed(() => {
-  if (shown.value) return '';
-  if (!drums.value) return 'Esta pista no tiene cuerdas: se ve en el teclado.';
-  // Con los dos paneles abiertos basta con decirlo una vez.
-  return props.board === 'keyboard' && store.neck
-    ? ''
-    : 'La percusión no se muestra en el mástil ni en el teclado.';
+  if (shown.value || drums.value) return '';
+  return 'Esta pista no tiene cuerdas: se ve en el teclado.';
 });
 
+const of = computed(() => (drums.value ? 'de la batería' : `del ${board.value.name}`));
 const scale = computed(() => store[board.value.scale]);
 /** Lo que pide el panel. Si no hay tanto espacio, se encoge antes que la hoja. */
 const basis = computed(() =>
@@ -83,12 +86,12 @@ let splitBefore = 0;
 </script>
 
 <template>
-  <section v-if="track && (shown || message)" class="panel" :class="[board.scale, { top: onTop }]" :aria-label="board.label" :style="{ flexBasis: basis }">
+  <section v-if="track && (shown || message)" class="panel" :class="[board.scale, { top: onTop }]" :aria-label="drums ? 'Batería' : board.label" :style="{ flexBasis: basis }">
     <p v-if="message" class="message">{{ message }}</p>
     <template v-else>
       <ResizeHandle
         class="grip"
-        :label="`Tamaño del ${board.name}`"
+        :label="`Tamaño ${of}`"
         :value="scale * 100"
         :min="70"
         :max="200"
@@ -99,7 +102,8 @@ let splitBefore = 0;
       />
       <div class="board content">
       <ChordCard v-if="chord" :track="track" />
-      <div v-if="props.board === 'both'" ref="row" class="wide pair">
+      <DrumPads v-if="drums" class="wide" :track="track" />
+      <div v-else-if="props.board === 'both'" ref="row" class="wide pair">
         <NeckView :key="track.index" class="half" :track="track" :style="{ flexGrow: split }" />
         <ResizeHandle
           vertical
@@ -119,7 +123,7 @@ let splitBefore = 0;
         <KeyboardView v-else class="full" :track="track" />
       </div>
       </div>
-      <p class="message cramped">No hay espacio para el {{ board.name }}: agranda la ventana.</p>
+      <p class="message cramped">No hay espacio para {{ drums ? 'la batería' : `el ${board.name}` }}: agranda la ventana.</p>
     </template>
   </section>
 </template>

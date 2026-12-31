@@ -87,6 +87,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Canción nueva con una guía: estilo de música, compás, tempo, swing, tonalidad, instrumentos y afinación.
 - Escribe trastes con los números o con un clic en el mástil o el teclado, y cambia figuras, silencios y ligaduras.
 - Agrega, ordena y quita instrumentos, o parte con un cuarteto, un coro o una orquesta.
+- Batería: escribe los golpes con los números, con un clic en su línea o en las almohadillas, que también se encienden al practicar.
 - Escribe también en la partitura: con un clic en la línea o con las letras `A` a `G`, y con sostenidos y bemoles.
 - Efectos: ligados, slides, vibrato, palm mute, dejar sonar, apoyaturas, trinos, armónicos, acentos, rasgueos y más, y la dinámica de cada pasaje.
 - Bends con su curva: elige cuánto suben o arrastra los puntos.

@@ -43,6 +43,20 @@ test('a new song opens empty and with all that was chosen', () => {
   expect(score.tracks[2]?.staves.map((staff) => staff.bars[31]?.clef)).toEqual([4, 3]);
 });
 
+test('a band can have drums, or be only drums', () => {
+  const band = create({ ...newSong(), key: { root: 2, minor: false }, drums: true });
+  expect(band.tracks.map((track) => [track.name, track.isPercussion])).toEqual([
+    ['Guitarra', false],
+    ['Batería', true],
+  ]);
+  const bar = band.tracks[1]?.staves[0]?.bars[0];
+  // Sin altura no hay clave ni armadura.
+  expect([bar?.clef, bar?.keySignature]).toEqual([0, 0]);
+  expect(bar?.voices[0]?.beats[0]?.isEmpty).toBe(true);
+  const alone = create({ ...newSong(), guitar: null, drums: true });
+  expect(alone.tracks).toHaveLength(1);
+});
+
 test('every style and key can be created', () => {
   for (const style of STYLE_IDS) {
     const song = withStyle(newSong(), style, new Set());

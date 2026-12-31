@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 6 en curso: versión 1.30.0. Hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos los efectos y los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; siguen la batería, la afinación del archivo, las voces, y texto y letra. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 6 en curso: versión 1.31.0. Hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; siguen la afinación del archivo, los tiempos sueltos, las voces, y texto y letra. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 512 pruebas unitarias y 156 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 523 pruebas unitarias y 156 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -16,7 +16,7 @@
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
 - Fase 5: modo edición con cursor, deshacer y rehacer, copia automática de los cambios y descarga en `.gp`.
-- De la fase 6: canción nueva con guía y estilos de música; agregar, insertar y borrar compases; escribir en la partitura; agregar, mover y quitar instrumentos; efectos y dinámica.
+- De la fase 6: canción nueva con guía y estilos de música; agregar, insertar y borrar compases; escribir en la partitura; agregar, mover y quitar instrumentos; batería; efectos y dinámica; compás, tonalidad, tempo y repeticiones; copiar y pegar compases.
 - Fase 4: biblioteca local, uso sin conexión e instalación, secciones, mapa, ayuda, impresión y exportación a MIDI y WAV.
 - Inicio con un riff en perspectiva que recorre las seis cuerdas y sigue la velocidad elegida y un mástil que responde al puntero, acerca de y animaciones con GSAP.
 - Ajustes en un solo menú: doce temas, trece mástiles, doce teclados, movimiento de cuerdas y teclas, y seis disposiciones del mástil y el teclado, dos de ellas en la misma fila.
@@ -72,6 +72,15 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (batería, 1.31)
+
+- Los golpes van en el lugar del mástil y el teclado, y valen también para practicar. Con los dos paneles abiertos se ven una sola vez.
+- Quince golpes fijos, más los que use la canción (congas, cencerro, palmas).
+- El golpe se escribe en la lista propia de la pista: cada archivo numera los suyos a su manera.
+- En la batería no hay ligaduras ni alturas. El charles abierto reemplaza al cerrado, y la caja al aro.
+- Agregarla la pone al final. En una orquesta hay que moverla.
+- Falta: redobles, y elegir otra batería (el banco incluido trae una sola).
 
 ### 2026-12-31 (copiar y pegar compases, 1.30)
 

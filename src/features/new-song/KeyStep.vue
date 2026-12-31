@@ -65,7 +65,9 @@ const parse = (event: Event) => (event.target as HTMLSelectElement).value.split(
 const isOn = (event: Event) => (event.target as HTMLInputElement).checked;
 /** Una canción sin instrumentos no se puede escribir. */
 const only = computed(
-  () => [props.song.guitar, props.song.bass, props.song.piano].filter(Boolean).length === 1,
+  () =>
+    [props.song.guitar, props.song.bass, props.song.piano, props.song.drums].filter(Boolean)
+      .length === 1,
 );
 </script>
 
@@ -93,6 +95,9 @@ const only = computed(
     </div>
     <div class="part">
       <label class="check"><input type="checkbox" :checked="song.piano" :disabled="only && song.piano" @change="emit('change', { piano: isOn($event) })" />Piano</label>
+    </div>
+    <div class="part">
+      <label class="check"><input type="checkbox" :checked="song.drums" :disabled="only && song.drums" @change="emit('change', { drums: isOn($event) })" />Batería</label>
     </div>
     <p class="hint">
       Con este estilo suenan como {{ sounds.guitar.toLowerCase() }}<template v-if="song.bass"> y {{ sounds.bass.toLowerCase() }}</template>. Puedes cambiar los sonidos en el panel de pistas.

@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { useSession } from '../../app/session';
 import { peakOf, toneName } from '../../domain/bend';
+import { drumName } from '../../domain/drums';
 import { DURATION_NAMES, DURATIONS, describeWrongBar } from '../../domain/editing';
 import { EFFECTS, isBendShape } from '../../domain/effects';
 import { spellingName } from '../../domain/staff';
@@ -15,7 +16,6 @@ const session = useSession();
 const { store } = session;
 const edit = computed(() => store.edit);
 const stringed = computed(() => store.tracks[edit.value?.cursor.track ?? 0]?.kind === 'stringed');
-const locked = computed(() => !edit.value || edit.value.locked);
 /** Con la partitura a la vista. No depende del cursor: así la hoja no salta al pasar de una a otra. */
 const staffTools = computed(() => store.sheetNotation !== 'tab' || !stringed.value);
 /** El problema del compás donde se está; si no tiene, el primero que haya. */
@@ -27,7 +27,11 @@ const place = computed(() => {
   const { bar, string } = edit.value?.cursor ?? { bar: 0, string: 1 };
   const step = edit.value?.step ?? 1;
   const where = `Compás ${bar + 1}, ${edit.value?.isGrace ? 'apoyatura del ' : ''}tiempo ${step}`;
-  const { spelling, hasNote, reachable } = edit.value ?? {};
+  const { spelling, hasNote, reachable, drums, hit = null } = edit.value ?? {};
+  if (drums) {
+    if (hit === null) return where;
+    return `${where}, ${drumName(hit).toLowerCase()}${hasNote ? '' : ' (Enter u otro clic lo escribe)'}`;
+  }
   if (!spelling) return stringed.value ? `${where}, cuerda ${string}` : where;
   const name = `${where}, ${spellingName(spelling, store.latinNames)}`;
   if (hasNote) return name;
@@ -61,7 +65,7 @@ const draft = computed(() => {
           :key="duration"
           type="button"
           class="tool"
-          :disabled="locked"
+          :disabled="!edit"
           :aria-pressed="edit?.value.duration === duration"
           :aria-label="DURATION_NAMES[duration]"
           :title="`${DURATION_NAMES[duration]} (− y + cambian la figura)`"
@@ -71,41 +75,41 @@ const draft = computed(() => {
         </button>
       </div>
       <div class="group" role="group" aria-label="Ritmo">
-        <button type="button" class="tool" :disabled="locked" :aria-pressed="Boolean(edit?.value.dots)" aria-label="Puntillo" title="Puntillo: dura la mitad más (.)" @click="session.edit((e) => e.toggleDot())">
+        <button type="button" class="tool" :disabled="!edit" :aria-pressed="Boolean(edit?.value.dots)" aria-label="Puntillo" title="Puntillo: dura la mitad más (.)" @click="session.edit((e) => e.toggleDot())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8" cy="18" rx="3.75" ry="2.75" transform="rotate(-20 8 18)" fill="currentColor" /><path d="M11.6 17V3" /><circle cx="17.5" cy="17.5" r="1.5" fill="currentColor" /></svg>
         </button>
-        <button type="button" class="tool" :disabled="locked" :aria-pressed="edit?.value.triplet" aria-label="Tresillo" title="Tresillo: tres en el tiempo de dos (/)" @click="session.edit((e) => e.toggleTriplet())">
+        <button type="button" class="tool" :disabled="!edit" :aria-pressed="edit?.value.triplet" aria-label="Tresillo" title="Tresillo: tres en el tiempo de dos (/)" @click="session.edit((e) => e.toggleTriplet())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11V6h5m8 0h5v5" /><path d="M10.5 3.5h3.25L11.75 6c3 0 2.75 3.75-1.25 2.75M5 20v-5m7 5v-5m7 5v-5" /></svg>
         </button>
-        <button type="button" class="tool" :disabled="locked" :aria-pressed="edit?.isRest" aria-label="Silencio" title="Silencio (R)" @click="session.edit((e) => e.rest())">
+        <button type="button" class="tool" :disabled="!edit" :aria-pressed="edit?.isRest" aria-label="Silencio" title="Silencio (R)" @click="session.edit((e) => e.rest())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3 5.5 6.5c-3.5 3-3 4 .5 7.5-5-1.5-6.5 1.5-3 4.5" /></svg>
         </button>
-        <button type="button" class="tool" :disabled="locked" :aria-pressed="edit?.isTied" aria-label="Ligar" title="Ligar con la nota anterior: sigue sonando (L)" @click="session.edit((e) => e.tie())">
+        <button type="button" class="tool" :disabled="!edit || edit.drums" :aria-pressed="edit?.isTied" aria-label="Ligar" title="Ligar con la nota anterior: sigue sonando (L)" @click="session.edit((e) => e.tie())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="5" cy="13.5" rx="2.75" ry="2" transform="rotate(-20 5 13.5)" fill="currentColor" /><ellipse cx="17" cy="13.5" rx="2.75" ry="2" transform="rotate(-20 17 13.5)" fill="currentColor" /><path d="M7.6 12.5V3M19.6 12.5V3M5 18.5c3 3 9 3 12 0" /></svg>
         </button>
       </div>
       <EffectsMenu />
       <StaffTools v-if="staffTools" />
       <div class="group" role="group" aria-label="Tiempo">
-        <button type="button" class="tool" :disabled="locked" aria-label="Insertar tiempo" title="Insertar un tiempo antes (Insert)" @click="session.edit((e) => e.insertBeat())">
+        <button type="button" class="tool" :disabled="!edit" aria-label="Insertar tiempo" title="Insertar un tiempo antes (Insert)" @click="session.edit((e) => e.insertBeat())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M20 4v16M12 8v8m-4-4h8" /></svg>
         </button>
-        <button type="button" class="tool" :disabled="locked" aria-label="Borrar tiempo" title="Borrar el tiempo completo (Ctrl + Supr)" @click="session.edit((e) => e.deleteBeat())">
+        <button type="button" class="tool" :disabled="!edit" aria-label="Borrar tiempo" title="Borrar el tiempo completo (Ctrl + Supr)" @click="session.edit((e) => e.deleteBeat())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M20 4v16M8 12h8" /></svg>
         </button>
-        <button type="button" class="tool" :disabled="!edit?.hasNote || locked" aria-label="Borrar nota" title="Borrar la nota (Supr)" @click="session.edit((e) => e.deleteNote())">
+        <button type="button" class="tool" :disabled="!edit?.hasNote" aria-label="Borrar nota" title="Borrar la nota (Supr)" @click="session.edit((e) => e.deleteNote())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13v14H8l-6-7zM11 9l6 6m0-6-6 6" /></svg>
         </button>
       </div>
       <BarPanel />
       <div class="group" role="group" aria-label="Compases">
-        <button type="button" class="tool" :disabled="locked" aria-label="Agregar compás al final" title="Agregar un compás al final (→ en el último también lo agrega)" @click="session.edit((e) => e.addBar())">
+        <button type="button" class="tool" :disabled="!edit" aria-label="Agregar compás al final" title="Agregar un compás al final (→ en el último también lo agrega)" @click="session.edit((e) => e.addBar())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h10M2 12h10M2 18h10M12 6v12M18.5 8.5v7M15 12h7" /></svg>
         </button>
-        <button type="button" class="tool" :disabled="locked" aria-label="Insertar compás" title="Insertar un compás vacío antes de este (Ctrl + Insert)" @click="session.edit((e) => e.insertBar())">
+        <button type="button" class="tool" :disabled="!edit" aria-label="Insertar compás" title="Insertar un compás vacío antes de este (Ctrl + Insert)" @click="session.edit((e) => e.insertBar())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6v12M22 6v12M2 6h4M2 12h4M2 18h4M18 6h4M18 12h4M18 18h4M12 8.5v7M8.5 12h7" /></svg>
         </button>
-        <button type="button" class="tool" :disabled="locked || (store.info?.barCount ?? 0) < 2" aria-label="Borrar compás" title="Borrar este compás en todas las pistas" @click="session.edit((e) => e.deleteBar())">
+        <button type="button" class="tool" :disabled="!edit || (store.info?.barCount ?? 0) < 2" aria-label="Borrar compás" title="Borrar este compás en todas las pistas" @click="session.edit((e) => e.deleteBar())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6v12M22 6v12M2 6h20M2 18h20M9 9l6 6m0-6-6 6" /></svg>
         </button>
       </div>
@@ -125,12 +129,9 @@ const draft = computed(() => {
       </div>
     </div>
     <p class="status">
-      <template v-if="edit?.locked">La batería todavía no se puede editar. Elige otra pista.</template>
-      <template v-else>
-        <span class="place">{{ place }}</span>
-        <span v-if="effects" class="current">{{ effects }}</span>
-        <button v-if="wrong" type="button" class="wrong" title="Ir a ese compás" @click="session.fixBar(wrong)">{{ describeWrongBar(wrong) }}</button>
-      </template>
+      <span class="place">{{ place }}</span>
+      <span v-if="effects" class="current">{{ effects }}</span>
+      <button v-if="wrong" type="button" class="wrong" title="Ir a ese compás" @click="session.fixBar(wrong)">{{ describeWrongBar(wrong) }}</button>
       <span class="draft" role="status">{{ draft }}</span>
     </p>
   </section>

@@ -244,12 +244,21 @@ test('the keys go down on any keyboard, and can be left still', async ({ page })
   await expect.poll(() => look('.cap', 'transform')).toBe('none');
 });
 
-test('percussion says why there is nothing to show', async ({ page }) => {
-  await open(page, '\\title "B" . \\track "Bat" \\instrument percussion :4 36 38 36 38');
-  await expect(page.getByText('La percusión no se muestra')).toBeVisible();
+test('percussion shows its hits instead of the neck and the keyboard', async ({ page }) => {
+  await open(page, '\\title "B" . \\track "Bat" \\instrument percussion :4 (36 42) 64 r r');
+  const pads = page.getByRole('group', { name: 'Golpes' });
+  const lit = pads.locator('.current');
+  await expect(lit).toHaveText(['Charles cerrado', 'Bombo']);
+  // Una conga no es de la batería: se suma porque la canción la usa.
+  await page.keyboard.press('ArrowRight');
+  await expect(lit).toHaveText(['Conga grave']);
   await expect(neck(page)).toHaveCount(0);
   await page.keyboard.press('k');
-  await expect(page.getByText('La percusión no se muestra')).toHaveCount(1);
+  await expect(pads).toHaveCount(1);
+  await page.keyboard.press('f');
+  await expect(pads).toHaveCount(1);
+  await page.keyboard.press('k');
+  await expect(pads).toHaveCount(0);
 });
 
 test('dragging the handle resizes the neck', async ({ page }) => {

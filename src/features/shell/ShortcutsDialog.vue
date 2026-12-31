@@ -57,10 +57,10 @@ const groups = [
     title: 'Editar',
     keys: [
       ['Mayús + E', 'Empezar o terminar de editar'],
-      ['0 a 9', 'Traste; dos cifras seguidas para el 10 o más'],
+      ['0 a 9', 'Traste; dos cifras seguidas para el 10 o más. En la batería, un golpe'],
       ['←  →', 'Tiempo anterior o siguiente'],
       ['↑  ↓', 'Cuerda, o línea de la partitura'],
-      ['Alt + ↑  ↓', 'Pasar a otra cuerda; en la partitura, medio tono'],
+      ['Alt + ↑  ↓', 'Pasar a otra cuerda; en la partitura, medio tono; en la batería, otro golpe'],
       ['A a G', 'En la partitura: escribir La, Si, Do, Re, Mi, Fa, Sol'],
       ['Enter', 'En la partitura: escribir la nota del cursor'],
       ['#', 'En la partitura: sostenido'],

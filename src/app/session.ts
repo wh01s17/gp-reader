@@ -865,7 +865,7 @@ export function createSession() {
     selectTrack,
     toggleShown,
     setOrchestra,
-    addInstrument: (program: number) => addInstrument(editing, program),
+    addInstrument: (program: number | 'drums') => addInstrument(editing, program),
     setNotation,
     setZoom,
     seekNear,

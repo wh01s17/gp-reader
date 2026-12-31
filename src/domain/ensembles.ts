@@ -2,7 +2,7 @@ import { instrumentName } from './instruments';
 import { scoreRank } from './orchestra';
 
 /** Clave de cada pentagrama, como se escribe en alphaTex. */
-export type Clef = 'g2' | 'f4' | 'c3';
+export type Clef = 'g2' | 'f4' | 'c3' | 'n';
 
 /** Un instrumento que se agrega a una canción. */
 export interface Part {
@@ -15,7 +15,17 @@ export interface Part {
   sounding: number;
   /** Afinación, de la cuerda más aguda a la más grave. `null` sin tablatura. */
   tuning: number[] | null;
+  drums?: true;
 }
+
+export const DRUM_KIT: Part = {
+  name: 'Batería',
+  program: 0,
+  clefs: ['n'],
+  sounding: 0,
+  tuning: null,
+  drums: true,
+};
 
 export const STANDARD_GUITAR = [64, 59, 55, 50, 45, 40];
 export const STANDARD_BASS = [43, 38, 33, 28];

@@ -86,8 +86,10 @@ export interface EditState {
   reachable: boolean;
   /** Alteración elegida para la próxima nota. */
   alter: number | null;
-  /** La batería todavía no se edita. */
-  locked: boolean;
+  /** Se escriben golpes y no alturas. */
+  drums: boolean;
+  /** El golpe de la línea del cursor o el que se escribiría ahí, en General MIDI. */
+  hit: number | null;
   /** Con cambios sobre el archivo original. */
   edited: boolean;
   /** Con cambios desde que se empezó a editar. */
