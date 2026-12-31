@@ -77,7 +77,7 @@ Los nuestros siguen a GP5 salvo cuando el navegador o el sistema reservan la com
 
 Los atajos leen `event.key`, no la posición física, para que `-` y `+` funcionen con teclado español y numérico. Se ignoran mientras se escribe en un campo.
 
-Solo GP Reader: `S` solo, `M` mute, `P` partitura, `F` mástil, `K` teclado, `G` mapa. Con el editor, solo en modo lectura.
+Solo GP Reader: `S` solo, `M` mute, `P` partitura, `F` mástil, `K` teclado, `G` mapa, `T` afinador, `E` escala, `A` acorde que suena. Con el editor, solo en modo lectura.
 
 Editor (sin hacer), igual que GP5:
 

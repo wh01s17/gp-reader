@@ -154,13 +154,13 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 - [x] 1.9: inicio y práctica rehechos para teléfono, de pie y acostado.
 - [x] 1.9.1: favicon legible en la pestaña y datos para buscadores y vista previa al compartir.
 - [x] 1.9.2: inicio, logo e iconos en un solo color; el inicio muestra el mástil elegido.
-- [x] Barra inferior con avance y retroceso por compás, salto por número, inicio, último compás, pausa, detener y vuelta al 100 %. El tiempo transcurrido y la duración flanquean la barra de posición. En escritorio, los botones de reproducción van centrados con la velocidad a su izquierda.
-- [x] Iconos para tablatura, partitura, mástil y teclado. En teléfono pequeño se apilan sobre el texto.
-- [x] Panel de pistas y sonido ocultable desde la cabecera en escritorio, con la elección guardada. Botones S y M más pequeños y alineados con el paneo.
+- [x] 1.10: barra inferior con avance y retroceso por compás, salto por número, inicio, último compás, pausa, detener y vuelta al 100 %. El tiempo transcurrido y la duración flanquean la barra de posición. En escritorio, los botones de reproducción van centrados con la velocidad a su izquierda.
+- [x] 1.10: iconos para tablatura, partitura, mástil y teclado. En teléfono pequeño se apilan sobre el texto.
+- [x] 1.10: panel de pistas y sonido ocultable desde la cabecera en escritorio, con la elección guardada. Botones S y M más pequeños y alineados con el paneo.
 
 ## Próximas mejoras de práctica en la 1.x
 
-Pedidos pendientes. El orden y los detalles de interacción son propuestas para la implementación. El editor de las fases 5 a 7 sigue aplazado. Todas las funciones deben conservar el archivo original y mantener la velocidad junto a reproducir.
+Lo marcado está en la aplicación (1.11 a 1.15) y lo que falta va sin orden fijo. El editor de las fases 5 a 7 sigue aplazado. Todas las funciones deben conservar el archivo original y mantener la velocidad junto a reproducir.
 
 ### Pestañas y fragmentos
 

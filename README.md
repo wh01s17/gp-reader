@@ -34,38 +34,36 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 
 ## Qué hace
 
-![GP Reader tocando un ejercicio, con el mástil marcando la nota que suena](docs/captura.png)
+![GP Reader con un ejercicio: la escala de Mi menor en el mástil y el acorde E5 con su digitación](docs/captura.png)
 
 **Practicar**
 - Velocidad de 25 % a 200 %, que cambia mientras suena.
-- Avanza o retrocede por compases. Para saltar a uno concreto, pulsa el número de compás, escribe el destino y confirma.
-- Pausa para seguir donde quedaste o pulsa Detener para volver al inicio de la canción o del bucle.
 - Bucle por compases o secciones, y un entrenador que sube la velocidad en cada vuelta.
-- Varias tablaturas abiertas en pestañas. Cada una conserva su velocidad, bucle, pistas y posición.
-- Compases en su propia pestaña: arrastra para elegirlos, haz clic derecho y abre la selección. En el teléfono, usa el botón ⋮ junto a Bucle.
-- Pantalla completa con toda la interfaz.
 - Metrónomo y cuenta previa.
+- Avance y retroceso por compases. Para saltar a uno, pulsa el número de compás y escribe el destino.
 - Mapa de la canción para ver qué toca cada pista y saltar a cualquier parte.
+- Varias tablaturas en pestañas. Cada una conserva su velocidad, bucle, pistas y posición.
+- Compases en su propia pestaña: arrastra para elegirlos, haz clic derecho y abre la selección. En el teléfono, usa el botón ⋮ junto a Bucle.
 
 **Ver**
 - Tablatura, partitura o ambas, de una o varias pistas.
-- En escritorio, el botón a la izquierda del título oculta el panel de pistas y sonido. Vuelve a pulsarlo para recuperarlo.
-- Nombre y digitación del acorde que suena.
-- Escalas en el mástil y el teclado, con nombres de notas o intervalos.
-- Afinador con micrófono, con la afinación de la pista. El sonido no sale del navegador.
-- Afinación de cada pista, predefinida o cuerda por cuerda, y tono de la canción o de una pista por semitonos.
-- Lupas para acercar o alejar la hoja, y tamaño de toda la interfaz en Ajustes › Disposición.
 - Mástil y teclado con las notas que suenan, también para zurdos.
+- Escalas en el mástil y el teclado, con nombres de notas o intervalos.
+- Nombre y digitación del acorde que suena.
 - Doce temas, trece mástiles, doce teclados y seis disposiciones.
+- Lupas para la hoja, tamaño de toda la interfaz y pantalla completa.
 - En el teléfono, de pie o acostado, con la velocidad y el bucle siempre en pantalla.
 
-**Escuchar**
+**Afinar y escuchar**
+- Afinador con micrófono, con la afinación de la pista. El sonido no sale del navegador.
+- Afinación de cada pista, predefinida o cuerda por cuerda.
+- Tono de la canción o de una pista, por semitonos.
 - Solo, silencio, volumen y paneo por pista.
 - 128 instrumentos para cambiar el de cada pista sin tocar el archivo.
 - Volúmenes separados para la canción y el metrónomo.
 
 **Guardar**
-- Cada canción recuerda su velocidad, bucle, pistas y mezcla.
+- Cada canción recuerda su velocidad, bucle, pistas, mezcla, afinación, tono y escala.
 - Impresión o PDF, y exportación a MIDI y a audio con tu mezcla, por ejemplo sin tu guitarra.
 - Se instala como aplicación y funciona sin conexión después de la primera visita.
 
@@ -103,6 +101,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 | `P` | Mostrar u ocultar la partitura |
 | `G` | Mostrar u ocultar el mapa |
 | `O` | Abrir un archivo o una canción reciente |
+| `Mayús+W` | Cerrar la pestaña |
 | `Ctrl+P` | Imprimir |
 
 </details>
@@ -125,6 +124,7 @@ pnpm dev
 
 Hecho con Vue, TypeScript, alphaTab y GSAP. Cada push a `main` corre las pruebas y publica el sitio.
 
+- [Cambios](CHANGELOG.md): qué trajo cada versión.
 - [Arquitectura](docs/ARQUITECTURA.md): capas, diseño y decisiones.
 - [Estado](docs/ESTADO.md) y [plan](docs/PLAN.md): qué está hecho y qué sigue.
 - [alphaTab](docs/ALPHATAB.md): mediciones y trampas de la biblioteca.

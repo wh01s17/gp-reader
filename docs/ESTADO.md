@@ -54,6 +54,7 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 
 ## Sin comprobar
 
+- El afinador con un micrófono y un instrumento reales: las pruebas usan un micrófono simulado.
 - MusicXML, TablEdit y Capella con canciones reales de usuarios: se probaron los archivos de alphaTab, casi todos cortos, y de Capella hay uno solo.
 - Mantener el dedo sobre un compás para abrir el menú, en un teléfono de verdad. En iOS no se espera que funcione; queda el botón junto a Bucle.
 - Safari y teléfonos reales. Las pruebas de navegador incluyen teléfonos emulados en Chromium desde 360 × 640 de pie y 568 × 320 acostados.
@@ -62,6 +63,10 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (versiones y documentación)
+
+El usuario notó que la versión seguía en 1.9.2 después de varias funciones. Se numeraron de la 1.10 a la 1.15, se agregó `CHANGELOG.md` y `AGENTS.md` pide ahora subir la versión con cada función. Se corrigieron en `ARQUITECTURA.md`, `REFERENCIA-GP5.md` y el README las partes que describían el panel de pistas, la cabecera y los atajos anteriores, y se renovó la captura.
 
 ### 2026-12-31 (acordes)
 
@@ -156,32 +161,11 @@ Quedaron cuatro comportamientos por revisar en el build de producción.
 - Si se abre el ejercicio al 75 %, se recarga y se vuelve a probar con el inicio al 100 %, el ejercicio conserva el 75 %.
 - Al quitar de recientes la canción abierta se borran el archivo de la biblioteca y sus ajustes. Si se cambia la velocidad mientras sigue abierta, los ajustes vuelven a guardarse y reaparecen al abrir el mismo archivo.
 
-### 2026-12-31 (versiones 1.0 a 1.15)
+### 2026-12-30 (versiones 1.0 a 1.9)
 
 Fases 2 a 4 cerradas y sitio publicado en Vercel. Después, por pedidos del usuario:
 
-| Versión | Qué trajo |
-|---|---|
-| 1.0 | Secciones, mapa, biblioteca, uso sin conexión, ayuda y exportación |
-| 1.1 | Inicio animado, logo, acerca de y licencia MIT |
-| 1.2 | Mástil sobre la hoja y teclado debajo |
-| 1.3 | Ajustes en un solo menú, doce temas, trece mástiles y cuerdas que vibran |
-| 1.4 | Doce teclados con teclas que se hunden |
-| 1.5 | Seis disposiciones, con mástil y teclado en la misma fila |
-| 1.6 | Instrumento de cada pista y panel lateral ordenado |
-| 1.7 | Volumen de la canción e interfaz al 90 % |
-| 1.8 | MusicXML, TablEdit y Capella, y nombre GP Reader |
-| 1.9 | Inicio y práctica rehechos para teléfono |
-| 1.9.1 | Favicon nuevo y SEO |
-| 1.9.2 | Inicio y logo en un solo color, y el mástil elegido también en el inicio |
-| 1.10 | Detener, compás anterior y siguiente, controles centrados y panel lateral ocultable |
-| 1.11 | Pestañas, menú de compases y fragmentos |
-| 1.12 | Pantalla completa, lupas para la hoja y tamaño de la interfaz |
-| 1.13 | Transposición, afinaciones alternativas y panel de pistas en una línea |
-| 1.14 | Afinador con micrófono |
-| 1.15 | Escalas, intervalos y acordes |
-
-De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
+El detalle de cada versión está en [CHANGELOG.md](../CHANGELOG.md).
 
 Comprobado: tipos, lint, pruebas unitarias y de navegador, axe-core sin hallazgos en el panel lateral, la lista de instrumentos y los ajustes, y mástil con teclado a unos 60 cuadros por segundo. Pendiente: lo de "Sin comprobar".
 

@@ -12,7 +12,7 @@ El nombre visible es **GP Reader**; el repositorio, la dirección y las claves g
 4. Lee [docs/ALPHATAB.md](docs/ALPHATAB.md) antes de tocar `src/engine/`. Reúne hechos medidos y trampas que no se deducen de los tipos.
 5. Consulta [docs/REFERENCIA-GP5.md](docs/REFERENCIA-GP5.md) para saber cómo se comporta Guitar Pro 5 en una función concreta.
 
-Al terminar una sesión, actualiza `docs/ESTADO.md` y marca las casillas en `docs/PLAN.md`. Marca una tarea solo si comprobaste su criterio de aceptación.
+Al terminar una sesión, actualiza `docs/ESTADO.md`, marca las casillas en `docs/PLAN.md` y revisa que el `README.md` nombre las funciones y los atajos nuevos. Marca una tarea solo si comprobaste su criterio de aceptación.
 
 ## Reglas
 
@@ -27,7 +27,7 @@ Al terminar una sesión, actualiza `docs/ESTADO.md` y marca las casillas en `doc
 - **Versión exacta de alphaTab** (sin `^`). Al subirla, repite `tools/spikes` y revisa su licencia.
 - **Ningún archivo de código pasa de 1000 líneas** (los `.md` no cuentan). Si uno se acerca, divídelo por responsabilidad. Una excepción se justifica con un comentario al inicio del archivo.
 - **Commits pequeños y frecuentes, con push** después de cada bloque que pase `pnpm check` y `pnpm test`.
-- **Cada función nueva sube la versión** en `package.json`, en el mismo push: la menor si agrega algo (1.15 → 1.16), la de parche si solo corrige. Lleva su fila en la tabla de versiones de `docs/ESTADO.md`, que también dice la versión actual. «Acerca de» la muestra.
+- **Cada función nueva sube la versión** en `package.json`, en el mismo push: la menor si agrega algo (1.15 → 1.16), la de parche si solo corrige. Agrega su entrada en `CHANGELOG.md`, escrita para quien usa la aplicación, y cambia la versión actual en `docs/ESTADO.md`. «Acerca de» la muestra.
 - UI en español. Código, identificadores y commits en inglés. Documentación en español.
 
 ## Guitar Pro 5: qué se puede usar

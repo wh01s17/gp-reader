@@ -38,17 +38,19 @@ Las dependencias van hacia abajo. `domain/` no importa nada de las demás capas;
 
 ```
 src/
-  app/          App.vue (solo composición), session.ts (une motor y store), shortcuts.ts, useFileDrop.ts, theme.css
+  app/          App.vue (solo composición), session.ts (une motor y store), shortcuts.ts, fullScreen.ts, useFileDrop.ts, theme.css
   engine/       ScoreEngine: alphaTabEngine.ts, scoreView.ts (Score a vistas simples), excerpt.ts (recorta compases),
+                tuning.ts (cambia la afinación),
                 frames.ts y playhead.ts
                 (notas y posición en cada cuadro), theme.ts, export.ts, loadError.ts, types.ts
   domain/       funciones puras y probadas: velocidad, entrenador, compases, pestañas, mástil, teclado, alturas,
-                instrumentos, temas, acabados, disposiciones. types.ts, los tipos que comparten todos
+                instrumentos, afinaciones, afinador, tono, escalas,
+                acordes, temas, acabados, disposiciones. types.ts, los tipos que comparten todos
   editing/      CommandBus, comandos, cursor (desde la fase 5; aún no existe)
   store/        practice.ts y library.ts (Pinia)
   storage/      library.ts (IndexedDB), preferences.ts y songSettings.ts (localStorage)
   features/     home/ shell/ tabs/ settings/ library/ export/ view/ score-view/ timeline/ transport/ speed/
-                tracks/ mixer/ instruments/ (mástil y teclado)
+                tracks/ mixer/ tuner/ instruments/ (mástil, teclado, escala y acorde)
   ui/           piezas sin lógica de la app: deslizador, menú, diálogo, tamaños, applyTheme.ts, motion.ts
   offline/      sw.js
 e2e/            pruebas de navegador y sus archivos propios (fixtures/). Las unitarias van junto al código
@@ -68,8 +70,7 @@ Hay doce temas en `src/domain/themes.ts`, con Tokyo Night por defecto. Ese archi
 - La **velocidad** va siempre a la vista junto a reproducir, en un solo control: `−`, número editable y `+`. Sin una segunda barra: el usuario la encontró de más.
 - Una clase puesta a un componente hijo desde fuera no debe existir dentro del hijo: el CSS `scoped` de ambos se aplica a su raíz. Ya rompió tres veces (`sheet`, `line`, `instrument`).
 - El mástil va sobre la hoja y el teclado debajo, por pedido del usuario; las otras disposiciones están en `src/domain/layout.ts`. En la misma fila comparten el alto y un divisor reparte el ancho; si no caben con su mínimo legible, se apilan. Cada uno guarda su tamaño.
-- Cada pista de la lista tiene tres filas con sus iconos en una misma columna. Solo y silencio comparten con el paneo las dos últimas columnas de la rejilla. En escritorio miden 1,75 rem y en pantallas táctiles 2,25 rem. El panel de instrumentos se abre al costado para no tapar solo ni volumen, y no se cierra al elegir, para ir probando.
-- La lista de pistas gasta una línea por pista: ver, nombre, volumen, solo y silencio. Sonido, afinación, paneo y avisos se abren solo en la pista elegida; así una canción de siete pistas cabe sin desplazar.
+- La lista de pistas gasta una línea por pista: ver, nombre, volumen, solo y silencio. Sonido, afinación, paneo y avisos se abren solo en la pista elegida; así una canción de siete pistas cabe sin desplazar. El menú de instrumentos se abre al costado para no tapar solo ni volumen, y no se cierra al elegir, para ir probando.
 - En escritorio, el botón junto al título alterna la preferencia `sidebar`. Ocultar el panel cede su ancho a la hoja y los instrumentos sin desmontar el mezclador. En teléfono, el selector de pista abre el panel superpuesto independientemente de esa preferencia.
 - La barra inferior reúne reproducción, velocidad, bucle y entrenador. `SongTimeline.vue` pinta el tiempo transcurrido y la duración a ambos lados del deslizador mediante la suscripción de posición. `BarJump.vue` conserva el número escrito aunque cambie el compás durante la reproducción. Detener deja preparado el inicio del bucle activo o, si está apagado, el de la canción.
 - Metrónomo, cuenta y los volúmenes de canción, clic y general van al pie del panel lateral, por pedido del usuario. El de la canción multiplica el de cada pista sin cambiarlo, y no afecta al audio exportado.
@@ -79,7 +80,7 @@ Hay doce temas en `src/domain/themes.ts`, con Tokyo Night por defecto. Ese archi
   - De pie se abre un panel a la vez, el mástil o el teclado, y se corre hasta la nota que suena (`useFollow.ts`). Acostado no hay paneles.
   - El inicio usa nueve trastes, con un riff repartido por todo el ancho (`SPREAD`): juntas a un lado, las notas hacían ver ladeado el plano. El camino ocupa lo que quede entre el texto y el mástil.
 - `favicon.svg` y `favicon.ico` son la uñeta sola y con menos cortes, porque a 16 píxeles `icon.svg` no se distingue. La descripción del sitio está en `index.html` (tres veces, con la de compartir y la de datos estructurados) y en el manifiesto. Si cambia la dirección, hay que cambiarla en `index.html`, `robots.txt` y `sitemap.xml`.
-- La barra de arriba solo tiene lo que se cambia seguido: notación, mástil y teclado. El resto va en Ajustes (`src/features/settings/`).
+- La barra de arriba solo tiene lo que se cambia seguido: notación, mástil, teclado, escala y acorde. En un teléfono de pie, Acorde pasa al menú de Escala. El resto va en Ajustes (`src/features/settings/`), y las acciones (afinador, exportar, imprimir, ayuda) en Más opciones. Una función nueva necesita un botón o una entrada de menú, no solo un atajo.
 - La hoja y la velocidad tienen prioridad sobre el mástil y el teclado: en ventanas bajas se encogen y luego se ocultan.
 - Naranja (`--speed`) significa velocidad y lo que suena ahora (cursor, notas en el mástil y el teclado); azul (`--loop`) significa bucle. No usarlos para adornar: lo demás que esté activo va en `--text`.
 - Letra: Sofia Sans Semi Condensed, incluida en el paquete. Tres tamaños de texto, más el número de la velocidad y el título inicial.
@@ -98,6 +99,8 @@ Hay doce temas en `src/domain/themes.ts`, con Tokyo Night por defecto. Ese archi
 | Tiempo real | Eventos del motor, sin guardar | Notas que suenan, tick actual |
 
 `app/session.ts` es el único que habla con el motor. Los componentes leen el store y llaman a la sesión, que se reparte con `provide`/`inject`. El motor vive en una variable normal de la sesión, fuera de la reactividad, y se carga con `import()` porque alphaTab pesa 1,6 MB. Todo lo que entrega son objetos planos, nunca referencias al `Score`.
+
+Con `pnpm dev`, cambiar un `.ts` de `src/` recarga la página entera (`reloadOnLogic` en `vite.config.ts`): recargar solo un módulo dejaba el store o la sesión con la forma anterior.
 
 ## Contratos
 
@@ -184,7 +187,7 @@ El `CommandBus` pasa cada `execute` y `undo` por `edit()`, que después hace sie
 
 **Bucle:** arrastre en la partitura, tecla `L` o campos numéricos → siempre compases completos. Un clic fuera del bucle lo apaga, pero el rango se recuerda para volver a activarlo.
 
-**Ajustes por canción:** `domain/songId` calcula un hash del contenido → `storage/songSettings` guarda velocidad, pista activa y pistas a la vista, compás, bucle, entrenador, volúmenes, paneos e instrumentos en `localStorage`. Lo que vale para todas las canciones (tema, disposición, notación, zoom, metrónomo, volúmenes de la canción, del clic y general) va en `storage/preferences`.
+**Ajustes por canción:** `domain/songId` calcula un hash del contenido → `storage/songSettings` guarda velocidad, pista activa y pistas a la vista, compás, bucle, entrenador, volúmenes, paneos, instrumentos, afinaciones, tonos y escala en `localStorage`. Lo que vale para todas las canciones (tema, disposición, notación, zoom, tamaño de la interfaz, intervalos, acorde, metrónomo, volúmenes de la canción, del clic y general) va en `storage/preferences`.
 
 **Mástil durante la reproducción:** evento `frames` → filtrar por pista activa → `domain/fretboard` calcula posiciones → se actualizan atributos SVG por ref. En pausa, la fuente es el tiempo seleccionado, por la misma ruta.
 
@@ -205,12 +208,13 @@ El `CommandBus` pasa cada `execute` y `undo` por `edit()`, que después hace sie
 | 9 | Vue con Vite, sin Nuxt | Nuxt aporta SSR, rutas y servidor. Esta app es una sola pantalla, estática, y alphaTab necesita el navegador |
 | 10 | TypeScript 6.0.3 | 7.1.2 rompe `vue-tsc`. Revisar cuando `vue-tsc` lo soporte |
 | 11 | Práctica primero: velocidad, bucle, entrenador y tema oscuro en la fase 1 | El orden anterior los dejaba en las fases 2 y 4, y la app no servía para practicar hasta el final |
-
 | 12 | IndexedDB y `localStorage` sin librería | `dexie`, elegida en el plan: sobra para dos almacenes y cuatro operaciones |
 | 13 | Doce temas a elección | Un solo tema, Tokyo Night: era la decisión inicial; el usuario pidió poder elegir |
 | 14 | Seis disposiciones fijas, elegidas en miniatura | Arrastrar los paneles libremente: más complejo de usar para un resultado que cabe en seis casos |
 | 15 | Cambiar el instrumento como ajuste de práctica | Editar el `Score`: sería una edición, con deshacer y guardado, para algo que solo afecta a lo que se oye |
 | 16 | Recortar el `Score` para los fragmentos | `display.startBar` y `barCount`: solo limitan la hoja; mapa, navegación, audio, exportación y numeración necesitarían cada uno su propio límite |
 | 17 | Un motor que recarga al cambiar de pestaña | Un motor por pestaña: cada uno con su sintetizador, su banco de sonidos y su hoja en memoria |
+| 18 | Cambiar la afinación en el `Score` cargado | Transponer el canal: movería todas las cuerdas por igual, y Drop D baja solo una |
+| 19 | Afinador propio con YIN, sin librería | Una dependencia para una función pura que con ondas generadas falla menos de 1 cent |
 
 Para cambiar una decisión, añade una fila con el motivo; no reescribas las anteriores.

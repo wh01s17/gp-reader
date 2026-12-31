@@ -1,0 +1,140 @@
+# Cambios
+
+Qué trajo cada versión, la más reciente arriba. El número del medio sube con cada función nueva y el último, con las correcciones. La versión instalada se ve en «Acerca de».
+
+De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
+
+## 1.15.0 (2026-12-31)
+
+**Nuevo**
+- Escalas en el mástil y el teclado: tónica, 15 escalas o solo la tónica. Se recuerdan por canción. Tecla `E`.
+- Intervalos en vez de nombres de notas.
+- Nombre del acorde que suena, con su bajo si está invertido, otros nombres posibles si es ambiguo y su digitación. Tecla `A`.
+
+## 1.14.0 (2026-12-30)
+
+**Nuevo**
+- Afinador con micrófono, con la afinación de la pista elegida. Tecla `T`.
+
+## 1.13.0 (2026-12-30)
+
+**Nuevo**
+- Tono de la canción o de una pista, hasta 12 semitonos arriba o abajo.
+- Afinaciones alternativas por pista, predefinidas o cuerda por cuerda.
+
+**Cambios**
+- El panel de pistas usa una línea por pista. Sonido, afinación y paneo se abren en la pista elegida.
+
+## 1.12.0 (2026-12-30)
+
+**Nuevo**
+- Pantalla completa con toda la interfaz. Teclas `Mayús+F`.
+- Lupas para acercar o alejar la hoja, junto a la línea de tiempo.
+- Tamaño de toda la interfaz, de 80 a 150 %, en Ajustes › Disposición.
+
+**Correcciones**
+- Al cambiar el ancho de la hoja en pausa, el cursor sigue a la vista.
+- Los fragmentos cortos llevan el crédito de alphaTab.
+
+## 1.11.0 (2026-12-30)
+
+**Nuevo**
+- Varias tablaturas abiertas en pestañas. Teclas `,` y `.` para cambiar y `Mayús+W` para cerrar.
+- Menú de compases, con clic derecho o el botón junto a Bucle.
+- Compases elegidos en una pestaña propia.
+
+## 1.10.0 (2026-12-30)
+
+**Nuevo**
+- Botones para detener, cambiar de compás, ir a los extremos y volver al 100 % de velocidad.
+- Salto a un compás escribiendo su número.
+- Panel de pistas y sonido ocultable en escritorio.
+
+**Cambios**
+- Los controles de reproducción van centrados, con la velocidad al lado.
+- Iconos para tablatura, partitura, mástil y teclado.
+
+**Correcciones**
+- `Mayús+Espacio` mientras suena vuelve al inicio sin quedar en pausa.
+
+## 1.9.2 (2026-12-30)
+
+**Cambios**
+- Inicio, logo e iconos en un solo color. El inicio muestra el mástil elegido.
+
+## 1.9.1 (2026-12-30)
+
+**Cambios**
+- Icono legible en la pestaña del navegador, datos para buscadores y vista previa al compartir.
+
+## 1.9.0 (2026-12-30)
+
+**Cambios**
+- Inicio y práctica rehechos para el teléfono, de pie y acostado.
+
+## 1.8.0 (2026-12-30)
+
+**Nuevo**
+- Abre MusicXML, TablEdit y Capella.
+
+**Cambios**
+- El nombre visible pasa a ser GP Reader.
+
+## 1.7.0 (2026-12-30)
+
+**Nuevo**
+- Volumen de la canción aparte del metrónomo.
+
+**Cambios**
+- Interfaz de escritorio un 10 % más pequeña.
+
+## 1.6.0 (2026-12-30)
+
+**Nuevo**
+- Instrumento de cada pista a elección entre 128, sin modificar el archivo.
+
+## 1.5.0 (2026-12-30)
+
+**Nuevo**
+- Seis disposiciones, dos con el mástil y el teclado en la misma fila.
+
+## 1.4.0 (2026-12-30)
+
+**Nuevo**
+- Doce teclados y teclas que se hunden.
+
+## 1.3.0 (2026-12-30)
+
+**Nuevo**
+- Doce temas, trece mástiles y cuerdas que vibran.
+
+**Cambios**
+- Los ajustes se reúnen en un solo menú.
+
+## 1.2.0 (2026-12-30)
+
+**Cambios**
+- El mástil va sobre la hoja y el teclado, debajo.
+
+## 1.1.0 (2026-12-30)
+
+**Nuevo**
+- Inicio animado, logo y «Acerca de».
+- Licencia MIT.
+
+## 1.0.0 (2026-12-30)
+
+**Nuevo**
+- Metrónomo, cuenta previa, volumen y paneo por pista.
+- Partitura, varias pistas en la hoja, zoom y vista en una línea.
+- Mástil y teclado con las notas que suenan, también para zurdos.
+- Secciones, mapa de la canción, biblioteca local y ayuda de atajos.
+- Impresión y exportación a MIDI y WAV.
+- Uso sin conexión e instalación como aplicación.
+
+## 0.1.0 (2026-12-29)
+
+**Nuevo**
+- Abre archivos de Guitar Pro 3 a 8 y muestra la tablatura de cada pista.
+- Velocidad en vivo, bucle y entrenador.
+- Solo y silencio por pista, y ajustes guardados por canción.
