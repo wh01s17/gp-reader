@@ -34,8 +34,15 @@ export interface EngineEvents {
 export interface ScoreEngine {
   destroy(): void;
 
-  /** Rechaza con LoadError y conserva el documento anterior si el archivo no se puede leer. */
-  load(data: Uint8Array, trackIndexes: number[]): Promise<{ info: ScoreInfo; tracks: TrackView[] }>;
+  /**
+   * Rechaza con LoadError y conserva el documento anterior si el archivo no se puede leer. Con `range`
+   * abre solo esos compases, como si fueran una canción completa.
+   */
+  load(
+    data: Uint8Array,
+    trackIndexes: number[],
+    range?: BarRange | null,
+  ): Promise<{ info: ScoreInfo; tracks: TrackView[] }>;
   showTracks(indexes: number[]): void;
   /** La pista que siguen `step` y `instrumentView`. */
   setActiveTrack(index: number): void;
@@ -44,6 +51,12 @@ export interface ScoreEngine {
   pause(): void;
   seekTick(tick: number): void;
   seekBar(barIndex: number): void;
+  /** Dónde está el cursor. `null` mientras se prepara la canción. */
+  currentTick(): number | null;
+  /** Compás dibujado en ese punto de la ventana. */
+  barFromPoint(clientX: number, clientY: number): number | null;
+  /** Marca compases en la hoja sin cambiar lo que suena. `null` deja a la vista solo el bucle. */
+  highlight(range: BarRange | null): void;
   /** Compás que suena en ese momento, contando repeticiones, y dónde empieza. */
   barAt(tick: number): { barIndex: number; start: number };
   /** Vacío hasta que `ready` sea `true`. */

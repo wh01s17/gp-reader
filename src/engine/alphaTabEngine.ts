@@ -3,6 +3,7 @@ import { nextStart } from '../domain/steps';
 import type { Theme } from '../domain/themes';
 import { type BarRange, LoadError, type PlayedBar, type TrackMix } from '../domain/types';
 import type { Notation } from '../domain/view';
+import { excerpt } from './excerpt';
 import { downloadMidi, printScore, renderWav } from './export';
 import { TrackTimeline } from './frames';
 import { toLoadError } from './loadError';
@@ -69,6 +70,7 @@ const CLICK_GAIN = 3;
 
 export class AlphaTabEngine implements ScoreEngine {
   readonly #api: alphaTab.AlphaTabApi;
+  readonly #host: HTMLElement;
   readonly #listeners: Listeners = {
     position: new Set(),
     state: new Set(),
@@ -106,6 +108,7 @@ export class AlphaTabEngine implements ScoreEngine {
     if (compact) settings.display.padding = [8, 8];
     const api = new alphaTab.AlphaTabApi(host, settings);
     this.#api = api;
+    this.#host = host;
 
     api.midiLoaded.on(() => {
       this.#midiReady = true;
@@ -172,8 +175,9 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#api.destroy();
   }
 
-  async load(data: Uint8Array, trackIndexes: number[]) {
-    const score = parse(data, this.#api.settings);
+  async load(data: Uint8Array, trackIndexes: number[], range: BarRange | null = null) {
+    const whole = parse(data, this.#api.settings);
+    const score = range ? excerpt(whole, range, this.#api.settings) : whole;
     applyNotation(score, this.#notation);
     separateDrums(score);
 
@@ -251,6 +255,26 @@ export class AlphaTabEngine implements ScoreEngine {
     const tick = this.#midiReady ? this.#barSpan(barIndex)?.start : undefined;
     if (tick === undefined) this.#pendingBar = barIndex;
     else this.seekTick(tick);
+  }
+
+  currentTick(): number | null {
+    return this.#midiReady ? (this.#seekTarget ?? this.#api.tickPosition) : null;
+  }
+
+  barFromPoint(clientX: number, clientY: number): number | null {
+    const surface = this.#host.querySelector('.at-surface')?.getBoundingClientRect();
+    const lookup = this.#api.boundsLookup;
+    if (!surface || !lookup) return null;
+    const beat = lookup.getBeatAtPos(clientX - surface.left, clientY - surface.top);
+    return beat && barOf(beat);
+  }
+
+  highlight(range: BarRange | null): void {
+    const bars = this.#api.tracks[0]?.staves[0]?.bars;
+    const first = range && bars?.[range.start]?.voices[0]?.beats[0];
+    const last = range && bars?.[range.end]?.voices[0]?.beats.at(-1);
+    if (first && last) this.#api.highlightPlaybackRange(first, last);
+    else this.#api.clearPlaybackRangeHighlight();
   }
 
   barAt(tick: number): { barIndex: number; start: number } {
@@ -447,6 +471,10 @@ export class AlphaTabEngine implements ScoreEngine {
   }
 
   #listenToPointer(): void {
+    // Mantener el dedo abre el menú: al soltarlo no debe contar además como un toque.
+    this.#host.addEventListener('contextmenu', () => {
+      this.#drag = null;
+    });
     this.#api.beatMouseDown.on((beat) => {
       this.#drag = { from: beat, to: beat };
     });
