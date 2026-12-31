@@ -181,3 +181,25 @@ test('the pendulum swings with the beat while the metronome is on', async ({ pag
   await page.waitForTimeout(400);
   expect(await turns(400)).toBe(0);
 });
+
+test('accents answer to every click, also when they go back to the usual ones', async ({
+  page,
+}) => {
+  await open(page, SIX);
+  await options(page);
+  const shown = () =>
+    page
+      .getByRole('button', { name: /^Acento en el pulso/ })
+      .evaluateAll((all) => all.map((b) => Number(b.getAttribute('aria-pressed') === 'true')));
+  const expected = [1, 0, 0, 1, 0, 0];
+  await expect.poll(shown).toEqual(expected);
+  for (const pulse of [4, 4, 1, 2, 2, 1, 6, 4, 6, 4, 1, 4, 4, 1]) {
+    await button(page, `Acento en el pulso ${pulse}`).click();
+    expected[pulse - 1] = 1 - (expected[pulse - 1] ?? 0);
+    expect(await shown(), `tras el pulso ${pulse}`).toEqual(expected);
+  }
+  // De vuelta en los habituales, también en otra visita.
+  await open(page, SIX);
+  await options(page);
+  await expect.poll(shown).toEqual([1, 0, 0, 1, 0, 0]);
+});

@@ -29,7 +29,13 @@ export function wrongBars(staff: alphaTab.model.Staff): WrongBar[] {
     if (voice.beats.every(isBlank)) continue;
     const { has, needs } = fillOf(voice);
     if (Math.abs(has - needs) > voice.beats.length)
-      wrong.push({ bar: bar.index, has: has / QUARTER_TICKS, needs: needs / QUARTER_TICKS });
+      wrong.push({
+        track: staff.track.index,
+        staff: staff.index,
+        bar: bar.index,
+        has: has / QUARTER_TICKS,
+        needs: needs / QUARTER_TICKS,
+      });
   }
   return wrong;
 }

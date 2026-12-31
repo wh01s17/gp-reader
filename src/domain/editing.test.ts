@@ -28,11 +28,15 @@ test('durations step without leaving the list', () => {
   expect(stepDuration(1, -1)).toBe(1);
 });
 
-test('a wrong bar says what it has and what it needs', () => {
-  expect(describeWrongBar({ bar: 4, has: 3.5, needs: 4 })).toBe(
-    'Falta música en el compás 5: tiene 3,5 de 4 negras',
-  );
-  expect(describeWrongBar({ bar: 0, has: 5, needs: 4 })).toContain('Sobra');
+test('a wrong bar says what is missing or left over', () => {
+  const wrong = (has: number, needs: number) =>
+    describeWrongBar({ track: 0, staff: 0, bar: 4, has, needs });
+  expect(wrong(3, 4)).toBe('Compás 5: falta 1 negra. Agrega notas o un silencio');
+  expect(wrong(3.5, 4)).toContain('falta 1 corchea');
+  expect(wrong(2.5, 4)).toContain('faltan 3 corcheas');
+  expect(wrong(2, 4)).toContain('faltan 2 negras');
+  expect(wrong(4.25, 4)).toBe('Compás 5: sobra 1 semicorchea');
+  expect(wrong(3 + 2 / 3, 4)).toContain('0,33 negras');
 });
 
 test('a pitch goes to the free string closest to the cursor', () => {

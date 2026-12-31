@@ -1,4 +1,4 @@
-import type { EditCursor } from '../domain/editing';
+import type { EditCursor, WrongBar } from '../domain/editing';
 import type { Accents, Subdivision } from '../domain/metronome';
 import type { SheetStyle } from '../domain/sheetStyle';
 import type { Theme } from '../domain/themes';
@@ -35,6 +35,8 @@ export interface EngineEvents {
   loopCompleted: undefined;
   /** En modo edición, un clic en la hoja. No sale `beatClicked`. */
   editPicked: EditCursor;
+  /** Con `setBarChecks`, los compases a la vista que tienen música de más o de menos. */
+  wrongBars: WrongBar[];
   /** Poco después de editar: los datos de la canción y sus pistas ya cambiados. */
   edited: { info: ScoreInfo; tracks: TrackView[] };
   error: LoadError;
@@ -53,6 +55,9 @@ export interface GpFile {
 
 export interface ScoreEngine {
   destroy(): void;
+
+  /** Marca en la hoja los compases a la vista con música de más o de menos, y avisa con `wrongBars`. */
+  setBarChecks(on: boolean): void;
 
   /**
    * Rechaza con LoadError y conserva el documento anterior si el archivo no se puede leer. Con `range`

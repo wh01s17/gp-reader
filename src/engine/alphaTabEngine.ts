@@ -11,6 +11,7 @@ import type { EditableEngine, EditContext } from './editable';
 import { EditCursorLayer } from './editCursor';
 import { excerpt } from './excerpt';
 import { downloadMidi, printScore, renderWav } from './export';
+import { wrongBars } from './fill';
 import { TrackTimeline } from './frames';
 import { toLoadError } from './loadError';
 import { Playhead } from './playhead';
@@ -98,6 +99,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     barsSelected: new Set(),
     loopCompleted: new Set(),
     editPicked: new Set(),
+    wrongBars: new Set(),
     edited: new Set(),
     error: new Set(),
   };
@@ -134,6 +136,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
   #revealAfterRender = false;
   #drag: { from: Beat; to: Beat } | null = null;
   readonly #editCursor: EditCursorLayer;
+  #checksBars = false;
   /** alphaTab está dibujando la hoja en otro hilo. */
   #drawing: ReturnType<typeof setTimeout> | null = null;
   #afterDrawing: (() => void)[] = [];
@@ -199,7 +202,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
       this.#revealAfterRender = true;
     });
     api.postRenderFinished.on(() => {
-      this.#editCursor.draw();
+      this.#checkBars();
       this.#drawn();
       if (!this.#revealAfterRender) return;
       this.#revealAfterRender = false;
@@ -323,6 +326,11 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
       reuseViewport: true,
       ...(firstBar !== null && { firstChangedMasterBar: firstBar }),
     });
+    this.#reloadMidiSoon();
+  }
+
+  /** En un tema largo toma cientos de milisegundos: primero se ve el cambio, y varios seguidos cuentan por uno. */
+  #reloadMidiSoon(): void {
     this.#dropStaleMidi();
     this.#staleMidi = setTimeout(() => this.#updateMidi(), MIDI_DELAY);
   }
@@ -340,8 +348,20 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     this.#emit('edited', { info: describeScore(score), tracks: describeTracks(score) });
   }
 
-  showEditCursor(cursor: EditCursor | null, wrongBars: number[] = []): void {
-    this.#editCursor.show(cursor, wrongBars);
+  setBarChecks(on: boolean): void {
+    this.#checksBars = on;
+    this.#checkBars();
+  }
+
+  #checkBars(): void {
+    const staves = this.#checksBars ? this.#api.tracks.flatMap((track) => track.staves) : [];
+    const wrong = staves.filter((staff) => !staff.isPercussion).flatMap(wrongBars);
+    this.#editCursor.markWrong(wrong);
+    this.#emit('wrongBars', wrong);
+  }
+
+  showEditCursor(cursor: EditCursor | null): void {
+    this.#editCursor.show(cursor);
     if (this.#api.playerState === alphaTab.synth.PlayerState.Playing) return;
     this.#editCursor.reveal();
     this.#followEditCursor();
@@ -606,7 +626,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
   setClicks(subdivision: Subdivision, accents: Accents): void {
     const same = JSON.stringify([subdivision, accents]) === JSON.stringify(this.#clicks);
     this.#clicks = [subdivision, accents];
-    if (!same && this.#api.score) this.#reloadMidi();
+    if (!same && this.#api.score) this.#reloadMidiSoon();
   }
 
   setNotation(notation: Notation): void {

@@ -170,8 +170,20 @@ function onContextmenu(event: MouseEvent) {
 
 /* Más música o menos de la que cabe en el compás. */
 .sheet :deep(.edit-wrong) {
-  border-bottom: 3px solid var(--loop);
-  background: color-mix(in srgb, var(--loop) 12%, transparent);
+  border-bottom: 3px solid var(--danger);
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
+}
+
+.sheet :deep(.edit-wrong span) {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  margin-top: 4px;
+  color: var(--danger);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .sheet :deep(.at-selection div) {

@@ -1,5 +1,5 @@
 import type * as alphaTab from '@coderline/alphatab';
-import type { EditCursor } from '../domain/editing';
+import { type EditCursor, missingIn, type WrongBar } from '../domain/editing';
 
 type BarBounds = alphaTab.rendering.BarBounds;
 type BeatBounds = alphaTab.rendering.BeatBounds;
@@ -10,6 +10,9 @@ const WIDTH = 1.5;
 const isTab = (bar: BarBounds) => bar.staffId === 'tab';
 const firstVoice = (bar: BarBounds): BeatBounds[] =>
   bar.beats.filter((beat) => beat.beat.voice.index === 0);
+
+/** Desde qué ancho cabe «falta 1 negra» en un compás. Más angosto, solo cuántas negras. */
+const ROOM_FOR_TEXT = 84;
 
 /** Una nota fantasma del pentagrama, en espacios entre líneas. */
 const HEAD = { width: 1.35, height: 1.1 };
@@ -22,7 +25,7 @@ export class EditCursorLayer {
   readonly #mark = document.createElement('div');
   readonly #line = document.createElement('div');
   #cursor: EditCursor | null = null;
-  #wrong: number[] = [];
+  #wrong: WrongBar[] = [];
 
   constructor(api: alphaTab.AlphaTabApi, host: HTMLElement) {
     this.#api = api;
@@ -45,16 +48,20 @@ export class EditCursorLayer {
     return beats?.[beat] ?? beats?.at(-1) ?? null;
   }
 
-  show(cursor: EditCursor | null, wrong: number[]): void {
+  show(cursor: EditCursor | null): void {
     this.#cursor = cursor && { ...cursor };
-    this.#wrong = wrong;
-    this.draw();
+    this.#draw();
   }
 
   /** También después de cada dibujo de la hoja: los compases pudieron moverse. */
-  draw(): void {
+  markWrong(wrong: WrongBar[]): void {
+    this.#wrong = wrong;
+    this.#draw();
+  }
+
+  #draw(): void {
     const surface = this.#host.querySelector('.at-surface');
-    if (!this.#cursor || !surface) {
+    if (!surface || !(this.#cursor || this.#wrong.length)) {
       this.#layer.remove();
       return;
     }
@@ -62,7 +69,7 @@ export class EditCursorLayer {
     if (!this.#api.boundsLookup) return;
     if (this.#layer.parentElement !== surface) surface.append(this.#layer);
     this.#layer.replaceChildren(...this.#wrong.flatMap((bar) => this.#drawWrong(bar)));
-    this.#drawCursor(this.#cursor);
+    if (this.#cursor) this.#drawCursor(this.#cursor);
   }
 
   /** Lleva la vista al cursor si quedó fuera. */
@@ -70,25 +77,32 @@ export class EditCursorLayer {
     if (this.#mark.isConnected) this.#mark.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
-  #barsAt(index: number): BarBounds[] {
-    const { track, staff } = this.#cursor ?? {};
+  #barsAt(index: number, { track, staff }: { track: number; staff: number }): BarBounds[] {
     const bars = this.#api.boundsLookup?.findMasterBarByIndex(index)?.bars ?? [];
     return bars.filter(({ bar }) => bar.staff.index === staff && bar.staff.track.index === track);
   }
 
-  #drawWrong(index: number): HTMLElement[] {
-    return this.#barsAt(index).map(({ visualBounds }) => {
+  #drawWrong(wrong: WrongBar): HTMLElement[] {
+    return this.#barsAt(wrong.bar, wrong).map(({ visualBounds }) => {
       const band = document.createElement('div');
       band.className = 'edit-wrong';
       const { x, y, w, h } = visualBounds;
       // Un poco más abajo, para no tachar los números de la cuerda grave.
-      place(band, x, y - 9, w, h + 21);
+      place(band, x + 1, y - 9, w - 2, h + 21);
+      const label = document.createElement('span');
+      const { has, needs } = wrong;
+      label.textContent =
+        w < ROOM_FOR_TEXT
+          ? `${has < needs ? '−' : '+'}${Math.round(Math.abs(needs - has) * 100) / 100}`
+          : missingIn(wrong);
+      band.append(label);
       return band;
     });
   }
 
-  #drawCursor({ bar: index, beat, string, on, line }: EditCursor): void {
-    const bars = this.#barsAt(index);
+  #drawCursor(cursor: EditCursor): void {
+    const { bar: index, beat, string, on, line } = cursor;
+    const bars = this.#barsAt(index, cursor);
     const target = bars.find((bar) => isTab(bar) === (on === 'tab')) ?? bars[0];
     if (!target) return;
     const beats = firstVoice(target);

@@ -16,7 +16,7 @@ const locked = computed(() => !edit.value || edit.value.locked);
 const staffTools = computed(() => store.notation !== 'tab' || !stringed.value);
 /** El problema del compás donde se está; si no tiene, el primero que haya. */
 const wrong = computed(() => {
-  const all = edit.value?.wrong ?? [];
+  const all = store.wrongBars.filter(({ track }) => track === edit.value?.cursor.track);
   return all.find(({ bar }) => bar === edit.value?.cursor.bar) ?? all[0];
 });
 const place = computed(() => {
@@ -112,7 +112,7 @@ const draft = computed(() => {
       <template v-if="edit?.locked">La batería todavía no se puede editar. Elige otra pista.</template>
       <template v-else>
         <span class="place">{{ place }}</span>
-        <button v-if="wrong" type="button" class="wrong" title="Ir a ese compás" @click="session.goToBar(wrong.bar)">{{ describeWrongBar(wrong) }}</button>
+        <button v-if="wrong" type="button" class="wrong" title="Ir a ese compás" @click="session.fixBar(wrong)">{{ describeWrongBar(wrong) }}</button>
       </template>
       <span class="draft" role="status">{{ draft }}</span>
     </p>
@@ -180,7 +180,8 @@ const draft = computed(() => {
   height: auto;
   padding: 0;
   background: none;
-  color: var(--text);
+  color: var(--danger);
+  font-weight: 700;
   text-decoration: underline;
 }
 

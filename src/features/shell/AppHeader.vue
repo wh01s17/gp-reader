@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useSession } from '../../app/session';
+import { missingIn } from '../../domain/editing';
 import { rangeName } from '../../domain/tabs';
 import type { ScoreInfo } from '../../domain/types';
 import MoreMenu from '../export/MoreMenu.vue';
@@ -17,6 +18,15 @@ const sidebarLabel = computed(() =>
 );
 const credits = computed(() => [props.info.artist, props.info.album].filter(Boolean).join(', '));
 const excerpt = computed(() => store.tabs.find((tab) => tab.id === store.tab)?.range);
+/** Fuera de la edición, lo que quedó por corregir. */
+const wrong = computed(() => {
+  const [first] = store.wrongBars;
+  const count = new Set(store.wrongBars.map(({ bar }) => bar)).size;
+  if (!first || store.editing) return null;
+  const text =
+    count > 1 ? `${count} compases por corregir` : `Compás ${first.bar + 1}: ${missingIn(first)}`;
+  return { first, text };
+});
 const mixing = defineModel<boolean>('mixing', { required: true });
 defineEmits<{ open: []; create: []; help: []; about: [] }>();
 </script>
@@ -42,6 +52,7 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
       <div class="song">
         <h1 class="title" :title="info.title">{{ info.title || 'Sin título' }}</h1>
         <p v-if="store.edited" class="edited">Editada</p>
+        <button v-if="wrong" type="button" class="wrong" title="Ir a ese compás para corregirlo" @click="session.fixBar(wrong.first)">{{ wrong.text }}</button>
         <p v-if="excerpt" class="excerpt">{{ rangeName(excerpt) }}</p>
         <p v-if="credits" class="artist" :title="credits">{{ credits }}</p>
       </div>
@@ -110,6 +121,17 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
 
 .editing svg {
   width: 1.25rem;
+}
+
+.wrong {
+  height: auto;
+  padding: 0;
+  background: none;
+  color: var(--danger);
+  font-size: var(--small);
+  font-weight: 700;
+  text-align: start;
+  text-decoration: underline;
 }
 
 .edited {

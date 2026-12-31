@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 6 en curso: versión 1.22.0. Hechas la canción nueva, los compases y la escritura en la partitura; siguen los efectos, las pistas y copiar y pegar. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 6 en curso: versión 1.23.0. Hechas la canción nueva, los compases y la escritura en la partitura; siguen los efectos, las pistas y copiar y pegar. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 457 pruebas unitarias y 141 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 457 pruebas unitarias y 143 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -72,6 +72,12 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (compases incompletos en rojo, 1.23)
+
+El usuario dejó un compás de 4/4 con tres negras, salió de la edición y nada se lo advirtió. Ahora se marca en rojo en ambos modos, con lo que falta o sobra. Solo se revisa la primera voz, que es la que se edita, y no la batería.
+
+El usuario avisó que los acentos del metrónomo a veces no respondían. `$patch` de Pinia mezcla los objetos anidados, así que volver a los habituales (`{}`) no cambiaba nada. `setPreferences` ahora asigna. Además, el MIDI se rehace 300 ms después del último cambio: en `canon.gp5` cada clic congelaba la página unos 300 ms.
 
 ### 2026-12-31 (péndulo del metrónomo, 1.22)
 

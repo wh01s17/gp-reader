@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import type { EditState } from '../domain/editing';
+import type { EditState, WrongBar } from '../domain/editing';
 import type { ScaleChoice } from '../domain/scales';
 import type { SoundBank } from '../domain/soundBank';
 import type { TabView } from '../domain/tabs';
@@ -64,6 +64,8 @@ interface PracticeState extends Preferences {
   /** En qué va la copia de los cambios en este navegador. */
   draft: 'pending' | 'saved' | 'failed' | null;
   /** Qué pasó al guardar el archivo. */
+  /** Compases a la vista que no calzan con su cifra. Solo en canciones que se editan o se editaron. */
+  wrongBars: WrongBar[];
   saveMessage: string | null;
 }
 
@@ -105,6 +107,7 @@ export const usePracticeStore = defineStore('practice', {
     edit: null,
     edited: false,
     draft: null,
+    wrongBars: [],
     saveMessage: null,
   }),
 });

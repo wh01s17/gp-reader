@@ -4,6 +4,18 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.23.0 (2026-12-31)
+
+**Nuevo**
+- Un compás que no calza con su cifra se marca en rojo y dice qué le pasa: «falta 1 negra» o «sobra 1 corchea». Antes solo se veía al editar, y en azul.
+- La marca sigue ahí al salir de la edición. Junto al título aparece cuántos compases faltan por corregir, y un clic te lleva al lugar donde falta la música.
+
+Los archivos que abres solo para practicar no se marcan hasta que los editas.
+
+**Correcciones**
+- Los acentos del metrónomo responden a cada clic. Antes no se podía volver a los habituales: el último cambio no hacía efecto.
+- Cambiar acentos o subdivisión en una canción larga ya no congela la página.
+
 ## 1.22.0 (2026-12-31)
 
 **Nuevo**

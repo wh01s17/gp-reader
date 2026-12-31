@@ -138,7 +138,7 @@ test('typing fast loses nothing, and everything can be undone', async ({ page })
   await type(page, 'Shift+E Control+Delete Control+Delete Control+Delete 1 2 + + / Alt+ArrowDown');
   await type(page, 'Insert r Control+Delete Alt+-');
   await expect(page.getByLabel('Velocidad en porcentaje')).toHaveValue('95');
-  await expect(editBar(page)).toContainText('Falta música en el compás 1');
+  await expect(editBar(page)).toContainText('Compás 1: falta');
   const undo = button(page, 'Deshacer');
   while (await undo.isEnabled()) await undo.click();
   await expect(page.getByText('Editada', { exact: true })).toBeHidden();
@@ -193,4 +193,24 @@ test('drums say they cannot be edited yet', async ({ page }) => {
   await type(page, 'Shift+E 5 r Control+Delete');
   await expect(editBar(page)).toContainText('La batería todavía no se puede editar');
   await expect(button(page, 'Deshacer')).toBeDisabled();
+});
+
+test('a bar that does not add up is marked in red, also while practising', async ({ page }) => {
+  const wrong = page.locator('.edit-wrong');
+  // Un archivo que solo se practica no se juzga.
+  await open(page, `\\title "${TITLE}" . \\track "G" \\staff {tabs} :4 5.3 7.3 8.3 | r.1`);
+  await expect(wrong).toHaveCount(0);
+  await type(page, 'Shift+E');
+  await expect(wrong).toHaveCount(1);
+  await expect(editBar(page)).toContainText('Compás 1: falta 1 negra. Agrega notas o un silencio');
+  // Un cambio que no lo arregla, y a practicar.
+  await type(page, '9 Escape');
+  await expect(editBar(page)).toBeHidden();
+  await expect(wrong).toHaveCount(1);
+  await page.getByRole('button', { name: 'Compás 1: falta 1 negra' }).click();
+  await expect(editBar(page)).toContainText('Compás 1, tiempo 4');
+  await type(page, 'r');
+  await expect(wrong).toHaveCount(0);
+  await type(page, 'Escape');
+  await expect(page.getByRole('button', { name: /^Compás 1: falta/ })).toBeHidden();
 });

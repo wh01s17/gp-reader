@@ -45,6 +45,8 @@ export interface EditCursor {
 
 /** Un compás con más o menos música que la que dice su cifra. En negras. */
 export interface WrongBar {
+  track: number;
+  staff: number;
   bar: number;
   has: number;
   needs: number;
@@ -67,7 +69,6 @@ export interface EditState {
   alter: number | null;
   /** La batería todavía no se edita. */
   locked: boolean;
-  wrong: WrongBar[];
   /** Con cambios sobre el archivo original. */
   edited: boolean;
   /** Con cambios desde que se empezó a editar. */
@@ -103,13 +104,31 @@ export class FretTyping {
   }
 }
 
-const quarters = (value: number) =>
-  value.toLocaleString('es', { maximumFractionDigits: 2, useGrouping: false });
+const FIGURES = [
+  [1, 'negra'],
+  [0.5, 'corchea'],
+  [0.25, 'semicorchea'],
+  [0.125, 'fusa'],
+] as const;
 
-export function describeWrongBar({ bar, has, needs }: WrongBar): string {
-  const problem = has < needs ? 'Falta' : 'Sobra';
-  return `${problem} música en el compás ${bar + 1}: tiene ${quarters(has)} de ${quarters(needs)} negras`;
+/** Una duración contada en la figura más larga que calce: 1,5 negras son 3 corcheas. */
+function amount(quarters: number): string {
+  for (const [size, name] of FIGURES) {
+    const count = Math.round((quarters / size) * 100) / 100;
+    if (Number.isInteger(count) && count > 0) return `${count} ${name}${count > 1 ? 's' : ''}`;
+  }
+  return `${quarters.toLocaleString('es', { maximumFractionDigits: 2 })} negras`;
 }
+
+/** Corto, para escribirlo sobre el compás: «falta 1 negra». */
+export function missingIn({ has, needs }: Pick<WrongBar, 'has' | 'needs'>): string {
+  const text = amount(Math.abs(needs - has));
+  const verb = has < needs ? 'falta' : 'sobra';
+  return `${verb}${text.startsWith('1 ') ? '' : 'n'} ${text}`;
+}
+
+export const describeWrongBar = (wrong: WrongBar): string =>
+  `Compás ${wrong.bar + 1}: ${missingIn(wrong)}${wrong.has < wrong.needs ? '. Agrega notas o un silencio' : ''}`;
 
 /**
  * Dónde tocar una altura con cuerdas: en la más cercana a la del cursor. `taken` son las que ya tienen nota.

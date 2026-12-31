@@ -13,10 +13,10 @@ export interface EditableEngine {
   /** Tras cambiar el modelo: redibuja desde ese compás, o todo con `null`, y renueva el audio sin perder el lugar. */
   refresh(firstBar: number | null): void;
   /**
-   * El cursor de edición y los compases mal medidos, sobre la hoja. En pausa, la reproducción lo acompaña.
+   * El cursor de edición, sobre la hoja. En pausa, la reproducción lo acompaña.
    * `null` sale del modo edición.
    */
-  showEditCursor(cursor: EditCursor | null, wrongBars?: number[]): void;
+  showEditCursor(cursor: EditCursor | null): void;
   /** Hace sonar un tiempo recién escrito, si la canción está en pausa. */
   hear(beat: alphaTab.model.Beat): void;
 }

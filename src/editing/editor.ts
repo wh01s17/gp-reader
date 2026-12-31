@@ -13,11 +13,11 @@ import {
 import { BOTTOM_LINE, HIGHEST, LOWEST, nearestLine, type Spelling } from '../domain/staff';
 import type { Notation } from '../domain/view';
 import type { EditableEngine, EditContext } from '../engine/editable';
+import { isBlank, isShort } from '../engine/fill';
 import type { ScoreEngine } from '../engine/types';
 import { insertBar, removeBar } from './bars';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
-import { isBlank, isShort, wrongBars } from './fill';
 import * as staffNotes from './staffNotes';
 
 type Beat = alphaTab.model.Beat;
@@ -519,11 +519,7 @@ export class Editor {
 
   /** Avisa cómo quedó todo y lo muestra en la hoja. */
   publish(): void {
-    const wrong = wrongBars(this.#staff);
-    this.#engine.showEditCursor(
-      this.#cursor,
-      wrong.map(({ bar }) => bar),
-    );
+    this.#engine.showEditCursor(this.#cursor);
     const beat = this.#beat;
     this.#onChange({
       cursor: { ...this.#cursor },
@@ -535,7 +531,6 @@ export class Editor {
       isTied: Boolean(this.#note?.isTieDestination),
       hasNote: Boolean(this.#note),
       locked: this.#locked,
-      wrong,
       edited: this.edited,
       changed: this.#bus.changedSinceMark,
       undoLabel: this.#bus.nextUndo?.label ?? null,

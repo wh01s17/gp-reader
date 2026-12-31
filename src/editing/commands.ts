@@ -1,10 +1,10 @@
 import * as alphaTab from '@coderline/alphatab';
 import type { EditCursor, NoteValue } from '../domain/editing';
 import type { EditContext } from '../engine/editable';
+import { isBlank } from '../engine/fill';
 import { writtenTuning } from '../engine/tuning';
 import { Change, type Scope } from './change';
 import type { EditCommand } from './commandBus';
-import { isBlank } from './fill';
 
 const { Beat, Note, SimileMark } = alphaTab.model;
 type Beat = alphaTab.model.Beat;

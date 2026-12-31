@@ -69,7 +69,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Escribe trastes con los números o con un clic en el mástil o el teclado, y cambia figuras, silencios y ligaduras.
 - Escribe también en la partitura: con un clic en la línea o con las letras `A` a `G`, y con sostenidos y bemoles.
 - Agrega, inserta y borra compases.
-- Deshacer y rehacer, y aviso en los compases que quedan cortos o largos.
+- Deshacer y rehacer, y los compases que quedan cortos o largos se marcan en rojo, con lo que les falta o les sobra.
 - Los cambios se guardan en el navegador sin tocar tu archivo. Puedes descargarlos como `.gp`.
 
 **Guardar**

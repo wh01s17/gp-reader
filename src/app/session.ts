@@ -1,5 +1,6 @@
 import { type InjectionKey, inject, watch } from 'vue';
 import { normalizeRange, rangeContains } from '../domain/bars';
+import type { WrongBar } from '../domain/editing';
 import { FIGURE_VALUES, type NewSong, toAlphaTex, untitled } from '../domain/newSong';
 import type { ScaleChoice } from '../domain/scales';
 import { nextSection } from '../domain/sections';
@@ -117,6 +118,9 @@ export function createSession() {
     engine.on('editPicked', (place) => {
       if (!store.shown.includes(place.track)) return;
       editing.withEditor((editor) => editor.pick(place));
+    });
+    engine.on('wrongBars', (wrong) => {
+      store.wrongBars = wrong;
     });
     engine.on('edited', ({ info, tracks }) => {
       store.info = info;
@@ -407,6 +411,14 @@ export function createSession() {
     }
   }
 
+  /** Va a corregir un compás: el cursor queda donde falta la música. */
+  async function fixBar({ track, staff, bar }: WrongBar): Promise<void> {
+    await editing.setEditing(true);
+    editing.withEditor((editor) =>
+      editor.moveTo({ track, staff, bar, beat: Number.MAX_SAFE_INTEGER }),
+    );
+  }
+
   /** Crea la canción, la guarda entre las recientes y deja todo listo para escribir. */
   async function createSong(song: NewSong): Promise<void> {
     const title = song.title.trim() || untitled(library.songs.map((saved) => saved.title));
@@ -638,7 +650,10 @@ export function createSession() {
 
   function setPreferences(change: Partial<Preferences>): void {
     const before = store.notation;
-    store.$patch(change);
+    // Con un objeto, `$patch` mezcla los que van adentro: quitar un acento no tendría efecto.
+    store.$patch((state) => {
+      Object.assign(state, change);
+    });
     if (change.theme) applyTheme(change.theme);
     if (change.uiSize !== undefined) setUiSize(change.uiSize);
     if (!engine) {
@@ -700,6 +715,12 @@ export function createSession() {
 
   const stopScaling = watch(uiScale, (scale) => engine?.setZoom(store.zoom * scale));
 
+  // Un archivo ajeno que solo se practica no se revisa: puede traer compases así a propósito.
+  const stopChecking = watch(
+    () => store.editing || store.edited,
+    (on) => engine?.setBarChecks(on),
+    { flush: 'sync' },
+  );
   const stopSaving = watch(
     () => [
       store.songId,
@@ -753,6 +774,7 @@ export function createSession() {
     unmount,
     dispose: () => {
       stopSaving();
+      stopChecking();
       stopScaling();
       document.removeEventListener('visibilitychange', onHide);
       fullScreen.dispose();
@@ -762,6 +784,7 @@ export function createSession() {
     openSaved,
     openExercise,
     createSong,
+    fixBar,
     openExcerpt,
     setFullScreen: fullScreen.set,
     showTab: (id: string) => inTurn(() => showOpen(id)),
