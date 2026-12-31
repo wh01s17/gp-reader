@@ -31,6 +31,7 @@ const groups = [
       ['Ctrl + ↑  ↓', 'Pista anterior o siguiente'],
       ['S', 'Solo'],
       ['M', 'Silenciar'],
+      ['T', 'Afinador'],
     ],
   },
   {

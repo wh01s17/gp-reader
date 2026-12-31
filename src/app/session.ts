@@ -355,6 +355,12 @@ export function createSession() {
     }
   }
 
+  /** La canción se calla: el micrófono también la oiría. */
+  function openTuner(): void {
+    if (store.playing) engine?.pause();
+    store.tuner = true;
+  }
+
   function toStart(): void {
     setFollowing(true);
     engine?.seekBar(store.loopOn && store.loop ? store.loop.start : 0);
@@ -649,6 +655,7 @@ export function createSession() {
       store.error = null;
     },
     togglePlay,
+    openTuner,
     playFromStart,
     stopPlayback,
     goToBar,

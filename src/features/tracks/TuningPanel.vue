@@ -59,6 +59,7 @@ const setString = (i: number, midi: number) => set(props.track.tuning.with(i, mi
           @reset="setString(i, written(i))"
         />
       </div>
+      <button type="button" title="Afinador (T)" @click="session.openTuner()">Afinar con el micrófono</button>
     </template>
     <div class="line tone">
       <span aria-hidden="true">Tono de la pista</span>

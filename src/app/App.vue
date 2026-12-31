@@ -24,6 +24,7 @@ import ShortcutsDialog from '../features/shell/ShortcutsDialog.vue';
 import TabStrip from '../features/tabs/TabStrip.vue';
 import TrackList from '../features/tracks/TrackList.vue';
 import PracticeBar from '../features/transport/PracticeBar.vue';
+import TunerDialog from '../features/tuner/TunerDialog.vue';
 import { useSize } from '../ui/useSize';
 import { createSession, sessionKey } from './session';
 import { installShortcuts } from './shortcuts';
@@ -118,6 +119,7 @@ onBeforeUnmount(() => {
     <AppHeader v-if="store.info" v-model:mixing="mixing" data-enter="top" :info="store.info" @open="pickFile" @help="help?.show()" @about="about?.show()" />
     <ShortcutsDialog ref="help" />
     <AboutDialog ref="about" />
+    <TunerDialog />
     <ExportNotice />
     <ErrorNotice v-if="store.error" :message="store.error" @open="pickFile" @close="session.dismissError()" />
     <main class="stage">

@@ -24,6 +24,8 @@ interface PracticeState extends Preferences {
 
   /** Si el navegador está a pantalla completa. */
   fullScreen: boolean;
+  /** Afinador abierto. */
+  tuner: boolean;
   loading: boolean;
   ready: boolean;
   playing: boolean;
@@ -59,6 +61,7 @@ export const usePracticeStore = defineStore('practice', {
     track: 0,
     shown: [0],
     fullScreen: false,
+    tuner: false,
     loading: false,
     ready: false,
     playing: false,

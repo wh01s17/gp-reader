@@ -117,6 +117,9 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
     case 'f':
       session.setPreferences({ neck: !store.neck });
       return true;
+    case 't':
+      session.openTuner();
+      return true;
     case 'k':
       session.setPreferences({ keyboard: !store.keyboard });
       return true;

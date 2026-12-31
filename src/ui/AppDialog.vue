@@ -3,7 +3,7 @@ import { useId, useTemplateRef } from 'vue';
 import { gsap, reducedMotion } from './motion';
 
 defineProps<{ title: string; width: string }>();
-const emit = defineEmits<{ shown: [] }>();
+const emit = defineEmits<{ shown: []; closed: [] }>();
 const id = useId();
 const dialog = useTemplateRef<HTMLDialogElement>('dialog');
 const body = useTemplateRef<HTMLElement>('body');
@@ -39,7 +39,7 @@ defineExpose({ show });
 </script>
 
 <template>
-  <dialog ref="dialog" class="dialog" :style="{ '--width': width }" :aria-labelledby="id" closedby="any">
+  <dialog ref="dialog" class="dialog" :style="{ '--width': width }" :aria-labelledby="id" closedby="any" @close="emit('closed')">
     <header class="head">
       <h2 :id="id" class="heading">{{ title }}</h2>
       <button type="button" autofocus @click="dialog?.close()">Cerrar</button>

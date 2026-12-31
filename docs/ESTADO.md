@@ -1,14 +1,14 @@
 # Estado
 
 **Fase actual:** 4 terminada: versión 1.9.2. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
-**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos y pantalla completa están hechos, sin número de versión todavía. Sigue [afinación y transposición](PLAN.md#afinación-y-transposición). El orden de lo que queda da igual, según el usuario. El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
+**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación y transposición están hechos, sin número de versión todavía. Sigue [escalas, intervalos y acordes](PLAN.md#escalas-intervalos-y-acordes). El orden de lo que queda da igual, según el usuario. El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 389 pruebas unitarias y 98 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 394 pruebas unitarias y 102 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
-- Transposición de la canción o de una pista, y afinaciones alternativas.
+- Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Práctica a pantalla completa, lupas para la hoja y tamaño de la interfaz.
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
@@ -61,6 +61,12 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-30 (afinador)
+
+Afinador con micrófono, con `T` o desde el panel de afinación de la pista. Reconoce la cuerda o se fija una, dice si subir o bajar y cuántos cents, y marca las que ya quedaron. Explica qué hacer si el micrófono está bloqueado, falta o se desconecta.
+
+Comprobado: `pnpm check`, `pnpm test` (394), `pnpm test:e2e` (102) y capturas a 1360, 568 y 360 px. Con ondas generadas, el error es menor que 1 cent de La#0 a Mi5. **Pendiente: un micrófono y un instrumento reales**; las pruebas usan un micrófono simulado.
 
 ### 2026-12-30 (panel de pistas)
 
