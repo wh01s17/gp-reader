@@ -1,5 +1,6 @@
 import type * as alphaTab from '@coderline/alphatab';
 import { type CurvePoint, sameCurve } from '../domain/bend';
+import type { WrittenChord } from '../domain/chords';
 import { drumAtLine, drumBeside, drumForKey, drumLineBeside } from '../domain/drums';
 import {
   type EditCursor,
@@ -12,7 +13,6 @@ import {
   type Span,
   stepDuration,
   type TransposeScope,
-  type Verse,
 } from '../domain/editing';
 import { type Dynamic, type EffectId, isGraceEffect } from '../domain/effects';
 import { BOTTOM_LINE, HIGHEST, LOWEST, nearestLine, type Spelling } from '../domain/staff';
@@ -26,6 +26,7 @@ import { BarEditor } from './barEditor';
 import { marksOf } from './barMarks';
 import { ensureVoice, insertBar, removeBar } from './bars';
 import { copyBeats, pasteBeats } from './beatClip';
+import { chordNameOf, drawnChords, writeChord } from './chords';
 import { type Clip, canPaste, clearBars, clipText, copyBars, pasteBars } from './clipboard';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
@@ -37,7 +38,8 @@ import { beatsOf } from './reading';
 import { Selection } from './selection';
 import * as staffNotes from './staffNotes';
 import { TrackEditor } from './trackEditor';
-import { setText, setVerse, versesOf } from './words';
+import { WordEditor } from './wordEditor';
+import { versesOf } from './words';
 
 type Bar = alphaTab.model.Bar;
 type Beat = alphaTab.model.Beat;
@@ -59,6 +61,7 @@ export class Editor {
   readonly #onArrange: (arrangement: Arrangement) => void;
   /** Las pistas como quedaron tras el último cambio. */
   #tracks: Track[] = [];
+  #drawnChords = '';
   readonly #bus = new CommandBus<EditContext, commands.ScoreCommand>();
   readonly #typing = new FretTyping();
   /** Si el último número cambió algo: solo entonces el segundo se suma a ese paso. */
@@ -82,6 +85,9 @@ export class Editor {
   readonly #selection = new Selection();
   readonly bars = new BarEditor((command) => this.#runHere(command));
   readonly tracks = new TrackEditor((command) => this.#runHere(command));
+  readonly words = new WordEditor((command) =>
+    this.#runHere(() => command(this.#voice, this.#cursor.beat)),
+  );
 
   /** El motor de la aplicación también es editable; nadie más necesita saberlo. */
   constructor(
@@ -447,13 +453,13 @@ export class Editor {
     track = this.#cursor.track,
   ): void {
     this.version++;
+    const drawn = drawnChords(this.#context.score);
+    const redraw = movesBars || changesTracks || drawn !== this.#drawnChords;
+    this.#drawnChords = drawn;
     if (!this.#arrange(track)) {
       this.#place(this.#cursor);
       // La nota anterior puede enlazarse con la que cambió.
-      this.#engine.refresh(
-        movesBars || changesTracks ? null : Math.max(0, bar.index - 1),
-        changesTracks,
-      );
+      this.#engine.refresh(redraw ? null : Math.max(0, bar.index - 1), changesTracks);
     }
     this.publish();
   }
@@ -545,6 +551,15 @@ export class Editor {
     }
     this.#run(commands.writePitch(this.#voice, this.#cursor.beat, midi, this.#value));
     this.#follow(this.#beat?.notes.find((note) => commands.pitchOf(note) === midi));
+    this.#hear();
+  }
+
+  /** El acorde entero, en lugar de lo que haya en el tiempo. */
+  writeChord(chord: WrittenChord): void {
+    this.#typing.reset();
+    this.#run(writeChord(this.#voice, this.#cursor.beat, this.#value, chord));
+    if (!this.#note) this.#toNearestNote();
+    this.publish();
     this.#hear();
   }
 
@@ -795,18 +810,6 @@ export class Editor {
     if (this.#runOnTargets(setBend(this.#targets, this.#target, points))) this.#hear();
   }
 
-  /** El que se lee sobre el tiempo. Vacío, lo quita. */
-  setText(text: string): void {
-    this.#typing.reset();
-    this.#run(setText(this.#beat, text));
-  }
-
-  /** La letra de una estrofa de esta voz, contada desde 0. */
-  setVerse(index: number, verse: Verse): void {
-    this.#typing.reset();
-    this.#run(setVerse(this.#voice.bar, this.#cursor.voice, index, verse));
-  }
-
   setDynamic(dynamic: Dynamic): void {
     this.#typing.reset();
     const beat = this.#beat;
@@ -856,6 +859,7 @@ export class Editor {
   enter(notation: Notation): void {
     this.#notation = notation;
     this.#tracks = [...this.#context.score.tracks];
+    this.#drawnChords = drawnChords(this.#context.score);
     this.#bus.mark();
     this.#place(this.#cursor);
     this.#toNearestNote();
@@ -916,6 +920,8 @@ export class Editor {
       effectsHere: available,
       dynamic: beat?.notes.length ? beat.dynamics : null,
       text: beat && !isBlank(beat) ? (beat.text ?? '') : null,
+      chord: chordNameOf(beat),
+      pitches: beat?.notes.filter((note) => !note.isDead).map(commands.pitchOf) ?? [],
       verses: versesOf(this.#staff, this.#cursor.voice),
       bend: bendAt(targets, this.#target),
       step:

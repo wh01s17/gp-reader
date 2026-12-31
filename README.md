@@ -88,6 +88,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Escribe trastes con los números o con un clic en el mástil o el teclado, y cambia figuras, silencios y ligaduras.
 - Agrega, ordena y quita instrumentos, o parte con un cuarteto, un coro o una orquesta.
 - Batería: escribe los golpes con los números, con un clic en su línea o en las almohadillas, que también se encienden al practicar.
+- Elige un acorde, mira las formas de tocarlo en tu instrumento y escríbelo con su nombre y su dibujo.
 - Nombra las secciones, escribe textos sobre las notas y pon la letra, con varias estrofas.
 - Elige varios tiempos para cambiarlos, copiarlos o transponerlos juntos. También se transpone un instrumento o toda la canción.
 - Escribe hasta cuatro voces en el mismo pentagrama, cada una con su ritmo.

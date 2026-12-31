@@ -485,6 +485,34 @@ test('sections, texts and lyrics are written with the mouse and reach the saved 
   await expect(page.locator('.at-surface')).toContainText('= 95');
 });
 
+test('a chord is chosen, written with its drawing and undone', async ({ page }) => {
+  await open(page);
+  await type(page, 'Shift+E');
+  const firstBeat = async () => {
+    const { bytes } = await download(page);
+    const score = importer.ScoreLoader.loadScoreFromBytes(new Uint8Array(bytes), new Settings());
+    return score.tracks[0]?.staves[0]?.bars[0]?.voices[0]?.beats[0];
+  };
+  await button(page, 'Escribir acorde').click();
+  await page
+    .getByRole('group', { name: 'Nota del acorde' })
+    .getByText('A', { exact: true })
+    .click();
+  await button(page, 'Am7').click();
+  await button(page, 'Am7, x02010').click();
+  await page.keyboard.press('Escape');
+  // Sobre la nota y, con su dibujo, al inicio de la hoja.
+  await expect(page.locator('.at-surface').getByText('Am7', { exact: true })).toHaveCount(2);
+  const beat = await firstBeat();
+  expect(beat?.chord?.name).toBe('Am7');
+  expect(beat?.notes.map((note) => note.fret)).toEqual([0, 1, 0, 2, 0]);
+
+  await page.keyboard.press('Control+z');
+  await expect(page.locator('.at-surface').getByText('Am7', { exact: true })).toHaveCount(0);
+  const undone = await firstBeat();
+  expect([undone?.chord, undone?.notes.length]).toEqual([null, 1]);
+});
+
 test('a drum kit is added and written with numbers, pads and clicks', async ({ page }) => {
   await open(page);
   await button(page, 'Agregar instrumento').click();

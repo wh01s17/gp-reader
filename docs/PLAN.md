@@ -270,7 +270,7 @@ Comprobado todo menos MuseScore, que ya no está instalado en este equipo. En su
 
 Orden según interés del usuario:
 
-- [ ] Construir acordes e insertarlos en la partitura.
+- [x] Construir acordes e insertarlos en la partitura (1.36).
 - [ ] Escalas sobre el teclado y buscador de escala de un pasaje.
 - [ ] Digitación automática.
 - [ ] Sincronizar con una grabación de audio (alphaTab ya trae pista de fondo y puntos de sincronía).

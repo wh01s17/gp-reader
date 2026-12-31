@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 6 en curso: versión 1.35.0. Hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; elegir tiempos y transponer; texto, letra y secciones. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 6 en curso: versión 1.36.0. Hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; elegir tiempos y transponer; texto, letra y secciones. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 546 pruebas unitarias y 160 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 555 pruebas unitarias y 161 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -72,6 +72,12 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (acordes, 1.36)
+
+- Empieza la fase 7. `domain/voicings.ts` busca las formas probando cada cuerda en ventanas de cuatro trastes, con cuatro dedos y cejilla, y las ordena por esfuerzo. Una prueba comprueba con `identifyChord` que cada forma suene como su acorde, en guitarra, ukelele y siete cuerdas.
+- En instrumentos sin cuerdas graves (ukelele, banjo) el bajo puede ser cualquier nota del acorde.
+- En la hoja los nombres van siempre con letras, aunque la interfaz use Do, Re, Mi.
 
 ### 2026-12-31 (secciones, texto y letra, 1.35)
 

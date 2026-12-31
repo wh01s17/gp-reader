@@ -4,6 +4,15 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.36.0 (2026-12-31)
+
+**Nuevo**
+- Botón Acordes, al editar: elige la nota y el tipo, mira hasta ocho formas de tocarlo con la afinación y la cejilla de tu instrumento, y escribe la que quieras con un clic. En el piano y otros sin cuerdas ofrece las inversiones.
+- El nombre del acorde queda sobre la nota y su dibujo al inicio de la hoja. También puedes poner solo el nombre, o quitarlo.
+
+**Corrige**
+- Al transponer, los dibujos de acordes que ya no corresponden desaparecen de inmediato de la hoja.
+
 ## 1.35.0 (2026-12-31)
 
 **Nuevo**

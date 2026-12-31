@@ -13,6 +13,7 @@ import {
 import { EFFECTS, isBendShape } from '../../domain/effects';
 import { spellingName } from '../../domain/staff';
 import BarPanel from './BarPanel.vue';
+import ChordPanel from './ChordPanel.vue';
 import DiscardMenu from './DiscardMenu.vue';
 import EffectsMenu from './EffectsMenu.vue';
 import NoteIcon from './NoteIcon.vue';
@@ -159,6 +160,7 @@ const draft = computed(() => {
           <span v-if="edit?.chosen" class="short" aria-hidden="true">{{ edit.chosen }}</span>
         </button>
         <TransposePanel />
+        <ChordPanel />
         <TextPanel />
       </span>
       <span class="place" :title="place">{{ place }}</span>
@@ -278,8 +280,12 @@ const draft = computed(() => {
 }
 
 @media (max-width: 760px) {
+  .status {
+    column-gap: 0.5rem;
+  }
+
   .pick {
-    min-width: 3.5rem;
+    min-width: 3rem;
   }
 
   .full {
@@ -288,6 +294,13 @@ const draft = computed(() => {
 
   .short {
     display: inline;
+  }
+}
+
+/* Voces y botones en una fila también en los teléfonos angostos. */
+@media (max-width: 380px) {
+  .voices > span {
+    display: none;
   }
 }
 

@@ -20,7 +20,7 @@ const count = computed(() => Math.max(VERSES, store.edit?.verses.length ?? 0));
 const verse = computed(() => store.edit?.verses[index.value] ?? { text: '', startBar: bar.value });
 const setVerse = (change: Partial<typeof verse.value>) => {
   const [at, wanted] = [index.value, { ...verse.value, ...change }];
-  session.edit((editor) => editor.setVerse(at, wanted));
+  session.edit((editor) => editor.words.setVerse(at, wanted));
 };
 </script>
 
@@ -38,7 +38,7 @@ const setVerse = (change: Partial<typeof verse.value>) => {
             <button v-for="name in SECTION_NAMES" :key="name" type="button" class="small" :aria-pressed="section === name" @click="setSection(section === name ? '' : name)">{{ name }}</button>
           </div>
         </section>
-        <TextField caption="Texto sobre la nota" :value="store.edit.text ?? ''" :disabled="store.edit.text === null" :placeholder="store.edit.text === null ? 'Aquí todavía no hay nada escrito' : ''" @commit="(text) => session.edit((e) => e.setText(text))" />
+        <TextField caption="Texto sobre la nota" :value="store.edit.text ?? ''" :disabled="store.edit.text === null" :placeholder="store.edit.text === null ? 'Aquí todavía no hay nada escrito' : ''" @commit="(text) => session.edit((e) => e.words.setText(text))" />
         <section role="group" aria-label="Letra">
           <div class="verses">
             <span class="caption">Letra, estrofa</span>

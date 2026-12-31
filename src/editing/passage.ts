@@ -3,6 +3,7 @@ import { writtenFifths } from '../domain/barMarks';
 import { transposeChordName } from '../domain/chords';
 import type { Span } from '../domain/editing';
 import { isBlank } from '../engine/fill';
+import { dropUnused } from './chords';
 import { ScoreCommand, untie } from './commands';
 import { adapt, beatsOf, readingOf } from './reading';
 
@@ -82,13 +83,7 @@ function renameChords(beats: readonly Beat[], semitones: number): void {
     }
     beat.chordId = id;
   }
-  // Los que ya nadie usa seguirían en la lista de diagramas.
-  for (const [staff, ids] of left) {
-    const used = new Set(beatsOf(staff.bars).map((beat) => beat.chordId));
-    staff.chords = new Map(
-      [...(staff.chords ?? [])].filter(([id]) => used.has(id) || !ids.has(id)),
-    );
-  }
+  for (const [staff, ids] of left) dropUnused(staff, ids);
 }
 
 /** Sube o baja esas notas. Las de cuerda siguen en la suya si alcanzan. Lo demás cambia de octava. */

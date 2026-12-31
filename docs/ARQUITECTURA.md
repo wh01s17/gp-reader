@@ -52,7 +52,7 @@ src/
                 relink.ts (enlaces entre notas), bars.ts (insertar y borrar compases, agregar voces), staffNotes.ts (notas por su lugar en el
                 pentagrama), effects.ts (cómo se toca cada nota), grace.ts (apoyaturas), barMarks.ts (compás, tonalidad, tempo, swing y repeticiones), clipboard.ts (copiar y pegar compases), drums.ts (golpes de la batería), tracks.ts (agregar, mover y quitar pistas), setup.ts (nombre, instrumento, afinación y cejilla), reading.ts (las mismas notas en otras cuerdas), passage.ts y
                 beatClip.ts (cambiar, transponer, copiar y pegar varios tiempos), selection.ts (lo elegido), barEditor.ts y
-                trackEditor.ts (la parte del editor de compases y de instrumentos), arrangement.ts (orden de las pistas), words.ts (texto y letra), commandBus.ts
+                trackEditor.ts (la parte del editor de compases y de instrumentos), arrangement.ts (orden de las pistas), words.ts (texto y letra), chords.ts (acordes escritos), commandBus.ts
   store/        practice.ts y library.ts (Pinia)
   storage/      library.ts (IndexedDB: canciones y banco de sonidos), preferences.ts y songSettings.ts (localStorage)
   features/     home/ shell/ tabs/ settings/ library/ export/ view/ score-view/ timeline/ transport/ speed/

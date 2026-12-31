@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from 'vue';
 import { useSession } from '../../app/session';
-import { type Chord, type ChordShape, chordShape, identifyChord } from '../../domain/chords';
-import { pitchName } from '../../domain/pitch';
+import { type ChordShape, chordName, chordShape, identifyChord } from '../../domain/chords';
 import type { TrackView } from '../../domain/types';
 import ChordDiagram from './ChordDiagram.vue';
 import { useInstrumentView } from './useInstrumentView';
@@ -11,11 +10,6 @@ import { useInstrumentView } from './useInstrumentView';
 const props = defineProps<{ track: TrackView }>();
 const { store } = useSession();
 const view = useInstrumentView();
-
-const nameOf = ({ root, type, bass }: Chord) => {
-  const over = bass === null ? '' : `/${pitchName(bass, store.latinNames)}`;
-  return `${pitchName(root, store.latinNames)}${type}${over}`;
-};
 
 interface Card {
   names: string[];
@@ -27,7 +21,7 @@ const now = computed<Card | null>(() => {
   if (!chords.length) return null;
   const { tuning, capo } = props.track;
   return {
-    names: chords.slice(0, 3).map(nameOf),
+    names: chords.slice(0, 3).map((chord) => chordName(chord, store.latinNames)),
     shape: tuning.length ? chordShape(notes, tuning.length, capo) : null,
   };
 });

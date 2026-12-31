@@ -30,10 +30,13 @@ const TYPES: readonly (readonly [string, readonly number[]])[] = [
   ['7♯5', [0, 4, 8, 10]],
 ];
 
+export const CHORD_TYPES = TYPES.map(([type]) => type);
+export const CHORD_STEPS: Readonly<Record<string, readonly number[]>> = Object.fromEntries(TYPES);
+
 const same = (a: readonly number[], b: readonly number[]) =>
   a.length === b.length && a.every((step, i) => step === b[i]);
 /** Con tercera y séptima, la quinta se suele dejar fuera y el acorde se reconoce igual. */
-const withoutFifth = (steps: readonly number[]) =>
+export const withoutFifth = (steps: readonly number[]) =>
   steps.includes(7) &&
   steps.some((s) => s === 3 || s === 4) &&
   steps.some((s) => s === 10 || s === 11)
@@ -70,6 +73,17 @@ export function identifyChord(midis: number[]): Chord[] {
     }
   }
   return found.sort((a, b) => a.doubt - b.doubt).map(({ doubt: _, ...chord }) => chord);
+}
+
+/** Listo para escribir: con trastes si el instrumento tiene cuerdas, o con alturas. */
+export interface WrittenChord {
+  name: string;
+  /** Desde la cuerda más aguda y contados desde la cejilla. `null` no suena. */
+  frets?: readonly (number | null)[];
+  /** Las que suenan, en MIDI. */
+  midis?: readonly number[];
+  /** Con su dibujo al inicio de la hoja. */
+  diagram: boolean;
 }
 
 export interface ChordShape {
@@ -111,6 +125,15 @@ export function chordShape(
 
 const FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 const STEPS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+const LATIN_FLATS = ['Do', 'Reb', 'Re', 'Mib', 'Mi', 'Fa', 'Solb', 'Sol', 'Lab', 'La', 'Sib', 'Si'];
+
+/** Con bemoles donde la tonalidad los usa. */
+export const rootName = (pitch: number, latin = false, flats = false): string =>
+  (flats && (latin ? LATIN_FLATS : FLATS)[pitch % 12]) || pitchName(pitch, latin);
+
+export const chordName = ({ root, type, bass }: Chord, latin = false, flats = false): string =>
+  rootName(root, latin, flats) + type + (bass === null ? '' : `/${rootName(bass, latin, flats)}`);
 
 /** «Am7/G» un tono más arriba es «Bm7/A». Lo que no empieza con una nota queda como estaba. */
 export const transposeChordName = (name: string, semitones: number, flats: boolean): string =>

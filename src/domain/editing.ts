@@ -114,6 +114,10 @@ export interface EditState {
   dynamic: number | null;
   /** El que se lee sobre el tiempo. `null` si ahí no se puede escribir. */
   text: string | null;
+  /** El nombre del acorde escrito sobre el tiempo. Vacío si no tiene. */
+  chord: string;
+  /** Lo que suena en el tiempo, en MIDI. */
+  pitches: number[];
   /** Las estrofas de esa voz del instrumento. */
   verses: Verse[];
   /** La curva del bend de la nota, si tiene. */

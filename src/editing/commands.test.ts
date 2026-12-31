@@ -6,6 +6,7 @@ import type { EditContext } from '../engine/editable';
 import { toGp } from '../engine/saveGp';
 import * as barMarks from './barMarks';
 import { ensureVoice, insertBar, removeBar } from './bars';
+import { nameChord, writeChord } from './chords';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
 import { changeHit, toggleHit } from './drums';
@@ -112,6 +113,15 @@ function everyCommand(
     ...(['grace', 'bendRelease', 'trill'] as const).map((id) => toggleEffect(beats, note, id)),
     ...(index % 3 ? [] : onPassage()),
     setText(beat, 'aquí'),
+    nameChord(beat, 'F♯m7'),
+    writeChord(
+      voice,
+      index,
+      EIGHTH,
+      stringed
+        ? { name: 'C', frets: [0, 1, 0, 2].slice(0, strings), diagram: true }
+        : { name: 'C', midis: [60, 64, 67], diagram: false },
+    ),
     setVerse(voice.bar, voiceIndex, 1, { text: 'can-ción nue-va', startBar: bar }),
     barMarks.setSection(voice.bar, 'Coro'),
     barMarks.setMeter(voice.bar, { numerator: 6, denominator: 8 }),
