@@ -65,6 +65,10 @@ interface PracticeState extends Preferences {
   bankLoading: boolean;
   /** Qué pasó con el último banco elegido. */
   bankMessage: string | null;
+  /** Los teclados MIDI conectados. `null` si no se usan. */
+  midiKeyboards: string[] | null;
+  /** Por qué no se pudieron usar. */
+  midiMessage: string | null;
   /** La grabación que suena con la canción a la vista. */
   recording: { name: string; synced: boolean } | null;
   /** Marcando los compases de la grabación. */
@@ -122,6 +126,8 @@ export const usePracticeStore = defineStore('practice', {
     bank: null,
     bankLoading: false,
     bankMessage: null,
+    midiKeyboards: null,
+    midiMessage: null,
     recording: null,
     syncing: false,
     exporting: null,

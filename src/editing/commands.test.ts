@@ -12,6 +12,7 @@ import * as commands from './commands';
 import { changeHit, toggleHit } from './drums';
 import { dynamicOn, toggleEffect } from './effects';
 import { beatsBetween, removeBeats, silence, transpose, transposeSong } from './passage';
+import { writePlayed } from './played';
 import { refinger } from './refinger';
 import { setCapo, setProgram, setTuning } from './setup';
 import * as staffNotes from './staffNotes';
@@ -125,6 +126,8 @@ function everyCommand(
         ? { name: 'C', frets: [0, 1, 0, 2].slice(0, strings), diagram: true }
         : { name: 'C', midis: [60, 64, 67], diagram: false },
     ),
+    writePlayed(voice, index, drums ? [36, 42] : [64], EIGHTH),
+    writePlayed(voice, index, drums ? [38] : [52, 59, 64], EIGHTH),
     setVerse(voice.bar, voiceIndex, 1, { text: 'can-ción nue-va', startBar: bar }),
     barMarks.setSection(voice.bar, 'Coro'),
     barMarks.setMeter(voice.bar, { numerator: 6, denominator: 8 }),

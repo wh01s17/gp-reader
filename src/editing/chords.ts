@@ -2,7 +2,7 @@ import * as alphaTab from '@coderline/alphatab';
 import type { WrittenChord } from '../domain/chords';
 import { chordShape } from '../domain/chords';
 import type { NoteValue } from '../domain/editing';
-import { ensureBeat, modelString, ScoreCommand, staffOf } from './commands';
+import { ensureBeat, modelString, pitchedNote, ScoreCommand, staffOf } from './commands';
 import { beatsOf } from './reading';
 
 const { Chord, Note } = alphaTab.model;
@@ -89,14 +89,7 @@ export function writeChord(
         note.fret = fret;
         beat.addNote(note);
       });
-    else
-      for (const midi of chord.midis ?? []) {
-        const written = midi + staff.transpositionPitch;
-        const note = new Note();
-        note.octave = Math.floor(written / 12);
-        note.tone = written % 12;
-        beat.addNote(note);
-      }
+    else for (const midi of chord.midis ?? []) beat.addNote(pitchedNote(staff, midi));
     nameBeat(beat, chord);
   });
 }

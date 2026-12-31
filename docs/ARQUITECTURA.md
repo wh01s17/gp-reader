@@ -39,7 +39,7 @@ Las dependencias van hacia abajo. `domain/` no importa nada de las demás capas;
 ```
 src/
   app/          App.vue (solo composición), session.ts (une motor y store), shortcuts.ts, editing.ts y
-                editShortcuts.ts (modo edición), arranging.ts (la mezcla sigue a su pista), fullScreen.ts, soundBank.ts, recording.ts, useFileDrop.ts, theme.css
+                editShortcuts.ts (modo edición), arranging.ts (la mezcla sigue a su pista), fullScreen.ts, soundBank.ts, recording.ts, midiInput.ts, useFileDrop.ts, theme.css
   engine/       ScoreEngine: alphaTabEngine.ts, scoreView.ts (Score a vistas simples), orchestraSheet.ts (la vista de orquesta), pitched.ts (quita las cuerdas inventadas), excerpt.ts (recorta compases),
                 tuning.ts (cambia la afinación), clicks.ts (coloca los clics del metrónomo),
                 editable.ts (la puerta al Score), editCursor.ts (cursor sobre la hoja), saveGp.ts, frames.ts y playhead.ts
@@ -52,7 +52,7 @@ src/
                 relink.ts (enlaces entre notas), bars.ts (insertar y borrar compases, agregar voces), staffNotes.ts (notas por su lugar en el
                 pentagrama), effects.ts (cómo se toca cada nota), grace.ts (apoyaturas), barMarks.ts (compás, tonalidad, tempo, swing y repeticiones), clipboard.ts (copiar y pegar compases), drums.ts (golpes de la batería), tracks.ts (agregar, mover y quitar pistas), setup.ts (nombre, instrumento, afinación y cejilla), reading.ts (las mismas notas en otras cuerdas), passage.ts y
                 beatClip.ts (cambiar, transponer, copiar y pegar varios tiempos), selection.ts (lo elegido), barEditor.ts y
-                trackEditor.ts (la parte del editor de compases y de instrumentos), arrangement.ts (orden de las pistas), words.ts (texto y letra), chords.ts (acordes escritos), refinger.ts (digitación automática), commandBus.ts
+                trackEditor.ts (la parte del editor de compases y de instrumentos), arrangement.ts (orden de las pistas), words.ts (texto y letra), chords.ts (acordes escritos), refinger.ts (digitación automática), played.ts (lo tocado en un teclado MIDI), commandBus.ts
   store/        practice.ts y library.ts (Pinia)
   storage/      library.ts (IndexedDB: canciones y banco de sonidos), preferences.ts y songSettings.ts (localStorage)
   features/     home/ shell/ tabs/ settings/ library/ export/ view/ score-view/ timeline/ transport/ speed/
@@ -191,6 +191,8 @@ export interface InstrumentView {
 **Banco de sonidos:** `app/soundBank.ts` lee el archivo, `domain/soundBank.ts` lo revisa (que esté entero, su nombre y si trae el clic) → `engine.setSoundBank` lo pone sobre el incluido → se guarda en IndexedDB y se repone al abrir la aplicación. No se guarda antes de cargar: un archivo malo no reemplaza al bueno.
 
 **Grabación:** `app/recording.ts` recibe el audio y lo guarda en IndexedDB con sus marcas → `features/mixer/SyncDialog.vue` anota en qué milisegundo empieza cada compás → `domain/recording.ts` deja solo las marcas donde cambia el tempo → `engine.setRecording` (`engine/recording.ts`) las pone en el `Score` y cambia de reproductor. Al editar, las marcas se mueven con sus compases y se guardan en el borrador, sin el audio; `saveGp` devuelve al archivo lo que traía. Se repone al mostrar la canción, sin hacer esperar.
+
+**Teclado MIDI:** `app/midiInput.ts` pide permiso al activarlo y, en las visitas siguientes, solo si el navegador ya lo dio → cada tecla llega a `editor.pressKey`, que reescribe el tiempo con todo lo que sigue apretado, en un solo paso de deshacer (`editing/played.ts`) → al soltar la última, `editor.releaseKeys` avanza.
 
 **Afinador:** `session.openTuner` pausa la canción y abre `features/tuner/TunerDialog.vue` → `microphone.ts` pide el micrófono sin los filtros para voz y entrega 4096 muestras cada 50 ms → `domain/tuner.ts` halla la frecuencia (YIN) y la compara con la afinación de la pista elegida. No pasa por el motor ni por alphaTab. Al cerrar, por cualquier vía, se detiene el micrófono.
 

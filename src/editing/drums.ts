@@ -28,7 +28,7 @@ export const midiOfHit = (note: Note): number =>
 export const lineOfHit = (note: Note): number => note.getPercussionArticulation()?.staffLine ?? 0;
 
 /** El número que le toca en esa pista: el lugar en su lista o, si no trae, el de la batería común. */
-function hitIn(track: Track, midi: number): number | null {
+export function hitIn(track: Track, midi: number): number | null {
   const kit = track.percussionArticulations;
   const hit = commonHits().find(({ id }) => id === midi);
   if (!kit.length) return hit ? midi : null;

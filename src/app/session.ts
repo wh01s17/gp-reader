@@ -38,6 +38,7 @@ import { setUiSize, uiScale } from '../ui/uiScale';
 import { addInstrument, createArranging } from './arranging';
 import { createEditing, type EditedDocument } from './editing';
 import { createFullScreen } from './fullScreen';
+import { createMidiInput } from './midiInput';
 import { createRecordings } from './recording';
 import { createSoundBank } from './soundBank';
 
@@ -173,9 +174,11 @@ export function createSession() {
     setPreferences(readPreferences());
     resolveEngine(engine);
     void soundBank.restoreSoundBank();
+    if (store.midiInput) void midiInput.restore();
   }
 
   function unmount(): void {
+    midiInput.disconnect();
     engine?.destroy();
     engine = null;
     // Sin motor no hay canción abierta: también pasa al recargar módulos en desarrollo.
@@ -488,6 +491,18 @@ export function createSession() {
       setFollowing(true);
       engine.play();
     }
+  }
+
+  const midiInput = createMidiInput(
+    store,
+    // La tecla es lo que se oye; se escribe sin transponer.
+    (midi) => moveCursor((editor) => editor.pressKey(midi - transposeOf(store.track))),
+    () => moveCursor((editor) => editor.releaseKeys()),
+  );
+  async function setMidiInput(on: boolean): Promise<void> {
+    if (!on) midiInput.disconnect();
+    else if (!(await midiInput.connect())) return;
+    setPreferences({ midiInput: on });
   }
 
   function pause(): void {
@@ -890,6 +905,7 @@ export function createSession() {
     playFromStart,
     stopPlayback,
     recording,
+    setMidiInput,
     goToBar,
     toStart,
     step,

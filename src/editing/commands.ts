@@ -162,7 +162,15 @@ export function writeFret(
   });
 }
 
-/** En pistas sin cuerdas. `midi` es la altura que suena. */
+/** Para pistas sin cuerdas. `midi` es la altura que suena. */
+export function pitchedNote(staff: Staff, midi: number): Note {
+  const written = midi + staff.transpositionPitch;
+  const note = new Note();
+  note.octave = Math.floor(written / 12);
+  note.tone = written % 12;
+  return note;
+}
+
 export function writePitch(
   voice: Voice,
   index: number,
@@ -172,11 +180,7 @@ export function writePitch(
   const staff = staffOf(voice);
   return new ScoreCommand('Escribir nota', voice.bar, () => {
     const beat = ensureBeat(voice, index, value);
-    const written = midi + staff.transpositionPitch;
-    const note = new Note();
-    note.octave = Math.floor(written / 12);
-    note.tone = written % 12;
-    beat.addNote(note);
+    beat.addNote(pitchedNote(staff, midi));
   });
 }
 

@@ -88,6 +88,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Canción nueva con una guía: estilo de música, compás, tempo, swing, tonalidad, instrumentos y afinación.
 - Escribe trastes con los números o con un clic en el mástil o el teclado, y cambia figuras, silencios y ligaduras.
 - Agrega, ordena y quita instrumentos, o parte con un cuarteto, un coro o una orquesta.
+- Con un teclado MIDI conectado, escribe lo que tocas, también en tablatura. Se activa en Ajustes › Teclado.
 - Batería: escribe los golpes con los números, con un clic en su línea o en las almohadillas, que también se encienden al practicar.
 - Pasa un pasaje a las cuerdas donde sea más cómodo tocarlo, o cerca del traste que quieras.
 - Elige un acorde, mira las formas de tocarlo en tu instrumento y escríbelo con su nombre y su dibujo.

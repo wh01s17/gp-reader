@@ -29,6 +29,7 @@ import SizeStepper from '../../ui/SizeStepper.vue';
 import ClickOptions from '../mixer/ClickOptions.vue';
 import KeyboardSample from './KeyboardSample.vue';
 import LayoutSample from './LayoutSample.vue';
+import MidiKeyboard from './MidiKeyboard.vue';
 import NeckSample from './NeckSample.vue';
 import SheetSample from './SheetSample.vue';
 import SoundBankPage from './SoundBankPage.vue';
@@ -236,6 +237,7 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
               <input type="checkbox" :checked="store.fitKeyboard" @change="set({ fitKeyboard: checked($event) })" />
               Solo las octavas de la pista
             </label>
+            <MidiKeyboard />
           </template>
 
           <template v-else>

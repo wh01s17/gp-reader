@@ -34,6 +34,7 @@ import * as drums from './drums';
 import { bendAt, dynamicOn, effectsAt, setBend, setDynamic, toggleEffect } from './effects';
 import { firstOf, isGrace } from './grace';
 import * as passage from './passage';
+import { writePlayed } from './played';
 import { beatsOf } from './reading';
 import { refinger } from './refinger';
 import { Selection } from './selection';
@@ -67,6 +68,8 @@ export class Editor {
   readonly #typing = new FretTyping();
   /** Si el último número cambió algo: solo entonces el segundo se suma a ese paso. */
   #typed = false;
+  /** Las teclas MIDI que siguen apretadas, y dónde se escribieron. */
+  #pressed: { at: string; midis: number[] } | null = null;
   /** Abierta con cambios de otra visita. */
   readonly #fromDraft: boolean;
   #cursor: EditCursor = {
@@ -553,6 +556,27 @@ export class Editor {
     this.#run(commands.writePitch(this.#voice, this.#cursor.beat, midi, this.#value));
     this.#follow(this.#beat?.notes.find((note) => commands.pitchOf(note) === midi));
     this.#hear();
+  }
+
+  /** Una tecla de un teclado MIDI. Con otras aún apretadas, forman un acorde. */
+  pressKey(midi: number): void {
+    this.#typing.reset();
+    const { track, staff, bar, beat, voice } = this.#cursor;
+    const at = [track, staff, bar, beat, voice].join();
+    const held = this.#pressed?.at === at ? this.#pressed.midis : [];
+    const midis = [...held.filter((each) => each !== midi), midi];
+    const command = writePlayed(this.#voice, beat, midis, this.#value);
+    // Lo que el instrumento no alcanza no se escribe, y el resto del acorde sigue.
+    if (!this.#run(command, held.length > 0)) return;
+    this.#pressed = { at, midis };
+    this.#follow(this.#beat?.notes.at(-1));
+    this.#hear();
+  }
+
+  /** Se soltaron todas: lo próximo va en el tiempo siguiente. */
+  releaseKeys(): void {
+    if (this.#pressed) this.moveBeat(1);
+    this.#pressed = null;
   }
 
   /** El acorde entero, en lugar de lo que haya en el tiempo. */

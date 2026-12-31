@@ -57,6 +57,8 @@ export interface Preferences extends SheetStyle {
   keyboardStyle: KeyboardStyle;
   /** Las teclas bajan con cada nota. */
   keyboardMotion: boolean;
+  /** Escribir con un teclado MIDI conectado. */
+  midiInput: boolean;
   /** Tamaño de cada uno; 1 es el normal. */
   neckScale: number;
   keyboardScale: number;
@@ -105,6 +107,7 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   neckMotion: true,
   keyboardStyle: 'theme',
   keyboardMotion: true,
+  midiInput: false,
   neckScale: 1,
   keyboardScale: 1,
   noteScope: 'beat',
