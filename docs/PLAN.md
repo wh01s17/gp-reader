@@ -270,7 +270,7 @@ Comprobado todo menos MuseScore, que ya no está instalado en este equipo. En su
 
 Orden según interés del usuario:
 
-- [x] Construir acordes e insertarlos en la partitura (1.36).
+- [x] Construir acordes e insertarlos en la partitura (1.36), también en drop 2, drop 3 y drop 2/4 (1.42).
 - [x] Escalas sobre el teclado (1.15) y buscador de escala de un pasaje (1.37).
 - [x] Digitación automática (1.38).
 - [x] Sincronizar con una grabación de audio, marcando los compases mientras suena (1.39). En los fragmentos no suena.

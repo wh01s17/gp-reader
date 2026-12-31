@@ -513,6 +513,41 @@ test('a chord is chosen, written with its drawing and undone', async ({ page }) 
   expect([undone?.chord, undone?.notes.length]).toEqual([null, 1]);
 });
 
+test('a chord is written as a drop 2, a drop 3 or a drop 2/4', async ({ page }) => {
+  await open(page);
+  await type(page, 'Shift+E');
+  await button(page, 'Escribir acorde').click();
+  await page
+    .getByRole('group', { name: 'Nota del acorde' })
+    .getByText('C', { exact: true })
+    .click();
+  await button(page, 'C').last().click();
+  await button(page, 'Drop 2').click();
+  // Con tres notas no hay drops, y lo dice.
+  await expect(page.getByText('Los drops llevan cuatro notas')).toBeVisible();
+  await button(page, 'Cmaj7').click();
+  const shapes = (name: string) =>
+    page.getByRole('group', { name: `${name} de Cmaj7` }).getByRole('button');
+  await expect(shapes('Drop 2')).toHaveCount(12);
+  await button(page, 'Drop 2/4').click();
+  await expect(shapes('Drop 2/4')).toHaveCount(8);
+  await button(page, 'Drop 3').click();
+  await expect(shapes('Drop 3')).toHaveCount(8);
+  await button(page, 'Cmaj7, x3x453').click();
+  await page.keyboard.press('Escape');
+  const { bytes } = await download(page);
+  const score = importer.ScoreLoader.loadScoreFromBytes(new Uint8Array(bytes), new Settings());
+  const beat = score.tracks[0]?.staves[0]?.bars[0]?.voices[0]?.beats[0];
+  expect(beat?.chord?.name).toBe('Cmaj7');
+  // Desde la cuerda más grave de las que suenan.
+  expect(beat?.notes.map(({ string, fret }) => [string, fret]).sort()).toEqual([
+    [2, 3],
+    [4, 4],
+    [5, 5],
+    [6, 3],
+  ]);
+});
+
 test('the same notes move to other strings, and back with undo', async ({ page }) => {
   await open(page);
   await type(page, 'Shift+E');

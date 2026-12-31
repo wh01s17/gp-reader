@@ -129,7 +129,7 @@ const anchor = `--pop-${id}`;
     /* Al costado, para que uno ancho no quede pegado al borde de la ventana. */
     margin: 0.5rem 0 0 0.5rem;
     position-area: bottom span-left;
-    position-try-fallbacks: flip-inline;
+    position-try-fallbacks: flip-inline, bottom span-all;
   }
 
   /* Centrado en el botón, y corrido lo justo para no salirse de la ventana. */

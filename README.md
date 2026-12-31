@@ -92,7 +92,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Con un teclado MIDI conectado, escribe lo que tocas, también en tablatura. Se activa en Ajustes › Teclado.
 - Batería: escribe los golpes con los números, con un clic en su línea o en las almohadillas, que también se encienden al practicar.
 - Pasa un pasaje a las cuerdas donde sea más cómodo tocarlo, o cerca del traste que quieras.
-- Elige un acorde, mira las formas de tocarlo en tu instrumento y escríbelo con su nombre y su dibujo.
+- Elige un acorde, mira las formas de tocarlo en tu instrumento, también en drop 2, drop 3 y drop 2/4, y escríbelo con su nombre y su dibujo.
 - Nombra las secciones, escribe textos sobre las notas y pon la letra, con varias estrofas.
 - Elige varios tiempos para cambiarlos, copiarlos o transponerlos juntos. También se transpone un instrumento o toda la canción.
 - Escribe hasta cuatro voces en el mismo pentagrama, cada una con su ritmo.

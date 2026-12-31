@@ -4,6 +4,15 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.42.0 (2026-12-31)
+
+**Nuevo**
+- Drop 2, Drop 3 y Drop 2/4 en el botón Acordes, para los de cuatro notas (7, m7, maj7, 6, dim7…). Ves todas sus formas de una vez: cada columna con un bajo distinto y cada fila en otro grupo de cuerdas. Las novenas van sin la quinta.
+- También en el piano y otros sin cuerdas, con cada nota del acorde en el bajo.
+
+**Cambia**
+- El panel de acordes va en dos columnas: el acorde a un lado y sus formas al otro. En el teléfono ya no se corta por la derecha.
+
 ## 1.41.0 (2026-12-31)
 
 **Nuevo**
