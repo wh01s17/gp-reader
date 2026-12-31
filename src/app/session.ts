@@ -2,6 +2,7 @@ import { type InjectionKey, inject, watch } from 'vue';
 import { normalizeRange, rangeContains } from '../domain/bars';
 import type { WrongBar } from '../domain/editing';
 import { FIGURE_VALUES, type NewSong, toAlphaTex, untitled } from '../domain/newSong';
+import { findScales, type ScaleMatch } from '../domain/scaleFinder';
 import type { ScaleChoice } from '../domain/scales';
 import { nextSection } from '../domain/sections';
 import { SHEET_STYLE_KEYS } from '../domain/sheetStyle';
@@ -699,6 +700,10 @@ export function createSession() {
     if (scale && !store.neck && !store.keyboard) setPreferences({ neck: true });
   }
 
+  /** Las escalas en que cabe lo que toca la pista elegida. */
+  const matchScales = (range: BarRange | null): ScaleMatch[] =>
+    engine ? findScales(engine.heardNotes(store.track, range)) : [];
+
   function toggleChord(): void {
     const chord = !store.chord;
     // Va junto al mástil o al teclado.
@@ -920,6 +925,7 @@ export function createSession() {
       setMix(index, { transpose: clampTranspose(semitones) }),
     setTranspose,
     setScale,
+    matchScales,
     toggleChord,
     loadSoundBank: soundBank.loadSoundBank,
     resetSoundBank: soundBank.resetSoundBank,

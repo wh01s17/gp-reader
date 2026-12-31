@@ -180,7 +180,7 @@ export interface InstrumentView {
 
 **Pantalla completa:** `app/fullScreen.ts` pide toda la pantalla al navegador y no oculta nada: la interfaz es la misma, por pedido del usuario. `store.fullScreen` solo refleja lo que dice el navegador. Donde no se puede (iPhone), el botón no aparece.
 
-**Escala:** `session.setScale` guarda tónica y escala con la canción (`store.scale`); `intervals`, si se rotula con nombres o intervalos, es una preferencia. El mástil y el teclado las comparan con lo que se oye (`domain/scales.ts`), así que siguen la afinación, la cejilla y el tono. `useNoteLabel` decide el rótulo de cualquier nota.
+**Escala:** `session.setScale` guarda tónica y escala con la canción (`store.scale`); `session.matchScales` busca las que calzan con lo que suena (`engine/heard.ts` y `domain/scaleFinder.ts`); `intervals`, si se rotula con nombres o intervalos, es una preferencia. El mástil y el teclado las comparan con lo que se oye (`domain/scales.ts`), así que siguen la afinación, la cejilla y el tono. `useNoteLabel` decide el rótulo de cualquier nota.
 
 **Acorde:** `ChordCard` va junto al mástil, o al teclado si no hay mástil. `domain/chords.ts` nombra las notas que suenan a la vez en la pista elegida, con las alturas que se oyen, y ordena los nombres posibles: primero los completos y con la fundamental en el bajo. La digitación sale de los trastes escritos, contados desde la cejilla.
 

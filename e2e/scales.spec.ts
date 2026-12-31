@@ -102,3 +102,21 @@ test('the button fits in the narrowest phone', async ({ page }) => {
   await expect(button(page, 'Ajustes')).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
+
+test('finds the scale of what is played, in the whole track or in some bars', async ({ page }) => {
+  // La menor pentatónica, y después un compás en Do mayor.
+  await open(
+    page,
+    '\\track "A" \\staff {tabs} :4 5.6 8.6 5.5 7.5 | 5.4 7.4 5.3 7.4 | :8 3.5 0.4 2.4 3.4 0.3 2.3 0.2 1.2',
+  );
+  await page.getByLabel('Último compás del bucle').fill('2');
+  await page.getByLabel('Último compás del bucle').press('Enter');
+  await button(page, 'Escala').click();
+  const finder = page.getByRole('region', { name: 'Buscar la escala' });
+  await finder.getByRole('button', { name: 'Compases 1 a 2' }).click();
+  await finder.getByRole('status').getByRole('button').first().click();
+  await expect(page.getByLabel('Escala', { exact: true })).toHaveValue('pentatonic-minor');
+  expect(await texts(page)).toEqual(['A', 'C', 'D', 'E', 'G']);
+  await finder.getByRole('button', { name: 'Toda la pista' }).click();
+  await expect(finder.getByRole('status')).toContainText('menor natural');
+});

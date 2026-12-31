@@ -64,7 +64,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Tablatura, partitura o ambas, de una o varias pistas.
 - Vista de orquesta: todos los instrumentos a la vez, con su nombre y agrupados por familia, para leer, escribir o imprimir.
 - Mástil y teclado con las notas que suenan, también para zurdos.
-- Escalas en el mástil y el teclado, con nombres de notas o intervalos.
+- Escalas en el mástil y el teclado, con nombres de notas o intervalos. Si no sabes cuál es, la busca en lo que se toca.
 - Nombre y digitación del acorde que suena.
 - Doce temas, trece mástiles, doce teclados y seis disposiciones.
 - Cuatro tipografías musicales, dos de ellas manuscritas, y a elección los números, el ritmo bajo la tablatura y la separación de las notas.

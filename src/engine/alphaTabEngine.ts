@@ -1,6 +1,7 @@
 import * as alphaTab from '@coderline/alphatab';
 import type { EditCursor, PickedPlace, Span } from '../domain/editing';
 import type { Accents, Subdivision } from '../domain/metronome';
+import type { HeardNotes } from '../domain/scaleFinder';
 import { SHEET_STYLE_KEYS, type SheetStyle } from '../domain/sheetStyle';
 import { nextStart } from '../domain/steps';
 import type { Theme } from '../domain/themes';
@@ -13,6 +14,7 @@ import { excerpt } from './excerpt';
 import { downloadMidi, printScore, renderWav } from './export';
 import { wrongBars } from './fill';
 import { TrackTimeline } from './frames';
+import { heardNotes } from './heard';
 import { toLoadError } from './loadError';
 import { dressed } from './orchestraSheet';
 import { dropMadeUpStrings } from './pitched';
@@ -516,6 +518,10 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     const last = range && bars?.[range.end]?.voices[0]?.beats.at(-1);
     if (first && last) this.#api.highlightPlaybackRange(first, last);
     else this.#api.clearPlaybackRangeHighlight();
+  }
+
+  heardNotes(track: number, range: BarRange | null): HeardNotes {
+    return heardNotes(this.#api.score?.tracks[track], range);
   }
 
   barAt(tick: number): { barIndex: number; start: number } {

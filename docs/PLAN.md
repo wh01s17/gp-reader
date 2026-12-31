@@ -271,7 +271,7 @@ Comprobado todo menos MuseScore, que ya no está instalado en este equipo. En su
 Orden según interés del usuario:
 
 - [x] Construir acordes e insertarlos en la partitura (1.36).
-- [ ] Escalas sobre el teclado y buscador de escala de un pasaje.
+- [x] Escalas sobre el teclado (1.15) y buscador de escala de un pasaje (1.37).
 - [ ] Digitación automática.
 - [ ] Sincronizar con una grabación de audio (alphaTab ya trae pista de fondo y puntos de sincronía).
 - [ ] Entrada por MIDI (Web MIDI). La percusión ya se escribe desde la 1.31.

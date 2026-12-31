@@ -1,5 +1,6 @@
 import type { PickedPlace, WrongBar } from '../domain/editing';
 import type { Accents, Subdivision } from '../domain/metronome';
+import type { HeardNotes } from '../domain/scaleFinder';
 import type { SheetStyle } from '../domain/sheetStyle';
 import type { Theme } from '../domain/themes';
 import type {
@@ -103,6 +104,8 @@ export interface ScoreEngine {
   barFromPoint(clientX: number, clientY: number): number | null;
   /** Lo mismo con su pista y su pentagrama. */
   placeFromPoint(clientX: number, clientY: number): PickedPlace | null;
+  /** Lo que toca una pista en esos compases, o en toda la canción. */
+  heardNotes(track: number, range: BarRange | null): HeardNotes;
   /** Marca compases en la hoja sin cambiar lo que suena. `null` deja a la vista solo el bucle. */
   highlight(range: BarRange | null): void;
   /** Compás que suena en ese momento, contando repeticiones, y dónde empieza. */
