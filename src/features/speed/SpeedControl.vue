@@ -1,13 +1,20 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useId } from 'vue';
 import { useSession } from '../../app/session';
-import { effectiveBpm, MAX_SPEED, MIN_SPEED } from '../../domain/speed';
+import { bpmRange, effectiveBpm, MAX_SPEED, MIN_SPEED, speedForBpm } from '../../domain/speed';
 import NumberField from '../../ui/NumberField.vue';
+import QuickNumber from '../../ui/QuickNumber.vue';
 
 const session = useSession();
 const { store } = session;
 const percent = computed(() => Math.round(store.speed * 100));
-const bpm = computed(() => `${effectiveBpm(store.tempo, store.speed)} BPM`);
+const id = useId();
+const bpm = computed(() => effectiveBpm(store.tempo, store.speed));
+const range = computed(() => bpmRange(store.tempo));
+
+function setBpm(value: number) {
+  if (value !== bpm.value) session.setSpeed(speedForBpm(value, store.tempo));
+}
 </script>
 
 <template>
@@ -15,17 +22,31 @@ const bpm = computed(() => `${effectiveBpm(store.tempo, store.speed)} BPM`);
     <button type="button" class="step" aria-label="Bajar velocidad 5 %" title="Más lento (-)" @click="session.nudgeSpeed(-1)">
       <svg class="sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" /></svg>
     </button>
+    <div class="amount">
+    <QuickNumber
+      :id="id"
+      class="bpm"
+      :text="`${bpm} BPM`"
+      title="Elegir la velocidad en BPM"
+      label="Velocidad en BPM"
+      confirm="Confirmar BPM"
+      after="BPM"
+      :value="bpm"
+      :min="range.min"
+      :max="range.max"
+      @commit="setBpm"
+    />
     <NumberField
       class="percent"
       label="Velocidad en porcentaje"
-      :caption="bpm"
-      caption-informs
+      :describedby="id"
       unit="%"
       :value="percent"
       :min="MIN_SPEED * 100"
       :max="MAX_SPEED * 100"
       @commit="session.setSpeed($event / 100)"
     />
+    </div>
     <button type="button" class="step" aria-label="Subir velocidad 5 %" title="Más rápido (+)" @click="session.nudgeSpeed(1)">
       <svg class="sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" /></svg>
     </button>
@@ -58,6 +79,17 @@ const bpm = computed(() => `${effectiveBpm(store.tempo, store.speed)} BPM`);
   stroke-width: 2.25;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.amount {
+  display: grid;
+  justify-items: center;
+  gap: 0.125rem;
+}
+
+/* Al escribir es más ancho que el campo de abajo: sobresale parejo, sin separar los botones. */
+.bpm {
+  margin-inline: -3rem;
 }
 
 .percent {
@@ -96,10 +128,14 @@ const bpm = computed(() => `${effectiveBpm(store.tempo, store.speed)} BPM`);
     display: none;
   }
 
-  .percent {
-    --field-width: 100%;
+  .amount {
     flex: 1;
     min-width: 0;
+  }
+
+  .percent {
+    --field-width: 100%;
+    justify-self: stretch;
   }
 }
 

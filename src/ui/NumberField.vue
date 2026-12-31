@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { shallowRef, useId, watch } from 'vue';
+import { shallowRef, watch } from 'vue';
 
 const props = defineProps<{
   /** Nombre completo, para lectores de pantalla. */
@@ -10,10 +10,9 @@ const props = defineProps<{
   min: number;
   max: number;
   unit?: string;
-  /** La etiqueta visible aporta un dato que el nombre no dice, como los BPM. */
-  captionInforms?: boolean;
+  /** Id de algo a la vista que aporta un dato que el nombre no dice, como los BPM. */
+  describedby?: string;
 }>();
-const captionId = useId();
 const emit = defineEmits<{ commit: [value: number] }>();
 
 // Copia local: escribir 70 no debe pasar por 7. Se aplica al confirmar.
@@ -43,7 +42,7 @@ function cancel(event: Event) {
 
 <template>
   <label class="field">
-    <span v-if="caption" :id="captionId" class="caption" aria-hidden="true">{{ caption }}</span>
+    <span v-if="caption" class="caption" aria-hidden="true">{{ caption }}</span>
     <span class="box">
       <input
         v-model="text"
@@ -51,7 +50,7 @@ function cancel(event: Event) {
         type="number"
         inputmode="numeric"
         :aria-label="label"
-        :aria-describedby="captionInforms ? captionId : undefined"
+        :aria-describedby="describedby"
         :min="min"
         :max="max"
         @focus="($event.target as HTMLInputElement).select()"

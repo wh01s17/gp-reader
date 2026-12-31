@@ -50,7 +50,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 
 ![GP Reader con un ejercicio: la escala de Mi menor en el mástil y el acorde E5 con su digitación](docs/captura.png)
 
-- Velocidad de 25 % a 200 %, que cambia mientras suena.
+- Velocidad de 25 % a 200 %, o escrita en BPM, que cambia mientras suena.
 - Bucle por compases o secciones, y un entrenador que sube la velocidad en cada vuelta.
 - Metrónomo con subdivisiones y acentos a elección, y cuenta previa.
 - Tu grabación de la canción (MP3, OGG, WAV y otros) sonando con la hoja: marcas dónde empieza cada compás y el bucle y la velocidad la siguen. La grabación no sale del navegador.

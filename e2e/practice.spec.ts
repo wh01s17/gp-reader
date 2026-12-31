@@ -84,6 +84,38 @@ test('a second song opened while playing is ready to play', async ({ page }) => 
   await expect.poll(() => bar(page), { timeout: 10_000 }).toBeGreaterThan(1);
 });
 
+test('the speed can be written in BPM', async ({ page }) => {
+  await openFile(page);
+  const field = page.getByRole('spinbutton', { name: 'Velocidad en BPM' });
+  const bpm = (value: number) => page.getByRole('button', { name: `${value} BPM`, exact: true });
+  await bpm(100).click();
+  await expect(field).toBeFocused();
+  await field.fill('500');
+  await field.press('Enter');
+  await expect(field).toBeVisible();
+  await field.press('Escape');
+  await expect(bpm(100)).toBeFocused();
+
+  await bpm(100).click();
+  await field.fill('73');
+  await field.press('Enter');
+  await expect(bpm(73)).toBeVisible();
+  await expect(speed(page)).toHaveValue('73');
+  await page.getByRole('button', { name: 'Subir velocidad 5 %' }).click();
+  await expect(bpm(75)).toBeVisible();
+
+  // También mientras suena, y con el botón de confirmar.
+  await page.getByRole('button', { name: 'Reproducir' }).click();
+  await bpm(75).click();
+  await field.fill('50');
+  await page.getByRole('button', { name: 'Confirmar BPM' }).click();
+  await expect(bpm(50)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pausar' })).toBeVisible();
+  const rate = await tickRate(page);
+  expect(rate).toBeGreaterThan(800 * 0.9);
+  expect(rate).toBeLessThan(800 * 1.1);
+});
+
 test('speed is one key away and halves the playback rate live', async ({ page }) => {
   await openFile(page);
   for (let i = 0; i < 6; i++) await page.keyboard.press('-');

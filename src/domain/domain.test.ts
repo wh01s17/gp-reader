@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { normalizeRange, rangeContains } from './bars';
 import { songId } from './songId';
-import { clampSpeed, effectiveBpm, stepSpeed } from './speed';
+import { bpmRange, clampSpeed, effectiveBpm, speedForBpm, stepSpeed } from './speed';
 import { normalizeTrainer, speedAfterLaps } from './trainer';
 
 describe('speed', () => {
@@ -23,6 +23,18 @@ describe('speed', () => {
     expect(clampSpeed(9)).toBe(2);
   });
   test('shows the resulting tempo', () => expect(effectiveBpm(100, 0.7)).toBe(70));
+  test('any BPM within reach is the one that sounds', () => {
+    for (const tempo of [37, 100, 101, 187, 300]) {
+      const { min, max } = bpmRange(tempo);
+      for (let bpm = min; bpm <= max; bpm++)
+        expect(effectiveBpm(tempo, speedForBpm(bpm, tempo))).toBe(bpm);
+    }
+    expect(speedForBpm(9, 100)).toBe(0.25);
+  });
+  test('steps from an in-between speed land on multiples of 5 %', () => {
+    expect(stepSpeed(0.724, 1)).toBe(0.75);
+    expect(stepSpeed(0.704, -1)).toBe(0.7);
+  });
 });
 
 describe('trainer', () => {

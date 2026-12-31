@@ -4,6 +4,11 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.44.0 (2026-12-31)
+
+**Nuevo**
+- La velocidad también se puede escribir en BPM: un clic en los BPM, sobre el porcentaje, y se pone el número. Funciona mientras suena, y el porcentaje se ajusta solo. Si la canción cambia de tempo, los BPM son los del compás donde estás.
+
 ## 1.43.1 (2026-12-31)
 
 **Corrige**
