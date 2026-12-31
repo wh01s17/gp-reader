@@ -6,6 +6,7 @@ import { writeMeter } from './barMarks';
 import { blankBar, openBars } from './bars';
 import { ScoreCommand, untie } from './commands';
 import { adapt, beatsOf, type Reading, readingOf, sameReading } from './reading';
+import { keepLyrics, noteWords, type Words } from './words';
 
 const { Bar, Beat, JsonConverter, Note, Score, SimileMark, Staff, SustainPedalMarkerType, Track } =
   alphaTab.model;
@@ -197,30 +198,38 @@ export function pasteBars(near: Bar, clip: Clip, insert: boolean): ScoreCommand 
     `Pegar ${countText(count)}`,
     near,
     () => {
-      const copy = cloneOf(clip.score, settings);
-      const loose = targets.flatMap(({ staff }) => tiedInto(staff, insert ? at : at + count));
-      if (insert) openBars(score, at, count);
-      else openBars(score, score.masterBars.length, at + count - score.masterBars.length);
-      // Los nuevos llevan la cifra de lo copiado, para que la música quepa.
-      if (insert)
-        copy.masterBars.forEach((master, i) => {
-          writeMeter(score, [at + i], {
-            numerator: master.timeSignatureNumerator,
-            denominator: master.timeSignatureDenominator,
-          });
-        });
-      for (const { staff, track, index } of targets) {
-        const source = copy.tracks[track]?.staves[index];
-        const from = clip.readings[track]?.[index];
-        if (!source || !from) continue;
-        settle(beatsOf(source.bars), from, staff);
-        bringChords(source, staff);
-        source.bars.forEach((bar, i) => {
-          const target = staff.bars[at + i];
-          if (target) fill(target, bar);
-        });
-      }
-      for (const note of loose) untie(note);
+      const words: Words = new Map();
+      keepLyrics(
+        targets.map(({ staff }) => staff).concat(grows ? staves : []),
+        () => {
+          const copy = cloneOf(clip.score, settings);
+          const loose = targets.flatMap(({ staff }) => tiedInto(staff, insert ? at : at + count));
+          if (insert) openBars(score, at, count);
+          else openBars(score, score.masterBars.length, at + count - score.masterBars.length);
+          // Los nuevos llevan la cifra de lo copiado, para que la música quepa.
+          if (insert)
+            copy.masterBars.forEach((master, i) => {
+              writeMeter(score, [at + i], {
+                numerator: master.timeSignatureNumerator,
+                denominator: master.timeSignatureDenominator,
+              });
+            });
+          for (const { staff, track, index } of targets) {
+            const source = copy.tracks[track]?.staves[index];
+            const from = clip.readings[track]?.[index];
+            if (!source || !from) continue;
+            noteWords(words, beatsOf(source.bars));
+            settle(beatsOf(source.bars), from, staff);
+            bringChords(source, staff);
+            source.bars.forEach((bar, i) => {
+              const target = staff.bars[at + i];
+              if (target) fill(target, bar);
+            });
+          }
+          for (const note of loose) untie(note);
+        },
+        words,
+      );
     },
     {
       staves: grows ? staves : targets.map(({ staff }) => staff),
@@ -239,8 +248,10 @@ export function clearBars(near: Bar, { start, end }: BarRange, all: boolean): Sc
     near,
     () => {
       const loose = staves.flatMap((staff) => tiedInto(staff, end + 1));
-      for (const staff of staves)
-        for (const bar of staff.bars.slice(start, end + 1)) fill(bar, blankBar(bar));
+      keepLyrics(staves, () => {
+        for (const staff of staves)
+          for (const bar of staff.bars.slice(start, end + 1)) fill(bar, blankBar(bar));
+      });
       for (const note of loose) untie(note);
     },
     { staves, from: start - TIE_BARS, to: end + 2 * TIE_BARS },

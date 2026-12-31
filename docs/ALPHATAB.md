@@ -107,6 +107,7 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 60. **`JsonConverter` conserva los números internos (`id`) de tiempos y notas.** Si la copia vuelve a la misma canción hay que darles otros, o la hoja y el sonido confunden una nota con la otra.
 61. **El número de un golpe (`percussionArticulation`) depende de la pista.** Es un lugar en `track.percussionArticulations` o, si esa lista no llega hasta ahí, el número de la batería común, que en los golpes habituales es el de General MIDI. Al llevar un golpe a otra pista hay que buscarlo en la suya (`src/editing/drums.ts` y `clipboard.ts`). La batería común solo se obtiene con `registerDefaultPercussionArticulations`.
 62. **`note.stringTuning` ya incluye la cejilla**, y `trillFret` se calcula con él. Los trastes del modelo se cuentan desde la cejilla, así que al moverla hay que leer los trinos antes.
+63. **La letra no está en las notas.** `Lyrics` guarda sílabas en orden y la n-ésima va en el n-ésimo tiempo con notas desde `startBar`. Quitar o agregar compases la corre. `beat.lyrics` se lee del pentagrama del tiempo: al mover un tiempo a otro pentagrama hay que leerla antes.
 
 ## Comprobar con MuseScore
 

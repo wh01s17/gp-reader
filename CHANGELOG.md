@@ -4,6 +4,18 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.35.0 (2026-12-31)
+
+**Nuevo**
+- Botón Texto, al editar: nombra las secciones de la canción, escribe un texto sobre una nota y pon la letra, con varias estrofas.
+- Las secciones aparecen de inmediato en la barra de posición, para saltar entre ellas.
+
+**Corrige**
+- Al agregar, quitar, copiar o pegar compases, cada sílaba de la letra se queda en su nota. Antes se corría.
+- En los paneles de la barra de edición se puede hacer clic en los campos para escribir.
+- Un ligado que el archivo lleva más allá de la nota siguiente ya no se pierde al editar otra cosa.
+- El nombre del instrumento ya no se borra si la hoja se redibuja mientras lo escribes.
+
 ## 1.34.0 (2026-12-31)
 
 **Nuevo**

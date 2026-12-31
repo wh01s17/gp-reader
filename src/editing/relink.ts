@@ -22,14 +22,34 @@ function forget(beat: Beat): void {
   }
 }
 
+const beatsIn = (staff: Staff): Beat[] =>
+  staff.bars.flatMap((bar) => bar.voices.flatMap((voice) => voice.beats));
+
+/** Ligados y slides que el archivo lleva a otra parte y no al tiempo siguiente: así están escritos. */
+export function farLinks(staff: Staff): Set<Note> {
+  const far = new Set<Note>();
+  for (const beat of beatsIn(staff))
+    for (const note of beat.notes) {
+      const { hammerPullDestination: hammered, slideTarget: slid } = note;
+      if ((hammered ?? slid) === null) continue;
+      if ([hammered, slid].some((to) => to && to.beat !== beat.nextBeat)) far.add(note);
+    }
+  return far;
+}
+
 /** Un enlace que ya no lleva a la nota siguiente se suelta, y `finish` busca la que corresponda. */
-function release(note: Note, next: Beat | undefined, before: Note | undefined): void {
+function release(
+  note: Note,
+  next: Beat | undefined,
+  before: Note | undefined,
+  stays: (to: Note) => boolean,
+): void {
   const { hammerPullDestination: hammered, slideTarget: slid, tieOrigin } = note;
-  if (hammered && hammered.beat !== next) {
+  if (hammered && hammered.beat !== next && !stays(hammered)) {
     hammered.hammerPullOrigin = null;
     note.hammerPullDestination = null;
   }
-  if (slid && slid.beat !== next) {
+  if (slid && slid.beat !== next && !stays(slid)) {
     slid.slideOrigin = null;
     note.slideTarget = null;
   }
@@ -42,7 +62,8 @@ function release(note: Note, next: Beat | undefined, before: Note | undefined): 
 }
 
 /** Prepara el pentagrama para `finish` después de agregar, quitar o mover tiempos y notas. */
-export function relink(staff: Staff): void {
+export function relink(staff: Staff, far: ReadonlySet<Note>): void {
+  const placed = far.size ? new Set(beatsIn(staff)) : null;
   const voices = Math.max(0, ...staff.bars.map((bar) => bar.voices.length));
   for (let index = 0; index < voices; index++) {
     const beats = staff.bars.flatMap((bar) => bar.voices[index]?.beats ?? []);
@@ -50,7 +71,13 @@ export function relink(staff: Staff): void {
     const last = new Map<number, Note>();
     beats.forEach((beat, i) => {
       forget(beat);
-      for (const note of beat.notes) release(note, beats[i + 1], last.get(note.string));
+      for (const note of beat.notes)
+        release(
+          note,
+          beats[i + 1],
+          last.get(note.string),
+          (to) => far.has(note) && Boolean(placed?.has(to.beat)) && to.beat.notes.includes(to),
+        );
       for (const note of beat.notes) if (note.isStringed) last.set(note.string, note);
     });
   }

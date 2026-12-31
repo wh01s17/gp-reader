@@ -13,6 +13,7 @@ import { dynamicOn, toggleEffect } from './effects';
 import { beatsBetween, removeBeats, silence, transpose, transposeSong } from './passage';
 import { setCapo, setProgram, setTuning } from './setup';
 import * as staffNotes from './staffNotes';
+import { setText, setVerse } from './words';
 
 const settings = new alphaTab.Settings();
 const HEAD = '\\tempo 100\n.\n\\track "Guitarra" \\staff {score tabs} \\instrument 29\n';
@@ -110,6 +111,9 @@ function everyCommand(
         ]),
     ...(['grace', 'bendRelease', 'trill'] as const).map((id) => toggleEffect(beats, note, id)),
     ...(index % 3 ? [] : onPassage()),
+    setText(beat, 'aquí'),
+    setVerse(voice.bar, voiceIndex, 1, { text: 'can-ción nue-va', startBar: bar }),
+    barMarks.setSection(voice.bar, 'Coro'),
     barMarks.setMeter(voice.bar, { numerator: 6, denominator: 8 }),
     barMarks.setKey(voice.bar, { fifths: -3, minor: true }),
     barMarks.setFeel(voice.bar, 2),
@@ -360,6 +364,29 @@ test.runIf(process.env.CORPUS && existsSync(LONG))('a long song is edited in tim
   expect(performance.now() - bar, 'ms por compás').toBeLessThan(TARGET * 3);
   const middle = times.sort((a, b) => a - b)[10] ?? 0;
   expect(middle, 'ms por cambio').toBeLessThan(TARGET);
+});
+
+test('a slur the file takes further than the next beat survives other edits', () => {
+  const context = read('5.3 7.4 9.3 5.3 | 5.3 5.3 5.3 5.3');
+  const { beats } = voiceOf(context, 0);
+  const [from, to] = [beats[0]?.notes[0], beats[2]?.notes[0]];
+  if (!from || !to) throw new Error('Sin notas');
+  from.isHammerPullOrigin = true;
+  from.hammerPullDestination = to;
+  context.score.finish(settings);
+  const before = json(context);
+  for (const command of [
+    barMarks.toggleRepeatStart(voiceOf(context, 1).bar),
+    commands.writeFret(voiceOf(context, 1), 0, 1, 7, QUARTER),
+  ]) {
+    command.execute(context);
+    expect(from.hammerPullDestination).toBe(to);
+    command.undo(context);
+    expect(json(context)).toBe(before);
+  }
+  // Sin la nota a la que iba, no queda apuntando a la nada.
+  commands.removeNote(to).execute(context);
+  expect(from.hammerPullDestination).not.toBe(to);
 });
 
 /** En cada archivo, unos pocos comandos en el compás del medio: distintos en cada uno. */

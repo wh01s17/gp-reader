@@ -17,6 +17,7 @@ import DiscardMenu from './DiscardMenu.vue';
 import EffectsMenu from './EffectsMenu.vue';
 import NoteIcon from './NoteIcon.vue';
 import StaffTools from './StaffTools.vue';
+import TextPanel from './TextPanel.vue';
 import TransposePanel from './TransposePanel.vue';
 
 const session = useSession();
@@ -152,11 +153,13 @@ const draft = computed(() => {
         >{{ n }}</button>
       </span>
       <span class="picking" @mousedown.prevent>
-        <button type="button" class="pick" :disabled="!edit" :aria-pressed="Boolean(edit?.chosen || edit?.choosing)" title="Elegir varios tiempos: muévete o toca hasta dónde (Mayús + flechas)" @click="session.edit((e) => e.toggleChoosing())">
+        <button type="button" class="pick" :disabled="!edit" :aria-pressed="Boolean(edit?.chosen || edit?.choosing)" :aria-label="beatsText(edit?.chosen ?? 0) || 'Elegir'" title="Elegir varios tiempos: muévete o toca hasta dónde (Mayús + flechas)" @click="session.edit((e) => e.toggleChoosing())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4M8 20H4v-4M12 4h.01M12 20h.01M4 12h.01M20 12h.01M8.5 12h7" /></svg>
-          <span>{{ beatsText(edit?.chosen ?? 0) || 'Elegir' }}</span>
+          <span class="full">{{ beatsText(edit?.chosen ?? 0) || 'Elegir' }}</span>
+          <span v-if="edit?.chosen" class="short" aria-hidden="true">{{ edit.chosen }}</span>
         </button>
         <TransposePanel />
+        <TextPanel />
       </span>
       <span class="place" :title="place">{{ place }}</span>
       <span v-if="effects" class="current">{{ effects }}</span>
@@ -268,6 +271,24 @@ const draft = computed(() => {
 .pick {
   /* «12 tiempos» no empuja lo que sigue. */
   min-width: 6.25rem;
+}
+
+.short {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .pick {
+    min-width: 3.5rem;
+  }
+
+  .full {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
 }
 
 .pick svg,

@@ -28,6 +28,8 @@ export interface BarMarks {
   repeatFrom: number;
   /** Hay una repetición empezada que todavía no termina en ningún compás. */
   unclosed: boolean;
+  /** La sección que empieza aquí. Vacía si no empieza ninguna. */
+  section: string;
   /** En qué vueltas se toca, contadas desde 1. Vacío: en todas. */
   endings: number[];
 }
@@ -38,6 +40,7 @@ export interface Key {
   minor: boolean;
 }
 
+export const SECTION_NAMES = ['Intro', 'Verso', 'Precoro', 'Coro', 'Puente', 'Solo', 'Final'];
 export const MAX_ENDINGS = 8;
 export const MAX_REPEATS = 99;
 export const MAX_NUMERATOR = 32;

@@ -47,7 +47,8 @@ const anchor = `--pop-${id}`;
   >
     <slot name="icon" />
   </button>
-  <div :id="id" ref="panel" popover autofocus tabindex="-1" class="panel" :class="{ aside }" :style="{ positionAnchor: anchor }" @toggle="onToggle">
+  <!-- Quien contiene el botón puede impedir que tome el foco: en el panel sí hace falta. -->
+  <div :id="id" ref="panel" popover autofocus tabindex="-1" class="panel" :class="{ aside }" :style="{ positionAnchor: anchor }" @toggle="onToggle" @mousedown.stop>
     <slot :open="open" :close="close" />
   </div>
 </template>

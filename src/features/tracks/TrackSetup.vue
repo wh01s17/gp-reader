@@ -7,6 +7,7 @@ import { TUNING_GROUPS } from '../../domain/tunings';
 import type { TrackView } from '../../domain/types';
 import ChoiceGroup from '../../ui/ChoiceGroup.vue';
 import Stepper from '../../ui/Stepper.vue';
+import TextField from '../../ui/TextField.vue';
 
 /** Cómo es el instrumento en la canción: nombre, sonido, cuerdas y cejilla. Todo se puede deshacer. */
 const props = defineProps<{ track: TrackView }>();
@@ -39,20 +40,15 @@ const picked = (event: Event) => (event.target as HTMLInputElement | HTMLSelectE
 const setTuning = (tuning: number[]) => session.setUpTrack({ tuning, keep: keep.value });
 const setCapo = (capo: number) => session.setUpTrack({ capo, keep: keep.value });
 
-function rename(event: Event): void {
-  const input = event.target as HTMLInputElement;
-  if (input.value.trim()) session.setUpTrack({ name: input.value });
-  else input.value = props.track.name;
+function rename(name: string): void {
+  if (name.trim()) session.setUpTrack({ name });
 }
 </script>
 
 <template>
   <div class="setup">
     <p class="hint">Queda guardado en la canción.</p>
-    <label class="field">
-      <span class="caption">Nombre</span>
-      <input class="text" type="text" :value="track.name" autocomplete="off" @change="rename" @keydown.enter="rename" />
-    </label>
+    <TextField caption="Nombre" :value="track.name" @commit="rename" />
     <label v-if="track.kind !== 'percussion'" class="field">
       <span class="caption">Instrumento</span>
       <select :value="track.program" @change="session.setUpTrack({ program: Number(picked($event)) })">
@@ -132,15 +128,6 @@ function rename(event: Event): void {
 
 .hint {
   margin: 0;
-}
-
-.text {
-  width: 100%;
-  height: var(--control);
-  padding: 0 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--well);
 }
 
 .line {

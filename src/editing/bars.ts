@@ -1,6 +1,7 @@
 import * as alphaTab from '@coderline/alphatab';
 import type { Scope } from './change';
 import { ScoreCommand } from './commands';
+import { keepLyrics } from './words';
 
 const { Bar, Beat, MasterBar, Voice } = alphaTab.model;
 type Bar = alphaTab.model.Bar;
@@ -98,7 +99,8 @@ export function openBars(score: Score, index: number, count: number): void {
 export function insertBar(near: Bar, index: number): ScoreCommand {
   const { score } = near.staff.track;
   const label = index < score.masterBars.length ? 'Insertar compás' : 'Agregar compás';
-  return new ScoreCommand(label, near, () => openBars(score, index, 1), around(score, index));
+  const open = () => keepLyrics(stavesOf(score), () => openBars(score, index, 1));
+  return new ScoreCommand(label, near, open, around(score, index));
 }
 
 /** Sin el primero o el último, lo que se repetía se sigue repitiendo. */
@@ -123,7 +125,9 @@ export function removeBar(bar: Bar): ScoreCommand | null {
     () => {
       const [gone] = score.masterBars.splice(index, 1);
       if (gone) keepRepeat(score, gone);
-      for (const { bars } of stavesOf(score)) bars.splice(index, 1);
+      keepLyrics(stavesOf(score), () => {
+        for (const { bars } of stavesOf(score)) bars.splice(index, 1);
+      });
       const next = score.masterBars[index];
       if (gone && next) {
         // Lo que empezaba aquí sigue valiendo para lo que viene.

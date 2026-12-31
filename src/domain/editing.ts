@@ -87,6 +87,15 @@ export interface WrongBar {
   needs: number;
 }
 
+/** Una estrofa: sus sílabas van una por nota desde ese compás. */
+export interface Verse {
+  text: string;
+  startBar: number;
+}
+
+/** Cuántas se ofrecen. Un archivo puede traer más. */
+export const VERSES = 3;
+
 /** Lo que la interfaz necesita saber de la edición. */
 export interface EditState {
   cursor: EditCursor;
@@ -103,6 +112,10 @@ export interface EditState {
   /** Los que se pueden poner o quitar ahí. */
   effectsHere: EffectId[];
   dynamic: number | null;
+  /** El que se lee sobre el tiempo. `null` si ahí no se puede escribir. */
+  text: string | null;
+  /** Las estrofas de esa voz del instrumento. */
+  verses: Verse[];
   /** La curva del bend de la nota, si tiene. */
   bend: CurvePoint[] | null;
   /** Qué tiempo del compás es, sin contar apoyaturas: el que oye quien toca. */

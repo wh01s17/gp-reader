@@ -443,6 +443,48 @@ test('some beats are chosen by dragging or with the keyboard, changed together a
   expect(read(bytes).slice(0, 2)).toEqual(['r/8 r/8 r/4 r/4', '3:6/4 3:8/4 r/4 r/4']);
 });
 
+test('sections, texts and lyrics are written with the mouse and reach the saved file', async ({
+  page,
+}) => {
+  await open(page);
+  await type(page, 'Shift+E');
+  await button(page, 'Texto').click();
+  await button(page, 'Coro').click();
+  await page.getByLabel('Texto sobre la nota').click();
+  await page.keyboard.type('suave');
+  await page.getByLabel('Letra de la estrofa 1').click();
+  await page.keyboard.type('can-ción');
+  await button(page, 'Estrofa 2').click();
+  await page.getByLabel('Letra de la estrofa 2').click();
+  await page.keyboard.type('o-tra');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.at-surface')).toContainText('ción');
+  await expect(page.locator('.at-surface')).toContainText('tra');
+
+  const { bytes } = await download(page);
+  const { masterBars, tracks } = importer.ScoreLoader.loadScoreFromBytes(
+    new Uint8Array(bytes),
+    new Settings(),
+  );
+  expect(masterBars[0]?.section?.text).toBe('Coro');
+  const beats = tracks[0]?.staves[0]?.bars[0]?.voices[0]?.beats ?? [];
+  expect(beats[0]?.text).toBe('suave');
+  expect(beats.map((beat) => beat.lyrics?.join('/'))).toEqual([
+    'can-/o-',
+    'ción/tra',
+    undefined,
+    undefined,
+  ]);
+
+  // Los campos de los demás paneles también se escriben con un clic.
+  await button(page, 'Compás').click();
+  await page.getByLabel('Tempo en negras por minuto').click();
+  await page.keyboard.press('Control+a');
+  await page.keyboard.type('95');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.at-surface')).toContainText('= 95');
+});
+
 test('a drum kit is added and written with numbers, pads and clicks', async ({ page }) => {
   await open(page);
   await button(page, 'Agregar instrumento').click();

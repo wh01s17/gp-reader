@@ -36,6 +36,10 @@ export class BarEditor {
     this.#run(barMarks.dropTempo);
   }
 
+  setSection(name: string): void {
+    this.#run((bar) => barMarks.setSection(bar, name));
+  }
+
   toggleRepeatStart(): void {
     this.#run(barMarks.toggleRepeatStart);
   }

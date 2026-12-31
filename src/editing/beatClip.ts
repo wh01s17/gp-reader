@@ -7,6 +7,7 @@ import { bringChords, type Clip, canPaste, cloneOf, copyBars, renumber, settle }
 import { ScoreCommand, untie } from './commands';
 import { beatsBetween } from './passage';
 import { beatsOf } from './reading';
+import { keepLyrics, noteWords, type Words } from './words';
 
 const { Beat, Duration, SimileMark } = alphaTab.model;
 type Beat = alphaTab.model.Beat;
@@ -114,7 +115,8 @@ export function pasteBeats(
   if (!passage || !from || !canPaste(clip, near)) return null;
   const settings = new alphaTab.Settings();
   let last: Beat | undefined;
-  const mutate = () => {
+  const words: Words = new Map();
+  const paste = () => {
     const copy = cloneOf(clip.score, settings).tracks[0]?.staves[passage.staff];
     if (!copy) return;
     const beats = beatsBetween(copy, passage.voice, passage.span);
@@ -122,6 +124,7 @@ export function pasteBeats(
     const chosen = new Set(beats);
     for (const note of beats.flatMap((beat) => beat.notes))
       if (note.tieOrigin && !chosen.has(note.tieOrigin.beat)) untie(note);
+    noteWords(words, beats);
     settle(beats, from, staff);
     renumber(beats);
     bringChords(copy, staff);
@@ -170,5 +173,6 @@ export function pasteBeats(
         }
       : { staves: [staff] };
   const label = `Pegar ${passage.count > 1 ? 'tiempos' : 'tiempo'}`;
+  const mutate = () => keepLyrics(scope.staves, paste, words);
   return { command: new ScoreCommand(label, near, mutate, scope), last: () => last };
 }

@@ -1,6 +1,6 @@
 import type * as alphaTab from '@coderline/alphatab';
 import type { EditContext } from '../engine/editable';
-import { relink } from './relink';
+import { farLinks, relink } from './relink';
 
 type Staff = alphaTab.model.Staff;
 type Fields = Record<string, unknown>;
@@ -138,9 +138,10 @@ export class Change {
   /** Hace el cambio y lo anota. `null` si la música quedó igual. */
   static record(context: EditContext, scope: Scope, mutate: () => void): Change | null {
     const before = capture(context, scope);
+    const far = new Map(scope.staves.map((staff) => [staff, farLinks(staff)]));
     try {
       mutate();
-      for (const staff of scope.staves) relink(staff);
+      for (const staff of scope.staves) relink(staff, far.get(staff) ?? new Set());
       context.score.finish(context.settings);
     } catch (error) {
       restore(before);

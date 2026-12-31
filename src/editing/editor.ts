@@ -12,6 +12,7 @@ import {
   type Span,
   stepDuration,
   type TransposeScope,
+  type Verse,
 } from '../domain/editing';
 import { type Dynamic, type EffectId, isGraceEffect } from '../domain/effects';
 import { BOTTOM_LINE, HIGHEST, LOWEST, nearestLine, type Spelling } from '../domain/staff';
@@ -36,6 +37,7 @@ import { beatsOf } from './reading';
 import { Selection } from './selection';
 import * as staffNotes from './staffNotes';
 import { TrackEditor } from './trackEditor';
+import { setText, setVerse, versesOf } from './words';
 
 type Bar = alphaTab.model.Bar;
 type Beat = alphaTab.model.Beat;
@@ -793,6 +795,18 @@ export class Editor {
     if (this.#runOnTargets(setBend(this.#targets, this.#target, points))) this.#hear();
   }
 
+  /** El que se lee sobre el tiempo. Vacío, lo quita. */
+  setText(text: string): void {
+    this.#typing.reset();
+    this.#run(setText(this.#beat, text));
+  }
+
+  /** La letra de una estrofa de esta voz, contada desde 0. */
+  setVerse(index: number, verse: Verse): void {
+    this.#typing.reset();
+    this.#run(setVerse(this.#voice.bar, this.#cursor.voice, index, verse));
+  }
+
   setDynamic(dynamic: Dynamic): void {
     this.#typing.reset();
     const beat = this.#beat;
@@ -901,6 +915,8 @@ export class Editor {
       effects: on,
       effectsHere: available,
       dynamic: beat?.notes.length ? beat.dynamics : null,
+      text: beat && !isBlank(beat) ? (beat.text ?? '') : null,
+      verses: versesOf(this.#staff, this.#cursor.voice),
       bend: bendAt(targets, this.#target),
       step:
         this.#voice.beats.slice(0, this.#cursor.beat).filter((each) => !isGrace(each)).length + 1,

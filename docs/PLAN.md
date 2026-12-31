@@ -262,7 +262,7 @@ Comprobado todo menos MuseScore, que ya no está instalado en este equipo. En su
 - [x] Escribir en la partitura: por línea o por letra, alteraciones, acordes y ligaduras, también en piano (1.21).
 - [x] Canción nueva desde cero, con una guía y estilos de música que proponen los valores (1.20).
 - [x] Transponer las notas del documento con deshacer (1.34).
-- [ ] Texto, letra y marcadores.
+- [x] Texto, letra y secciones (1.35).
 
 **Aceptación:** cada comando pasa la prueba genérica de deshacer y conserva su efecto tras guardar y reabrir.
 

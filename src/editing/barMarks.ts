@@ -4,7 +4,7 @@ import type { Meter } from '../domain/metronome';
 import type { Scope } from './change';
 import { ScoreCommand } from './commands';
 
-const { Automation, AutomationType, BeamingRules } = alphaTab.model;
+const { Automation, AutomationType, BeamingRules, Section } = alphaTab.model;
 type Bar = alphaTab.model.Bar;
 type MasterBar = alphaTab.model.MasterBar;
 type Score = alphaTab.model.Score;
@@ -198,6 +198,18 @@ export function toggleEnding(bar: Bar, pass: number): ScoreCommand {
   });
 }
 
+const sectionText = ({ section }: MasterBar): string =>
+  section ? section.text.trim() || section.marker.trim() : '';
+
+/** Desde ese compás hasta la próxima. Sin nombre, la quita. */
+export function setSection(bar: Bar, name: string): ScoreCommand | null {
+  const wanted = name.trim();
+  if (wanted === sectionText(masterOf(bar))) return null;
+  return command(bar, wanted ? `Sección ${wanted}` : 'Quitar sección', (_, master) => {
+    master.section = wanted ? Object.assign(new Section(), master.section, { text: wanted }) : null;
+  });
+}
+
 export function marksOf(bar: Bar): BarMarks {
   const { score } = bar.staff.track;
   const master = masterOf(bar);
@@ -216,6 +228,7 @@ export function marksOf(bar: Bar): BarMarks {
     repeats: master.repeatCount,
     repeatFrom: repeatGroup?.opening?.index ?? 0,
     unclosed: !repeatGroup?.isClosed && (master.isRepeatStart || master.alternateEndings > 0),
+    section: sectionText(master),
     endings: Array.from({ length: MAX_ENDINGS }, (_, i) => i + 1).filter(
       (pass) => master.alternateEndings & (1 << (pass - 1)),
     ),
