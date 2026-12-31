@@ -27,6 +27,7 @@ Al terminar una sesión, actualiza `docs/ESTADO.md` y marca las casillas en `doc
 - **Versión exacta de alphaTab** (sin `^`). Al subirla, repite `tools/spikes` y revisa su licencia.
 - **Ningún archivo de código pasa de 1000 líneas** (los `.md` no cuentan). Si uno se acerca, divídelo por responsabilidad. Una excepción se justifica con un comentario al inicio del archivo.
 - **Commits pequeños y frecuentes, con push** después de cada bloque que pase `pnpm check` y `pnpm test`.
+- **Cada función nueva sube la versión** en `package.json`, en el mismo push: la menor si agrega algo (1.15 → 1.16), la de parche si solo corrige. Lleva su fila en la tabla de versiones de `docs/ESTADO.md`, que también dice la versión actual. «Acerca de» la muestra.
 - UI en español. Código, identificadores y commits en inglés. Documentación en español.
 
 ## Guitar Pro 5: qué se puede usar

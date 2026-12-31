@@ -1,7 +1,7 @@
 # Estado
 
-**Fase actual:** 4 terminada: versión 1.9.2. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
-**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos, sin número de versión todavía. Sigue [metrónomo y sonido](PLAN.md#metrónomo-y-sonido). El orden de lo que queda da igual, según el usuario. El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
+**Fase actual:** 4 terminada: versión 1.15.0. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15). Sigue [metrónomo y sonido](PLAN.md#metrónomo-y-sonido). El orden de lo que queda da igual, según el usuario. El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
 **Bloqueos:** ninguno.
 
 ## Hecho
@@ -156,7 +156,7 @@ Quedaron cuatro comportamientos por revisar en el build de producción.
 - Si se abre el ejercicio al 75 %, se recarga y se vuelve a probar con el inicio al 100 %, el ejercicio conserva el 75 %.
 - Al quitar de recientes la canción abierta se borran el archivo de la biblioteca y sus ajustes. Si se cambia la velocidad mientras sigue abierta, los ajustes vuelven a guardarse y reaparecen al abrir el mismo archivo.
 
-### 2026-12-30 (versiones 1.0 a 1.9)
+### 2026-12-31 (versiones 1.0 a 1.15)
 
 Fases 2 a 4 cerradas y sitio publicado en Vercel. Después, por pedidos del usuario:
 
@@ -174,6 +174,14 @@ Fases 2 a 4 cerradas y sitio publicado en Vercel. Después, por pedidos del usua
 | 1.9 | Inicio y práctica rehechos para teléfono |
 | 1.9.1 | Favicon nuevo y SEO |
 | 1.9.2 | Inicio y logo en un solo color, y el mástil elegido también en el inicio |
+| 1.10 | Detener, compás anterior y siguiente, controles centrados y panel lateral ocultable |
+| 1.11 | Pestañas, menú de compases y fragmentos |
+| 1.12 | Pantalla completa, lupas para la hoja y tamaño de la interfaz |
+| 1.13 | Transposición, afinaciones alternativas y panel de pistas en una línea |
+| 1.14 | Afinador con micrófono |
+| 1.15 | Escalas, intervalos y acordes |
+
+De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
 Comprobado: tipos, lint, pruebas unitarias y de navegador, axe-core sin hallazgos en el panel lateral, la lista de instrumentos y los ajustes, y mástil con teclado a unos 60 cuadros por segundo. Pendiente: lo de "Sin comprobar".
 
