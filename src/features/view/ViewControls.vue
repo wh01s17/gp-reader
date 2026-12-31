@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { useSession } from '../../app/session';
 import { toggleNotation } from '../../domain/view';
 import { onPhone } from '../../ui/phone';
+import ScaleMenu from '../instruments/ScaleMenu.vue';
 
 const session = useSession();
 const { store } = session;
@@ -53,6 +54,7 @@ function toggleBoard(board: 'neck' | 'keyboard') {
         </svg>
         Teclado
       </button>
+      <ScaleMenu />
     </div>
   </div>
 </template>
@@ -96,14 +98,16 @@ svg {
     flex: 1 0 auto;
   }
 
-  .group > button {
+  .group > button,
+  .group > :deep(.trigger) {
     flex: 1 0 auto;
     padding: 0 0.5rem;
   }
 }
 
 @media (max-width: 459px), (max-width: 680px) and (max-height: 430px) {
-  .group > button {
+  .group > button,
+  .group > :deep(.trigger) {
     flex-direction: column;
     gap: 0.125rem;
     padding: 0 0.25rem;
@@ -111,7 +115,8 @@ svg {
     line-height: 1;
   }
 
-  svg {
+  svg,
+  .group > :deep(.trigger svg) {
     width: 1.125rem;
   }
 }

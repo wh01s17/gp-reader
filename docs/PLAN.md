@@ -201,8 +201,8 @@ Pedidos pendientes. El orden y los detalles de interacción son propuestas para 
 
 ### Escalas, intervalos y acordes
 
-- [ ] **Escalas en el mástil.** Elegir tónica y escala, destacar la tónica y mostrar las posiciones de las notas en todas las cuerdas. La nota que suena debe seguir distinguiéndose.
-- [ ] **Visualizador de intervalos.** Elegir una nota de referencia y alternar entre nombres de notas e intervalos en el mástil. Distinguir, por ejemplo, tercera menor y tercera mayor.
+- [x] **Escalas en el mástil.** Elegir tónica y escala, destacar la tónica y mostrar las posiciones de las notas en todas las cuerdas. La nota que suena debe seguir distinguiéndose.
+- [x] **Visualizador de intervalos.** Elegir una nota de referencia y alternar entre nombres de notas e intervalos en el mástil. Distinguir, por ejemplo, tercera menor y tercera mayor.
 - [ ] **Identificador de acordes.** Analizar las notas simultáneas de la pista activa en el tiempo seleccionado o en reproducción. Mostrar el nombre y el bajo en las inversiones. Ante una combinación ambigua, mostrar alternativas o indicar que faltan notas.
 - [ ] **Diagramas de acordes.** Mostrar la digitación del acorde con cuerdas al aire, silenciadas y pisadas, traste de inicio y cejilla cuando corresponda. Adaptar el dibujo a la afinación y a la orientación del mástil.
 

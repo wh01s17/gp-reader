@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia';
+import type { ScaleChoice } from '../domain/scales';
 import type { TabView } from '../domain/tabs';
 import { DEFAULT_TRAINER } from '../domain/trainer';
 import type { BarRange, ScoreInfo, TrackMix, TrackView, TrainerConfig } from '../domain/types';
@@ -38,6 +39,8 @@ interface PracticeState extends Preferences {
   tempo: number;
   bar: number;
   loop: BarRange | null;
+  /** Marcada en el mástil y el teclado. */
+  scale: ScaleChoice | null;
   loopOn: boolean;
   trainer: TrainerConfig;
   trainerOn: boolean;
@@ -71,6 +74,7 @@ export const usePracticeStore = defineStore('practice', {
     tempo: 120,
     bar: 0,
     loop: null,
+    scale: null,
     loopOn: false,
     trainer: { ...DEFAULT_TRAINER },
     trainerOn: false,

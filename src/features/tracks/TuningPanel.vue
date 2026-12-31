@@ -78,15 +78,7 @@ const setString = (i: number, midi: number) => set(props.track.tuning.with(i, mi
 }
 
 select {
-  width: 100%;
-  height: var(--control);
   margin-bottom: 0.25rem;
-  padding: 0 0.5rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--well);
-  color: var(--text);
-  font: inherit;
 }
 
 .line {

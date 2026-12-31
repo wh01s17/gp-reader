@@ -16,6 +16,7 @@ const COMMANDS: Record<string, string> = {
   'Ctrl+o': 'open',
   'Ctrl+p': 'print',
   '?': 'help',
+  e: 'scale',
 };
 
 /** Un clic real: los menús se anclan a su botón y le devuelven el foco al cerrarse. */

@@ -1,5 +1,6 @@
 import { type InjectionKey, inject, watch } from 'vue';
 import { normalizeRange, rangeContains } from '../domain/bars';
+import type { ScaleChoice } from '../domain/scales';
 import { nextSection } from '../domain/sections';
 import { songId } from '../domain/songId';
 import { clampSpeed, stepSpeed } from '../domain/speed';
@@ -42,6 +43,7 @@ interface Practice {
   tick: number | null;
   loop: BarRange | null;
   loopOn: boolean;
+  scale: ScaleChoice | null;
   trainer: TrainerConfig;
   trainerOn: boolean;
   laps: number;
@@ -146,11 +148,12 @@ export function createSession() {
     // Recién abierta el motor aún no llegó a su lugar: vale el que tenía.
     const tick = engine?.currentTick() ?? before?.tick ?? null;
     const bar = engine?.currentTick() == null ? (before?.bar ?? store.bar) : store.bar;
-    const { mixes, transpose, track, shown, speed, loop, loopOn, trainer, trainerOn, laps } = store;
+    const { mixes, transpose, track, shown, speed, loop, loopOn, trainer, trainerOn, laps, scale } =
+      store;
     // Copia: el store sigue cambiando.
     return JSON.parse(
       JSON.stringify({
-        ...{ mixes, transpose, track, shown, speed, loop, loopOn, trainer, trainerOn, laps },
+        ...{ mixes, transpose, track, shown, speed, loop, loopOn, trainer, trainerOn, laps, scale },
         bar,
         tick,
       }),
@@ -218,6 +221,7 @@ export function createSession() {
       trainer: practice.trainer ?? { ...DEFAULT_TRAINER },
       trainerOn: Boolean(loopOn && practice.trainerOn),
       laps: practice.laps ?? 0,
+      scale: practice.scale ?? null,
     });
     store.mixes.forEach((mix, i) => {
       const { mute, solo, balance, program } = mix;
@@ -529,6 +533,12 @@ export function createSession() {
     store.tracks = engine.setTuning(index, mix.tuning);
   }
 
+  function setScale(scale: ScaleChoice | null): void {
+    store.scale = scale;
+    // Sin mástil ni teclado a la vista no habría dónde verla.
+    if (scale && !store.neck && !store.keyboard) setPreferences({ neck: true });
+  }
+
   function setTranspose(semitones: number): void {
     store.transpose = clampTranspose(semitones);
     for (const i of store.mixes.keys()) sendMix(i);
@@ -602,10 +612,11 @@ export function createSession() {
       store.shown,
       store.mixes.map((mix) => [mix.volume, mix.balance, mix.program, mix.transpose, mix.tuning]),
       store.transpose,
+      store.scale,
     ],
     () => {
       if (!store.songId) return;
-      const { speed, track, shown, bar, loop, loopOn, trainer, transpose } = store;
+      const { speed, track, shown, bar, loop, loopOn, trainer, transpose, scale } = store;
       const volumes = store.mixes.map((mix) => mix.volume);
       const balances = store.mixes.map((mix) => mix.balance);
       const programs = store.mixes.map((mix) => mix.program);
@@ -625,6 +636,7 @@ export function createSession() {
         transpose,
         transposes,
         tunings,
+        scale,
       });
     },
   );
@@ -688,6 +700,7 @@ export function createSession() {
     setTrackTranspose: (index: number, semitones: number) =>
       setMix(index, { transpose: clampTranspose(semitones) }),
     setTranspose,
+    setScale,
     setTrackTuning,
     transposeOf,
     setPreferences,

@@ -72,6 +72,21 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
+select {
+  width: 100%;
+  height: var(--control);
+  padding: 0 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--well);
+  color: var(--text);
+  font: inherit;
+}
+
+select:disabled {
+  opacity: 0.5;
+}
+
 button:disabled {
   color: var(--line);
   cursor: default;

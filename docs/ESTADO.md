@@ -6,9 +6,10 @@
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 394 pruebas unitarias y 103 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 398 pruebas unitarias y 107 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
+- Escalas e intervalos en el mástil y el teclado.
 - Práctica a pantalla completa, lupas para la hoja y tamaño de la interfaz.
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
@@ -61,6 +62,12 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-30 (escalas e intervalos)
+
+Botón «Escala» junto a Mástil y Teclado: tónica, 15 escalas o solo la tónica, y rótulos con notas o intervalos. La tónica va llena y las demás en contorno; la que suena conserva su color. Al señalar una nota se lee su intervalo. Se recuerda por canción.
+
+Comprobado: `pnpm check`, `pnpm test` (398), `pnpm test:e2e` (107) y capturas a 1360, 1000 y 360 px, también con el mástil de arce y Do Re Mi. Las notas se nombran siempre con sostenidos, aunque la escala pida bemoles.
 
 ### 2026-12-30 (afinador)
 

@@ -48,6 +48,8 @@ export interface Preferences {
   noteNames: NoteNames;
   /** Do Re Mi en vez de C D E. */
   latinNames: boolean;
+  /** Con una escala elegida, intervalos en vez de nombres. */
+  intervals: boolean;
   leftHanded: boolean;
   /** El teclado muestra solo las octavas que usa la pista. */
   fitKeyboard: boolean;
@@ -80,6 +82,7 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   noteScope: 'beat',
   noteNames: 'sounding',
   latinNames: false,
+  intervals: false,
   leftHanded: false,
   fitKeyboard: false,
 };

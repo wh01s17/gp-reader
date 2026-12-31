@@ -39,6 +39,7 @@ const groups = [
     keys: [
       ['F', 'Mástil'],
       ['K', 'Teclado'],
+      ['E', 'Escala'],
       ['P', 'Partitura'],
       ['G', 'Mapa de la canción'],
       ['Mayús + F', 'Pantalla completa'],

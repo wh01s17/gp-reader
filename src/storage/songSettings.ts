@@ -1,3 +1,4 @@
+import { readScale, type ScaleChoice } from '../domain/scales';
 import { clampSpeed } from '../domain/speed';
 import { normalizeTrainer } from '../domain/trainer';
 import { clampTranspose } from '../domain/transpose';
@@ -12,6 +13,7 @@ export interface SongSettings {
   bar: number;
   loop: BarRange | null;
   loopOn: boolean;
+  scale: ScaleChoice | null;
   trainer: TrainerConfig;
   /** Volumen de cada pista. Solo y mute no se guardan: abrir una canción muda desconcierta. */
   volumes: number[];
@@ -43,6 +45,7 @@ export function readSongSettings(songId: string): Partial<SongSettings> {
       ...(isBar(raw.bar) && { bar: raw.bar }),
       loop,
       loopOn: Boolean(raw.loopOn && loop),
+      ...(raw.scale && { scale: readScale(raw.scale) }),
       ...(Array.isArray(raw.volumes) && { volumes: raw.volumes.map(clampVolume) }),
       ...(Array.isArray(raw.balances) && {
         balances: raw.balances.map((b) => (typeof b === 'number' ? clampVolume(b) : null)),

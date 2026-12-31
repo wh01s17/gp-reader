@@ -9,6 +9,10 @@ defineProps<{
   disabled?: boolean;
   /** Botón con texto, del ancho disponible. */
   text?: boolean;
+  /** Con texto y del aspecto de los demás botones. */
+  solid?: boolean;
+  /** Marcado, como un botón pulsado. */
+  on?: boolean;
   /** El panel se abre al costado del botón y no debajo. */
   aside?: boolean;
 }>();
@@ -23,7 +27,7 @@ const anchor = `--pop-${id}`;
   <button
     type="button"
     class="trigger"
-    :class="{ text }"
+    :class="{ text, solid, on }"
     :style="{ anchorName: anchor }"
     :popovertarget="id"
     :aria-label="label"
@@ -56,8 +60,29 @@ const anchor = `--pop-${id}`;
   background: none;
 }
 
-.trigger:not(.text) :deep(svg) {
+.trigger.solid {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: auto;
+  padding: 0 0.75rem;
+}
+
+.trigger.solid :deep(svg) {
+  width: 1.25rem;
+}
+
+.trigger.on {
+  background: var(--text);
+  color: var(--on-text);
+}
+
+.trigger:not(.text, .solid) :deep(svg) {
   width: 1.375rem;
+}
+
+.trigger:not(.text) :deep(svg) {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.75;

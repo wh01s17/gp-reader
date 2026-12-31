@@ -3,7 +3,8 @@ import { computed, shallowRef, useTemplateRef, watch } from 'vue';
 import { useSession } from '../../app/session';
 import { fitRange, HIGHEST_KEY, keyboardLayout, LOWEST_KEY } from '../../domain/keyboard';
 import { keyboardFinishOf, keyboardVariables } from '../../domain/keyboardFinish';
-import { pitchName, pitchNameWithOctave } from '../../domain/pitch';
+import { pitchNameWithOctave } from '../../domain/pitch';
+import { degreeOf, inScale } from '../../domain/scales';
 import { themeOf } from '../../domain/themes';
 import type { ActiveNote, TrackView } from '../../domain/types';
 import { reducedMotion } from '../../ui/motion';
@@ -11,6 +12,7 @@ import { useSize } from '../../ui/useSize';
 import { stringColor } from './stringColor';
 import { useFollow } from './useFollow';
 import { useInstrumentView } from './useInstrumentView';
+import { useNoteLabel } from './useNoteLabel';
 
 const props = defineProps<{
   track: TrackView;
@@ -21,6 +23,7 @@ const { store } = useSession();
 const root = useTemplateRef<HTMLDivElement>('root');
 const { width, height } = useSize(root);
 const view = useInstrumentView();
+const noteLabel = useNoteLabel();
 
 /** Lo que sobresale una tecla suelta: es lo que baja al tocarla. */
 const TRAVEL = 4;
@@ -96,15 +99,33 @@ watch(
 );
 
 function label(key: Key): string {
-  const name = pitchName(key.midi, store.latinNames);
+  const name = noteLabel.short(key.midi);
   if (current.value.has(key.midi) && store.noteNames !== 'none') return name;
   if (key.black) return '';
+  if (store.scale) return inScale(key.midi, store.scale) && store.noteNames !== 'none' ? name : '';
   if (store.noteNames === 'all') return name;
   // Los Do ubican la octava aunque no se pidan nombres.
   return key.midi % 12 === 0 ? pitchNameWithOctave(key.midi, store.latinNames) : '';
 }
 
+/** Cómo se marca una tecla de la escala. La que suena ya tiene su color. */
+function degree(key: Key) {
+  if (!store.scale || state(key) === 'current' || !inScale(key.midi, store.scale)) return null;
+  return degreeOf(key.midi, store.scale.root) === 0 ? 'root' : 'step';
+}
+
 const pointed = shallowRef<Key | null>(null);
+const tip = computed(() => {
+  const key = pointed.value;
+  const name = key ? noteLabel.long(key.midi) : '';
+  const wide = Math.max(40, name.length * 7 + 12);
+  const middle = key ? key.x + key.width / 2 : 0;
+  return {
+    name,
+    width: wide,
+    x: Math.min(width.value - wide / 2 - 2, Math.max(wide / 2 + 2, middle)),
+  };
+});
 const spoken = computed(
   () =>
     [...current.value].map((midi) => pitchNameWithOctave(midi, store.latinNames)).join(', ') ||
@@ -126,12 +147,13 @@ const spoken = computed(
         <g class="cap">
           <rect class="key" :x="key.x + 0.5" y="-8" :width="Math.max(1, key.width - 1)" :height="key.height + 8" rx="3" />
           <circle v-if="state(key) === 'bar' || state(key) === 'next'" class="mark" :cx="key.x + key.width / 2" :cy="key.height - (key.black ? 9 : 28)" r="4" />
-          <text class="label" :x="key.x + key.width / 2" :y="key.height - (key.black ? 11 : 12)">{{ label(key) }}</text>
+          <circle v-if="degree(key)" class="degree" :class="degree(key)" data-testid="scale-key" :cx="key.x + key.width / 2" :cy="key.height - (key.black ? 11 : 12)" :r="key.black ? Math.min(4, key.width / 3) : Math.min(9, key.width / 2 - 1)" />
+          <text class="label" :class="degree(key)" :x="key.x + key.width / 2" :y="key.height - (key.black ? 11 : 12)">{{ label(key) }}</text>
         </g>
       </g>
       <g v-if="pointed" class="pointed">
-        <rect :x="Math.min(width - 42, Math.max(2, pointed.x + pointed.width / 2 - 20))" y="4" width="40" height="22" rx="4" />
-        <text class="label" :x="Math.min(width - 22, Math.max(22, pointed.x + pointed.width / 2))" y="15">{{ pitchNameWithOctave(pointed.midi, store.latinNames) }}</text>
+        <rect :x="tip.x - tip.width / 2" y="4" :width="tip.width" height="22" rx="4" />
+        <text class="label" :x="tip.x" y="15">{{ tip.name }}</text>
       </g>
     </svg>
   </div>
@@ -199,6 +221,30 @@ const spoken = computed(
 
 .current .label {
   fill: var(--on-dot, var(--on-speed));
+  font-weight: 700;
+}
+
+.degree {
+  fill: none;
+  stroke: var(--key-text, var(--key-black));
+  stroke-width: 1.25;
+  pointer-events: none;
+}
+
+.degree.root {
+  fill: var(--key-text, var(--key-black));
+}
+
+.black .degree {
+  stroke: var(--key-white);
+}
+
+.black .degree.root {
+  fill: var(--key-white);
+}
+
+.label.root {
+  fill: var(--key-white);
   font-weight: 700;
 }
 

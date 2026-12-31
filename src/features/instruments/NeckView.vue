@@ -2,7 +2,7 @@
 import { computed, shallowRef, useTemplateRef } from 'vue';
 import { useSession } from '../../app/session';
 import { finishOf, finishVariables } from '../../domain/neckFinish';
-import { pitchName, pitchNameWithOctave } from '../../domain/pitch';
+import { degreeOf, inScale } from '../../domain/scales';
 import { themeOf } from '../../domain/themes';
 import type { ActiveNote, TrackView } from '../../domain/types';
 import { useSize } from '../../ui/useSize';
@@ -12,12 +12,14 @@ import { neckGeometry } from './neckGeometry';
 import { stringColor } from './stringColor';
 import { useFollow } from './useFollow';
 import { useInstrumentView } from './useInstrumentView';
+import { useNoteLabel } from './useNoteLabel';
 
 const props = defineProps<{ track: TrackView }>();
 const { store } = useSession();
 const root = useTemplateRef<HTMLDivElement>('root');
 const { width, height } = useSize(root);
 const view = useInstrumentView();
+const label = useNoteLabel();
 
 const neck = computed(() =>
   neckGeometry(
@@ -54,7 +56,7 @@ function dotsOf(notes: ActiveNote[]): Dot[] {
       // Con cejilla, la cuerda "al aire" suena en el traste de la cejilla.
       x: neck.value.fretX(fret),
       y: neck.value.stringY(string),
-      name: pitchName(midi, store.latinNames),
+      name: label.short(midi),
       dead: isDead,
     });
   }
@@ -72,15 +74,33 @@ const context = computed(() => {
 
 /** Todas las posiciones del mástil con su nota. */
 const names = computed(() => {
-  if (store.noteNames !== 'all' || !legible.value) return [];
+  // Con una escala se nombran solo sus notas: eso es lo que se quiere ver.
+  if (store.noteNames !== 'all' || !legible.value || store.scale) return [];
   return props.track.tuning.flatMap((open, i) =>
     Array.from({ length: props.track.fretCount + 1 }, (_, fret) => ({
       key: `${i}/${fret}`,
       open: fret === 0,
       x: neck.value.fretX(fret),
       y: neck.value.stringY(i + 1),
-      name: pitchName(open + fret, store.latinNames),
+      name: label.short(open + fret),
     })),
+  );
+});
+
+const degrees = computed(() => {
+  const { scale } = store;
+  if (!scale) return [];
+  return props.track.tuning.flatMap((open, i) =>
+    Array.from({ length: props.track.fretCount + 1 }, (_, fret) => ({ fret, midi: open + fret }))
+      // Detrás de la cejilla no suena nada; la cuerda al aire es la cejilla misma.
+      .filter(({ fret, midi }) => fret >= props.track.capo && inScale(midi, scale))
+      .map(({ fret, midi }) => ({
+        key: `${i}/${fret}`,
+        x: neck.value.fretX(fret),
+        y: neck.value.stringY(i + 1),
+        name: label.short(midi),
+        root: degreeOf(midi, scale.root) === 0,
+      })),
   );
 });
 
@@ -101,9 +121,16 @@ function onPointermove(event: PointerEvent) {
   pointed.value = {
     x: neck.value.fretX(fret),
     y: neck.value.stringY(string),
-    name: pitchNameWithOctave(open + fret, store.latinNames),
+    name: label.long(open + fret),
   };
 }
+
+/** El rótulo de la nota señalada, sin salirse del mástil. */
+const tip = computed(() => {
+  const { x, name } = pointed.value ?? { x: 0, name: '' };
+  const wide = Math.max(38, name.length * 7 + 12);
+  return { width: wide, x: Math.min(width.value - wide / 2, Math.max(wide / 2, x)) };
+});
 
 const spoken = computed(
   () =>
@@ -126,6 +153,10 @@ const spoken = computed(
       <NeckStrings ref="strings" :neck="neck" :finish="finish" :colored="colored" :animated="store.neckMotion" :struck="view.struck" />
       <rect v-if="track.capo" class="capo" :x="neck.fretX(track.capo) - 5" y="0" width="10" :height="neck.boardHeight" rx="4" />
       <text v-for="n in names" :key="n.key" class="name" :class="{ open: n.open }" :x="n.x" :y="n.y">{{ n.name }}</text>
+      <g v-for="dot in degrees" :key="`d${dot.key}`" class="degree" :class="{ root: dot.root }" data-testid="scale-note">
+        <circle :cx="dot.x" :cy="dot.y" :r="neck.radius * 0.8" />
+        <text v-if="named" class="label" :x="dot.x" :y="dot.y" :style="fit(dot.name)">{{ dot.name }}</text>
+      </g>
       <g v-for="dot in context" :key="`c${dot.key}`" :class="store.noteScope">
         <circle :cx="dot.x" :cy="dot.y" :r="neck.radius" />
         <text v-if="named" class="label" :x="dot.x" :y="dot.y" :style="fit(dot.name)">{{ dot.name }}</text>
@@ -136,8 +167,8 @@ const spoken = computed(
         <text v-else-if="named" class="label" :x="dot.x" :y="dot.y" :style="fit(dot.name)">{{ dot.name }}</text>
       </g>
       <g v-if="pointed" class="pointed">
-        <rect :x="pointed.x - 19" :y="pointed.y - 11" width="38" height="22" rx="4" />
-        <text class="label" :x="pointed.x" :y="pointed.y">{{ pointed.name }}</text>
+        <rect :x="tip.x - tip.width / 2" :y="pointed.y - 11" :width="tip.width" height="22" rx="4" />
+        <text class="label" :x="tip.x" :y="pointed.y">{{ pointed.name }}</text>
       </g>
     </svg>
   </div>
@@ -174,6 +205,26 @@ const spoken = computed(
 .name.open {
   fill: var(--text-dim);
   stroke: var(--ground);
+}
+
+/* Más chicas y del color del mástil: la que suena, llena y de otro color, sigue mandando. */
+.degree circle {
+  fill: var(--neck-wood, var(--well));
+  stroke: var(--neck-text, var(--text-dim));
+  stroke-width: 1.5;
+}
+
+.degree .label {
+  fill: var(--neck-text, var(--text));
+}
+
+.degree.root circle {
+  fill: var(--neck-text, var(--text));
+}
+
+.degree.root .label {
+  fill: var(--neck-wood, var(--ground));
+  font-weight: 700;
 }
 
 .capo {

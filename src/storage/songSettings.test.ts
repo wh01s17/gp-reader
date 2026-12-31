@@ -12,6 +12,7 @@ test('restores what was saved, per song', () => {
     bar: 5,
     loop: { start: 4, end: 7 },
     loopOn: true,
+    scale: { root: 4, id: 'minor' as const },
     trainer: DEFAULT_TRAINER,
     volumes: [1, 0.4],
     balances: [null, 0.25],
