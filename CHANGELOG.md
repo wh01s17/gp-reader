@@ -4,6 +4,15 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.41.0 (2026-12-31)
+
+**Nuevo**
+- Abre archivos MIDI (`.mid`, `.midi` y `.kar`), con sus pistas, compases, tonalidad y tempo. Un MIDI no dice en qué cuerda va cada nota: en las guitarras y los bajos se busca la forma más cómoda de tocarlo, y el piano sale en dos pentagramas.
+- El ritmo se ajusta a la figura más cercana, hasta la fusa, y reconoce tresillos aunque el MIDI venga de alguien tocando.
+
+**Corrige**
+- Una canción sin título muestra arriba el nombre de su archivo, y se descarga con él, en vez de «Sin título».
+
 ## 1.40.0 (2026-12-31)
 
 **Nuevo**

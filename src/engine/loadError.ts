@@ -38,8 +38,8 @@ function explain(data: Uint8Array, cause: unknown): [LoadError['kind'], string] 
   // Antes que TablEdit: alphaTab confunde algunos MIDI con un archivo de TablEdit protegido.
   if (startsWith(data, 'MThd'))
     return [
-      'unsupported-format',
-      'Los archivos MIDI no se pueden abrir: no dicen en qué cuerda ni en qué traste va cada nota.',
+      'corrupt-file',
+      'Este archivo MIDI está dañado o no trae notas. Prueba con otra copia.',
     ];
   if (isMuseScore(data))
     return [
@@ -55,7 +55,7 @@ function explain(data: Uint8Array, cause: unknown): [LoadError['kind'], string] 
     ];
   return [
     'unsupported-format',
-    'Este tipo de archivo no se puede abrir. Sirven los de Guitar Pro, MusicXML, TablEdit y Capella.',
+    'Este tipo de archivo no se puede abrir. Sirven los de Guitar Pro, MusicXML, MIDI, TablEdit y Capella.',
   ];
 }
 

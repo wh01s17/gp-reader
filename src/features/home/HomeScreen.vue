@@ -124,7 +124,7 @@ onBeforeUnmount(() => {
         <button type="button" :disabled="loading" @click="$emit('exercise', speed)"><StartIcon name="exercise" />Probar con un ejercicio</button>
       </div>
       <p class="hint reveal">
-        <span class="drop">Puedes soltar aquí un archivo de </span>Guitar Pro, MusicXML, TablEdit o Capella.
+        <span class="drop">Puedes soltar aquí un archivo de </span>Guitar Pro, MusicXML, MIDI, TablEdit o Capella.
       </p>
       <div class="recent">
         <div v-if="library.songs.length" class="heading">

@@ -170,7 +170,7 @@ export interface InstrumentView {
 
 **Canción nueva:** `features/new-song/` arma un `NewSong` → `session.createSong` → `domain/newSong.ts` lo escribe como alphaTex, con una marca única para que dos canciones iguales no compartan `songId` → se abre como cualquier archivo, queda en la biblioteca y entra al modo edición con la figura elegida. `STYLES` tiene lo que propone cada estilo; `withStyle` respeta lo que se eligió a mano.
 
-**Abrir:** archivo → `ArrayBuffer` → `ScoreLoader` → si falla, `LoadError` y el documento anterior sigue abierto → vistas de pistas al store → render de la primera pista → MIDI → `ready`.
+**Abrir:** archivo → `ArrayBuffer` → `ScoreLoader` → si falla, `LoadError` y el documento anterior sigue abierto → vistas de pistas al store → render de la primera pista → MIDI → `ready`. Un MIDI pasa antes por `domain/midiFile.ts` (lo lee), `domain/rhythm.ts` (figuras) y `domain/midiToTex.ts` (lo escribe en alphaTex, con la digitación de `domain/handPath.ts`).
 
 **Pestañas:** hay un solo motor. Cada pestaña guarda en la sesión los bytes de su archivo y su práctica (`Practice`: posición, velocidad, bucle, entrenador, pistas y mezcla, con solo y silencio), y mostrarla vuelve a cargar el archivo. Abrir, cambiar y cerrar pasan de a uno por `inTurn`. La identidad es la canción, o la canción más el rango si es un fragmento (`domain/tabs`): abrir algo ya abierto va a su pestaña. `store.songId` es `null` en un fragmento, y por eso sus ajustes no llegan a `localStorage`. La tira se ve desde la segunda pestaña, y la última no se cierra.
 

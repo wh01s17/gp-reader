@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 7 en curso: versión 1.40.0. Hechos los acordes, el buscador de escalas, la digitación automática, tocar con una grabación y escribir con un teclado MIDI; falta importar archivos MIDI. De la fase 6 quedaron hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; elegir tiempos y transponer; texto, letra y secciones. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 7 terminada: versión 1.41.0. Hechos los acordes, el buscador de escalas, la digitación automática, tocar con una grabación, escribir con un teclado MIDI y abrir archivos MIDI. De la fase 6 quedaron hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; elegir tiempos y transponer; texto, letra y secciones. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 580 pruebas unitarias y 166 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 588 pruebas unitarias y 167 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -21,7 +21,7 @@
 - Inicio con un riff en perspectiva que recorre las seis cuerdas y sigue la velocidad elegida y un mástil que responde al puntero, acerca de y animaciones con GSAP.
 - Ajustes en un solo menú: doce temas, trece mástiles, doce teclados, movimiento de cuerdas y teclas, y seis disposiciones del mástil y el teclado, dos de ellas en la misma fila.
 - Instrumento de cada pista elegible en vivo entre los 128 de General MIDI, con búsqueda; se guarda por canción y suena también en el audio exportado. La batería no cambia: el banco trae un solo kit. El MIDI exportado conserva los instrumentos del archivo.
-- Abre también MusicXML, TablEdit y Capella. Los errores dicen qué hacer con un MIDI, un archivo de MuseScore o un TablEdit antiguo o protegido.
+- Abre también MusicXML, TablEdit y Capella. Y MIDI, desde la 1.41. Los errores dicen qué hacer con un archivo de MuseScore o un TablEdit antiguo o protegido.
 - Los 511 archivos de prueba de alphaTab (245 de Guitar Pro, 221 MusicXML, 44 TablEdit y 1 Capella) abren y quedan listos para reproducir en la aplicación (repetido con la 1.9).
 - Teléfono, de pie y acostado: velocidad, bucle y hoja siempre en pantalla, pistas y sonido en un panel que se abre encima, y un camino de notas más largo en el inicio.
 - Plan, arquitectura y referencia funcional.
@@ -72,6 +72,11 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (abrir MIDI, 1.41)
+
+- `domain/midiFile.ts` lee el archivo, `domain/rhythm.ts` elige la subdivisión de cada pulso y las figuras, y `domain/midiToTex.ts` arma la canción en alphaTex. Las canciones de Guitar Pro del corpus, exportadas a MIDI y vueltas a abrir, conservan al menos el 90 % de los ataques de cada parte y ningún compás queda corto.
+- Límites: una voz por pentagrama, así que una nota larga bajo otras termina donde entra la siguiente; una sola dinámica por parte; sin bends, pedal ni cambios de instrumento a mitad de la canción. El tempo es el promedio de cada compás. Falta probar con MIDI de usuarios.
 
 ### 2026-12-31 (teclado MIDI, 1.40)
 

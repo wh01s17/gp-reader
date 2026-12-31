@@ -275,7 +275,7 @@ Orden según interés del usuario:
 - [x] Digitación automática (1.38).
 - [x] Sincronizar con una grabación de audio, marcando los compases mientras suena (1.39). En los fragmentos no suena.
 - [x] Escribir con un teclado MIDI (Web MIDI), paso a paso (1.40).
-- [ ] Importar archivos MIDI (alphaTab no los lee, y no dicen cuerda ni traste). MusicXML, TablEdit y Capella ya abren desde la 1.8.
+- [x] Importar archivos MIDI, con lector propio y digitación automática (1.41). MusicXML, TablEdit y Capella ya abren desde la 1.8.
 
 ---
 

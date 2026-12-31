@@ -46,7 +46,7 @@ const help = useTemplateRef<InstanceType<typeof ShortcutsDialog>>('help');
 /** Los sistemas de los teléfonos no conocen estas extensiones y pueden dejar los archivos sin poder elegirse. */
 const accept = matchMedia('(pointer: coarse)').matches
   ? undefined
-  : '.gp,.gp3,.gp4,.gp5,.gpx,.musicxml,.mxl,.xml,.tef,.capx,.alphatex';
+  : '.gp,.gp3,.gp4,.gp5,.gpx,.musicxml,.mxl,.xml,.mid,.midi,.kar,.tef,.capx,.alphatex';
 /** En un teléfono, si están a la vista las pistas y el sonido. */
 const mixing = shallowRef(false);
 const pickFile = () => picker.value?.click();

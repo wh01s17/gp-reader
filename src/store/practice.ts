@@ -139,6 +139,9 @@ export const usePracticeStore = defineStore('practice', {
     saveMessage: null,
   }),
   getters: {
+    /** Muchos archivos no traen título: entonces vale el nombre con que se abrieron. */
+    songTitle: (state): string =>
+      state.info?.title || state.tabs.find(({ id }) => id === state.tab)?.title || 'Sin título',
     /** Lo que se ve en la hoja: la vista de orquesta recuerda lo suyo aparte. */
     sheetNotation: (state) => (state.orchestra ? state.orchestraNotation : state.notation),
     sheetZoom: (state) => (state.orchestra ? state.orchestraZoom : state.zoom),

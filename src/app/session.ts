@@ -783,7 +783,7 @@ export function createSession() {
     if (!engine || !store.info || exporting) return;
     exporting = new AbortController();
     const { signal } = exporting;
-    const { title } = store.info;
+    const { songTitle } = store;
     const tab = store.tabs.find((t) => t.id === store.tab);
     store.exporting = 0;
     try {
@@ -796,7 +796,7 @@ export function createSession() {
       const excerpt = tab?.range ?? null;
       const range = loop ? rangeInSong(loop, excerpt) : excerpt;
       const part = range ? ` (${range.start + 1}-${range.end + 1})` : '';
-      saveFile(wav, `${title || 'Sin título'}${part}.wav`);
+      saveFile(wav, `${songTitle}${part}.wav`);
     } catch {
       if (!signal.aborted) store.error = 'No se pudo exportar el audio. Inténtalo otra vez.';
     } finally {

@@ -71,7 +71,7 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 25. **`changeTrackProgram` no toca el modelo**: vale desde la nota siguiente y vuelve a cero con cada canción. `downloadMidi` escribe los instrumentos del archivo, y `exportAudio` solo los elegidos en `options.trackProgram`.
 26. **El SoundFont trae los 128 instrumentos, pero una sola batería** (banco 128, programa 0): cambiar el programa de una pista de percusión no ofrece nada.
 27. **MuseScore exporta la guitarra a MusicXML como dos pentagramas** con las mismas notas, uno en partitura y otro en tablatura. Así, el primero no tiene afinación y no se puede ocultar la partitura. `joinLinkedStaves` deja solo el de tablatura cuando el contenido es idéntico, y conserva los dos si difiere.
-28. **Un MIDI puede dar el error "Protected TablEdit files are not supported"**: TablEdit no tiene firma clara. `loadError.ts` mira primero la cabecera `MThd`.
+28. **Un MIDI puede dar el error "Protected TablEdit files are not supported"**: TablEdit no tiene firma clara. Los MIDI se reconocen antes, por su cabecera `MThd`, y no pasan por alphaTab: `src/engine/midiImport.ts` los convierte a alphaTex.
 29. **Un MusicXML sin tablatura abre como partitura**, sin cuerda ni traste: se ve en el teclado, no en el mástil. alphaTab no calcula digitaciones.
 30. **De Capella solo se lee `.capx`** (el `.cap` antiguo es binario), y de TablEdit, lo guardado con la versión 3 o posterior y sin protección.
 

@@ -40,10 +40,11 @@ Practica tablaturas y partituras a tu velocidad, y escribe las tuyas, en el nave
 |---|---|
 | Guitar Pro 3 a 8 | `.gp3` `.gp4` `.gp5` `.gpx` `.gp` |
 | MusicXML (MuseScore, Finale, Sibelius y otros) | `.musicxml` `.mxl` `.xml` |
+| MIDI | `.mid` `.midi` `.kar` |
 | TablEdit 3 o posterior | `.tef` |
 | Capella | `.capx` |
 
-Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el mástil. Los MIDI no se pueden abrir.
+Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el mástil. Un MIDI no trae figuras ni trastes: el ritmo se ajusta a la más cercana, las guitarras y los bajos reciben la digitación más cómoda, y cada pentagrama lleva una sola voz.
 
 ## Practicar
 

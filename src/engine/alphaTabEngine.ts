@@ -17,6 +17,7 @@ import { wrongBars } from './fill';
 import { TrackTimeline } from './frames';
 import { heardNotes } from './heard';
 import { toLoadError } from './loadError';
+import { fromMidi, isMidi } from './midiImport';
 import { dressed } from './orchestraSheet';
 import { dropMadeUpStrings } from './pitched';
 import { Playhead } from './playhead';
@@ -72,7 +73,9 @@ function createSettings(scrollParent: HTMLElement): alphaTab.Settings {
 
 function parse(data: Uint8Array, settings: alphaTab.Settings): alphaTab.model.Score {
   try {
-    const score = alphaTab.importer.ScoreLoader.loadScoreFromBytes(data, settings);
+    const score = isMidi(data)
+      ? fromMidi(data, settings)
+      : alphaTab.importer.ScoreLoader.loadScoreFromBytes(data, settings);
     if (!score.tracks.length || !score.masterBars.length) throw new Error('Empty score');
     const joined = joinLinkedStaves(score);
     if (dropMadeUpStrings(score) || joined) score.finish(settings);

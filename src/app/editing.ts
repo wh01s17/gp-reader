@@ -187,7 +187,7 @@ export function createEditing(
     const part = store.tabs.find((tab) => tab.id === store.tab)?.range;
     const bars = part && rangeInSong({ start: 1, end: 1 + part.end - part.start }, part);
     const suffix = bars ? ` (${bars.start}-${bars.end})` : store.edited ? ' (editado)' : '';
-    saveFile(new Blob([file.bytes]), `${info.title || 'Sin título'}${suffix}.gp`);
+    saveFile(new Blob([file.bytes]), `${store.songTitle}${suffix}.gp`);
     const { lossyCurves } = file;
     if (!lossyCurves) store.saveMessage = null;
     else

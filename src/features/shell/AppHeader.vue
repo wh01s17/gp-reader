@@ -50,7 +50,7 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
       </button>
       <FileMenu @pick="$emit('open')" @create="$emit('create')" />
       <div class="song">
-        <h1 class="title" :title="info.title">{{ info.title || 'Sin título' }}</h1>
+        <h1 class="title" :title="store.songTitle">{{ store.songTitle }}</h1>
         <p v-if="store.edited" class="edited">Editada</p>
         <button v-if="wrong" type="button" class="wrong" title="Ir a ese compás para corregirlo" @click="session.fixBar(wrong.first)">{{ wrong.text }}</button>
         <p v-if="excerpt" class="excerpt">{{ rangeName(excerpt) }}</p>
