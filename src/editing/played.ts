@@ -3,7 +3,7 @@ import { isSameDrum } from '../domain/drums';
 import type { NoteValue } from '../domain/editing';
 import { handPath, type Moment } from '../domain/handPath';
 import { ensureBeat, modelString, pitchedNote, ScoreCommand, staffOf } from './commands';
-import { hitIn } from './drums';
+import { canHit, hitIn } from './drums';
 
 const { Note } = alphaTab.model;
 type Note = alphaTab.model.Note;
@@ -29,17 +29,14 @@ function handBefore(voice: Voice, index: number): Moment[] {
 
 function notesFor(voice: Voice, index: number, midis: readonly number[]): Note[] | null {
   const staff = staffOf(voice);
-  if (staff.isPercussion) {
-    const hits: Note[] = [];
-    midis.forEach((midi, i) => {
+  if (staff.isPercussion)
+    return midis.flatMap((midi) => {
       const hit = hitIn(staff.track, midi);
-      if (hit === null || midis.slice(0, i).some((other) => isSameDrum(other, midi))) return;
+      if (hit === null) return [];
       const note = new Note();
       note.percussionArticulation = hit;
-      hits.push(note);
+      return [note];
     });
-    return hits.length === midis.length ? hits : null;
-  }
   if (!staff.isStringed) return midis.map((midi) => pitchedNote(staff, midi));
   const written = midis.map((midi) => midi + staff.transpositionPitch);
   const moments = [...handBefore(voice, index), { midis: written }];
@@ -63,7 +60,15 @@ export function writePlayed(
   midis: readonly number[],
   value: NoteValue,
 ): ScoreCommand | null {
-  if (!notesFor(voice, index, midis)) return null;
+  const { track, isPercussion } = staffOf(voice);
+  // Buscar el golpe puede agregarlo a la pista, y eso va dentro del comando.
+  const possible = isPercussion
+    ? midis.every(
+        (midi, i) =>
+          canHit(track, midi) && !midis.slice(0, i).some((other) => isSameDrum(other, midi)),
+      )
+    : notesFor(voice, index, midis);
+  if (!possible) return null;
   const label = midis.length > 1 ? 'Escribir acorde' : 'Escribir nota';
   return new ScoreCommand(label, voice.bar, () => {
     const notes = notesFor(voice, index, midis) ?? [];

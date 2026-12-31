@@ -37,3 +37,20 @@ test('without strings any pitch goes, and drums only take their hits once', () =
   // El hi-hat no puede estar abierto y cerrado a la vez.
   expect(play(drums, 2, [42, 46])).toBeNull();
 });
+
+test('a hit the kit lacks joins it only when written, and leaves with undo', () => {
+  const context = read('\\instrument percussion :4 36 r r r');
+  const [track] = context.score.tracks;
+  const voice = track?.staves[0]?.bars[0]?.voices[0];
+  if (!track || !voice) throw new Error('Sin pista');
+  // Como en un archivo que solo declara el bombo.
+  track.registerDefaultPercussionArticulations();
+  track.percussionArticulations = track.percussionArticulations.filter(({ id }) => id === 36);
+  const kit = () => track.percussionArticulations.map(({ id }) => id);
+  const command = writePlayed(voice, 1, [38], QUARTER);
+  expect(kit()).toEqual([36]);
+  command?.execute(context);
+  expect(kit()).toEqual([36, 38]);
+  command?.undo(context);
+  expect(kit()).toEqual([36]);
+});

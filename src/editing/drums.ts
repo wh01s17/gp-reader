@@ -27,7 +27,15 @@ export const midiOfHit = (note: Note): number =>
 /** Donde se dibuja: la batería de un archivo puede escribirse en otras líneas. */
 export const lineOfHit = (note: Note): number => note.getPercussionArticulation()?.staffLine ?? 0;
 
-/** El número que le toca en esa pista: el lugar en su lista o, si no trae, el de la batería común. */
+/** Si esa pista puede tocarlo. No la cambia. */
+export const canHit = (track: Track, midi: number): boolean =>
+  track.percussionArticulations.some((each) => each.outputMidiNumber === midi) ||
+  commonHits().some(({ id }) => id === midi);
+
+/**
+ * El número que le toca en esa pista: el lugar en su lista o, si no trae, el de la batería común. Si a la lista le
+ * falta, lo agrega: solo dentro de un comando, para que se pueda deshacer.
+ */
 export function hitIn(track: Track, midi: number): number | null {
   const kit = track.percussionArticulations;
   const hit = commonHits().find(({ id }) => id === midi);
