@@ -73,6 +73,7 @@ export async function renderWav(
     options.trackVolume.set(i, audible ? mix.volume : 0);
     if (mix.balance !== null) options.trackBalance.set(i, mix.balance * 16);
     if (mix.program !== null) options.trackProgram.set(i, mix.program);
+    if (mix.transpose) options.trackTranspositionPitches.set(i, mix.transpose);
   });
   if (range) {
     options.playbackRange = new alphaTab.synth.PlaybackRange();

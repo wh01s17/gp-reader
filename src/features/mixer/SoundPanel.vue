@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useSession } from '../../app/session';
 import MiniSlider from '../../ui/MiniSlider.vue';
+import TransposeStepper from './TransposeStepper.vue';
 
 const session = useSession();
 const { store } = session;
@@ -16,6 +17,10 @@ const percent = (value: number) => `${Math.round(value * 100)} %`;
       <button type="button" :aria-pressed="store.countIn" title="Un compás de cuenta antes de empezar (C)" @click="session.setPreferences({ countIn: !store.countIn })">
         Cuenta
       </button>
+    </div>
+    <div class="row tone">
+      <span aria-hidden="true">Tono</span>
+      <TransposeStepper of="la canción" :value="store.transpose" @change="session.setTranspose($event)" />
     </div>
     <div class="row">
       <span aria-hidden="true">Canción</span>
@@ -55,5 +60,17 @@ const percent = (value: number) => `${Math.round(value * 100)} %`;
   align-items: center;
   color: var(--text-dim);
   font-size: var(--small);
+}
+.tone {
+  --control: 2rem;
+  color: var(--text);
+}
+
+.tone > :first-child {
+  color: var(--text-dim);
+}
+
+.tone > :last-child {
+  justify-content: end;
 }
 </style>

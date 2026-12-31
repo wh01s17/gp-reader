@@ -15,12 +15,14 @@ interface PracticeState extends Preferences {
   info: ScoreInfo | null;
   tracks: TrackView[];
   mixes: TrackMix[];
+  /** Semitonos de toda la canción, sobre lo escrito. */
+  transpose: number;
   /** Pista activa: la de los atajos y las flechas. */
   track: number;
   /** Pistas dibujadas en la hoja. Siempre incluye la activa. */
   shown: number[];
 
-  /** Modo práctica: solo la hoja, los instrumentos y los controles. No se recuerda. */
+  /** Si el navegador está a pantalla completa. */
   fullScreen: boolean;
   loading: boolean;
   ready: boolean;
@@ -53,6 +55,7 @@ export const usePracticeStore = defineStore('practice', {
     info: null,
     tracks: [],
     mixes: [],
+    transpose: 0,
     track: 0,
     shown: [0],
     fullScreen: false,

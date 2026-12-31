@@ -2,9 +2,11 @@
 import { useSession } from '../../app/session';
 import { instrumentIcon, instrumentName } from '../../domain/instruments';
 import { tuningLabel } from '../../domain/pitch';
+import { transposeText } from '../../domain/transpose';
 import type { TrackView } from '../../domain/types';
 import MiniSlider from '../../ui/MiniSlider.vue';
 import PopMenu from '../../ui/PopMenu.vue';
+import TransposeStepper from '../mixer/TransposeStepper.vue';
 import InstrumentIcon from './InstrumentIcon.vue';
 import InstrumentList from './InstrumentList.vue';
 
@@ -17,7 +19,11 @@ const instrumentOf = (track: TrackView) =>
   isDrums(track) ? 'Batería' : instrumentName(programOf(track));
 const tuningOf = (track: TrackView) => tuningLabel(track.tuning, store.latinNames);
 const instrumentLabel = (track: TrackView) =>
-  [`Instrumento de ${track.name}: ${instrumentOf(track)}`, tuningOf(track)]
+  [
+    `Instrumento de ${track.name}: ${instrumentOf(track)}`,
+    tuningOf(track),
+    session.transposeOf(track.index) && `tono ${transposeText(session.transposeOf(track.index))}`,
+  ]
     .filter(Boolean)
     .join(', ');
 const iconOf = (track: TrackView) => (isDrums(track) ? 'drum' : instrumentIcon(programOf(track)));
@@ -94,7 +100,7 @@ const sharedWith = (track: TrackView) =>
           <span class="which">{{ instrumentOf(track) }}</span>
         </p>
         <div v-else class="sound">
-          <PopMenu text aside :label="instrumentLabel(track)" title="Cambiar el instrumento">
+          <PopMenu text aside :label="instrumentLabel(track)" title="Cambiar el instrumento y el tono">
             <template #icon>
               <span class="instrument">
                 <InstrumentIcon :name="iconOf(track)" />
@@ -103,10 +109,15 @@ const sharedWith = (track: TrackView) =>
                   <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2.5 3.5 3.5-3.5 3.5" /></svg>
                   <!-- El espacio separa los dos textos para quien los lee sin verlos. -->
                   {{ ' ' }}<span v-if="track.tuning.length" class="tuning">{{ tuningOf(track) }}</span>
+                  <span v-if="session.transposeOf(track.index)" class="shift">{{ transposeText(session.transposeOf(track.index)) }}</span>
                 </span>
               </span>
             </template>
             <template #default="{ open }">
+              <div v-if="open" class="tone">
+                <span aria-hidden="true">Tono de la pista</span>
+                <TransposeStepper :of="track.name" :value="store.mixes[track.index]?.transpose ?? 0" @change="session.setTrackTranspose(track.index, $event)" />
+              </div>
               <InstrumentList v-if="open" :program="store.mixes[track.index]?.program ?? null" :original="track.program" @pick="session.setTrackProgram(track.index, $event)" />
             </template>
           </PopMenu>
@@ -231,6 +242,19 @@ const sharedWith = (track: TrackView) =>
 
 .tuning {
   margin-left: auto;
+}
+
+.shift {
+  margin-left: 0.375rem;
+  color: var(--text);
+  font-weight: 700;
+}
+
+.tone {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
 }
 
 .shared {

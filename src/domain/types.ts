@@ -59,6 +59,8 @@ export interface TrackMix {
   balance: number | null;
   /** Instrumento General MIDI. `null` deja los de la canción. */
   program: number | null;
+  /** Semitonos sobre lo escrito, sin contar los de la canción. */
+  transpose: number;
 }
 
 export interface ActiveNote {

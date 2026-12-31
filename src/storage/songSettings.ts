@@ -1,5 +1,6 @@
 import { clampSpeed } from '../domain/speed';
 import { normalizeTrainer } from '../domain/trainer';
+import { clampTranspose } from '../domain/transpose';
 import type { BarRange, TrainerConfig } from '../domain/types';
 import { clampVolume } from '../domain/view';
 
@@ -18,6 +19,9 @@ export interface SongSettings {
   balances: (number | null)[];
   /** Instrumento de cada pista; `null` deja el de la canción. */
   programs: (number | null)[];
+  /** Semitonos de la canción y, aparte, de cada pista. */
+  transpose: number;
+  transposes: number[];
 }
 
 const key = (songId: string) => `gp-reader:song:${songId}`;
@@ -43,6 +47,8 @@ export function readSongSettings(songId: string): Partial<SongSettings> {
       ...(Array.isArray(raw.programs) && {
         programs: raw.programs.map((p) => (isProgram(p) ? p : null)),
       }),
+      ...(raw.transpose !== undefined && { transpose: clampTranspose(raw.transpose) }),
+      ...(Array.isArray(raw.transposes) && { transposes: raw.transposes.map(clampTranspose) }),
       ...(raw.trainer && { trainer: normalizeTrainer(raw.trainer) }),
     };
   } catch {

@@ -347,6 +347,7 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#api.changeTrackVolume([track], mix.volume);
     this.#api.changeTrackBalance([track], mix.balance === null ? null : mix.balance * 16);
     this.#api.changeTrackProgram([track], mix.program);
+    this.#api.changeTrackTranspositionPitch([track], mix.transpose);
   }
 
   setMasterVolume(volume: number): void {

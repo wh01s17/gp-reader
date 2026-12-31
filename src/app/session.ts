@@ -6,6 +6,7 @@ import { clampSpeed, stepSpeed } from '../domain/speed';
 import { rangeInSong, type TabView, tabAfterClosing, tabBeside, tabId } from '../domain/tabs';
 import { themeOf } from '../domain/themes';
 import { DEFAULT_TRAINER, normalizeTrainer, speedAfterLaps } from '../domain/trainer';
+import { clampTranspose, totalTranspose } from '../domain/transpose';
 import {
   type BarRange,
   type InstrumentView,
@@ -31,6 +32,7 @@ type InstrumentListener = (view: InstrumentView) => void;
 /** Lo que cada pestaña recuerda mientras está abierta. */
 interface Practice {
   mixes: TrackMix[];
+  transpose: number;
   track: number;
   shown: number[];
   speed: number;
@@ -143,11 +145,11 @@ export function createSession() {
     // Recién abierta el motor aún no llegó a su lugar: vale el que tenía.
     const tick = engine?.currentTick() ?? before?.tick ?? null;
     const bar = engine?.currentTick() == null ? (before?.bar ?? store.bar) : store.bar;
-    const { mixes, track, shown, speed, loop, loopOn, trainer, trainerOn, laps } = store;
+    const { mixes, transpose, track, shown, speed, loop, loopOn, trainer, trainerOn, laps } = store;
     // Copia: el store sigue cambiando.
     return JSON.parse(
       JSON.stringify({
-        ...{ mixes, track, shown, speed, loop, loopOn, trainer, trainerOn, laps },
+        ...{ mixes, transpose, track, shown, speed, loop, loopOn, trainer, trainerOn, laps },
         bar,
         tick,
       }),
@@ -194,8 +196,10 @@ export function createSession() {
             volume: 1,
             balance: null,
             program: null,
+            transpose: 0,
           },
       ),
+      transpose: practice.transpose ?? 0,
       track,
       shown: wanted.some((i) => tracks[i]) ? wanted.filter((i) => tracks[i]) : [0],
       playing: false,
@@ -210,7 +214,8 @@ export function createSession() {
     });
     store.mixes.forEach((mix, i) => {
       const { mute, solo, balance, program } = mix;
-      if (mute || solo || volumeOf(mix) !== 1 || balance !== null || program !== null) sendMix(i);
+      const changed = mute || solo || balance !== null || program !== null;
+      if (changed || volumeOf(mix) !== 1 || transposeOf(i)) sendMix(i);
     });
     setFollowing(true);
     target.setActiveTrack(track);
@@ -233,14 +238,16 @@ export function createSession() {
       const id = songId(bytes);
       if (documents.has(id)) await showOpen(id);
       else {
-        const { volumes, balances, programs, ...saved } = readSongSettings(id);
-        const count = Math.max(...[volumes, balances, programs].map((list) => list?.length ?? 0));
+        const { volumes, balances, programs, transposes, ...saved } = readSongSettings(id);
+        const lists = [volumes, balances, programs, transposes];
+        const count = Math.max(...lists.map((list) => list?.length ?? 0));
         const mixes = Array.from({ length: count }, (_, i) => ({
           mute: false,
           solo: false,
           volume: volumes?.[i] ?? 1,
           balance: balances?.[i] ?? null,
           program: programs?.[i] ?? null,
+          transpose: transposes?.[i] ?? 0,
         }));
         const title = fileName?.replace(/\.[^.]+$/, '') ?? 'Sin título';
         await show(
@@ -477,9 +484,17 @@ export function createSession() {
   }
 
   const volumeOf = (mix: TrackMix) => mix.volume * store.songVolume;
+  /** Semitonos que se corre lo que se oye de una pista. */
+  const transposeOf = (index: number) =>
+    totalTranspose(store.tracks[index], store.mixes[index], store.transpose);
   function sendMix(index: number): void {
     const mix = store.mixes[index];
-    if (mix) engine?.setTrackMix(index, { ...mix, volume: volumeOf(mix) });
+    if (mix)
+      engine?.setTrackMix(index, {
+        ...mix,
+        volume: volumeOf(mix),
+        transpose: transposeOf(index),
+      });
   }
 
   function setMix(index: number, change: Partial<TrackMix>): void {
@@ -490,6 +505,11 @@ export function createSession() {
       Object.assign(target, change);
       sendMix(i);
     }
+  }
+
+  function setTranspose(semitones: number): void {
+    store.transpose = clampTranspose(semitones);
+    for (const i of store.mixes.keys()) sendMix(i);
   }
 
   function setPreferences(change: Partial<Preferences>): void {
@@ -522,7 +542,7 @@ export function createSession() {
     const tab = store.tabs.find((t) => t.id === store.tab);
     store.exporting = 0;
     try {
-      const mixes = store.mixes.map((mix) => ({ ...mix }));
+      const mixes = store.mixes.map((mix, i) => ({ ...mix, transpose: transposeOf(i) }));
       const loop = store.loopOn && store.loop ? { ...store.loop } : null;
       const onProgress = (fraction: number) => {
         if (!signal.aborted) store.exporting = fraction;
@@ -558,14 +578,16 @@ export function createSession() {
       store.loopOn,
       store.trainer,
       store.shown,
-      store.mixes.map((mix) => [mix.volume, mix.balance, mix.program]),
+      store.mixes.map((mix) => [mix.volume, mix.balance, mix.program, mix.transpose]),
+      store.transpose,
     ],
     () => {
       if (!store.songId) return;
-      const { speed, track, shown, bar, loop, loopOn, trainer } = store;
+      const { speed, track, shown, bar, loop, loopOn, trainer, transpose } = store;
       const volumes = store.mixes.map((mix) => mix.volume);
       const balances = store.mixes.map((mix) => mix.balance);
       const programs = store.mixes.map((mix) => mix.program);
+      const transposes = store.mixes.map((mix) => mix.transpose);
       writeSongSettings(store.songId, {
         speed,
         track,
@@ -577,6 +599,8 @@ export function createSession() {
         volumes,
         balances,
         programs,
+        transpose,
+        transposes,
       });
     },
   );
@@ -636,6 +660,10 @@ export function createSession() {
     setTrackVolume: (index: number, volume: number) => setMix(index, { volume }),
     setTrackBalance: (index: number, balance: number | null) => setMix(index, { balance }),
     setTrackProgram: (index: number, program: number | null) => setMix(index, { program }),
+    setTrackTranspose: (index: number, semitones: number) =>
+      setMix(index, { transpose: clampTranspose(semitones) }),
+    setTranspose,
+    transposeOf,
     setPreferences,
     setFollowing,
     /** Avisa de inmediato con lo último, para quien se monta con la canción en pausa. */

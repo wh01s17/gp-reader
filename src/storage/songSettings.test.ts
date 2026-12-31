@@ -16,6 +16,8 @@ test('restores what was saved, per song', () => {
     volumes: [1, 0.4],
     balances: [null, 0.25],
     programs: [30, null],
+    transpose: -2,
+    transposes: [0, 12],
   };
   writeSongSettings('a', settings);
   expect(readSongSettings('a')).toEqual(settings);
@@ -30,6 +32,11 @@ test('ignores damaged entries', () => {
     '{"speed":99,"track":-1,"loop":{"start":"x"},"loopOn":true}',
   );
   expect(readSongSettings('a')).toEqual({ speed: 2, loop: null, loopOn: false });
+});
+
+test('ignores a transposition out of reach', () => {
+  localStorage.setItem('gp-reader:song:a', '{"transpose":"x","transposes":[40,null,-3]}');
+  expect(readSongSettings('a')).toMatchObject({ transpose: 0, transposes: [12, 0, -3] });
 });
 
 test('ignores instruments that do not exist', () => {

@@ -2,6 +2,7 @@
 import { computed, useTemplateRef } from 'vue';
 import { useSession } from '../../app/session';
 import { DIVIDER, layoutOf, splitRow } from '../../domain/layout';
+import { heardTrack } from '../../domain/transpose';
 import { clampScale, DEFAULT_PREFERENCES } from '../../storage/preferences';
 import ResizeHandle from '../../ui/ResizeHandle.vue';
 import { uiScale } from '../../ui/uiScale';
@@ -35,7 +36,11 @@ const onTop = computed(() => {
   return (props.board === 'keyboard' ? layout.keyboard : layout.neck) === 'top';
 });
 const grow = computed(() => (onTop.value ? 1 : -1));
-const track = computed(() => store.tracks[store.track]);
+/** Con la altura que se oye: los trastes son los escritos. */
+const track = computed(() => {
+  const written = store.tracks[store.track];
+  return written && heardTrack(written, session.transposeOf(store.track));
+});
 const drums = computed(() => track.value?.kind === 'percussion');
 const shown = computed(() =>
   props.board === 'keyboard' ? !drums.value : track.value?.kind === 'stringed',

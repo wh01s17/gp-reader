@@ -6,8 +6,9 @@
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 382 pruebas unitarias y 92 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 386 pruebas unitarias y 95 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
+- Transposición de la canción o de una pista.
 - Práctica a pantalla completa, lupas para la hoja y tamaño de la interfaz.
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
@@ -61,11 +62,17 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
 
+### 2026-12-30 (transposición)
+
+Tono de toda la canción en el panel de sonido y de cada pista en el menú de su instrumento, hasta 12 semitonos. Se recuerda por canción, vale en el audio exportado y no toca la hoja ni el MIDI exportado. Junto a la afinación se ve cuánto se corrió la pista.
+
+Comprobado: `pnpm check`, `pnpm test` (386), `pnpm test:e2e` (95) y capturas a 1360 y 360 px. Sin probar: dos pistas en el mismo canal, porque alphaTab los reparte al abrir.
+
 ### 2026-12-30 (pantalla completa, corregida)
 
 El usuario no quiere que se oculte nada: la pantalla completa muestra ahora la interfaz entera. En iPhone, que no la permite, el botón no aparece. El teclado, como el mástil, ya no pide más ancho al agrandar la interfaz.
 
-Comprobado: `pnpm check`, `pnpm test` y `pnpm test:e2e`. Quedó empezada la transposición (`src/domain/transpose.ts`, sin conectar ni subir).
+Comprobado: `pnpm check`, `pnpm test` y `pnpm test:e2e`.
 
 ### 2026-12-30 (tamaños)
 

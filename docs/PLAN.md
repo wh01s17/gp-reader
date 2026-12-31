@@ -191,13 +191,13 @@ Pedidos pendientes. El orden y los detalles de interacción son propuestas para 
 
 - [ ] **Afinador con micrófono.** Pedir permiso al activarlo. Mostrar la nota detectada, la cuerda objetivo y la desviación en cents, indicando si hay que subir o bajar. Procesar el audio localmente, sin grabarlo, y liberar el micrófono al cerrar el afinador. Si se deniega el permiso, explicar cómo recuperarlo y permitir seguir practicando.
 - [ ] **Afinaciones alternativas.** Elegir una afinación predefinida o ajustar cada cuerda de la pista activa. Usar la misma afinación en el afinador, el mástil y los diagramas. Para la reproducción se propone conservar los trastes y cambiar las alturas de las cuerdas afectadas. Poder restaurar la afinación del archivo.
-- [ ] **Transposición.** Subir o bajar por semitonos la canción o una pista melódica. Indicar el desplazamiento y permitir volver a cero. Mantener la percusión sin cambios. Distinguir la digitación escrita de las alturas que se oyen al mostrar notas, intervalos y acordes.
+- [x] **Transposición.** Subir o bajar por semitonos la canción o una pista melódica. Indicar el desplazamiento y permitir volver a cero. Mantener la percusión sin cambios. Distinguir la digitación escrita de las alturas que se oyen al mostrar notas, intervalos y acordes.
 
 **Aceptación**
 
 - Probar el afinador con una señal de 440 Hz y otras por encima y por debajo. Verificar también silencio, permiso denegado y apagado del micrófono.
 - Pasar de afinación estándar a Drop D en una guitarra de seis cuerdas. La sexta al aire baja de Mi a Re y las demás conservan su altura. Verificar cejilla y orientación para zurdos.
-- Transponer dos semitonos, comprobar el audio y los nombres de las notas, y volver a cero. Probar con batería y con dos pistas que comparten canal MIDI.
+- Transponer dos semitonos, comprobar el audio y los nombres de las notas, y volver a cero. Probar con batería. (Hecho en `e2e/transpose.spec.ts`. Dos pistas en el mismo canal MIDI no se pudo probar: alphaTab 1.10 reparte los canales al abrir y ninguno de los 247 archivos de Guitar Pro del corpus queda así.)
 
 ### Escalas, intervalos y acordes
 
