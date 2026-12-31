@@ -1,0 +1,35 @@
+/* Las tipografías de la hoja. El navegador baja solo las que se usan. Licencias en public/fonts/. */
+@font-face {
+  font-family: "Sheet Bravura";
+  src: url("/font/Bravura.woff2") format("woff2");
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Sheet Leland";
+  src: url("/fonts/Leland.woff2") format("woff2");
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Sheet Petaluma";
+  src: url("/fonts/Petaluma.woff2") format("woff2");
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Sheet MuseJazz";
+  src: url("/fonts/MuseJazz.woff2") format("woff2");
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Sheet Hand";
+  src: url("/fonts/PetalumaScript.woff2") format("woff2");
+  font-display: block;
+}
+
+/* alphaTab solo cambia de tipografía al arrancar. `[class]` repetido: tiene que ganarle a su regla. */
+.at-surface[class][class] .at {
+  font-family: var(--music-font, alphaTab);
+}

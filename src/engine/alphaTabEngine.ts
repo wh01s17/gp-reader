@@ -1,5 +1,6 @@
 import * as alphaTab from '@coderline/alphatab';
 import type { Accents, Subdivision } from '../domain/metronome';
+import { SHEET_STYLE_KEYS, type SheetStyle } from '../domain/sheetStyle';
 import { nextStart } from '../domain/steps';
 import type { Theme } from '../domain/themes';
 import { type BarRange, LoadError, type PlayedBar, type TrackMix } from '../domain/types';
@@ -17,6 +18,7 @@ import {
   joinLinkedStaves,
   separateDrums,
 } from './scoreView';
+import { musicFamily, prepareStyle } from './sheetStyle';
 import { colorSheet } from './theme';
 import { retune } from './tuning';
 import type { EngineEvents, ScoreEngine } from './types';
@@ -102,6 +104,9 @@ export class AlphaTabEngine implements ScoreEngine {
   #notation: Notation = 'tab';
   #theme: Theme | null = null;
   #clicks: [Subdivision, Accents] = [1, {}];
+  #style: SheetStyle | null = null;
+  /** Se cumple con el último estilo puesto: la hoja no se dibuja antes con otro. */
+  #styled: Promise<void> = Promise.resolve();
   #activeTrack = 0;
   /** Se cumple cuando ya suena el banco incluido. */
   readonly #included: Promise<void>;
@@ -200,6 +205,7 @@ export class AlphaTabEngine implements ScoreEngine {
   destroy(): void {
     cancelAnimationFrame(this.#animation);
     for (const set of Object.values(this.#listeners)) set.clear();
+    this.#style = null;
     this.#api.destroy();
   }
 
@@ -209,6 +215,7 @@ export class AlphaTabEngine implements ScoreEngine {
     range: BarRange | null = null,
     tunings: (number[] | null)[] = [],
   ) {
+    await this.#styled;
     const whole = parse(data, this.#api.settings);
     const score = range ? excerpt(whole, range, this.#api.settings) : whole;
     applyNotation(score, this.#notation);
@@ -487,6 +494,28 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#api.updateSettings((settings) => colorSheet(settings.display.resources, theme));
   }
 
+  setSheetStyle(style: SheetStyle): void {
+    if (this.#style && SHEET_STYLE_KEYS.every((key) => this.#style?.[key] === style[key])) return;
+    this.#style = style;
+    this.#styled = prepareStyle(style).then(
+      (apply) => {
+        // Mientras cargaba se eligió otro, o se cerró la hoja.
+        if (this.#style !== style) return;
+        this.#host.style.setProperty('--music-font', musicFamily(style.musicFont));
+        this.#revealAfterRender = true;
+        this.#api.updateSettings(apply);
+      },
+      () => {
+        if (this.#style !== style) return;
+        this.#style = null;
+        this.#emit(
+          'error',
+          new LoadError('unknown', 'No se pudo cargar el estilo de la hoja. Revisa tu conexión.'),
+        );
+      },
+    );
+  }
+
   setZoom(scale: number): void {
     if (this.#api.settings.display.scale === scale) return;
     this.#revealAfterRender = true;
@@ -514,7 +543,7 @@ export class AlphaTabEngine implements ScoreEngine {
   }
 
   print(): void {
-    printScore(this.#api);
+    printScore(this.#api, this.#host.style.getPropertyValue('--music-font'));
   }
 
   saveMidi(): void {

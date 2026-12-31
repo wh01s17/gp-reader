@@ -51,6 +51,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Escalas en el mástil y el teclado, con nombres de notas o intervalos.
 - Nombre y digitación del acorde que suena.
 - Doce temas, trece mástiles, doce teclados y seis disposiciones.
+- Cuatro tipografías musicales, dos de ellas manuscritas, y a elección los números, el ritmo bajo la tablatura y la separación de las notas.
 - Lupas para la hoja, tamaño de toda la interfaz y pantalla completa.
 - En el teléfono, de pie o acostado, con la velocidad y el bucle siempre en pantalla.
 
@@ -135,6 +136,7 @@ Hecho con Vue, TypeScript, alphaTab y GSAP. Cada push a `main` corre las pruebas
 El código de GP Reader tiene licencia [MIT](LICENSE). Lo que usa de otros conserva la suya:
 
 - Notación y sonido: [alphaTab](https://alphatab.net/) (MPL 2.0), con el banco [GeneralUser GS](https://schristiancollins.com/generaluser.php).
+- Símbolos musicales: [Bravura](https://github.com/steinbergmedia/bravura), [Leland](https://github.com/MuseScoreFonts/Leland), [Petaluma](https://github.com/steinbergmedia/petaluma) y [MuseJazz](https://github.com/musescore/MuseScore/tree/master/fonts/musejazz) (OFL 1.1).
 - Animaciones: [GSAP](https://gsap.com/), gratuita pero no de código abierto.
 - Colores: las paletas de [Tokyo Night](https://github.com/tokyo-night/tokyo-night-vscode-theme), Catppuccin, Dracula, Gruvbox, Nord, Rosé Pine, One Dark, Everforest, Monokai, Kanagawa y GitHub, con ajustes de contraste.
 

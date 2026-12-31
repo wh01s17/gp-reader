@@ -4,6 +4,14 @@ import { useSession } from '../../app/session';
 import { KEYBOARD_STYLES, keyboardFinishOf } from '../../domain/keyboardFinish';
 import { LAYOUT_IDS, layoutOf } from '../../domain/layout';
 import { finishOf, NECK_STYLES } from '../../domain/neckFinish';
+import {
+  MUSIC_FONT_INFO,
+  MUSIC_FONTS,
+  type NoteSpacing,
+  TAB_DIGIT_INFO,
+  TAB_DIGITS,
+  type TabRhythm,
+} from '../../domain/sheetStyle';
 import { THEME_IDS, themeOf } from '../../domain/themes';
 import {
   MAX_UI_SIZE,
@@ -21,6 +29,7 @@ import SizeStepper from '../../ui/SizeStepper.vue';
 import KeyboardSample from './KeyboardSample.vue';
 import LayoutSample from './LayoutSample.vue';
 import NeckSample from './NeckSample.vue';
+import SheetSample from './SheetSample.vue';
 import SoundBankPage from './SoundBankPage.vue';
 import SwatchPicker from './SwatchPicker.vue';
 import ThemeSample from './ThemeSample.vue';
@@ -71,6 +80,19 @@ const keyboards = KEYBOARD_STYLES.map((key) => ({
   name: keyboardFinishOf(key)?.name ?? (key === 'colors' ? 'De colores' : 'Del tema'),
 }));
 const layouts = LAYOUT_IDS.map((key) => ({ id: key, name: layoutOf(key).name }));
+const musicFonts = MUSIC_FONTS.map((key) => ({ id: key, name: MUSIC_FONT_INFO[key].name }));
+const digits = TAB_DIGITS.map((key) => ({ id: key, name: TAB_DIGIT_INFO[key].name }));
+const rhythms: [TabRhythm, string][] = [
+  ['auto', 'Automático'],
+  ['none', 'Oculto'],
+  ['beams', 'Notas unidas'],
+  ['flags', 'Notas sueltas'],
+];
+const spacings: [NoteSpacing, string][] = [
+  ['tight', 'Juntas'],
+  ['normal', 'Normal'],
+  ['wide', 'Separadas'],
+];
 const scopes: [NoteScope, string][] = [
   ['beat', 'Lo que suena'],
   ['next', 'Y la nota siguiente'],
@@ -146,6 +168,14 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
               <input type="checkbox" :checked="store.singleLine" @change="set({ singleLine: checked($event) })" />
               Todo en una línea
             </label>
+            <SwatchPicker v-slot="{ id: font }" four legend="Símbolos" :options="musicFonts" :model-value="store.musicFont" @update:model-value="set({ musicFont: $event })">
+              <SheetSample :font="font" />
+            </SwatchPicker>
+            <SwatchPicker v-slot="{ id: digit }" four legend="Números de la tablatura" :options="digits" :model-value="store.tabDigits" @update:model-value="set({ tabDigits: $event })">
+              <SheetSample :digits="digit" />
+            </SwatchPicker>
+            <ChoiceGroup columns legend="Ritmo bajo la tablatura" :options="rhythms" :model-value="store.tabRhythm" @update:model-value="set({ tabRhythm: $event })" />
+            <ChoiceGroup row legend="Distancia entre notas" :options="spacings" :model-value="store.noteSpacing" @update:model-value="set({ noteSpacing: $event })" />
           </template>
 
           <SoundBankPage v-else-if="tab === 'sounds'" />

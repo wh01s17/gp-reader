@@ -42,7 +42,8 @@ src/
   engine/       ScoreEngine: alphaTabEngine.ts, scoreView.ts (Score a vistas simples), excerpt.ts (recorta compases),
                 tuning.ts (cambia la afinación), clicks.ts (coloca los clics del metrónomo),
                 frames.ts y playhead.ts
-                (notas y posición en cada cuadro), theme.ts, export.ts, loadError.ts, types.ts
+                (notas y posición en cada cuadro), theme.ts, sheetStyle.ts (tipografía, números, plicas y
+                separación; medidas en fonts/), export.ts, loadError.ts, types.ts
   domain/       funciones puras y probadas: velocidad, entrenador, compases, pestañas, mástil, teclado, alturas,
                 instrumentos, afinaciones, afinador, tono, metrónomo, escalas,
                 acordes, temas, acabados, disposiciones. types.ts, los tipos que comparten todos
@@ -54,9 +55,9 @@ src/
   ui/           piezas sin lógica de la app: deslizador, menú, diálogo, tamaños, applyTheme.ts, motion.ts
   offline/      sw.js
 e2e/            pruebas de navegador y sus archivos propios (fixtures/). Las unitarias van junto al código
-tools/          offline.ts, fetch-corpus.mjs y spikes
+tools/          offline.ts, fetch-corpus.mjs, music-fonts.mjs (recorta las medidas de las tipografías) y spikes
 public/         iconos, manifiesto, robots.txt, sitemap.xml, portada.png (vista previa al compartir)
-                y ejercicio.alphatex, el fixture propio
+                y ejercicio.alphatex, el fixture propio. fonts/ trae las tipografías de la hoja con su licencia
 ```
 
 ## Diseño
@@ -176,6 +177,8 @@ El `CommandBus` pasa cada `execute` y `undo` por `edit()`, que después hace sie
 **Escala:** `session.setScale` guarda tónica y escala con la canción (`store.scale`); `intervals`, si se rotula con nombres o intervalos, es una preferencia. El mástil y el teclado las comparan con lo que se oye (`domain/scales.ts`), así que siguen la afinación, la cejilla y el tono. `useNoteLabel` decide el rótulo de cualquier nota.
 
 **Acorde:** `ChordCard` va junto al mástil, o al teclado si no hay mástil. `domain/chords.ts` nombra las notas que suenan a la vez en la pista elegida, con las alturas que se oyen, y ordena los nombres posibles: primero los completos y con la fundamental en el bajo. La digitación sale de los trastes escritos, contados desde la cejilla.
+
+**Estilo de la hoja:** `session.setPreferences` con `musicFont`, `tabDigits`, `tabRhythm` o `noteSpacing` → `engine.setSheetStyle` → `engine/sheetStyle.ts` carga la tipografía y sus medidas → se redibuja sin pausar. `src/ui/sheetFonts.css` declara las tipografías y las pone en la hoja con `--music-font`; la ventana de impresión recibe una copia de esas reglas. Abrir una canción espera al estilo, para no dibujarla dos veces.
 
 **Metrónomo:** `session.setPreferences` con `subdivision` o `accents` → `engine.setClicks` → se vuelve a generar el MIDI desde el mismo lugar, como con la afinación → `engine/clicks.ts` reescribe los clics en `midiLoad`, antes de que lleguen al sintetizador. Los acentos se guardan por compás (`domain/metronome.ts`) y solo si no son los habituales.
 

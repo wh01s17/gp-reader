@@ -2,13 +2,18 @@
 import { useId } from 'vue';
 
 /** Opciones que se eligen mirando: cada una con su muestra dibujada en el slot. */
-defineProps<{ legend: string; options: readonly { id: T; name: string }[] }>();
+defineProps<{
+  legend: string;
+  options: readonly { id: T; name: string }[];
+  /** Cuatro por fila en vez de tres. */
+  four?: boolean;
+}>();
 const model = defineModel<T>({ required: true });
 const name = useId();
 </script>
 
 <template>
-  <fieldset class="picker">
+  <fieldset class="picker" :class="{ four }">
     <legend class="legend">{{ legend }}</legend>
     <label v-for="option in options" :key="option.id" class="option">
       <input v-model="model" type="radio" :name="name" :value="option.id" />
@@ -26,6 +31,10 @@ const name = useId();
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .legend {

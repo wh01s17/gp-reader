@@ -160,7 +160,7 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 
 ## Próximas mejoras de práctica en la 1.x
 
-Lo marcado está en la aplicación (1.11 a 1.17) y lo que falta va sin orden fijo. El editor de las fases 5 a 7 sigue aplazado. Todas las funciones deben conservar el archivo original y mantener la velocidad junto a reproducir.
+Lo marcado está en la aplicación (1.11 a 1.18) y lo que falta va sin orden fijo. El editor de las fases 5 a 7 sigue aplazado. Todas las funciones deben conservar el archivo original y mantener la velocidad junto a reproducir.
 
 ### Pestañas y fragmentos
 
@@ -186,6 +186,12 @@ Lo marcado está en la aplicación (1.11 a 1.17) y lo que falta va sin orden fij
 
 - [x] **Lupas en la línea de tiempo** para acercar y alejar la hoja, también a pantalla completa. De pie en un teléfono quedan en Ajustes › Hoja.
 - [x] **Tamaño de toda la interfaz** en Ajustes › Disposición, de 80 a 150 %.
+
+### Estilos de la hoja (pedido del usuario, 2026-12-31)
+
+- [x] **Estilos de tablatura y partitura** en Ajustes › Hoja, como los de MuseScore: tipografía de los símbolos, números, ritmo bajo la tablatura y distancia entre notas.
+
+**Aceptación.** Cambiar cada opción mientras suena sin que se corte, encontrarla igual al recargar e imprimir con ella. Si la tipografía no se puede bajar, la hoja queda como estaba y se avisa.
 
 ### Afinación y transposición
 

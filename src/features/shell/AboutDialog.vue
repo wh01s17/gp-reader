@@ -15,6 +15,14 @@ const credits = [
     'Licencia propia',
   ],
   ['Símbolos musicales', 'Bravura', 'https://github.com/steinbergmedia/bravura', 'OFL 1.1'],
+  ['Símbolos musicales', 'Leland', 'https://github.com/MuseScoreFonts/Leland', 'OFL 1.1'],
+  ['Símbolos y letra a mano', 'Petaluma', 'https://github.com/steinbergmedia/petaluma', 'OFL 1.1'],
+  [
+    'Símbolos a mano',
+    'MuseJazz',
+    'https://github.com/musescore/MuseScore/tree/master/fonts/musejazz',
+    'OFL 1.1',
+  ],
   ['Letra', 'Sofia Sans', 'https://github.com/lettersoup/Sofia-Sans', 'OFL 1.1'],
   [
     'Colores',

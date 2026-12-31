@@ -4,6 +4,15 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.18.0 (2026-12-31)
+
+**Nuevo**
+- Estilos para la hoja en Ajustes › Hoja, que también valen al imprimir:
+  - Símbolos con cuatro tipografías: Bravura, Leland (la de MuseScore) y las manuscritas Petaluma y MuseJazz.
+  - Números de la tablatura normales, gruesos, con serifa o a mano.
+  - Ritmo bajo la tablatura con las notas unidas, sueltas u oculto.
+  - Notas más juntas o más separadas.
+
 ## 1.17.1 (2026-12-31)
 
 **Correcciones**

@@ -1,6 +1,6 @@
 # Estado
 
-**Fase actual:** 4 terminada: versión 1.17.1. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 4 terminada: versión 1.18.0. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó. El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
 **Bloqueos:** ninguno.
 
@@ -66,6 +66,15 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (estilos de la hoja, 1.18)
+
+El usuario pidió estilos de tablatura y partitura como los de MuseScore. En Ajustes › Hoja se eligen los símbolos (Bravura, Leland, Petaluma o MuseJazz), los números de la tablatura, el ritmo bajo ella y la distancia entre notas. Decía «plicas», pero el usuario no conocía la palabra: en la interfaz se dice «ritmo». Valen para todas las canciones y también al imprimir.
+
+- Las tipografías están en `public/fonts/` con su licencia (OFL 1.1), sin modificar: solo se comprimieron a WOFF2. Suman 475 kB a lo que se guarda para usar sin conexión.
+- Revisado en capturas de Chromium a 1360, 1100 y 360 px, y la hoja impresa con Petaluma. No se probó en Firefox ni en Safari.
+- El worker de alphaTab mide los números a mano con otra letra, porque solo recibe las que había al arrancar. En las capturas quedan centrados y con su hueco en la línea.
+- Con distancia «Juntas» y ritmo «Notas sueltas», los corchetes de las semicorcheas quedan pegados.
 
 ### 2026-12-31 (tres correcciones, 1.17.1)
 

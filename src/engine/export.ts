@@ -33,9 +33,42 @@ const PAPER = {
   },
 };
 
-/** Abre una ventana con la hoja y el diálogo de impresión, que también guarda en PDF. */
-export function printScore(api: alphaTab.AlphaTabApi): void {
-  api.print('190mm', PAPER);
+/** alphaTab imprime al 80 %, y así también junta las notas. */
+const PAPER_STRETCH = 0.8;
+
+/** Lo que `sheetFonts.css` declara: la ventana de impresión no hereda los estilos de la página. */
+function sheetFontRules(): string {
+  const rules: string[] = [];
+  for (const { cssRules } of document.styleSheets)
+    for (const { cssText } of cssRules)
+      if (/font-family: "?Sheet |^\.at-surface\[/.test(cssText)) rules.push(cssText);
+  return rules.join('\n');
+}
+
+/**
+ * Abre una ventana con la hoja y el diálogo de impresión, que también guarda en PDF.
+ * `musicFamily`: la tipografía de la hoja, o vacío si es la de alphaTab.
+ */
+export function printScore(api: alphaTab.AlphaTabApi, musicFamily: string): void {
+  // alphaTab no devuelve la ventana que abre.
+  const open = window.open;
+  let paper: Window | null = null;
+  window.open = (...args) => {
+    paper = open.apply(window, args);
+    return paper;
+  };
+  try {
+    const stretchForce = api.settings.display.stretchForce * PAPER_STRETCH;
+    api.print('190mm', { ...PAPER, display: { ...PAPER.display, stretchForce } });
+  } finally {
+    window.open = open;
+  }
+  const page = (paper as Window | null)?.document;
+  if (!page) return;
+  const style = page.createElement('style');
+  style.textContent = sheetFontRules();
+  page.head.append(style);
+  page.body.style.setProperty('--music-font', musicFamily);
 }
 
 /** Un archivo MIDI tiene 16 canales: las baterías vuelven al suyo mientras se escribe. */

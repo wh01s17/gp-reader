@@ -2,6 +2,7 @@ import { type InjectionKey, inject, watch } from 'vue';
 import { normalizeRange, rangeContains } from '../domain/bars';
 import type { ScaleChoice } from '../domain/scales';
 import { nextSection } from '../domain/sections';
+import { SHEET_STYLE_KEYS } from '../domain/sheetStyle';
 import { songId } from '../domain/songId';
 import { clampSpeed, stepSpeed } from '../domain/speed';
 import { rangeInSong, type TabView, tabAfterClosing, tabBeside, tabId } from '../domain/tabs';
@@ -566,6 +567,10 @@ export function createSession() {
     if (change.notation && (change.notation !== before || !store.info))
       engine.setNotation(store.notation);
     if (change.zoom !== undefined) engine.setZoom(store.zoom * uiScale());
+    if (SHEET_STYLE_KEYS.some((key) => change[key] !== undefined)) {
+      const { musicFont, tabDigits, tabRhythm, noteSpacing } = store;
+      engine.setSheetStyle({ musicFont, tabDigits, tabRhythm, noteSpacing });
+    }
     if (change.singleLine !== undefined) engine.setSingleLine(store.singleLine);
     if (change.songVolume !== undefined) for (const i of store.mixes.keys()) sendMix(i);
     if (change.masterVolume !== undefined) engine.setMasterVolume(store.masterVolume);

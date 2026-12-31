@@ -2,6 +2,13 @@ import { KEYBOARD_STYLES, type KeyboardStyle } from '../domain/keyboardFinish';
 import { LAYOUT_IDS, type LayoutId } from '../domain/layout';
 import { type Accents, readAccents, readSubdivision, type Subdivision } from '../domain/metronome';
 import { NECK_STYLES, type NeckStyle } from '../domain/neckFinish';
+import {
+  MUSIC_FONTS,
+  NOTE_SPACINGS,
+  type SheetStyle,
+  TAB_DIGITS,
+  TAB_RHYTHMS,
+} from '../domain/sheetStyle';
 import { THEME_IDS, type ThemeId } from '../domain/themes';
 import { clampUiSize, clampVolume, clampZoom, type Notation } from '../domain/view';
 
@@ -9,7 +16,7 @@ export type NoteScope = 'beat' | 'bar' | 'next';
 export type NoteNames = 'none' | 'sounding' | 'all';
 
 /** Lo que vale para todas las canciones. */
-export interface Preferences {
+export interface Preferences extends SheetStyle {
   theme: ThemeId;
   notation: Notation;
   zoom: number;
@@ -68,6 +75,10 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   zoom: 1,
   uiSize: 1,
   singleLine: false,
+  musicFont: 'bravura',
+  tabDigits: 'plain',
+  tabRhythm: 'auto',
+  noteSpacing: 'normal',
   sidebar: true,
   metronome: false,
   subdivision: 1,
@@ -109,6 +120,10 @@ const CHOICES: { [K in keyof Preferences]?: readonly Preferences[K][] } = {
   notation: ['tab', 'score', 'both'],
   noteScope: ['beat', 'bar', 'next'],
   noteNames: ['none', 'sounding', 'all'],
+  musicFont: MUSIC_FONTS,
+  tabDigits: TAB_DIGITS,
+  tabRhythm: TAB_RHYTHMS,
+  noteSpacing: NOTE_SPACINGS,
 };
 const CLAMPS: { [K in keyof Preferences]?: (value: number) => number } = {
   zoom: clampZoom,

@@ -1,4 +1,5 @@
 import type { Accents, Subdivision } from '../domain/metronome';
+import type { SheetStyle } from '../domain/sheetStyle';
 import type { Theme } from '../domain/themes';
 import type {
   BarRange,
@@ -85,6 +86,8 @@ export interface ScoreEngine {
   /** Las pistas sin cuerdas siempre muestran partitura. */
   setNotation(notation: Notation): void;
   setTheme(theme: Theme): void;
+  /** Carga la tipografía si hace falta y redibuja, sin pausar. Si no puede, deja la que había. */
+  setSheetStyle(style: SheetStyle): void;
   setZoom(scale: number): void;
   /** Todos los compases en una sola línea horizontal. */
   setSingleLine(on: boolean): void;

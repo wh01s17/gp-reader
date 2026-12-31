@@ -1,8 +1,13 @@
 <script setup lang="ts" generic="T extends string | number | boolean">
 import { useId } from 'vue';
 
-/** Opciones excluyentes con su título. En una fila (`row`) parecen un interruptor. */
-defineProps<{ legend: string; options: readonly (readonly [T, string])[]; row?: boolean }>();
+/** Opciones excluyentes con su título. En una fila (`row`) parecen un interruptor; `columns` las pone de a dos. */
+defineProps<{
+  legend: string;
+  options: readonly (readonly [T, string])[];
+  row?: boolean;
+  columns?: boolean;
+}>();
 const model = defineModel<T>({ required: true });
 const name = useId();
 </script>
@@ -10,7 +15,7 @@ const name = useId();
 <template>
   <fieldset class="group">
     <legend class="legend">{{ legend }}</legend>
-    <div :class="row ? 'row' : 'list'">
+    <div :class="[row ? 'row' : 'list', { columns }]">
       <label v-for="[value, text] in options" :key="text" class="choice">
         <input v-model="model" type="radio" :name="name" :value="value" />
         <span>{{ text }}</span>
@@ -34,6 +39,10 @@ const name = useId();
 
 .list {
   display: grid;
+}
+
+.columns {
+  grid-template-columns: 1fr 1fr;
 }
 
 .choice {
