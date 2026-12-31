@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 7 terminada: versión 1.43.0. Hechos los acordes, el buscador de escalas, la digitación automática, tocar con una grabación, escribir con un teclado MIDI y abrir archivos MIDI. De la fase 6 quedaron hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; elegir tiempos y transponer; texto, letra y secciones. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 7 terminada: versión 1.43.1. Hechos los acordes, el buscador de escalas, la digitación automática, tocar con una grabación, escribir con un teclado MIDI y abrir archivos MIDI. De la fase 6 quedaron hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; elegir tiempos y transponer; texto, letra y secciones. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 593 pruebas unitarias y 170 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 594 pruebas unitarias y 171 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -72,6 +72,11 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (barra de reproducción centrada, 1.43.1)
+
+- Pedido del usuario. El bloque del medio ya estaba centrado, pero no se veía así: play tenía dos botones antes y tres después, y un lado medía 100 px más que el otro. Ahora play y detener miden lo mismo y son el centro, y el entrenador estira sus campos hasta igualar al otro lado.
+- `app/feed.ts` entrega el último aviso a quien se suma tarde: el reloj quedaba en 0:00 si se volvía a montar en pausa.
 
 ### 2026-12-31 (barra clásica, 1.43)
 

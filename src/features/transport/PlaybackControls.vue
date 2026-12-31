@@ -29,7 +29,7 @@ const { store } = session;
           <path v-else d="M6 4.8a1 1 0 0 1 1.5-.87l12.5 7.2a1 1 0 0 1 0 1.74l-12.5 7.2A1 1 0 0 1 6 19.2z" />
         </svg>
       </button>
-      <button type="button" aria-label="Detener" title="Detener y volver al inicio" :disabled="!store.ready" @click="session.stopPlayback()">
+      <button type="button" class="stop" aria-label="Detener" title="Detener y volver al inicio" :disabled="!store.ready" @click="session.stopPlayback()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1.5" /></svg>
       </button>
       <button type="button" aria-label="Compás siguiente" title="Compás siguiente (Ctrl + →)" :disabled="!store.ready" @click="session.step(1, true)">
@@ -66,8 +66,10 @@ const { store } = session;
   fill: currentColor;
 }
 
-.transport .play {
-  width: 4.25rem;
+/* Los dos del centro miden lo mismo: con dos botones a cada lado, la fila queda pareja. */
+.transport .play,
+.transport .stop {
+  width: 3.5rem;
 }
 
 .play svg {
@@ -94,13 +96,14 @@ const { store } = session;
 
   .transport {
     display: grid;
-    grid-template-columns: 1fr 1.3fr 1fr 1fr;
+    grid-template-columns: 1fr 1.2fr 1.2fr 1fr;
     width: 100%;
     gap: 0.2rem;
   }
 
   .transport button,
-  .transport .play {
+  .transport .play,
+  .transport .stop {
     width: 100%;
   }
 

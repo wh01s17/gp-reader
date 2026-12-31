@@ -4,6 +4,11 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.43.1 (2026-12-31)
+
+**Corrige**
+- La barra de reproducción queda centrada: play y detener justo al medio, con dos botones a cada lado, y el bucle y la velocidad ocupan lo mismo que el entrenador. También en ventanas medianas, donde va en dos filas.
+
 ## 1.43.0 (2026-12-31)
 
 **Nuevo**

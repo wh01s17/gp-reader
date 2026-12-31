@@ -266,6 +266,29 @@ test('every practice control fits in the narrowest single row', async ({ page })
   }
 });
 
+test('the practice bar is even around play and stop', async ({ page }) => {
+  await openFile(page, 'Primera');
+  const box = async (role: 'button' | 'group', name: string) => {
+    const found = await page.getByRole(role, { name, exact: true }).boundingBox();
+    if (!found) throw new Error(name);
+    return { left: found.x, right: found.x + found.width };
+  };
+  for (const width of [1920, 1440, 1360, 1200, 1000]) {
+    await page.setViewportSize({ width, height: 850 });
+    await expect(async () => {
+      const pair =
+        (await box('button', 'Reproducir')).left + (await box('button', 'Detener')).right;
+      expect(Math.abs(pair - width)).toBeLessThan(2);
+      const loop = await box('group', 'Bucle');
+      const trainer = await box('group', 'Entrenador de velocidad');
+      expect(loop.left).toBeGreaterThanOrEqual(19);
+      // En una fila, a cada lado sobra lo mismo; en dos, el entrenador va al medio.
+      if (width > 1332) expect(Math.abs(loop.left - (width - trainer.right))).toBeLessThan(2);
+      else expect(Math.abs(trainer.left + trainer.right - width)).toBeLessThan(2);
+    }).toPass({ timeout: 3000 });
+  }
+});
+
 test.describe('on a phone', () => {
   test.use({ isMobile: true, hasTouch: true });
   for (const [width, height] of [

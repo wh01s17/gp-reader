@@ -9,12 +9,14 @@ import TrainerControl from './TrainerControl.vue';
 <template>
   <section class="practice" aria-label="Controles de práctica">
     <SongTimeline class="wide" />
-    <PlaybackControls class="transport-controls" />
-    <div class="left">
-      <SpeedControl class="tempo" />
-      <LoopControl class="repeat" />
+    <div class="controls">
+      <PlaybackControls class="transport-controls" />
+      <div class="left">
+        <SpeedControl class="tempo" />
+        <LoopControl class="repeat" />
+      </div>
+      <TrainerControl class="training" />
     </div>
-    <TrainerControl class="training" />
   </section>
 </template>
 
@@ -44,6 +46,47 @@ import TrainerControl from './TrainerControl.vue';
 
 .repeat {
   order: -1;
+}
+
+.controls {
+  display: contents;
+}
+
+/*
+ * En una fila, los dos lados miden lo mismo: así el conjunto queda centrado y la reproducción, justo al medio.
+ * El entrenador es más corto y estira sus campos.
+ */
+@media (min-height: 431px) {
+@container app (width >= 88.85rem) {
+  .controls {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr) max-content minmax(0, 1fr);
+    align-items: end;
+    justify-self: center;
+    gap: 1.5rem;
+    max-width: 100%;
+  }
+
+  .controls > .left {
+    grid-area: 1 / 1;
+  }
+
+  .controls > .transport-controls {
+    grid-area: 1 / 2;
+  }
+
+  .controls > .training {
+    grid-area: 1 / 3;
+    justify-self: stretch;
+  }
+
+  .training :deep(.bound) {
+    --field-width: 100%;
+    flex: 1;
+    min-width: 0;
+  }
+}
 }
 
 .transport-controls {
@@ -78,7 +121,7 @@ import TrainerControl from './TrainerControl.vue';
 }
 
 /* Con los iconos, la fila única no cabe. */
-@container app (88.85rem <= width < 94.1rem) {
+@container app (88.85rem <= width < 97rem) {
   .practice :deep(.mode svg) {
     display: none;
   }
@@ -110,6 +153,26 @@ import TrainerControl from './TrainerControl.vue';
   }
 }
 
+/* Si caben, el bucle y la velocidad van a los lados y el entrenador, abajo al medio. */
+@media (min-width: 761px) and (min-height: 431px) {
+  @container app (59rem <= width < 88.85rem) {
+    .repeat {
+      grid-area: 2 / 1;
+      margin: 0;
+    }
+
+    .tempo {
+      grid-area: 2 / 3;
+      justify-self: start;
+    }
+
+    .training {
+      justify-self: center;
+      margin: 0;
+    }
+  }
+}
+
 /* Teléfono. Los campos de bucle y entrenador se abren en las mismas doce columnas. */
 @media (max-width: 760px), (max-height: 430px) {
   .practice {
@@ -123,7 +186,7 @@ import TrainerControl from './TrainerControl.vue';
     display: contents;
   }
 
-  .practice > .transport-controls,
+  .practice .transport-controls,
   .practice .tempo {
     grid-area: auto / span 6;
     justify-self: stretch;
@@ -141,7 +204,7 @@ import TrainerControl from './TrainerControl.vue';
 }
 
 @media (min-width: 600px) and (max-width: 760px), (min-width: 560px) and (max-height: 430px) {
-  .practice > .transport-controls,
+  .practice .transport-controls,
   .practice .tempo {
     grid-column: span 4;
   }

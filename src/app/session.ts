@@ -44,13 +44,11 @@ import { saveFile } from '../ui/saveFile';
 import { setUiSize, uiScale } from '../ui/uiScale';
 import { addInstrument, createArranging } from './arranging';
 import { createEditing, type EditedDocument } from './editing';
+import { createFeed } from './feed';
 import { createFullScreen } from './fullScreen';
 import { createMidiInput } from './midiInput';
 import { createRecordings } from './recording';
 import { createSoundBank } from './soundBank';
-
-type PositionListener = (position: EngineEvents['position']) => void;
-type InstrumentListener = (view: InstrumentView) => void;
 
 /** Lo que cada pestaña recuerda mientras está abierta. */
 interface Practice {
@@ -83,9 +81,8 @@ interface OpenDocument extends EditedDocument {
 export function createSession() {
   const store = usePracticeStore();
   const library = useLibraryStore();
-  const positionListeners = new Set<PositionListener>();
-  const instrumentListeners = new Set<InstrumentListener>();
-  let lastInstrumentView: InstrumentView | null = null;
+  const positions = createFeed<EngineEvents['position']>();
+  const instrumentViews = createFeed<InstrumentView>();
   let engine: ScoreEngine | null = null;
   const documents = new Map<string, OpenDocument>();
   const fullScreen = createFullScreen(store);
@@ -132,12 +129,9 @@ export function createSession() {
       // Solo cambia al pasar de compás o de tempo; el resto se pinta de forma imperativa.
       store.bar = position.barIndex;
       if (position.tempo > 0) store.tempo = position.tempo;
-      for (const fn of positionListeners) fn(position);
+      positions.emit(position);
     });
-    engine.on('instrumentView', (view) => {
-      lastInstrumentView = view;
-      for (const fn of instrumentListeners) fn(view);
-    });
+    engine.on('instrumentView', instrumentViews.emit);
     engine.on('beatClicked', ({ barIndex, tick }) => {
       if (store.loopOn && store.loop && !rangeContains(store.loop, barIndex)) setLoopOn(false);
       engine?.seekTick(tick);
@@ -972,16 +966,8 @@ export function createSession() {
     transposeOf,
     setPreferences,
     setFollowing,
-    /** Avisa de inmediato con lo último, para quien se monta con la canción en pausa. */
-    onInstrumentView(fn: InstrumentListener): () => void {
-      instrumentListeners.add(fn);
-      if (lastInstrumentView) fn(lastInstrumentView);
-      return () => instrumentListeners.delete(fn);
-    },
-    onPosition(fn: PositionListener): () => void {
-      positionListeners.add(fn);
-      return () => positionListeners.delete(fn);
-    },
+    onInstrumentView: instrumentViews.on,
+    onPosition: positions.on,
   };
 }
 
