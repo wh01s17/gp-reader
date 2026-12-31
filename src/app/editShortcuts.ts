@@ -17,7 +17,13 @@ const KEYS: Record<string, Action> = {
   Delete: (editor) => editor.deleteNote(),
   Backspace: (editor) => editor.deleteNote(),
   Insert: (editor) => editor.insertBeat(),
-  i: (editor) => editor.insertBeat(),
+  h: (editor) => editor.toggleEffect('hammer'),
+  s: (editor) => editor.toggleEffect('slide'),
+  v: (editor) => editor.toggleEffect('vibrato'),
+  i: (editor) => editor.toggleEffect('letRing'),
+  p: (editor) => editor.toggleEffect('palmMute'),
+  x: (editor) => editor.toggleEffect('dead'),
+  o: (editor) => editor.toggleEffect('ghost'),
   r: (editor) => editor.rest(),
   l: (editor) => editor.tie(),
   '+': (editor) => editor.stepDuration(1),
@@ -41,6 +47,7 @@ const CTRL_KEYS: Record<string, Action> = {
 const ALT_KEYS: Record<string, Action> = {
   ArrowUp: (editor) => editor.shift(-1),
   ArrowDown: (editor) => editor.shift(1),
+  s: (editor) => editor.toggleEffect('shift'),
 };
 
 /** De Do a Si, como se nombran en casi todos los programas de notación. */
@@ -66,7 +73,9 @@ export function handleEditShortcut(event: KeyboardEvent, session: Session): bool
   const { key, ctrlKey, altKey, shiftKey, timeStamp } = event;
   if (altKey && (ctrlKey || shiftKey)) return false;
   if (altKey && changeSpeed(key, session)) return true;
-  if (key === 'Escape' && !session.store.fullScreen) {
+  // Con un panel abierto, Escape lo cierra a él y se sigue editando.
+  const paneled = key === 'Escape' && document.querySelector(':popover-open');
+  if (key === 'Escape' && !paneled && !session.store.fullScreen) {
     void session.setEditing(false);
     return true;
   }

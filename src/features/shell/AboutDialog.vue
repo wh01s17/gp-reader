@@ -60,7 +60,7 @@ onBeforeUnmount(() => string?.dispose());
     <div class="intro">
     <AppLogo class="mark" />
     <p>
-      Practica con tus archivos de Guitar Pro en el navegador. Gratis y open source, con licencia MIT.
+      Practica y escribe tablaturas y partituras en el navegador. Gratis y open source, con licencia MIT.
     </p>
     </div>
     <svg ref="drawing" class="wire" aria-hidden="true" @pointerenter="onPointer" @pointerdown="onPointer">
@@ -70,7 +70,8 @@ onBeforeUnmount(() => string?.dispose());
       <h3 class="topic">Tus archivos</h3>
       <p>
         Se leen y se guardan solo en este navegador. No hay cuentas ni seguimiento. Si borras los datos del sitio, se
-        borran también las canciones recientes: conserva tus originales.
+        borran también las canciones recientes y lo que hayas escrito: conserva tus originales y descarga tus canciones
+        como .gp.
       </p>
     </section>
     <section>

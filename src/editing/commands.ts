@@ -1,12 +1,13 @@
 import * as alphaTab from '@coderline/alphatab';
 import type { EditCursor, NoteValue } from '../domain/editing';
+import { harmonicNode } from '../domain/effects';
 import type { EditContext } from '../engine/editable';
 import { isBlank } from '../engine/fill';
 import { writtenTuning } from '../engine/tuning';
 import { Change, type Scope } from './change';
 import type { EditCommand } from './commandBus';
 
-const { Beat, Note, SimileMark } = alphaTab.model;
+const { Beat, HarmonicType, Note, SimileMark } = alphaTab.model;
 type Beat = alphaTab.model.Beat;
 type Note = alphaTab.model.Note;
 type Voice = alphaTab.model.Voice;
@@ -56,6 +57,16 @@ function setValue(beat: Beat, { duration, dots, triplet }: Partial<NoteValue>): 
   beat.overrideDisplayDuration = undefined;
 }
 
+function dynamicsBefore(voice: Voice, beat: Beat): alphaTab.model.DynamicValue | undefined {
+  const { bars } = voice.bar.staff;
+  for (let index = voice.bar.index; index >= 0; index--) {
+    const beats = bars[index]?.voices[voice.index]?.beats ?? [];
+    const before = index === voice.bar.index ? beats.slice(0, beats.indexOf(beat)) : beats;
+    const last = before.findLast((each) => each.notes.length);
+    if (last) return last.dynamics;
+  }
+}
+
 /** El tiempo del cursor. En el lugar libre, uno nuevo; si estaba vacío, toma la figura elegida. */
 export function ensureBeat(voice: Voice, index: number, value: NoteValue): Beat {
   voice.bar.simileMark = SimileMark.None;
@@ -65,6 +76,8 @@ export function ensureBeat(voice: Voice, index: number, value: NoteValue): Beat 
   if (!found) voice.addBeat(beat);
   setValue(beat, value);
   beat.isEmpty = false;
+  // Una nota nueva suena tan fuerte como lo que viene sonando.
+  beat.dynamics = dynamicsBefore(voice, beat) ?? beat.dynamics;
   return beat;
 }
 
@@ -79,6 +92,14 @@ export const modelString = (staff: Staff, string: number) => staff.tuning.length
 
 export const noteOn = (staff: Staff, beat: Beat | undefined, string: number): Note | undefined =>
   beat?.notes.find((note) => note.string === modelString(staff, string));
+
+/** En otro traste, un armónico natural suena en otro punto de la cuerda, o no existe. */
+function retuneHarmonic(note: Note): void {
+  if (note.harmonicType !== HarmonicType.Natural) return;
+  const node = harmonicNode(note.fret);
+  note.harmonicValue = node ?? 0;
+  if (node === null) note.harmonicType = HarmonicType.None;
+}
 
 export function writeFret(
   voice: Voice,
@@ -99,6 +120,7 @@ export function writeFret(
     }
     untie(note);
     note.fret = fret;
+    retuneHarmonic(note);
   });
 }
 
@@ -256,6 +278,7 @@ export function moveToString(note: Note, string: number): ScoreCommand | null {
     beat.noteStringLookup.clear();
     note.string = target;
     note.fret = fret;
+    retuneHarmonic(note);
     untie(note);
     if (note.tieDestination) {
       note.tieDestination.tieOrigin = null;

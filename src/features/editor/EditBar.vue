@@ -2,8 +2,10 @@
 import { computed } from 'vue';
 import { useSession } from '../../app/session';
 import { DURATION_NAMES, DURATIONS, describeWrongBar } from '../../domain/editing';
+import { EFFECTS } from '../../domain/effects';
 import { spellingName } from '../../domain/staff';
 import DiscardMenu from './DiscardMenu.vue';
+import EffectsMenu from './EffectsMenu.vue';
 import NoteIcon from './NoteIcon.vue';
 import StaffTools from './StaffTools.vue';
 
@@ -30,6 +32,10 @@ const place = computed(() => {
     ? `${name} (Enter u otro clic la escribe)`
     : `${name} (no se alcanza en este instrumento)`;
 });
+/** Lo que tiene la nota, sin abrir el panel. */
+const effects = computed(() =>
+  (edit.value?.effects ?? []).map((id) => EFFECTS[id].name).join(', '),
+);
 const draft = computed(() => {
   if (store.draft === 'failed') return 'No caben en el navegador: guarda el archivo';
   if (store.draft === 'pending') return 'Guardando cambios…';
@@ -38,7 +44,7 @@ const draft = computed(() => {
 </script>
 
 <template>
-  <section class="edit" :class="{ tall: staffTools }" aria-label="Edición">
+  <section class="edit" aria-label="Edición">
     <!-- El mouse no deja el foco en un botón: Enter sigue escribiendo la nota. -->
     <div class="tools" @mousedown.prevent>
       <div class="group" role="group" aria-label="Figura">
@@ -70,9 +76,10 @@ const draft = computed(() => {
           <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="5" cy="13.5" rx="2.75" ry="2" transform="rotate(-20 5 13.5)" fill="currentColor" /><ellipse cx="17" cy="13.5" rx="2.75" ry="2" transform="rotate(-20 17 13.5)" fill="currentColor" /><path d="M7.6 12.5V3M19.6 12.5V3M5 18.5c3 3 9 3 12 0" /></svg>
         </button>
       </div>
+      <EffectsMenu />
       <StaffTools v-if="staffTools" />
       <div class="group" role="group" aria-label="Tiempo">
-        <button type="button" class="tool" :disabled="locked" aria-label="Insertar tiempo" title="Insertar un tiempo antes (Insert o I)" @click="session.edit((e) => e.insertBeat())">
+        <button type="button" class="tool" :disabled="locked" aria-label="Insertar tiempo" title="Insertar un tiempo antes (Insert)" @click="session.edit((e) => e.insertBeat())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M20 4v16M12 8v8m-4-4h8" /></svg>
         </button>
         <button type="button" class="tool" :disabled="locked" aria-label="Borrar tiempo" title="Borrar el tiempo completo (Ctrl + Supr)" @click="session.edit((e) => e.deleteBeat())">
@@ -112,6 +119,7 @@ const draft = computed(() => {
       <template v-if="edit?.locked">La batería todavía no se puede editar. Elige otra pista.</template>
       <template v-else>
         <span class="place">{{ place }}</span>
+        <span v-if="effects" class="current">{{ effects }}</span>
         <button v-if="wrong" type="button" class="wrong" title="Ir a ese compás" @click="session.fixBar(wrong)">{{ describeWrongBar(wrong) }}</button>
       </template>
       <span class="draft" role="status">{{ draft }}</span>
@@ -189,21 +197,32 @@ const draft = computed(() => {
   margin-inline-start: auto;
 }
 
-/* Con las de la partitura no caben todas en una fila: las de salir bajan junto al estado. */
+/* No caben todas en una fila: las de salir van junto al estado, y la hoja no pierde otra. */
 @media (width > 760px) and (height > 430px) {
-  .tall {
+  .edit {
     position: relative;
   }
 
-  .tall .end {
+  .end {
     position: absolute;
     right: 1rem;
     bottom: 0.5rem;
   }
 
-  .tall .status {
+  .status {
     min-height: var(--control);
     padding-inline-end: 24rem;
+  }
+}
+
+/* En un portátil, las de la tablatura y las de la partitura entran justas en una fila. */
+@media (760px < width <= 1400px) {
+  .tools {
+    column-gap: 0.625rem;
+  }
+
+  .tools :deep(.group) {
+    gap: 2px;
   }
 }
 

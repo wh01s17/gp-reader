@@ -4,7 +4,7 @@
 
 # GP Reader
 
-Abre tus tablaturas en el navegador y practícalas a la velocidad que quieras.
+Practica tablaturas y partituras a tu velocidad, y escribe las tuyas, en el navegador.
 
 <p>
   <a href="https://gp-reader-six.vercel.app"><img src="https://img.shields.io/website?url=https%3A%2F%2Fgp-reader-six.vercel.app&label=sitio&up_message=en%20l%C3%ADnea&down_message=ca%C3%ADdo&up_color=9ece6a&style=flat-square&labelColor=1a1b26" alt="Sitio"></a>
@@ -21,6 +21,19 @@ Abre tus tablaturas en el navegador y practícalas a la velocidad que quieras.
 
 </div>
 
+## Índice
+
+- [Formatos](#formatos)
+- [Practicar](#practicar)
+- [Ver](#ver)
+- [Afinar y escuchar](#afinar-y-escuchar)
+- [Editar y componer](#editar-y-componer)
+- [Guardar y exportar](#guardar-y-exportar)
+- [En el teléfono](#en-el-teléfono)
+- [Atajos](#atajos)
+- [Desarrollo](#desarrollo)
+- [Licencia](#licencia)
+
 ## Formatos
 
 | Programa | Archivos |
@@ -32,11 +45,10 @@ Abre tus tablaturas en el navegador y practícalas a la velocidad que quieras.
 
 Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el mástil. Los MIDI no se pueden abrir.
 
-## Qué hace
+## Practicar
 
 ![GP Reader con un ejercicio: la escala de Mi menor en el mástil y el acorde E5 con su digitación](docs/captura.png)
 
-**Practicar**
 - Velocidad de 25 % a 200 %, que cambia mientras suena.
 - Bucle por compases o secciones, y un entrenador que sube la velocidad en cada vuelta.
 - Metrónomo con subdivisiones y acentos a elección, y cuenta previa.
@@ -45,7 +57,10 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Varias tablaturas en pestañas. Cada una conserva su velocidad, bucle, pistas y posición.
 - Compases en su propia pestaña: arrastra para elegirlos, haz clic derecho y abre la selección. En el teléfono, usa el botón ⋮ junto a Bucle.
 
-**Ver**
+## Ver
+
+![Nueve instrumentos en la vista de orquesta, con sus nombres y agrupados por familia](docs/orquesta.png)
+
 - Tablatura, partitura o ambas, de una o varias pistas.
 - Vista de orquesta: todos los instrumentos a la vez, con su nombre y agrupados por familia, para leer, escribir o imprimir.
 - Mástil y teclado con las notas que suenan, también para zurdos.
@@ -54,9 +69,9 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Doce temas, trece mástiles, doce teclados y seis disposiciones.
 - Cuatro tipografías musicales, dos de ellas manuscritas, y a elección los números, el ritmo bajo la tablatura y la separación de las notas.
 - Lupas para la hoja, tamaño de toda la interfaz y pantalla completa.
-- En el teléfono, de pie o acostado, con la velocidad y el bucle siempre en pantalla.
 
-**Afinar y escuchar**
+## Afinar y escuchar
+
 - Afinador con micrófono, con la afinación de la pista. El sonido no sale del navegador.
 - Afinación de cada pista, predefinida o cuerda por cuerda.
 - Tono de la canción o de una pista, por semitonos.
@@ -65,19 +80,32 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - 128 instrumentos para cambiar el de cada pista sin tocar el archivo.
 - Volúmenes separados para la canción y el metrónomo.
 
-**Editar**
+## Editar y componer
+
+![Un riff en tablatura y partitura, con ligados, slides, vibrato, palm mute, un armónico y rasgueos](docs/edicion.png)
+
 - Canción nueva con una guía: estilo de música, compás, tempo, swing, tonalidad, instrumentos y afinación.
 - Escribe trastes con los números o con un clic en el mástil o el teclado, y cambia figuras, silencios y ligaduras.
 - Agrega, ordena y quita instrumentos, o parte con un cuarteto, un coro o una orquesta.
 - Escribe también en la partitura: con un clic en la línea o con las letras `A` a `G`, y con sostenidos y bemoles.
+- Efectos: ligados, slides, vibrato, palm mute, dejar sonar, armónicos, acentos, rasgueos y más, y la dinámica de cada pasaje.
 - Agrega, inserta y borra compases.
 - Deshacer y rehacer, y los compases que quedan cortos o largos se marcan en rojo, con lo que les falta o les sobra.
 - Los cambios se guardan en el navegador sin tocar tu archivo. Puedes descargarlos como `.gp`.
 
-**Guardar**
+## Guardar y exportar
+
 - Cada canción recuerda su velocidad, bucle, pistas, mezcla, afinación, tono y escala.
 - Impresión o PDF, y exportación a MIDI y a audio con tu mezcla, por ejemplo sin tu guitarra.
 - Se instala como aplicación y funciona sin conexión después de la primera visita.
+
+Todo queda en tu navegador: no hay cuentas ni servidor. Si borras los datos del sitio se pierden las canciones recientes y lo que hayas escrito, así que descarga lo que quieras conservar.
+
+## En el teléfono
+
+<img src="docs/telefono.png" width="260" alt="La misma canción en un teléfono de pie, con la velocidad y el bucle abajo">
+
+De pie o acostado, con la velocidad y el bucle siempre en pantalla. Las pistas y el sonido se abren encima de la hoja, y para escribir se toca el mástil.
 
 ## Atajos
 
@@ -120,6 +148,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 | `Ctrl+P` | Imprimir |
 | `Ctrl+Insert` | Insertar un compás, al editar |
 | `A` a `G`, `Enter` | Escribir una nota, al editar en la partitura |
+| `H`, `S`, `V`, `I`, `P`, `X`, `O` | Al editar: ligado, slide, vibrato, dejar sonar, palm mute, nota muerta y nota fantasma |
 | `Alt+↑` / `Alt+↓` | Al editar: medio tono en la partitura, otra cuerda en la tablatura |
 
 </details>
@@ -139,6 +168,7 @@ pnpm dev
 | `pnpm test` | Pruebas unitarias |
 | `pnpm test:e2e` | Pruebas de navegador |
 | `node tools/fetch-corpus.mjs` y `pnpm test:corpus` | Descarga los archivos de prueba de alphaTab y los abre todos en la aplicación |
+| `node tools/screenshots.mjs` | Rehace estas capturas, con `pnpm build` y `pnpm preview` en marcha |
 
 Hecho con Vue, TypeScript, alphaTab y GSAP. Cada push a `main` corre las pruebas y publica el sitio.
 
@@ -146,6 +176,7 @@ Hecho con Vue, TypeScript, alphaTab y GSAP. Cada push a `main` corre las pruebas
 - [Arquitectura](docs/ARQUITECTURA.md): capas, diseño y decisiones.
 - [Estado](docs/ESTADO.md) y [plan](docs/PLAN.md): qué está hecho y qué sigue.
 - [alphaTab](docs/ALPHATAB.md): mediciones y trampas de la biblioteca.
+- [Guitar Pro 5](docs/REFERENCIA-GP5.md): cómo se comporta cada función que sirvió de referencia.
 
 ## Licencia
 

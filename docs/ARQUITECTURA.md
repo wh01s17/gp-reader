@@ -39,7 +39,7 @@ Las dependencias van hacia abajo. `domain/` no importa nada de las demás capas;
 ```
 src/
   app/          App.vue (solo composición), session.ts (une motor y store), shortcuts.ts, editing.ts y
-                editShortcuts.ts (modo edición), fullScreen.ts, soundBank.ts, useFileDrop.ts, theme.css
+                editShortcuts.ts (modo edición), arranging.ts (la mezcla sigue a su pista), fullScreen.ts, soundBank.ts, useFileDrop.ts, theme.css
   engine/       ScoreEngine: alphaTabEngine.ts, scoreView.ts (Score a vistas simples), orchestraSheet.ts (la vista de orquesta), pitched.ts (quita las cuerdas inventadas), excerpt.ts (recorta compases),
                 tuning.ts (cambia la afinación), clicks.ts (coloca los clics del metrónomo),
                 editable.ts (la puerta al Score), editCursor.ts (cursor sobre la hoja), saveGp.ts, frames.ts y playhead.ts
@@ -47,9 +47,10 @@ src/
                 separación; medidas en fonts/), export.ts, loadError.ts, types.ts
   domain/       funciones puras y probadas: velocidad, entrenador, compases, pestañas, mástil, teclado, alturas,
                 instrumentos, afinaciones, afinador, tono, metrónomo, escalas,
-                acordes, temas, acabados, disposiciones. types.ts, los tipos que comparten todos
+                acordes, conjuntos, efectos, temas, acabados, disposiciones. types.ts, los tipos que comparten todos
   editing/      editor.ts (cursor, historial y qué hace cada acción), commands.ts, change.ts (anota y deshace),
-                relink.ts (enlaces entre notas), bars.ts (insertar y borrar compases), staffNotes.ts (notas por su lugar en el pentagrama), commandBus.ts
+                relink.ts (enlaces entre notas), bars.ts (insertar y borrar compases), staffNotes.ts (notas por su lugar en el
+                pentagrama), effects.ts (cómo se toca cada nota), tracks.ts (agregar, mover y quitar pistas), commandBus.ts
   store/        practice.ts y library.ts (Pinia)
   storage/      library.ts (IndexedDB: canciones y banco de sonidos), preferences.ts y songSettings.ts (localStorage)
   features/     home/ shell/ tabs/ settings/ library/ export/ view/ score-view/ timeline/ transport/ speed/
@@ -57,7 +58,8 @@ src/
   ui/           piezas sin lógica de la app: deslizador, menú, diálogo, tamaños, applyTheme.ts, motion.ts
   offline/      sw.js
 e2e/            pruebas de navegador y sus archivos propios (fixtures/). Las unitarias van junto al código
-tools/          offline.ts, fetch-corpus.mjs, music-fonts.mjs (recorta las medidas de las tipografías) y spikes
+tools/          offline.ts, fetch-corpus.mjs, music-fonts.mjs (recorta las medidas de las tipografías),
+                screenshots.mjs (capturas del README y portada.png) y spikes
 public/         iconos, manifiesto, robots.txt, sitemap.xml, portada.png (vista previa al compartir)
                 y ejercicio.alphatex, el fixture propio. fonts/ trae las tipografías de la hoja con su licencia
 ```
@@ -144,6 +146,7 @@ export interface InstrumentView {
 - Antes de `finish`, `relink` suelta los enlaces que ya no llevan a la nota siguiente.
 - **Un comando nuevo** se agrega a `everyCommand` en `commands.test.ts`: la prueba genérica lo deshace y rehace sobre una canción y sobre todo el corpus.
 - **Dos lugares donde escribir:** `EditCursor.on` dice si se escribe en la tablatura (`string`) o en el pentagrama (`line`: 0 es la línea de arriba y crece hacia abajo). Lo decide lo que esté a la vista; con ambas, el último clic. `domain/staff.ts` pasa de línea a altura y de vuelta, y elige cuerda y traste; `staffNotes.ts` agrega lo que depende del modelo: clave, armadura, transposición, 8va y alteraciones anteriores. Su prueba dibuja las notas con alphaTab y compara la línea.
+- **Efectos:** `src/domain/effects.ts` tiene nombre, explicación, tecla y dibujo de cada uno, y de ahí salen el panel y la línea de estado. `src/editing/effects.ts` dice cómo se lee y se escribe cada uno en el modelo; para agregar otro bastan esas dos entradas, y las pruebas exigen que se deshaga y que sobreviva a guardar.
 - **Pistas agregadas, quitadas o movidas:** el editor le da un número fijo a cada pista y avisa el orden de antes y de después. `src/app/arranging.ts` mueve con eso la mezcla y lo que se ve, y `engine.arrange` redibuja. Fuera de ahí, las listas por pista siguen usando su posición.
 - **Vista de orquesta:** `setSheetView` cambia notación, tamaño y pistas con un solo dibujo. Los nombres, las llaves por familia y las barras largas se ponen en la canción justo antes de cada dibujo (`dressed`) y se quitan después: alphaTab la copia al dibujar, así que no llegan al sonido ni al archivo. La notación y el tamaño de esta vista son preferencias aparte; se leen con `store.sheetNotation` y `store.sheetZoom`.
 - **Compases mal medidos:** los revisa el motor (`engine/fill.ts`) después de cada dibujo, en las pistas a la vista, si `setBarChecks` está activo. La sesión lo activa al editar y en canciones editadas; un archivo ajeno que solo se practica no se revisa. `EditCursorLayer` los pinta y `store.wrongBars` alimenta los avisos.

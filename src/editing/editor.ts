@@ -10,6 +10,7 @@ import {
   QUARTER,
   stepDuration,
 } from '../domain/editing';
+import type { Dynamic, EffectId } from '../domain/effects';
 import type { Part } from '../domain/ensembles';
 import { BOTTOM_LINE, HIGHEST, LOWEST, nearestLine, type Spelling } from '../domain/staff';
 import type { Notation } from '../domain/view';
@@ -19,6 +20,7 @@ import type { ScoreEngine } from '../engine/types';
 import { insertBar, removeBar } from './bars';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
+import { effectsAt, setDynamic, toggleEffect } from './effects';
 import * as staffNotes from './staffNotes';
 import { addTrack, moveTrack, removeTrack } from './tracks';
 
@@ -544,6 +546,18 @@ export class Editor {
     else this.publish();
   }
 
+  /** A la nota del cursor o, si no hay, al acorde. Lo quita si ya lo tenía. */
+  toggleEffect(id: EffectId): void {
+    this.#typing.reset();
+    if (this.#run(toggleEffect(this.#beat, this.#note, id))) this.#hear();
+  }
+
+  setDynamic(dynamic: Dynamic): void {
+    this.#typing.reset();
+    const beat = this.#beat;
+    if (beat && this.#run(setDynamic(beat, dynamic))) this.#hear();
+  }
+
   /** 1: más corta. */
   stepDuration(direction: 1 | -1): void {
     this.setValue({ duration: stepDuration(this.#value.duration, direction) });
@@ -617,6 +631,7 @@ export class Editor {
   publish(): void {
     this.#engine.showEditCursor(this.#cursor);
     const beat = this.#beat;
+    const { on, available } = effectsAt(beat, this.#note);
     this.#onChange({
       cursor: { ...this.#cursor },
       value: { ...this.#value },
@@ -626,6 +641,10 @@ export class Editor {
       alter: this.#alter,
       isTied: Boolean(this.#note?.isTieDestination),
       hasNote: Boolean(this.#note),
+      hasNotes: Boolean(beat?.notes.length),
+      effects: on,
+      effectsHere: this.#locked ? [] : available,
+      dynamic: beat?.notes.length ? beat.dynamics : null,
       locked: this.#locked,
       edited: this.edited,
       changed: this.#bus.changedSinceMark,

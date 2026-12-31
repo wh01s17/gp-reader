@@ -1,3 +1,4 @@
+import type { EffectId } from './effects';
 import type { Spelling } from './staff';
 
 /** Figuras de redonda a semifusa: 4 es una negra. */
@@ -61,6 +62,13 @@ export interface EditState {
   isTied: boolean;
   /** Si el cursor tiene una nota debajo. */
   hasNote: boolean;
+  /** Si el tiempo tiene notas, aunque no estén en la cuerda del cursor. */
+  hasNotes: boolean;
+  /** Los de la nota del cursor o, si no hay, los de todo el acorde. */
+  effects: EffectId[];
+  /** Los que se pueden poner o quitar ahí. */
+  effectsHere: EffectId[];
+  dynamic: number | null;
   /** La nota de la línea del cursor o la que se escribiría ahí. `null` en la tablatura. */
   spelling: Spelling | null;
   /** Si el instrumento alcanza esa nota. */

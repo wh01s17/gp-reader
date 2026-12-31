@@ -4,6 +4,23 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.27.0 (2026-12-31)
+
+**Nuevo**
+- Botón «Efectos» al editar: ligados, slides, vibrato, dejar sonar, palm mute, notas muertas y fantasma, staccato, acentos, armónicos, tapping, slap, pop y rasgueos. Se aplican a la nota del cursor o, si ahí no hay, a todo el acorde.
+- Dinámica, de *ppp* a *fff*: vale desde el cursor hasta el próximo cambio.
+- Atajos como los de Guitar Pro: H ligado, S slide, V vibrato, I dejar sonar, P palm mute, X nota muerta y O nota fantasma.
+- La línea de estado dice qué efectos tiene la nota.
+
+**Cambia**
+- `I` ya no inserta un tiempo: ahora es dejar sonar. Para insertar está la tecla Insert o su botón.
+- El inicio y «Acerca de» cuentan que también puedes escribir, y avisan que borrar los datos del sitio borra tus canciones.
+
+**Corregido**
+- Con un menú abierto, Escape lo cerraba y además salía de la edición.
+
+Los bends, las apoyaturas y los trinos todavía no se pueden escribir.
+
 ## 1.26.0 (2026-12-31)
 
 **Nuevo**

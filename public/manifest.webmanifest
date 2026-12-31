@@ -1,7 +1,7 @@
 {
   "name": "GP Reader",
   "short_name": "GP Reader",
-  "description": "Abre archivos de Guitar Pro, MusicXML y TablEdit en el navegador y practícalos a tu velocidad, con bucles, mástil y teclado. Gratis y sin cuentas.",
+  "description": "Abre archivos de Guitar Pro, MusicXML y TablEdit en el navegador, practícalos a tu velocidad y escribe tus tablaturas y partituras. Gratis y sin cuentas.",
   "lang": "es",
   "start_url": ".",
   "display": "standalone",

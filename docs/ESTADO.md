@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 6 en curso: versión 1.26.0. Hechas la canción nueva, los compases, la escritura en la partitura y los instrumentos; siguen los efectos y copiar y pegar. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 6 en curso: versión 1.27.0. Hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos y casi todos los efectos; siguen el bend, la apoyatura y el trino, los cambios de compás y tono, y copiar y pegar. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 472 pruebas unitarias y 151 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 481 pruebas unitarias y 152 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -16,7 +16,7 @@
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
 - Fase 5: modo edición con cursor, deshacer y rehacer, copia automática de los cambios y descarga en `.gp`.
-- De la fase 6: canción nueva con guía y estilos de música; agregar, insertar y borrar compases; escribir en la partitura; agregar, mover y quitar instrumentos.
+- De la fase 6: canción nueva con guía y estilos de música; agregar, insertar y borrar compases; escribir en la partitura; agregar, mover y quitar instrumentos; efectos y dinámica.
 - Fase 4: biblioteca local, uso sin conexión e instalación, secciones, mapa, ayuda, impresión y exportación a MIDI y WAV.
 - Inicio con un riff en perspectiva que recorre las seis cuerdas y sigue la velocidad elegida y un mástil que responde al puntero, acerca de y animaciones con GSAP.
 - Ajustes en un solo menú: doce temas, trece mástiles, doce teclados, movimiento de cuerdas y teclas, y seis disposiciones del mástil y el teclado, dos de ellas en la misma fila.
@@ -72,6 +72,18 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (efectos, 1.27)
+
+Botón «Efectos» en la barra de edición, con los nombres a la vista: sueltos serían más de veinte iconos. Las teclas son las de Guitar Pro 5; `I` dejó de insertar un tiempo.
+
+- Un efecto va a la nota del cursor y, si ahí no hay, a todo el acorde. Tapping, slap, pop y rasgueos son siempre del tiempo entero, porque así los guarda alphaTab.
+- La dinámica vale hasta el próximo cambio. Lo que se escribe después toma la de la nota anterior.
+- El armónico natural solo se ofrece en los trastes donde existe, y al cambiar de traste se corrige o se quita.
+- Escape con un menú abierto ya no saca de la edición.
+- A pedido del usuario se repasaron todos los `.md` y los textos del inicio, de «Acerca de» y de la descripción del sitio, que solo hablaban de practicar. El README tiene índice y cinco capturas, y `tools/screenshots.mjs` las rehace con música escrita para eso.
+- Comprobado: `pnpm check`, `pnpm test` (476, y 45 con el corpus), `pnpm test:e2e` (152), `pnpm test:corpus` (27) y capturas de 1024 a 1920 px y de 390.
+- Falta: bend con su editor de curva, apoyatura y trino. No se comprobó en Guitar Pro real cómo abre el `.gp` con estos efectos; sí que alphaTab los relee iguales.
 
 ### 2026-12-31 (componer con varios instrumentos, 1.26)
 

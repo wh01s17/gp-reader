@@ -173,6 +173,43 @@ test('the neck and the sheet take clicks, and the result sounds', async ({ page 
   await expect(editBar(page)).toContainText('Compás 1, tiempo 1, cuerda 1');
 });
 
+test('effects are put from the panel and the keyboard, and reach the saved file', async ({
+  page,
+}) => {
+  await open(page);
+  await button(page, 'Editar').click();
+  await expect(button(page, 'Efectos')).toBeEnabled();
+  await type(page, 'ArrowDown ArrowDown h v');
+  await expect(editBar(page)).toContainText('Ligado, Vibrato');
+  await button(page, 'Efectos').click();
+  const panel = page.locator('[popover]:popover-open');
+  await expect(panel.getByRole('button', { name: 'Ligado', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await panel.getByRole('button', { name: 'Vibrato amplio' }).click();
+  await panel.getByRole('button', { name: 'pp', exact: true }).click();
+  await expect(editBar(page)).toContainText('Ligado, Vibrato amplio');
+  // Escape cierra el panel y se sigue editando.
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await type(page, 'ArrowRight p');
+  await expect(editBar(page)).toContainText('tiempo 2, cuerda 3Palm mute');
+  await type(page, 'ArrowRight');
+  await button(page, 'Efectos').click();
+  await expect(panel.getByRole('button', { name: 'Palm mute' })).toBeDisabled();
+  await page.keyboard.press('Escape');
+
+  const { bytes } = await download(page);
+  const score = importer.ScoreLoader.loadScoreFromBytes(new Uint8Array(bytes), new Settings());
+  const beats = score.tracks[0]?.staves[0]?.bars[0]?.voices[0]?.beats ?? [];
+  const [first, second] = beats.map((beat) => beat.notes[0]);
+  expect([first?.isHammerPullOrigin, first?.vibrato, beats[0]?.dynamics]).toEqual([true, 2, 1]);
+  expect(second?.isPalmMute).toBe(true);
+  await type(page, 'Control+z');
+  await expect(editBar(page)).not.toContainText('Palm mute');
+});
+
 test('a song keeps its changes and history while another tab is open', async ({ page }) => {
   await open(page);
   await type(page, 'Shift+E 1');

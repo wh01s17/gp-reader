@@ -1,6 +1,6 @@
 # GP Reader: guía para agentes
 
-Aplicación web en **Vue 3** para **practicar** con archivos de Guitar Pro (`.gp3 .gp4 .gp5 .gpx .gp`), MusicXML, TablEdit y Capella: verlos, reproducirlos y, quizás más adelante, editarlos. Con mástil y teclado ocultables, mezclador de pistas con cambio de instrumento, control de tempo, partitura/tablatura conmutables y temas. Todo corre en el navegador; no hay backend.
+Aplicación web en **Vue 3** para **practicar** con archivos de Guitar Pro (`.gp3 .gp4 .gp5 .gpx .gp`), MusicXML, TablEdit y Capella, y para **escribir** canciones, en tablatura o en partitura, con uno o varios instrumentos. Con mástil y teclado ocultables, mezclador de pistas con cambio de instrumento, control de tempo, partitura/tablatura conmutables y temas. Todo corre en el navegador; no hay backend.
 
 El nombre visible es **GP Reader**; el repositorio, la dirección y las claves guardadas en el navegador siguen siendo `gp-reader` (cambiarlas borraría las canciones y ajustes de quien ya la usa).
 
@@ -12,7 +12,7 @@ El nombre visible es **GP Reader**; el repositorio, la dirección y las claves g
 4. Lee [docs/ALPHATAB.md](docs/ALPHATAB.md) antes de tocar `src/engine/`. Reúne hechos medidos y trampas que no se deducen de los tipos.
 5. Consulta [docs/REFERENCIA-GP5.md](docs/REFERENCIA-GP5.md) para saber cómo se comporta Guitar Pro 5 en una función concreta.
 
-Al terminar una sesión, actualiza `docs/ESTADO.md`, marca las casillas en `docs/PLAN.md` y revisa que el `README.md` nombre las funciones y los atajos nuevos. Marca una tarea solo si comprobaste su criterio de aceptación.
+Al terminar una sesión, actualiza `docs/ESTADO.md`, marca las casillas en `docs/PLAN.md` y revisa que el `README.md` nombre las funciones y los atajos nuevos. Si cambió lo que se ve, rehaz las capturas; si cambió lo que la aplicación hace, revisa también los textos del inicio, de «Acerca de» y de `index.html`. Marca una tarea solo si comprobaste su criterio de aceptación.
 
 ## Reglas
 
@@ -49,5 +49,6 @@ La instalación en Wine es **solo referencia de comportamiento**. La carpeta `Gu
 | `pnpm test:e2e` | Pruebas de navegador contra el build de producción (Playwright) |
 | `pnpm test:corpus` | Abre los archivos de prueba de alphaTab en la aplicación y prueba fragmentos de cada uno (antes: `node tools/fetch-corpus.mjs`). Repítelo si cambia `src/engine/` |
 | `pnpm build` | Build estático en `dist/` |
+| `node tools/screenshots.mjs` | Rehace las capturas del README y `public/portada.png`, con `pnpm build` y `pnpm preview` en marcha. Acepta la dirección y los nombres de las que se quieran |
 
 Antes de dar una tarea por hecha: `pnpm check`, `pnpm test` y, si afecta a la UI, `pnpm test:e2e`.

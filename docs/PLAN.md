@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Una app para **practicar** con tablaturas en el navegador, de Guitar Pro y otros programas. Primero una versión mínima que ya sirva para practicar (fases 0 y 1, versión 0.1). Luego el **visor y reproductor** completo (fases 2 a 4, versión 1.0). Ambos están terminados, y la 1.x sigue creciendo con lo que pide el usuario. El **editor** (fases 5 a 7, versión 2.0) es opcional y está pendiente por decisión del usuario.
+Una app para **practicar** con tablaturas en el navegador, de Guitar Pro y otros programas, y para **escribir** las propias. Primero una versión mínima que ya sirva para practicar (fases 0 y 1, versión 0.1). Luego el **visor y reproductor** completo (fases 2 a 4, versión 1.0). Ambos están terminados, y la 1.x sigue creciendo con lo que pide el usuario. El **editor** (fases 5 a 7) empezó como opcional; el usuario lo pidió el 2026-12-31. La fase 5 está terminada y la 6, en curso, con entregas desde la 1.19.
 
 El usuario principal es un guitarrista que abre un archivo, elige su pista, la practica más lento, silencia su instrumento y mira en el mástil dónde van los dedos. Cambia la velocidad a cada rato, así que eso nunca puede quedar escondido.
 
@@ -27,7 +27,7 @@ El usuario principal es un guitarrista que abre un archivo, elige su pista, la p
 | Afinador con micrófono, afinaciones alternativas y transposición | [Práctica 1.x](#afinación-y-transposición) |
 | Escalas en el mástil, intervalos, identificación y diagramas de acordes | [Práctica 1.x](#escalas-intervalos-y-acordes) |
 | Metrónomo con subdivisiones y acentos, y SoundFonts propios | [Práctica 1.x](#metrónomo-y-sonido) |
-| Editar (opcional) | 5 a 7 |
+| Editar, escribir en la partitura y componer para varios instrumentos | 5 a 7 |
 
 ## Restricciones
 
@@ -248,7 +248,8 @@ Comprobado todo menos MuseScore, que ya no está instalado en este equipo. En su
 
 ## Fase 6: editor completo
 
-- [ ] Efectos: bend (editor de curva), slide, hammer/pull, vibrato, palm mute, let ring, nota muerta y fantasma, armónicos, apoyatura, trino, tapping, slap/pop, rasgueos, acentos y dinámica.
+- [x] Efectos: slide, hammer/pull, vibrato, palm mute, let ring, nota muerta y fantasma, staccato, armónicos, tapping, slap/pop, rasgueos, acentos y dinámica (1.27).
+- [ ] Efectos: bend (editor de curva), apoyatura y trino.
 - [x] Compases: agregar, insertar y borrar en todas las pistas (1.20).
 - [ ] Compases: cambiar compás, tonalidad, repeticiones, finales alternativos, tempo y triplet feel.
 - [x] Vista de orquesta: todos los instrumentos a la vez, con nombres y llaves por familia, para leer, escribir e imprimir (1.24).

@@ -117,7 +117,7 @@ onBeforeUnmount(() => {
         <AppLogo class="mark" />
         <span class="name">GP Reader</span>
       </h1>
-      <p class="purpose reveal">Practica tus tablaturas a la velocidad que quieras.</p>
+      <p class="purpose reveal">Practica tablaturas a tu velocidad y escribe las tuyas.</p>
       <div class="actions reveal">
         <button type="button" class="main" data-shortcut="open" :disabled="loading" @click="$emit('open')"><StartIcon name="open" />Elegir archivo</button>
         <button type="button" :disabled="loading" @click="$emit('create')" title="Canción nueva"><StartIcon name="new" />Nueva</button>

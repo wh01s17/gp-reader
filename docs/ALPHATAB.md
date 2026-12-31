@@ -94,6 +94,10 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 47. **Un `.gp` siempre trae cuerdas.** `Gp7Exporter` le pone a una flauta o a un piano la afinación de una guitarra, con la tablatura escondida. `dropMadeUpStrings` las quita al abrir.
 48. **En alphaTex, un pentagrama vacío sin `\tuning none` recibe las cuerdas de una guitarra**, salvo el piano.
 49. **Solo y mute quedan en el sintetizador por canal.** Al quitar una pista en solo hay que apagarlo, o calla a las demás.
+50. **`finish` enlaza un ligado o un slide con su destino, pero no lo suelta** al apagar `isHammerPullOrigin` o `slideOutType`: hay que limpiar `hammerPullDestination` y `slideTarget` de las dos notas.
+51. **Tapping, slap, pop y rasgueos son del `Beat`, no de la nota.** Un rasgueo sin `brushDuration` suena como un acorde a la vez.
+52. **`harmonicValue` no sigue al traste.** Un armónico natural necesita el punto exacto de la cuerda (2,4 en el traste 2; 14,7 en el 15), y hay trastes donde no existe.
+53. **La dinámica está en cada `Beat`** y solo se dibuja donde cambia, salvo que `showDynamics` diga otra cosa. Un tiempo nuevo parte en *f*.
 
 ## Comprobar con MuseScore
 
