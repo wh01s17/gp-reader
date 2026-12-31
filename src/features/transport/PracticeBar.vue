@@ -77,6 +77,13 @@ import TrainerControl from './TrainerControl.vue';
   font-variant-numeric: tabular-nums;
 }
 
+/* Con los iconos, la fila única no cabe. */
+@media (min-width: 1360px) and (max-width: 1439px) {
+  .practice :deep(.mode svg) {
+    display: none;
+  }
+}
+
 /* En ventanas estrechas, bucle y entrenador comparten una segunda fila. */
 @media (max-width: 1359px) {
   .left {

@@ -3,6 +3,7 @@ import { normalizeRange, rangeContains } from '../domain/bars';
 import { nextSection } from '../domain/sections';
 import { songId } from '../domain/songId';
 import { clampSpeed, stepSpeed } from '../domain/speed';
+import { rangeInSong, type TabView, tabAfterClosing, tabBeside, tabId } from '../domain/tabs';
 import { themeOf } from '../domain/themes';
 import { DEFAULT_TRAINER, normalizeTrainer, speedAfterLaps } from '../domain/trainer';
 import {
@@ -26,6 +27,29 @@ import { uiScale } from '../ui/uiScale';
 type PositionListener = (position: EngineEvents['position']) => void;
 type InstrumentListener = (view: InstrumentView) => void;
 
+/** Lo que cada pestaña recuerda mientras está abierta. */
+interface Practice {
+  mixes: TrackMix[];
+  track: number;
+  shown: number[];
+  speed: number;
+  bar: number;
+  /** Lugar exacto; si falta, el inicio de `bar`. */
+  tick: number | null;
+  loop: BarRange | null;
+  loopOn: boolean;
+  trainer: TrainerConfig;
+  trainerOn: boolean;
+  laps: number;
+}
+
+interface OpenDocument {
+  songId: string;
+  /** El archivo completo, también en un fragmento. */
+  bytes: Uint8Array;
+  practice: Partial<Practice>;
+}
+
 /** Une el motor con el store. Es el único lugar que decide qué pasa con cada acción. */
 export function createSession() {
   const store = usePracticeStore();
@@ -34,6 +58,7 @@ export function createSession() {
   const instrumentListeners = new Set<InstrumentListener>();
   let lastInstrumentView: InstrumentView | null = null;
   let engine: ScoreEngine | null = null;
+  const documents = new Map<string, OpenDocument>();
   let resolveEngine: (engine: ScoreEngine) => void = () => {};
   let engineReady = new Promise<ScoreEngine>((resolve) => {
     resolveEngine = resolve;
@@ -84,71 +109,206 @@ export function createSession() {
     engine = null;
     // Sin motor no hay canción abierta: también pasa al recargar módulos en desarrollo.
     store.$reset();
+    documents.clear();
     engineReady = new Promise((resolve) => {
       resolveEngine = resolve;
     });
   }
 
-  /** Con `fileName` se guarda en la biblioteca. */
-  async function open(source: Blob, fileName?: string): Promise<void> {
+  /** Las aperturas y los cambios de pestaña van de a uno: dos cargas a la vez mezclarían sus ajustes. */
+  let pending: Promise<unknown> = Promise.resolve();
+  function inTurn(task: () => Promise<void>): Promise<void> {
+    const turn = pending.then(async () => {
+      store.loading = true;
+      store.error = null;
+      try {
+        await task();
+      } catch (error) {
+        store.error =
+          error instanceof LoadError
+            ? error.message
+            : 'No se pudo abrir el archivo. Inténtalo otra vez.';
+      } finally {
+        store.loading = false;
+      }
+    });
+    pending = turn;
+    return turn;
+  }
+
+  /** Lo que hay que reponer al volver a la pestaña que se ve ahora. */
+  function currentPractice(before?: Partial<Practice>): Practice {
+    // Recién abierta el motor aún no llegó a su lugar: vale el que tenía.
+    const tick = engine?.currentTick() ?? before?.tick ?? null;
+    const bar = engine?.currentTick() == null ? (before?.bar ?? store.bar) : store.bar;
+    const { mixes, track, shown, speed, loop, loopOn, trainer, trainerOn, laps } = store;
+    // Copia: el store sigue cambiando.
+    return JSON.parse(
+      JSON.stringify({
+        ...{ mixes, track, shown, speed, loop, loopOn, trainer, trainerOn, laps },
+        bar,
+        tick,
+      }),
+    );
+  }
+
+  /** Muestra una pestaña, nueva o ya abierta. Si falla, todo queda como estaba. */
+  async function show(tab: TabView, document: OpenDocument, after?: string | null): Promise<void> {
+    const target = await engineReady;
+    const { practice } = document;
+    const leaving = store.tab === null ? undefined : documents.get(store.tab);
+    const left = leaving && currentPractice(leaving.practice);
+    const wanted = [...new Set([practice.track ?? 0, ...(practice.shown ?? [])])].sort(
+      (a, b) => a - b,
+    );
+    const { info, tracks } = await target.load(document.bytes, wanted, tab.range);
     exporting?.abort();
-    store.loading = true;
-    store.error = null;
-    try {
+    if (leaving && left) leaving.practice = left;
+
+    const track = tracks[practice.track ?? 0] ? (practice.track ?? 0) : 0;
+    const loop = practice.loop
+      ? normalizeRange(practice.loop.start, practice.loop.end, info.barCount)
+      : null;
+    const bar = Math.min(practice.bar ?? 0, info.barCount - 1);
+    const loopOn = Boolean(loop && practice.loopOn);
+    documents.set(tab.id, document);
+    const tabs = [...store.tabs];
+    if (!tabs.some((t) => t.id === tab.id)) {
+      const place = tabs.findIndex((t) => t.id === after);
+      tabs.splice(place < 0 ? tabs.length : place + 1, 0, tab);
+    }
+    store.$patch({
+      tabs,
+      tab: tab.id,
+      songId: tab.range ? null : document.songId,
+      barMenu: null,
+      info,
+      tracks,
+      mixes: tracks.map(
+        (_, i) =>
+          practice.mixes?.[i] ?? {
+            mute: false,
+            solo: false,
+            volume: 1,
+            balance: null,
+            program: null,
+          },
+      ),
+      track,
+      shown: wanted.some((i) => tracks[i]) ? wanted.filter((i) => tracks[i]) : [0],
+      playing: false,
+      speed: practice.speed ?? 1,
+      tempo: info.tempo,
+      bar,
+      loop,
+      loopOn,
+      trainer: practice.trainer ?? { ...DEFAULT_TRAINER },
+      trainerOn: Boolean(loopOn && practice.trainerOn),
+      laps: practice.laps ?? 0,
+    });
+    store.mixes.forEach((mix, i) => {
+      const { mute, solo, balance, program } = mix;
+      if (mute || solo || volumeOf(mix) !== 1 || balance !== null || program !== null) sendMix(i);
+    });
+    setFollowing(true);
+    target.setActiveTrack(track);
+    target.setSpeed(store.speed);
+    target.setLoop(store.loopOn ? loop : null);
+    if (practice.tick == null) target.seekBar(bar);
+    else target.seekTick(practice.tick);
+  }
+
+  async function showOpen(id: string): Promise<void> {
+    const tab = store.tabs.find((t) => t.id === id);
+    const document = documents.get(id);
+    if (tab && document && id !== store.tab) await show(tab, document);
+  }
+
+  /** Con `fileName` se guarda en la biblioteca. Si ya está abierta, va a su pestaña. */
+  function open(source: Blob, fileName?: string): Promise<void> {
+    return inTurn(async () => {
       const bytes = new Uint8Array(await source.arrayBuffer());
       const id = songId(bytes);
-      const saved = readSongSettings(id);
-      const target = await engineReady;
-      const wanted = [...new Set([saved.track ?? 0, ...(saved.shown ?? [])])].sort((a, b) => a - b);
-      const { info, tracks } = await target.load(bytes, wanted);
-      const track = tracks[saved.track ?? 0] ? (saved.track ?? 0) : 0;
-
-      const loop = saved.loop
-        ? normalizeRange(saved.loop.start, saved.loop.end, info.barCount)
-        : null;
-      const bar = Math.min(saved.bar ?? 0, info.barCount - 1);
-      store.$patch({
-        songId: id,
-        info,
-        tracks,
-        mixes: tracks.map((_, i) => ({
+      if (documents.has(id)) await showOpen(id);
+      else {
+        const { volumes, balances, programs, ...saved } = readSongSettings(id);
+        const count = Math.max(...[volumes, balances, programs].map((list) => list?.length ?? 0));
+        const mixes = Array.from({ length: count }, (_, i) => ({
           mute: false,
           solo: false,
-          volume: saved.volumes?.[i] ?? 1,
-          balance: saved.balances?.[i] ?? null,
-          program: saved.programs?.[i] ?? null,
-        })),
-        track,
-        shown: wanted.some((i) => tracks[i]) ? wanted.filter((i) => tracks[i]) : [0],
-        playing: false,
-        speed: saved.speed ?? 1,
-        tempo: info.tempo,
-        bar,
-        loop,
-        loopOn: Boolean(loop && saved.loopOn),
-        trainer: saved.trainer ?? { ...DEFAULT_TRAINER },
-        trainerOn: false,
-        laps: 0,
-      });
-      store.mixes.forEach((mix, i) => {
-        if (volumeOf(mix) !== 1 || mix.balance !== null || mix.program !== null) sendMix(i);
-      });
-      target.setActiveTrack(track);
-      target.setSpeed(store.speed);
-      target.setLoop(store.loopOn ? loop : null);
-      target.seekBar(bar);
-      if (fileName) {
-        const title = info.title || fileName.replace(/\.[^.]+$/, '');
-        void library.save({ id, title, artist: info.artist }, bytes);
+          volume: volumes?.[i] ?? 1,
+          balance: balances?.[i] ?? null,
+          program: programs?.[i] ?? null,
+        }));
+        const title = fileName?.replace(/\.[^.]+$/, '') ?? 'Sin título';
+        await show(
+          { id, title, range: null },
+          { songId: id, bytes, practice: { ...saved, mixes } },
+        );
+        // El título de la canción se conoce al leerla.
+        const tab = store.tabs.find((t) => t.id === id);
+        if (tab && store.info?.title) tab.title = store.info.title;
       }
-    } catch (error) {
-      store.error =
-        error instanceof LoadError
-          ? error.message
-          : 'No se pudo abrir el archivo. Inténtalo otra vez.';
-    } finally {
-      store.loading = false;
-    }
+      const title = store.tabs.find((t) => t.id === id)?.title ?? '';
+      if (fileName) void library.save({ id, title, artist: store.info?.artist ?? '' }, bytes);
+    });
+  }
+
+  /** Abre esos compases en una pestaña propia, con la mezcla y la velocidad que hay ahora. */
+  function openExcerpt(range: BarRange): Promise<void> {
+    return inTurn(async () => {
+      const tab = store.tabs.find((t) => t.id === store.tab);
+      const source = tab && documents.get(tab.id);
+      if (!tab || !source) return;
+      const part = rangeInSong(range, tab.range);
+      const id = tabId(source.songId, part);
+      if (documents.has(id)) return showOpen(id);
+      const start = { bar: 0, tick: null, loop: null, loopOn: false, trainerOn: false, laps: 0 };
+      await show(
+        { id, title: tab.title, range: part },
+        { ...source, practice: { ...currentPractice(source.practice), ...start } },
+        tab.id,
+      );
+    });
+  }
+
+  /** La última no se cierra: siempre queda una canción a la vista. */
+  function closeTab(id: string): Promise<void> {
+    return inTurn(async () => {
+      const next = tabAfterClosing(store.tabs, id);
+      if (!next) return;
+      if (id === store.tab) await showOpen(next);
+      store.tabs = store.tabs.filter((tab) => tab.id !== id);
+      documents.delete(id);
+    });
+  }
+
+  function stepTab(direction: 1 | -1): void {
+    const id = tabBeside(store.tabs, store.tab, direction);
+    if (id) void inTurn(() => showOpen(id));
+  }
+
+  /** Sobre lo elegido, salvo que se señale un compás de afuera: entonces, solo ese. */
+  function openBarMenu(x: number, y: number, bar?: number): void {
+    if (!store.info) return;
+    const { loop } = store;
+    const range =
+      loop && (bar === undefined || rangeContains(loop, bar))
+        ? { ...loop }
+        : { start: bar ?? store.bar, end: bar ?? store.bar };
+    store.barMenu = { range, x, y };
+    engine?.highlight(range);
+  }
+
+  function closeBarMenu(): void {
+    if (!store.barMenu) return;
+    store.barMenu = null;
+    engine?.highlight(null);
+  }
+
+  function clearSelection(): void {
+    setLoopOn(false);
+    store.loop = null;
   }
 
   async function openSaved(id: string): Promise<void> {
@@ -356,6 +516,7 @@ export function createSession() {
     exporting = new AbortController();
     const { signal } = exporting;
     const { title } = store.info;
+    const tab = store.tabs.find((t) => t.id === store.tab);
     store.exporting = 0;
     try {
       const mixes = store.mixes.map((mix) => ({ ...mix }));
@@ -364,7 +525,9 @@ export function createSession() {
         if (!signal.aborted) store.exporting = fraction;
       };
       const wav = await engine.renderWav(mixes, loop, onProgress, signal);
-      const part = loop ? ` (${loop.start + 1}-${loop.end + 1})` : '';
+      const excerpt = tab?.range ?? null;
+      const range = loop ? rangeInSong(loop, excerpt) : excerpt;
+      const part = range ? ` (${range.start + 1}-${range.end + 1})` : '';
       saveFile(wav, `${title || 'Sin título'}${part}.wav`);
     } catch {
       if (!signal.aborted) store.error = 'No se pudo exportar el audio. Inténtalo otra vez.';
@@ -424,6 +587,14 @@ export function createSession() {
     openFile: (file: File) => open(file, file.name),
     openSaved,
     openExercise,
+    openExcerpt,
+    showTab: (id: string) => inTurn(() => showOpen(id)),
+    closeTab,
+    stepTab,
+    openBarMenu,
+    closeBarMenu,
+    clearSelection,
+    barFromPoint: (x: number, y: number) => engine?.barFromPoint(x, y) ?? null,
     dismissError: () => {
       store.error = null;
     },

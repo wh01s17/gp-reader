@@ -10,6 +10,7 @@ import {
   watchEffect,
 } from 'vue';
 import { fitsRow, layoutOf } from '../domain/layout';
+import { tabName } from '../domain/tabs';
 import ExportNotice from '../features/export/ExportNotice.vue';
 import { enterPractice } from '../features/home/enterPractice';
 import HomeScreen from '../features/home/HomeScreen.vue';
@@ -20,6 +21,7 @@ import AboutDialog from '../features/shell/AboutDialog.vue';
 import AppHeader from '../features/shell/AppHeader.vue';
 import ErrorNotice from '../features/shell/ErrorNotice.vue';
 import ShortcutsDialog from '../features/shell/ShortcutsDialog.vue';
+import TabStrip from '../features/tabs/TabStrip.vue';
 import TrackList from '../features/tracks/TrackList.vue';
 import PracticeBar from '../features/transport/PracticeBar.vue';
 import { useSize } from '../ui/useSize';
@@ -79,7 +81,8 @@ function onPick(event: Event) {
 /** El de index.html, que es el que leen los buscadores. */
 const siteTitle = document.title;
 watchEffect(() => {
-  document.title = store.info ? store.info.title || 'GP Reader' : siteTitle;
+  const tab = store.tabs.find((t) => t.id === store.tab);
+  document.title = tab ? tabName(tab) : siteTitle;
 });
 
 // Antes de que Vue cambie de pantalla, para alcanzar a medir el inicio.
@@ -111,6 +114,7 @@ onBeforeUnmount(() => {
       data-testid="file"
       @change="onPick"
     />
+    <TabStrip v-if="store.tabs.length > 1" />
     <AppHeader v-if="store.info" v-model:mixing="mixing" data-enter="top" :info="store.info" @open="pickFile" @help="help?.show()" @about="about?.show()" />
     <ShortcutsDialog ref="help" />
     <AboutDialog ref="about" />

@@ -120,6 +120,15 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
     case 'k':
       session.setPreferences({ keyboard: !store.keyboard });
       return true;
+    case ',':
+      session.stepTab(-1);
+      return true;
+    case '.':
+      session.stepTab(1);
+      return true;
+    case 'W':
+      if (store.tab && !event.repeat) void session.closeTab(store.tab);
+      return true;
     case 'g':
       session.setPreferences({ map: !store.map });
       return true;
@@ -145,7 +154,9 @@ export function installShortcuts(session: Session): () => void {
   const onClick = (event: PointerEvent) => {
     // Se mira el foco y no event.target: el icono pulsado puede haber salido ya del documento.
     const focused = document.activeElement;
-    if (event.detail > 0 && focused instanceof HTMLButtonElement) focused.blur();
+    // El menú que abrió ese clic ya tomó el foco: se queda con él.
+    const inMenu = focused?.closest('[role=menu]');
+    if (event.detail > 0 && focused instanceof HTMLButtonElement && !inMenu) focused.blur();
     if (event.isTrusted && event.pointerType && isChoice(focused)) (focused as HTMLElement).blur();
   };
   window.addEventListener('keydown', onKeydown);

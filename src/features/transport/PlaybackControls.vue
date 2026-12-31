@@ -8,7 +8,7 @@ const { store } = session;
 
 <template>
   <div class="playback" role="group" aria-label="Reproducción">
-    <BarJump :key="store.songId ?? undefined" />
+    <BarJump :key="store.tab ?? undefined" />
     <div class="transport">
       <button type="button" class="edge" aria-label="Volver al inicio" title="Volver al inicio (Inicio)" :disabled="!store.ready" @click="session.toStart()">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2.5v14H4zM20 5v14L9 12z" /></svg>

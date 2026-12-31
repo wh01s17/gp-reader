@@ -1,10 +1,17 @@
 import { defineStore } from 'pinia';
+import type { TabView } from '../domain/tabs';
 import { DEFAULT_TRAINER } from '../domain/trainer';
 import type { BarRange, ScoreInfo, TrackMix, TrackView, TrainerConfig } from '../domain/types';
 import { DEFAULT_PREFERENCES, type Preferences } from '../storage/preferences';
 
 interface PracticeState extends Preferences {
+  tabs: TabView[];
+  /** La que se ve y suena. */
+  tab: string | null;
+  /** La canción de la biblioteca. `null` en un fragmento: sus ajustes no se guardan. */
   songId: string | null;
+  /** Menú de compases abierto: sobre qué tramo y en qué punto de la ventana. */
+  barMenu: { range: BarRange; x: number; y: number } | null;
   info: ScoreInfo | null;
   tracks: TrackView[];
   mixes: TrackMix[];
@@ -37,7 +44,10 @@ interface PracticeState extends Preferences {
 export const usePracticeStore = defineStore('practice', {
   state: (): PracticeState => ({
     ...DEFAULT_PREFERENCES,
+    tabs: [],
+    tab: null,
     songId: null,
+    barMenu: null,
     info: null,
     tracks: [],
     mixes: [],

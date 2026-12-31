@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useSession } from '../../app/session';
+import { rangeName } from '../../domain/tabs';
 import type { ScoreInfo } from '../../domain/types';
 import MoreMenu from '../export/MoreMenu.vue';
 import LibraryMenu from '../library/LibraryMenu.vue';
@@ -15,6 +16,7 @@ const sidebarLabel = computed(() =>
   store.sidebar ? 'Ocultar panel de pistas y sonido' : 'Mostrar panel de pistas y sonido',
 );
 const credits = computed(() => [props.info.artist, props.info.album].filter(Boolean).join(', '));
+const excerpt = computed(() => store.tabs.find((tab) => tab.id === store.tab)?.range);
 const mixing = defineModel<boolean>('mixing', { required: true });
 defineEmits<{ open: []; help: []; about: [] }>();
 </script>
@@ -39,6 +41,7 @@ defineEmits<{ open: []; help: []; about: [] }>();
       </button>
       <div class="song">
         <h1 class="title" :title="info.title">{{ info.title || 'Sin título' }}</h1>
+        <p v-if="excerpt" class="excerpt">{{ rangeName(excerpt) }}</p>
         <p v-if="credits" class="artist" :title="credits">{{ credits }}</p>
       </div>
     </div>
@@ -101,6 +104,7 @@ defineEmits<{ open: []; help: []; about: [] }>();
 }
 
 .title,
+.excerpt,
 .artist {
   max-width: 100%;
   overflow: hidden;
@@ -141,6 +145,11 @@ defineEmits<{ open: []; help: []; about: [] }>();
 
   .header {
     gap: 0.5rem;
+  }
+
+  /* En un fragmento importa más de qué compases es. */
+  .excerpt + .artist {
+    display: none;
   }
 }
 

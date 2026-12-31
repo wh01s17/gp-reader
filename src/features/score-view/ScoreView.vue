@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 import { useSession } from '../../app/session';
+import BarMenu from './BarMenu.vue';
 
 const session = useSession();
 const { store } = session;
@@ -31,6 +32,18 @@ function onPointerdown(event: PointerEvent) {
   if (!el || event.target !== el) return;
   if (event.offsetX >= el.clientWidth || event.offsetY >= el.clientHeight) onManualScroll();
 }
+
+/** Clic derecho o dedo mantenido sobre un compás, o la tecla de menú con la hoja enfocada. */
+function onContextmenu(event: MouseEvent) {
+  if (!store.info) return;
+  const { clientX, clientY } = event;
+  const pointed = event.button === 2 || (event as PointerEvent).pointerType === 'touch';
+  const bar = pointed ? session.barFromPoint(clientX, clientY) : undefined;
+  // Fuera de los compases queda el menú del navegador.
+  if (bar === null) return;
+  event.preventDefault();
+  session.openBarMenu(clientX, clientY, bar);
+}
 </script>
 
 <template>
@@ -44,10 +57,12 @@ function onPointerdown(event: PointerEvent) {
     @wheel.passive="onWheel"
     @touchmove.passive="onManualScroll"
     @pointerdown="onPointerdown"
+    @contextmenu="onContextmenu"
   >
     <div ref="host" class="sheet" />
   </div>
   <button v-if="store.playing && !store.following" type="button" class="follow" @click="session.setFollowing(true)">Volver al cursor</button>
+  <BarMenu v-if="store.barMenu" v-bind="store.barMenu" />
   </div>
 </template>
 

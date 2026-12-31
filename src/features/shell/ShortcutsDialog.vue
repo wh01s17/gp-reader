@@ -41,6 +41,8 @@ const groups = [
       ['P', 'Partitura'],
       ['G', 'Mapa de la canción'],
       ['O', 'Abrir'],
+      [',  .', 'Pestaña anterior o siguiente'],
+      ['Mayús + W', 'Cerrar la pestaña'],
       ['Ctrl + P', 'Imprimir'],
       ['?', 'Esta ayuda'],
     ],

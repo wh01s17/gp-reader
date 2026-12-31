@@ -11,16 +11,26 @@ const last = computed(() => (store.loop?.end ?? store.bar) + 1);
 
 const setFirst = (bar: number) => session.setLoop(bar - 1, Math.max(bar, last.value) - 1);
 const setLast = (bar: number) => session.setLoop(Math.min(bar, first.value) - 1, bar - 1);
+
+function openMenu(event: MouseEvent) {
+  const { left, top } = (event.currentTarget as HTMLElement).getBoundingClientRect();
+  session.openBarMenu(left, top);
+}
 </script>
 
 <template>
   <div class="loop" :class="{ on: store.loopOn }" role="group" aria-label="Bucle">
+    <div class="switch">
     <button type="button" class="mode" :aria-pressed="store.loopOn" title="Repetir compases (L)" @click="session.toggleLoop()">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M3 11V9a4 4 0 0 1 4-4h12m-3-3 3 3-3 3M21 13v2a4 4 0 0 1-4 4H5m3 3-3-3 3-3" />
       </svg>
       Bucle
     </button>
+    <button type="button" class="more" aria-haspopup="menu" aria-label="Opciones de la selección" title="Opciones de la selección" @click="openMenu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.01M12 12v.01M12 18.5v.01" /></svg>
+    </button>
+    </div>
     <NumberField class="bound" caption="Del compás" label="Primer compás del bucle" :value="first" :min="1" :max="bars" @commit="setFirst" />
     <NumberField class="bound" caption="Al compás" label="Último compás del bucle" :value="last" :min="1" :max="bars" @commit="setLast" />
   </div>
@@ -34,6 +44,30 @@ const setLast = (bar: number) => session.setLoop(Math.min(bar, first.value) - 1,
   gap: var(--key-gap);
 }
 
+.switch {
+  display: flex;
+  gap: 2px;
+}
+
+.mode {
+  flex: 1;
+}
+
+.more {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.75rem;
+  padding: 0;
+}
+
+.more svg {
+  width: 1.25rem;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
 .mode[aria-pressed="true"] {
   background: var(--loop);
   color: var(--on-loop);
@@ -45,7 +79,7 @@ const setLast = (bar: number) => session.setLoop(Math.min(bar, first.value) - 1,
     display: contents;
   }
 
-  .mode {
+  .switch {
     grid-column: span 6;
     order: 1;
   }
@@ -63,7 +97,7 @@ const setLast = (bar: number) => session.setLoop(Math.min(bar, first.value) - 1,
 }
 
 @media (min-width: 600px) and (max-width: 760px), (min-width: 560px) and (max-height: 430px) {
-  .mode {
+  .switch {
     grid-column: span 2;
   }
 
