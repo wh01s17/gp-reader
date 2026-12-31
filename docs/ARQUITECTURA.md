@@ -49,11 +49,11 @@ src/
                 instrumentos, afinaciones, afinador, tono, metrónomo, escalas,
                 acordes, temas, acabados, disposiciones. types.ts, los tipos que comparten todos
   editing/      editor.ts (cursor, historial y qué hace cada acción), commands.ts, change.ts (anota y deshace),
-                relink.ts (enlaces entre notas), fill.ts (compases cortos o largos), commandBus.ts
+                relink.ts (enlaces entre notas), fill.ts (compases cortos o largos), bars.ts (insertar y borrar compases), commandBus.ts
   store/        practice.ts y library.ts (Pinia)
   storage/      library.ts (IndexedDB: canciones y banco de sonidos), preferences.ts y songSettings.ts (localStorage)
   features/     home/ shell/ tabs/ settings/ library/ export/ view/ score-view/ timeline/ transport/ speed/
-                tracks/ mixer/ tuner/ editor/ instruments/ (mástil, teclado, escala y acorde)
+                tracks/ mixer/ tuner/ editor/ new-song/ instruments/ (mástil, teclado, escala y acorde)
   ui/           piezas sin lógica de la app: deslizador, menú, diálogo, tamaños, applyTheme.ts, motion.ts
   offline/      sw.js
 e2e/            pruebas de navegador y sus archivos propios (fixtures/). Las unitarias van junto al código
@@ -143,6 +143,7 @@ export interface InstrumentView {
 - **Un comando** (`ScoreCommand`) es un nombre, el compás que cambia y una función que modifica el modelo. No escribe su inverso: `Change.record` copia los campos antes y después de `finish` y guarda solo lo distinto. Hace falta porque `finish` también cambia notas vecinas (ligaduras, enlaces, let ring) y no lo revierte.
 - Antes de `finish`, `relink` suelta los enlaces que ya no llevan a la nota siguiente.
 - **Un comando nuevo** se agrega a `everyCommand` en `commands.test.ts`: la prueba genérica lo deshace y rehace sobre una canción y sobre todo el corpus.
+- **Los comandos de compases** (`bars.ts`) cambian todas las pistas. Para no copiar la canción entera, su `Scope` limita las notas que se copian a unos compases alrededor; de los demás solo se anotan índices y vecinos. Después se redibuja todo.
 - **Después de cada cambio** el motor redibuja desde el compás anterior y rehace el MIDI tras 300 ms, o al pulsar reproducir. En `canon.gp5` (224 compases) son unos 55 ms de cambio y 60 de dibujo.
 - **Mientras alphaTab dibuja no se edita:** `engine.whenDrawn` pone la acción en cola (trampa 40). Guardar y salir pasan por la misma cola.
 - **En pausa**, la reproducción sigue al cursor de escribir, así que Espacio toca desde ahí y al pausar vuelve.
@@ -151,6 +152,8 @@ export interface InstrumentView {
 - **Al guardar**, `asWritten` repone lo que la práctica cambió en el `Score`: qué pentagramas se ven, los canales de las baterías y la afinación.
 
 ## Flujos
+
+**Canción nueva:** `features/new-song/` arma un `NewSong` → `session.createSong` → `domain/newSong.ts` lo escribe como alphaTex, con una marca única para que dos canciones iguales no compartan `songId` → se abre como cualquier archivo, queda en la biblioteca y entra al modo edición con la figura elegida. `STYLES` tiene lo que propone cada estilo; `withStyle` respeta lo que se eligió a mano.
 
 **Abrir:** archivo → `ArrayBuffer` → `ScoreLoader` → si falla, `LoadError` y el documento anterior sigue abierto → vistas de pistas al store → render de la primera pista → MIDI → `ready`.
 

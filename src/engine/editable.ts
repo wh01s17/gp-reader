@@ -10,8 +10,8 @@ export interface EditContext {
 export interface EditableEngine {
   /** `null` sin canción abierta. */
   editContext(): EditContext | null;
-  /** Tras cambiar el modelo: redibuja desde ese compás y renueva el audio sin perder el lugar. */
-  refresh(firstBar: number): void;
+  /** Tras cambiar el modelo: redibuja desde ese compás, o todo con `null`, y renueva el audio sin perder el lugar. */
+  refresh(firstBar: number | null): void;
   /**
    * El cursor de edición y los compases mal medidos, sobre la hoja. En pausa, la reproducción lo acompaña.
    * `null` sale del modo edición.

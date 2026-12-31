@@ -316,8 +316,11 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     while (this.#drawing === null && this.#afterDrawing.length) this.#afterDrawing.shift()?.();
   }
 
-  refresh(firstBar: number): void {
-    this.#draw({ firstChangedMasterBar: firstBar, reuseViewport: true });
+  refresh(firstBar: number | null): void {
+    this.#draw({
+      reuseViewport: true,
+      ...(firstBar !== null && { firstChangedMasterBar: firstBar }),
+    });
     this.#dropStaleMidi();
     this.#staleMidi = setTimeout(() => this.#updateMidi(), MIDI_DELAY);
   }

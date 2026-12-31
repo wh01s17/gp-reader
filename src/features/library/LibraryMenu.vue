@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import PopMenu from '../../ui/PopMenu.vue';
+import StartIcon from '../../ui/StartIcon.vue';
 import SongList from './SongList.vue';
 
-defineEmits<{ pick: [] }>();
+defineEmits<{ pick: []; create: [] }>();
 </script>
 
 <template>
@@ -14,7 +15,10 @@ defineEmits<{ pick: [] }>();
     </template>
     <template #default="{ open, close }">
       <div class="library">
-        <button type="button" class="pick" @click="close(), $emit('pick')">Elegir archivo</button>
+        <div class="actions">
+          <button type="button" @click="close(), $emit('pick')"><StartIcon name="open" />Elegir archivo</button>
+          <button type="button" @click="close(), $emit('create')" title="Canción nueva"><StartIcon name="new" />Nueva</button>
+        </div>
         <SongList v-if="open" class="list" @opened="close()" />
       </div>
     </template>
@@ -27,8 +31,17 @@ defineEmits<{ pick: [] }>();
   max-width: 100%;
 }
 
-.pick {
-  width: 100%;
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.actions > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
 }
 
 .list {

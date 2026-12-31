@@ -68,6 +68,8 @@ const groups = [
       ['Supr', 'Borrar la nota'],
       ['Ctrl + Supr', 'Borrar el tiempo'],
       ['Insert o I', 'Insertar un tiempo'],
+      ['Ctrl + Insert', 'Insertar un compás'],
+      ['→ al final', 'Agregar un compás'],
       ['Ctrl + Z', 'Deshacer'],
       ['Ctrl + Y', 'Rehacer'],
       ['Alt + −  +  0', 'Velocidad, mientras editas'],

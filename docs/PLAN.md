@@ -249,10 +249,12 @@ Comprobado todo menos MuseScore, que ya no está instalado en este equipo. En su
 ## Fase 6: editor completo
 
 - [ ] Efectos: bend (editor de curva), slide, hammer/pull, vibrato, palm mute, let ring, nota muerta y fantasma, armónicos, apoyatura, trino, tapping, slap/pop, rasgueos, acentos y dinámica.
-- [ ] Compases: insertar, borrar, compás, tonalidad, repeticiones, finales alternativos, tempo y triplet feel.
+- [x] Compases: agregar, insertar y borrar en todas las pistas (1.20).
+- [ ] Compases: cambiar compás, tonalidad, repeticiones, finales alternativos, tempo y triplet feel.
 - [ ] Pistas: crear, borrar, reordenar, editar la afinación del archivo (conservar trastes o conservar notas), cejilla e instrumento.
 - [ ] Selección múltiple, copiar, cortar y pegar entre pistas. Voces 1 y 2 (hasta 4).
-- [ ] Partitura nueva desde cero. Transponer las notas del documento con deshacer. Texto, letra y marcadores.
+- [x] Canción nueva desde cero, con una guía y estilos de música que proponen los valores (1.20).
+- [ ] Transponer las notas del documento con deshacer. Texto, letra y marcadores.
 
 **Aceptación:** cada comando pasa la prueba genérica de deshacer y conserva su efecto tras guardar y reabrir.
 

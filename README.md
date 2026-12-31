@@ -65,7 +65,9 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Volúmenes separados para la canción y el metrónomo.
 
 **Editar**
+- Canción nueva con una guía: estilo de música, compás, tempo, swing, tonalidad, instrumentos y afinación.
 - Escribe trastes con los números o con un clic en el mástil o el teclado, y cambia figuras, silencios y ligaduras.
+- Agrega, inserta y borra compases.
 - Deshacer y rehacer, y aviso en los compases que quedan cortos o largos.
 - Los cambios se guardan en el navegador sin tocar tu archivo. Puedes descargarlos como `.gp`.
 
@@ -112,6 +114,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 | `O` | Abrir un archivo o una canción reciente |
 | `Mayús+W` | Cerrar la pestaña |
 | `Ctrl+P` | Imprimir |
+| `Ctrl+Insert` | Insertar un compás, al editar |
 
 </details>
 

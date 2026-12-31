@@ -18,6 +18,7 @@ import { enterPractice } from '../features/home/enterPractice';
 import HomeScreen from '../features/home/HomeScreen.vue';
 import InstrumentPanel from '../features/instruments/InstrumentPanel.vue';
 import SoundPanel from '../features/mixer/SoundPanel.vue';
+import NewSongDialog from '../features/new-song/NewSongDialog.vue';
 import ScoreView from '../features/score-view/ScoreView.vue';
 import AboutDialog from '../features/shell/AboutDialog.vue';
 import AppHeader from '../features/shell/AppHeader.vue';
@@ -39,6 +40,7 @@ const { store } = session;
 const picker = useTemplateRef<HTMLInputElement>('picker');
 const root = useTemplateRef<HTMLElement>('root');
 const about = useTemplateRef<InstanceType<typeof AboutDialog>>('about');
+const creator = useTemplateRef<InstanceType<typeof NewSongDialog>>('creator');
 const help = useTemplateRef<InstanceType<typeof ShortcutsDialog>>('help');
 /** Los sistemas de los teléfonos no conocen estas extensiones y pueden dejar los archivos sin poder elegirse. */
 const accept = matchMedia('(pointer: coarse)').matches
@@ -118,7 +120,8 @@ onBeforeUnmount(() => {
       @change="onPick"
     />
     <TabStrip v-if="store.tabs.length > 1" />
-    <AppHeader v-if="store.info" v-model:mixing="mixing" data-enter="top" :info="store.info" @open="pickFile" @help="help?.show()" @about="about?.show()" />
+    <AppHeader v-if="store.info" v-model:mixing="mixing" data-enter="top" :info="store.info" @open="pickFile" @create="creator?.show()" @help="help?.show()" @about="about?.show()" />
+    <NewSongDialog ref="creator" />
     <ShortcutsDialog ref="help" />
     <AboutDialog ref="about" />
     <TunerDialog />
@@ -141,6 +144,7 @@ onBeforeUnmount(() => {
         :loading="store.loading"
         :dragging="dragging"
         @open="pickFile"
+        @create="creator?.show()"
         @exercise="session.openExercise"
         @help="help?.show()"
         @about="about?.show()"

@@ -28,6 +28,7 @@ const KEYS: Record<string, Action> = {
 const CTRL_KEYS: Record<string, Action> = {
   ArrowLeft: (editor) => editor.moveBar(-1),
   ArrowRight: (editor) => editor.moveBar(1),
+  Insert: (editor) => editor.insertBar(),
   Delete: (editor) => editor.deleteBeat(),
   Backspace: (editor) => editor.deleteBeat(),
   z: (editor) => editor.undo(),

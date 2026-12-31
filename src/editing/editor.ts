@@ -12,6 +12,7 @@ import {
 } from '../domain/editing';
 import type { EditableEngine, EditContext } from '../engine/editable';
 import type { ScoreEngine } from '../engine/types';
+import { insertBar, removeBar } from './bars';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
 import { isBlank, isShort, wrongBars } from './fill';
@@ -139,6 +140,7 @@ export class Editor {
     else if (this.#staff.bars[bar + direction])
       // Hacia atrás, al último tiempo: `#place` lo ajusta.
       this.moveTo({ bar: bar + direction, beat: direction > 0 ? 0 : Number.MAX_SAFE_INTEGER });
+    else if (direction > 0) this.#continue();
   }
 
   moveBar(direction: 1 | -1): void {
@@ -146,6 +148,12 @@ export class Editor {
     // Como en la reproducción: atrás lleva primero al inicio del compás.
     if (direction < 0 && beat > 0) this.moveTo({ beat: 0 });
     else if (this.#staff.bars[bar + direction]) this.moveTo({ bar: bar + direction, beat: 0 });
+    else if (direction > 0) this.#continue();
+  }
+
+  /** Avanzar más allá del final sigue la canción, salvo que el último compás aún esté vacío. */
+  #continue(): void {
+    if (!this.#voice.beats.every(isBlank)) this.addBar();
   }
 
   /** Hacia abajo, la cuerda más grave. Sin cuerdas, el otro pentagrama. */
@@ -172,11 +180,11 @@ export class Editor {
     return true;
   }
 
-  #changed({ bar }: commands.ScoreCommand): void {
+  #changed({ bar, movesBars }: commands.ScoreCommand): void {
     this.version++;
     this.#place(this.#cursor);
     // La nota anterior puede enlazarse con la que cambió.
-    this.#engine.refresh(Math.max(0, bar.index - 1));
+    this.#engine.refresh(movesBars ? null : Math.max(0, bar.index - 1));
     this.publish();
   }
 
@@ -261,6 +269,25 @@ export class Editor {
   insertBeat(): void {
     this.#typing.reset();
     this.#run(commands.insertBeat(this.#voice, this.#cursor.beat, this.#value));
+  }
+
+  /** Al final de la canción. */
+  addBar(): void {
+    const { bar } = this.#voice;
+    const index = this.#staff.bars.length;
+    if (this.#run(insertBar(bar, index))) this.moveTo({ bar: index, beat: 0 });
+  }
+
+  /** Antes del compás del cursor, que queda en el nuevo. */
+  insertBar(): void {
+    this.#typing.reset();
+    const { bar } = this.#voice;
+    if (this.#run(insertBar(bar, bar.index))) this.moveTo({ bar: this.#cursor.bar, beat: 0 });
+  }
+
+  deleteBar(): void {
+    this.#typing.reset();
+    if (this.#run(removeBar(this.#voice.bar))) this.moveTo({ beat: 0 });
   }
 
   /** Cambia el tiempo del cursor. Si está vacío, queda elegido para lo próximo que se escriba. */

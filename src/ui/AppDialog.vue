@@ -35,7 +35,7 @@ function show() {
       0.08,
     );
 }
-defineExpose({ show });
+defineExpose({ show, close: () => dialog.value?.close() });
 </script>
 
 <template>

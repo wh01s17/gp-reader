@@ -18,7 +18,7 @@ const sidebarLabel = computed(() =>
 const credits = computed(() => [props.info.artist, props.info.album].filter(Boolean).join(', '));
 const excerpt = computed(() => store.tabs.find((tab) => tab.id === store.tab)?.range);
 const mixing = defineModel<boolean>('mixing', { required: true });
-defineEmits<{ open: []; help: []; about: [] }>();
+defineEmits<{ open: []; create: []; help: []; about: [] }>();
 </script>
 
 <template>
@@ -61,7 +61,7 @@ defineEmits<{ open: []; help: []; about: [] }>();
     </button>
     <div class="menus">
       <SettingsMenu />
-      <LibraryMenu @pick="$emit('open')" />
+      <LibraryMenu @pick="$emit('open')" @create="$emit('create')" />
       <MoreMenu @help="$emit('help')" @about="$emit('about')" />
     </div>
   </header>

@@ -68,7 +68,7 @@ Los nuestros siguen a GP5 salvo cuando el navegador o el sistema reservan la com
 | Pantalla completa | Sin atajo directo identificado | Mayús+F. Salir: también Esc |
 | Imprimir | Ctrl+P | Igual |
 | Guardar | Ctrl+S | Igual, siempre: descarga un `.gp` |
-| Partitura nueva | Ctrl+N | Editor: desde el menú |
+| Partitura nueva | Ctrl+N | Sin atajo: botón Nueva, en el inicio y en el menú de abrir (el navegador reserva Ctrl+N) |
 | Información | F5 | Sin atajo: está en la cabecera |
 | Preferencias | F12 | Sin atajo: botón Ajustes |
 | Cambiar de voz | Ctrl+1 a 4 | Editor: Alt+1 a 4 |
@@ -79,7 +79,7 @@ Los atajos leen `event.key`, no la posición física, para que `-` y `+` funcion
 
 Solo GP Reader: `S` solo, `M` mute, `P` partitura, `F` mástil, `K` teclado, `G` mapa, `T` afinador, `E` escala, `A` acorde que suena. Con el editor, solo en modo lectura.
 
-Editor, igual que GP5. Hechos: 0 a 9, R, L, Ins (también I), Ctrl+Supr y Alt+↑/↓, más `-`/`+` para la figura, `.` puntillo, `/` tresillo y Supr. El resto llega con la fase 6; ahí `I` tendrá que dejar de insertar para ser let ring:
+Editor, igual que GP5. Hechos: 0 a 9, R, L, Ins (también I), Ctrl+Ins, Ctrl+Supr y Alt+↑/↓, más `-`/`+` para la figura, `.` puntillo, `/` tresillo y Supr. El resto llega con la fase 6; ahí `I` tendrá que dejar de insertar para ser let ring:
 
 | Tecla | Acción | Tecla | Acción |
 |---|---|---|---|

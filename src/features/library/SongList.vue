@@ -4,7 +4,10 @@ import { useSession } from '../../app/session';
 import { readSongSettings } from '../../storage/songSettings';
 import { useLibraryStore } from '../../store/library';
 
-defineProps<{ /** En fila, para el inicio. */ row?: boolean }>();
+defineProps<{
+  /** En tarjetas, para el inicio: las seis últimas, o todas. */ cards?: boolean;
+  all?: boolean;
+}>();
 const emit = defineEmits<{ opened: [] }>();
 const session = useSession();
 const { store } = session;
@@ -31,7 +34,7 @@ onMounted(() => {
       <span class="name">Quitaste {{ library.lastRemoved.title }}.</span>
       <button type="button" @click="library.undoRemove()">Deshacer</button>
     </p>
-    <ul class="songs" :class="{ row }" aria-label="Canciones recientes">
+    <ul class="songs" :class="{ cards, all }" aria-label="Canciones recientes">
       <li v-for="song in songs" :key="song.id" class="song">
         <button type="button" class="select" :aria-current="song.id === store.songId || undefined" :disabled="store.loading" @click="open(song.id)">
           <span class="name title">{{ song.title }}</span>
@@ -53,17 +56,33 @@ onMounted(() => {
   list-style: none;
 }
 
-/* La última se ve cortada: así se nota que la fila sigue. */
-.row {
-  display: flex;
+.cards {
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
   gap: 0.5rem;
-  overflow: auto hidden;
 }
 
-.row .song {
-  flex: 0 0 14rem;
+.cards .song {
   border-radius: var(--radius);
   background: var(--surface);
+}
+
+@media not (pointer: coarse) {
+  .cards:not(.all) .song:nth-child(n + 7) {
+    display: none;
+  }
+}
+
+/* Con el dedo es una fila que se desliza. La última se ve cortada: así se nota que sigue. */
+@media (pointer: coarse) {
+  .cards {
+    display: flex;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+
+  .cards .song {
+    flex: 0 0 14rem;
+  }
 }
 
 .song {

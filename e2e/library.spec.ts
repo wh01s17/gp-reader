@@ -112,3 +112,25 @@ test('after the first visit it opens and plays with no network', async ({ page, 
   // La fuente musical también sale de lo guardado.
   expect(await page.evaluate(() => document.fonts.check('34px alphaTab'))).toBe(true);
 });
+
+test('home shows the last six songs, and all of them on demand', async ({ page }) => {
+  await page.goto('/');
+  for (let i = 1; i <= 8; i++) {
+    const buffer = Buffer.from(`\\title "Tema ${i}" . 5.3 7.3 8.3 5.3 | ${i}.3 r r r`);
+    await page
+      .getByTestId('file')
+      .setInputFiles({ name: `${i}.alphatex`, mimeType: 'text/plain', buffer });
+    await expect(page.getByRole('heading', { name: `Tema ${i}`, exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Reproducir', exact: true })).toBeEnabled({
+      timeout: 15_000,
+    });
+  }
+  await page.reload();
+  const items = recent(page).getByRole('listitem');
+  await expect(items).toHaveCount(6);
+  await expect(items.first()).toContainText('Tema 8');
+  await page.getByRole('button', { name: 'Ver todas (8)' }).click();
+  await expect(items).toHaveCount(8);
+  await page.getByRole('button', { name: 'Ver menos' }).click();
+  await expect(items).toHaveCount(6);
+});

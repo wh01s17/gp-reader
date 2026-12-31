@@ -4,6 +4,19 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.20.0 (2026-12-31)
+
+**Nuevo**
+- Canción nueva: el botón Nueva en el inicio y en el menú de abrir, con una guía de tres pasos. Puedes empezar a escribir desde cualquiera de ellos.
+  - Eliges el estilo de música, y ese estilo propone el tempo, el compás, el swing y lo demás. Con jazz o blues, las corcheas van con swing. Todo se puede cambiar, y lo que cambies se queda aunque elijas otro estilo.
+  - Compás, tempo, cantidad de compases, swing y la figura con que partes escribiendo.
+  - Tonalidad, y guitarra, bajo o piano, con la afinación de cada uno.
+- Al editar se pueden agregar, insertar (`Ctrl+Insert`) y borrar compases, en todas las pistas a la vez. Con `→` al final del último compás se agrega otro.
+
+**Mejoras**
+- Las canciones recientes del inicio se ven en cuadrícula, sin barra de desplazamiento: las seis últimas, y las demás con «Ver todas».
+- Los botones del inicio tienen iconos.
+
 ## 1.19.0 (2026-12-31)
 
 **Nuevo**

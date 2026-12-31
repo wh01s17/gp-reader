@@ -5,16 +5,18 @@ import { stepSpeed } from '../../domain/speed';
 import { useLibraryStore } from '../../store/library';
 import AppLogo from '../../ui/AppLogo.vue';
 import { gsap, reducedMotion } from '../../ui/motion';
+import StartIcon from '../../ui/StartIcon.vue';
 import SongList from '../library/SongList.vue';
 import SettingsMenu from '../settings/SettingsMenu.vue';
 import HomeNeck from './HomeNeck.vue';
 
 defineProps<{ loading: boolean; dragging: boolean }>();
-defineEmits<{ open: []; exercise: [speed: number]; help: []; about: [] }>();
+defineEmits<{ open: []; create: []; exercise: [speed: number]; help: []; about: [] }>();
 
 gsap.registerPlugin(SplitText);
 const root = useTemplateRef<HTMLElement>('root');
 const library = useLibraryStore();
+const allSongs = shallowRef(false);
 let motion: gsap.Context | null = null;
 
 /** La velocidad del riff de muestra. El ejercicio se abre con la misma. */
@@ -117,15 +119,19 @@ onBeforeUnmount(() => {
       </h1>
       <p class="purpose reveal">Practica tus tablaturas a la velocidad que quieras.</p>
       <div class="actions reveal">
-        <button type="button" class="main" data-shortcut="open" :disabled="loading" @click="$emit('open')">Elegir archivo</button>
-        <button type="button" :disabled="loading" @click="$emit('exercise', speed)">Probar con un ejercicio</button>
+        <button type="button" class="main" data-shortcut="open" :disabled="loading" @click="$emit('open')"><StartIcon name="open" />Elegir archivo</button>
+        <button type="button" :disabled="loading" @click="$emit('create')" title="Canción nueva"><StartIcon name="new" />Nueva</button>
+        <button type="button" :disabled="loading" @click="$emit('exercise', speed)"><StartIcon name="exercise" />Probar con un ejercicio</button>
       </div>
       <p class="hint reveal">
         <span class="drop">Puedes soltar aquí un archivo de </span>Guitar Pro, MusicXML, TablEdit o Capella.
       </p>
       <div class="recent">
-        <h2 v-if="library.songs.length" class="subtitle">Recientes</h2>
-        <SongList row />
+        <div v-if="library.songs.length" class="heading">
+          <h2 class="subtitle">Recientes</h2>
+          <button v-if="library.songs.length > 6" type="button" class="all" :aria-expanded="allSongs" @click="allSongs = !allSongs">{{ allSongs ? 'Ver menos' : `Ver todas (${library.songs.length})` }}</button>
+        </div>
+        <SongList cards :all="allSongs" />
       </div>
     </div>
     <HomeNeck class="board" :dragging="dragging" :speed="speed" :playing="playing" @hit="shake" />
@@ -222,6 +228,12 @@ onBeforeUnmount(() => {
   margin-top: 1.5rem;
 }
 
+.actions > button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .main:not(:disabled) {
   background: var(--speed);
   color: var(--on-speed);
@@ -239,9 +251,21 @@ onBeforeUnmount(() => {
   max-width: 46rem;
 }
 
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--control);
+  margin: 1.25rem 0 0.25rem;
+}
+
 .subtitle {
-  margin: 2rem 0 0.5rem;
   font-size: 1rem;
+}
+
+.all {
+  background: none;
+  color: var(--text-dim);
 }
 
 .board {
@@ -304,10 +328,39 @@ onBeforeUnmount(() => {
   }
 }
 
+/* Portátil con pantalla baja: dos filas de recientes caben sin desplazarse. */
+@media (431px <= height < 780px) and (width >= 960px) {
+  .content {
+    padding-block: 0 1rem;
+  }
+
+  .purpose {
+    margin-top: 0.75rem;
+  }
+
+  .actions {
+    margin-top: 1rem;
+  }
+
+  .hint {
+    margin-top: 0.75rem;
+  }
+
+  .heading {
+    margin-top: 0.5rem;
+  }
+}
+
 /* Con el dedo no se sueltan archivos. */
 @media (pointer: coarse) {
-  .drop {
+  .drop,
+  .all {
     display: none;
+  }
+
+  .heading {
+    min-height: 0;
+    margin-bottom: 0.5rem;
   }
 }
 

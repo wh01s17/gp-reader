@@ -1,5 +1,6 @@
 import { type InjectionKey, inject, watch } from 'vue';
 import { normalizeRange, rangeContains } from '../domain/bars';
+import { FIGURE_VALUES, type NewSong, toAlphaTex, untitled } from '../domain/newSong';
 import type { ScaleChoice } from '../domain/scales';
 import { nextSection } from '../domain/sections';
 import { SHEET_STYLE_KEYS } from '../domain/sheetStyle';
@@ -120,6 +121,8 @@ export function createSession() {
     engine.on('edited', ({ info, tracks }) => {
       store.info = info;
       store.tracks = tracks;
+      // Se borraron compases que el bucle necesitaba.
+      if (store.loop && store.loop.end >= info.barCount) clearSelection();
     });
     engine.on('barsSelected', ({ start, end }) => setLoop(start, end));
     engine.on('loopCompleted', () => {
@@ -402,6 +405,19 @@ export function createSession() {
     } catch {
       store.error = 'No se pudo cargar el ejercicio. Revisa tu conexión.';
     }
+  }
+
+  /** Crea la canción, la guarda entre las recientes y deja todo listo para escribir. */
+  async function createSong(song: NewSong): Promise<void> {
+    const title = song.title.trim() || untitled(library.songs.map((saved) => saved.title));
+    const tex = toAlphaTex({ ...song, title }, `${Date.now()}-${Math.random()}`);
+    await open(new Blob([tex]), title);
+    if (store.error) return;
+    const kind = store.tracks[0]?.kind;
+    // Sin cuerdas se escribe tocando las teclas.
+    if (kind === 'pitched' && !store.keyboard) setPreferences({ keyboard: true });
+    await editing.setEditing(true);
+    editing.withEditor((editor) => editor.setValue(FIGURE_VALUES[song.figure]));
   }
 
   function togglePlay(): void {
@@ -743,6 +759,7 @@ export function createSession() {
     openFile: (file: File) => open(file, file.name),
     openSaved,
     openExercise,
+    createSong,
     openExcerpt,
     setFullScreen: fullScreen.set,
     showTab: (id: string) => inTurn(() => showOpen(id)),

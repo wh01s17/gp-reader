@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { fifthsOf, keyName, keySignatureText, newSong, withStyle } from './newSong';
+import { fifthsOf, keyName, keySignatureText, newSong, untitled, withStyle } from './newSong';
 
 test('jazz comes with swing, and what was chosen by hand stays', () => {
   const jazz = withStyle(newSong(), 'jazz', new Set());
@@ -7,6 +7,12 @@ test('jazz comes with swing, and what was chosen by hand stays', () => {
   expect(withStyle(jazz, 'rock', new Set()).swing).toBe('none');
   const straight = withStyle({ ...jazz, swing: 'none' }, 'blues', new Set(['swing'] as const));
   expect(straight).toMatchObject({ style: 'blues', swing: 'none', tempo: 90 });
+});
+
+test('songs without a title can be told apart', () => {
+  expect(untitled(['Otra'])).toBe('Sin título');
+  expect(untitled(['Sin título', 'Sin título 3'])).toBe('Sin título 2');
+  expect(untitled(['Sin título', 'Sin título 2'])).toBe('Sin título 3');
 });
 
 test('keys are spelled as musicians do', () => {

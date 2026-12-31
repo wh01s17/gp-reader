@@ -131,6 +131,14 @@ export const newSong = (): NewSong => ({
   piano: false,
 });
 
+/** «Sin título», o con número si ya hay otra: en Recientes se tienen que distinguir. */
+export function untitled(taken: readonly string[]): string {
+  const name = 'Sin título';
+  let number = 1;
+  while (taken.includes(number > 1 ? `${name} ${number}` : name)) number++;
+  return number > 1 ? `${name} ${number}` : name;
+}
+
 export type Suggested = keyof Suggestion;
 
 /** Cambia el estilo y lo que propone, menos lo que ya se eligió a mano. */

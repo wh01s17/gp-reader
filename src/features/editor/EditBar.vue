@@ -70,6 +70,17 @@ const draft = computed(() => {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13v14H8l-6-7zM11 9l6 6m0-6-6 6" /></svg>
         </button>
       </div>
+      <div class="group" role="group" aria-label="Compases">
+        <button type="button" class="tool" :disabled="locked" aria-label="Agregar compás al final" title="Agregar un compás al final (→ en el último también lo agrega)" @click="session.edit((e) => e.addBar())">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h10M2 12h10M2 18h10M12 6v12M18.5 8.5v7M15 12h7" /></svg>
+        </button>
+        <button type="button" class="tool" :disabled="locked" aria-label="Insertar compás" title="Insertar un compás vacío antes de este (Ctrl + Insert)" @click="session.edit((e) => e.insertBar())">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6v12M22 6v12M2 6h4M2 12h4M2 18h4M18 6h4M18 12h4M18 18h4M12 8.5v7M8.5 12h7" /></svg>
+        </button>
+        <button type="button" class="tool" :disabled="locked || (store.info?.barCount ?? 0) < 2" aria-label="Borrar compás" title="Borrar este compás en todas las pistas" @click="session.edit((e) => e.deleteBar())">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6v12M22 6v12M2 6h20M2 18h20M9 9l6 6m0-6-6 6" /></svg>
+        </button>
+      </div>
       <div class="group" role="group" aria-label="Historial">
         <button type="button" class="tool" :disabled="!edit?.undoLabel" aria-label="Deshacer" :title="edit?.undoLabel ? `Deshacer: ${edit.undoLabel} (Ctrl + Z)` : 'Nada que deshacer'" @click="session.edit((e) => e.undo())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12H8" /></svg>

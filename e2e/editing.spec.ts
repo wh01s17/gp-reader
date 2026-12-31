@@ -67,7 +67,7 @@ test('eight bars are written with the keyboard alone, saved, and open again', as
   await type(page, '+ 1 ArrowRight 2 ArrowRight 3 ArrowRight 4 ArrowRight');
   await type(page, '5 ArrowRight 6 ArrowRight 7 ArrowRight 8 ArrowRight');
   await type(page, '/ - 5 ArrowRight 7 ArrowRight 8 ArrowRight / - r ArrowRight');
-  await type(page, '- 1 0 ArrowRight ArrowUp - 3 ArrowDown 3 ArrowDown 2 ArrowRight 0 ArrowRight');
+  await type(page, '- 1 0 ArrowRight ArrowUp - 3 ArrowDown 3 ArrowDown 2 ArrowRight 0');
   await type(page, 'ArrowDown ArrowDown ArrowDown 1 2');
   const { name, bytes } = await download(page);
   expect(name).toBe(`${TITLE} (editado).gp`);

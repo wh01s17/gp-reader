@@ -26,6 +26,11 @@ export class ScoreCommand implements EditCommand<EditContext> {
     readonly scope: Scope = { staves: [bar.staff] },
   ) {}
 
+  /** Cambia cuántos compases hay. */
+  get movesBars(): boolean {
+    return this.scope.from !== undefined;
+  }
+
   execute(context: EditContext): boolean {
     if (this.#change) this.#change.redo(context);
     else this.#change = Change.record(context, this.scope, this.mutate);
