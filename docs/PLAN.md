@@ -182,6 +182,11 @@ Pedidos pendientes. El orden y los detalles de interacción son propuestas para 
 
 **Aceptación.** Entrar mientras suena un bucle, ajustar la velocidad y salir sin interrumpir el audio. Recuperar la pestaña, la disposición y los paneles anteriores. Probar en escritorio y en teléfono en ambas orientaciones, con la marca de alphaTab visible.
 
+### Tamaño de la hoja y de la interfaz
+
+- [x] **Lupas en la línea de tiempo** para acercar y alejar la hoja, también a pantalla completa. De pie en un teléfono quedan en Ajustes › Hoja.
+- [x] **Tamaño de toda la interfaz** en Ajustes › Disposición, de 80 a 150 %.
+
 ### Afinación y transposición
 
 - [ ] **Afinador con micrófono.** Pedir permiso al activarlo. Mostrar la nota detectada, la cuerda objetivo y la desviación en cents, indicando si hay que subir o bajar. Procesar el audio localmente, sin grabarlo, y liberar el micrófono al cerrar el afinador. Si se deniega el permiso, explicar cómo recuperarlo y permitir seguir practicando.

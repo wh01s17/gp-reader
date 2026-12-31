@@ -6,9 +6,9 @@
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 381 pruebas unitarias y 86 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 382 pruebas unitarias y 92 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
-- Práctica a pantalla completa.
+- Práctica a pantalla completa, lupas para la hoja y tamaño de la interfaz.
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
 - Fase 4: biblioteca local, uso sin conexión e instalación, secciones, mapa, ayuda, impresión y exportación a MIDI y WAV.
@@ -60,6 +60,12 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-30 (tamaños)
+
+Pedido del usuario: lupas + y − para la hoja, a la vista en la línea de tiempo, y tamaño de toda la interfaz en Ajustes › Disposición.
+
+Comprobado: `pnpm check`, `pnpm test` (382), `pnpm test:e2e` (92), `pnpm test:corpus` y capturas al 80, 100 y 150 % en 1360 × 850.
 
 ### 2026-12-30 (pantalla completa)
 

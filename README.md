@@ -50,6 +50,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 **Ver**
 - Tablatura, partitura o ambas, de una o varias pistas.
 - En escritorio, el botón a la izquierda del título oculta el panel de pistas y sonido. Vuelve a pulsarlo para recuperarlo.
+- Lupas para acercar o alejar la hoja, y tamaño de toda la interfaz en Ajustes › Disposición.
 - Mástil y teclado con las notas que suenan, también para zurdos.
 - Doce temas, trece mástiles, doce teclados y seis disposiciones.
 - En el teléfono, de pie o acostado, con la velocidad y el bucle siempre en pantalla.
