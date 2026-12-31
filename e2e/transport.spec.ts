@@ -84,8 +84,13 @@ test('desktop playback stays centered with the speed beside it', async ({ page }
       const tempo = await speed.boundingBox();
       if (!transport || !tempo) throw new Error('Missing playback or speed controls');
       expect(transport.x + transport.width / 2).toBeCloseTo(width / 2, 0);
-      expect(transport.x - (tempo.x + tempo.width)).toBeGreaterThan(0);
-      expect(transport.x - (tempo.x + tempo.width)).toBeLessThan(32);
+      // En una fila va antes; en dos, después, para equilibrar al bucle.
+      const gap =
+        width > 1332
+          ? transport.x - (tempo.x + tempo.width)
+          : tempo.x - (transport.x + transport.width);
+      expect(gap).toBeGreaterThan(0);
+      expect(gap).toBeLessThan(32);
       expect(tempo.y + tempo.height).toBeCloseTo(transport.y + transport.height, 0);
     }).toPass({ timeout: 5000 });
   }
