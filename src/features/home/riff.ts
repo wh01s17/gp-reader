@@ -92,6 +92,11 @@ export function riff(place: 'high' | 'low' | 'spread'): RiffNote[] {
   }));
 }
 
+/** La parte de una nota larga que se ve como estela: deja un hueco antes de la siguiente. */
+const TRAIL = 0.85;
+/** Lo que dura la estela, en pulsos. Las notas cortas no llevan. */
+export const trailOf = ({ length }: RiffNote): number => (length >= 1 ? length * TRAIL : 0);
+
 export interface Occurrence extends RiffNote {
   /** Pulso absoluto en que suena esta vuelta de la nota. */
   at: number;

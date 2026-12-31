@@ -1,6 +1,6 @@
 import { fretWire } from '../../domain/fretboard';
 import type { NeckGeometry } from '../instruments/neckGeometry';
-import { notesBetween, type RiffNote } from './riff';
+import { notesBetween, type RiffNote, trailOf } from './riff';
 
 /** Pulsos que se ven venir, y los que tarda una nota en caer del camino a su cuerda. */
 const AHEAD = 11;
@@ -183,8 +183,10 @@ export function drawHighway(
     context.stroke();
   }
 
-  const coming = notesBetween(notes, beat, beat + AHEAD).sort((a, b) => b.at - a.at);
-  for (const note of coming) {
+  // Las que ya sonaron siguen aquí mientras su estela termina de entrar al mástil.
+  const longest = FALL + Math.max(0, ...notes.map(trailOf));
+  const shown = notesBetween(notes, beat - longest, beat + AHEAD).sort((a, b) => b.at - a.at);
+  for (const note of shown) {
     const color = scene.colors[note.string - 1] ?? scene.lane;
     const x = left + neck.fretX(note.fret);
     const beats = note.at - beat;
@@ -194,8 +196,9 @@ export function drawHighway(
     const y = py(scale) + falling * neck.stringY(note.string);
     const half = neck.radius * 1.25 * scale;
 
-    if (note.length >= 1) {
-      const far = scaleAt(beats - FALL + note.length * 0.85);
+    const trail = beats - FALL + trailOf(note);
+    if (note.length >= 1 && trail > 0) {
+      const far = scaleAt(trail);
       context.globalAlpha = 0.35 * visible;
       context.fillStyle = color;
       context.beginPath();
@@ -205,6 +208,8 @@ export function drawHighway(
       context.lineTo(px(x - neck.radius * 0.5, far), py(far));
       context.fill();
     }
+    // En el mástil la reemplaza la marca de su traste.
+    if (beats <= 0) continue;
     context.globalAlpha = visible;
     context.fillStyle = color;
     context.beginPath();

@@ -4,6 +4,11 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.27.1 (2026-12-31)
+
+**Corregido**
+- En el inicio, la estela de una nota larga se cortaba de golpe al llegar al mástil. Ahora sigue entrando hasta consumirse.
+
 ## 1.27.0 (2026-12-31)
 
 **Nuevo**
