@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
+import { canFullScreen } from '../../app/fullScreen';
 import { useSession } from '../../app/session';
 import { MAX_ZOOM, MIN_ZOOM, stepZoom } from '../../domain/view';
 import PositionBar from './PositionBar.vue';
@@ -52,7 +53,7 @@ onBeforeUnmount(() => stop());
     <button type="button" class="toggle" :aria-pressed="store.map" aria-label="Mapa de la canción" title="Mapa de la canción (G)" @click="session.setPreferences({ map: !store.map })">
       <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h6M12 5h5M3 10h3M9 10h8M3 15h9M15 15h2" /></svg>
     </button>
-    <button type="button" class="toggle" :aria-label="fullScreenLabel" :title="`${fullScreenLabel} (Mayús + F)`" @click="session.setFullScreen(!store.fullScreen)">
+    <button v-if="canFullScreen()" type="button" class="toggle" :aria-label="fullScreenLabel" :title="`${fullScreenLabel} (Mayús + F)`" @click="session.setFullScreen(!store.fullScreen)">
       <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path :d="store.fullScreen ? 'M8 3v5H3M12 3v5h5M8 17v-5H3M12 17v-5h5' : 'M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5'" /></svg>
     </button>
   </div>

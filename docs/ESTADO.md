@@ -61,6 +61,12 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
 
+### 2026-12-30 (pantalla completa, corregida)
+
+El usuario no quiere que se oculte nada: la pantalla completa muestra ahora la interfaz entera. En iPhone, que no la permite, el botón no aparece. El teclado, como el mástil, ya no pide más ancho al agrandar la interfaz.
+
+Comprobado: `pnpm check`, `pnpm test` y `pnpm test:e2e`. Quedó empezada la transposición (`src/domain/transpose.ts`, sin conectar ni subir).
+
 ### 2026-12-30 (tamaños)
 
 Pedido del usuario: lupas + y − para la hoja, a la vista en la línea de tiempo, y tamaño de toda la interfaz en Ajustes › Disposición.

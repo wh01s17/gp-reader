@@ -167,7 +167,7 @@ El `CommandBus` pasa cada `execute` y `undo` por `edit()`, que después hace sie
 
 **Menú de compases:** clic derecho, dedo mantenido, tecla de menú o el botón junto a Bucle → `session.openBarMenu` decide el rango: el elegido (`store.loop`, esté o no repitiéndose) o, si se señala un compás de afuera, solo ese. `engine.highlight` lo marca mientras el menú está abierto, sin cambiar lo que suena.
 
-**Pantalla completa:** `app/fullScreen.ts` oculta pestañas, cabecera y mezclador (`store.fullScreen`, con `v-show` para no desmontar nada) y pide la pantalla al navegador; si la niega, queda la ventana. No toca las preferencias: al salir todo vuelve solo. El botón va en la línea de tiempo porque es lo único que está en los dos modos.
+**Pantalla completa:** `app/fullScreen.ts` pide toda la pantalla al navegador y no oculta nada: la interfaz es la misma, por pedido del usuario. `store.fullScreen` solo refleja lo que dice el navegador. Donde no se puede (iPhone), el botón no aparece.
 
 **Mezcla:** `session.setMix` cambia la pista y las que comparten su canal → el volumen que recibe el motor es el de la pista por el de la canción (`songVolume`) → `engine.setTrackMix`. Al exportar audio se usa la mezcla de las pistas, sin `songVolume` ni el general.
 

@@ -4,6 +4,14 @@ const button = (page: Page, name: string) => page.getByRole('button', { name, ex
 const speed = (page: Page) => page.getByLabel('Velocidad en porcentaje');
 const tick = (page: Page) => page.getByTestId('time').getAttribute('data-tick').then(Number);
 const isFull = (page: Page) => page.evaluate(() => Boolean(document.fullscreenElement));
+/** Todo lo que se ve en la interfaz, para comparar antes y después. */
+const controls = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll('button, input, header, nav, [role=img]')]
+      .filter((el) => el.checkVisibility())
+      .map((el) => el.getAttribute('aria-label') ?? el.textContent?.trim() ?? el.tagName)
+      .filter((name) => !/pantalla completa/i.test(name)),
+  );
 const height = async (page: Page) => (await page.locator('.viewport').boundingBox())?.height ?? 0;
 
 async function practice(page: Page) {
@@ -12,9 +20,7 @@ async function practice(page: Page) {
   await expect(button(page, 'Reproducir')).toBeEnabled({ timeout: 15_000 });
 }
 
-test('practising in full screen never interrupts the loop and gives everything back', async ({
-  page,
-}) => {
+test('practising in full screen hides nothing and never interrupts the loop', async ({ page }) => {
   await practice(page);
   await button(page, 'Bucle').click();
   await page.keyboard.press('k');
@@ -30,72 +36,71 @@ test('practising in full screen never interrupts the loop and gives everything b
     }).observe(document.body, { subtree: true, attributes: true, childList: true });
   });
 
+  const all = await controls(page);
   await button(page, 'Pantalla completa').click();
   await expect.poll(() => isFull(page)).toBe(true);
-  await expect(page.getByRole('banner')).toBeHidden();
-  await expect(button(page, 'Metrónomo')).toBeHidden();
-  await expect(page.locator('[data-practice-neck]')).toBeVisible();
-  await expect(page.getByRole('img', { name: /^Teclado/ })).toBeVisible();
-  expect(await height(page)).toBeGreaterThan(before);
+  await expect(button(page, 'Salir de pantalla completa')).toBeVisible();
+  await expect(page.getByRole('banner')).toBeVisible();
+  await expect(button(page, 'Metrónomo')).toBeVisible();
+  expect(await controls(page)).toEqual(all);
   await button(page, 'Bajar velocidad 5 %').click();
   await expect(speed(page)).toHaveValue('95');
-  await expect(button(page, 'Bucle')).toHaveAttribute('aria-pressed', 'true');
 
   await button(page, 'Salir de pantalla completa').click();
   await expect.poll(() => isFull(page)).toBe(false);
-  await expect(page.getByRole('banner')).toBeVisible();
-  await expect(button(page, 'Metrónomo')).toBeVisible();
+  await expect(button(page, 'Pantalla completa')).toBeVisible();
   await expect.poll(() => height(page)).toBe(before);
   const now = await tick(page);
   await expect.poll(() => tick(page)).not.toBe(now);
   expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([]);
 });
 
-test('without permission it uses the window, and Escape leaves', async ({ page }) => {
+test('the song tabs stay in full screen', async ({ page }) => {
+  await practice(page);
+  await button(page, 'Opciones de la selección').click();
+  await page.getByRole('menuitem', { name: /pestaña/ }).click();
+  await expect(page.getByRole('button', { name: /^Cerrar: / })).toHaveCount(2);
+  await page.keyboard.press('Shift+F');
+  await expect.poll(() => isFull(page)).toBe(true);
+  await expect(page.getByRole('button', { name: /^Cerrar: / })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: /^Cerrar: / }).first()).toBeVisible();
+  await page.evaluate(() => document.exitFullscreen());
+  await expect(button(page, 'Pantalla completa')).toBeVisible();
+});
+
+test('without permission nothing changes, and without support there is no button', async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     Element.prototype.requestFullscreen = () => Promise.reject(new TypeError('denied'));
   });
   await practice(page);
-  await page.keyboard.press('Shift+F');
-  await expect(page.getByRole('banner')).toBeHidden();
-  await expect(button(page, 'Salir de pantalla completa')).toBeVisible();
-  await page.keyboard.press('Escape');
+  await button(page, 'Pantalla completa').click();
+  await expect(button(page, 'Pantalla completa')).toBeVisible();
   await expect(page.getByRole('banner')).toBeVisible();
 
-  // Abrir vive en la cabecera: la tecla la trae de vuelta.
-  await page.keyboard.press('Shift+F');
-  await expect(page.getByRole('banner')).toBeHidden();
-  await page.keyboard.press('o');
-  await expect(button(page, 'Elegir archivo')).toBeVisible();
-});
-
-test('leaving through the browser also gives the panels back', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(document, 'fullscreenEnabled', { value: false });
+  });
   await practice(page);
-  await page.keyboard.press('Shift+F');
-  await expect.poll(() => isFull(page)).toBe(true);
-  await page.evaluate(() => document.exitFullscreen());
-  await expect(page.getByRole('banner')).toBeVisible();
+  await expect(button(page, 'Mapa de la canción')).toBeVisible();
+  await expect(button(page, 'Pantalla completa')).toBeHidden();
 });
 
 test.describe('on a phone', () => {
   test.use({ isMobile: true, hasTouch: true });
-  for (const [width, height_] of [
+  for (const [width, tall] of [
     [360, 640],
     [568, 320],
   ] as const)
-    test(`the sheet grows and the controls stay in ${width} × ${height_}`, async ({ page }) => {
-      await page.setViewportSize({ width, height: height_ });
+    test(`everything stays in ${width} × ${tall}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: tall });
       await practice(page);
-      const before = await height(page);
+      const all = await controls(page);
+      await button(page, 'Pantalla completa').tap();
+      await expect(button(page, 'Salir de pantalla completa')).toBeVisible();
+      expect(await controls(page)).toEqual(all);
       await page.getByRole('button', { name: /^Pistas y sonido/ }).tap();
       await expect(button(page, 'Metrónomo')).toBeVisible();
-      await button(page, 'Pantalla completa').tap();
-      await expect(page.getByRole('banner')).toBeHidden();
-      await expect(page.locator('.at-surface svg').first()).toBeVisible();
-      expect(await height(page)).toBeGreaterThan(before + 30);
-      for (const name of ['Reproducir', 'Subir velocidad 5 %', 'Bucle'])
-        await expect(button(page, name)).toBeInViewport({ ratio: 1 });
-      await button(page, 'Salir de pantalla completa').tap();
-      await expect(page.getByRole('banner')).toBeVisible();
     });
 });

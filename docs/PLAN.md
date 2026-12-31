@@ -178,7 +178,7 @@ Pedidos pendientes. El orden y los detalles de interacción son propuestas para 
 
 ### Práctica a pantalla completa
 
-- [x] **Modo práctica.** Entrar y salir desde un botón y un atajo. Ampliar la hoja ocultando la cabecera, las pestañas y el mezclador. Mantener visibles reproducción, velocidad y bucle, con mástil y teclado opcionales. Permitir salir con `Esc` o con un control visible. Si el navegador impide la pantalla completa, aprovechar la ventana disponible.
+- [x] **Pantalla completa con toda la interfaz.** Entrar y salir desde un botón y un atajo, o salir con `Esc`. No oculta nada (pedido del usuario; la primera versión escondía la cabecera, las pestañas y el mezclador).
 
 **Aceptación.** Entrar mientras suena un bucle, ajustar la velocidad y salir sin interrumpir el audio. Recuperar la pestaña, la disposición y los paneles anteriores. Probar en escritorio y en teléfono en ambas orientaciones, con la marca de alphaTab visible.
 

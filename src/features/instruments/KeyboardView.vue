@@ -139,7 +139,8 @@ const spoken = computed(
 
 <style scoped>
 .keyboard {
-  min-width: 45rem;
+  /* Como el mástil: en píxeles es lo legible. */
+  min-width: min(45rem, 765px);
 }
 
 .drawing {
