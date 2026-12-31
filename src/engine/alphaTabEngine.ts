@@ -144,6 +144,10 @@ export class AlphaTabEngine implements ScoreEngine {
       this.#revealTick(e.currentTick);
       this.#showFrame(this.#activeTimeline().indexAt(e.currentTick));
     });
+    // Cambió el ancho: los compases se reparten de otra forma y el cursor puede quedar fuera de la vista.
+    api.resize.on(() => {
+      this.#revealAfterRender = true;
+    });
     api.postRenderFinished.on(() => {
       if (!this.#revealAfterRender) return;
       this.#revealAfterRender = false;

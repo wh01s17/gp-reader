@@ -110,6 +110,13 @@ test('the lyrics stay on their notes', () => {
   expect(beatsOf(cut(song, 3, 4)).map((beat) => beat.lyrics?.[0])).toEqual(['tres', 'cuatro']);
 });
 
+test('a short excerpt of a song that carried the alphaTab logo credits it instead', () => {
+  const song = Array.from({ length: 12 }, () => '1.1.1').join(' | ');
+  expect(cut(song, 1, 4).copyright).toContain('alphaTab');
+  expect(cut(song, 1, 11).copyright).toBe('');
+  expect(cut('1.1.1 | 2.1.1', 1, 1).copyright).toBe('');
+});
+
 // Con `node tools/fetch-corpus.mjs` ya hecho, prueba cortes en archivos reales.
 test.runIf(process.env.CORPUS)(
   'any cut of the corpus plays only its own bars',

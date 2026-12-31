@@ -1,10 +1,22 @@
 import * as alphaTab from '@coderline/alphatab';
 import type { BarRange } from '../domain/types';
 
-const { Automation, AutomationType, JsonConverter, SimileMark } = alphaTab.model;
+const {
+  Automation,
+  AutomationType,
+  HeaderFooterStyle,
+  JsonConverter,
+  ScoreStyle,
+  ScoreSubElement,
+  SimileMark,
+} = alphaTab.model;
 type Score = alphaTab.model.Score;
 type Bar = alphaTab.model.Bar;
 type Beat = alphaTab.model.Beat;
+
+/** alphaTab no pone su marca en canciones de hasta tantos compases. */
+const MARKLESS_BARS = 10;
+const CREDIT = 'Partitura hecha con alphaTab';
 
 const beatsOf = (bars: Bar[]): Beat[] =>
   bars.flatMap((bar) => bar.voices.flatMap((voice) => voice.beats));
@@ -62,12 +74,29 @@ function carrySound(track: alphaTab.model.Track, start: number): void {
 }
 
 /**
+ * La canción llevaba la marca de alphaTab y un tramo corto la perdería: el crédito va al pie, en la hoja y
+ * al imprimir.
+ */
+function credit(score: Score): void {
+  if (!score.copyright) {
+    // Sin dueño declarado, la segunda línea que agrega alphaTab («All Rights Reserved») sería inventada.
+    score.style ??= new ScoreStyle();
+    score.style.headerAndFooter.set(
+      ScoreSubElement.CopyrightSecondLine,
+      new HeaderFooterStyle('', false),
+    );
+  }
+  score.copyright = [score.copyright, CREDIT].filter(Boolean).join(' · ');
+}
+
+/**
  * Una canción nueva con solo esos compases, así la hoja, el mapa, la navegación y el audio no pueden
  * salirse. `score` queda inservible. El paso por JSON rehace los enlaces entre notas: los que apuntaban
  * fuera desaparecen, y una nota ligada a otra anterior al tramo pasa a tocarse.
  */
 export function excerpt(score: Score, range: BarRange, settings: alphaTab.Settings): Score {
   const { start, end } = range;
+  const { length } = score.masterBars;
   cutJumps(score, range);
   carryMasterBar(score, start);
   score.masterBars = score.masterBars.slice(start, end + 1);
@@ -97,5 +126,6 @@ export function excerpt(score: Score, range: BarRange, settings: alphaTab.Settin
     const words = lyrics[i];
     if (words) beat.lyrics = words;
   });
+  if (length > MARKLESS_BARS && cut.masterBars.length <= MARKLESS_BARS) credit(cut);
   return cut;
 }
