@@ -341,13 +341,13 @@ export function createSession() {
     else store.error = 'Esa canción ya no está guardada. Ábrela otra vez desde su archivo.';
   }
 
-  /** `speed`: la que se eligió en el inicio. */
+  /** `speed`: la que se ve en el inicio. Vale más que la de la última vez. */
   async function openExercise(speed = 1): Promise<void> {
     try {
       const response = await fetch(`${import.meta.env.BASE_URL}ejercicio.alphatex`);
       if (!response.ok) throw new Error(String(response.status));
       await open(await response.blob());
-      if (speed !== 1 && !store.error) setSpeed(speed);
+      if (!store.error) setSpeed(speed);
     } catch {
       store.error = 'No se pudo cargar el ejercicio. Revisa tu conexión.';
     }
@@ -626,7 +626,8 @@ export function createSession() {
       store.scale,
     ],
     () => {
-      if (!store.songId) return;
+      // Quitada de recientes con la canción abierta: sus ajustes no deben volver.
+      if (!store.songId || library.removed.includes(store.songId)) return;
       const { speed, track, shown, bar, loop, loopOn, trainer, transpose, scale } = store;
       const volumes = store.mixes.map((mix) => mix.volume);
       const balances = store.mixes.map((mix) => mix.balance);

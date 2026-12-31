@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { shallowRef, useId, useTemplateRef } from 'vue';
 
-/** Botón con icono que abre un panel anclado a él. El contenido se crea al abrir. */
+/**
+ * Botón con icono que abre un panel anclado a él. El contenido se crea al abrir. El panel recibe el foco,
+ * para que Tab siga por su contenido aunque se abra con un atajo, y al cerrarse lo devuelve.
+ */
 defineProps<{
   label: string;
   title?: string;
@@ -37,7 +40,7 @@ const anchor = `--pop-${id}`;
   >
     <slot name="icon" />
   </button>
-  <div :id="id" ref="panel" popover class="panel" :class="{ aside }" :style="{ positionAnchor: anchor }" @toggle="open = ($event as ToggleEvent).newState === 'open'">
+  <div :id="id" ref="panel" popover autofocus tabindex="-1" class="panel" :class="{ aside }" :style="{ positionAnchor: anchor }" @toggle="open = ($event as ToggleEvent).newState === 'open'">
     <slot :open="open" :close="close" />
   </div>
 </template>
@@ -88,6 +91,10 @@ const anchor = `--pop-${id}`;
   stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+.panel:focus {
+  outline: none;
 }
 
 .panel {

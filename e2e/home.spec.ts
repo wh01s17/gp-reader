@@ -41,6 +41,18 @@ test('the sample speed drives the sample and the exercise', async ({ page }) => 
   await expect(page.getByLabel('Velocidad en porcentaje')).toHaveValue('75');
 });
 
+test('the exercise starts at the speed shown at home, not at the last one', async ({ page }) => {
+  const speed = page.getByLabel('Velocidad en porcentaje');
+  await page.goto('/');
+  for (let i = 0; i < 5; i++) await page.keyboard.press('-');
+  await button(page, 'Probar con un ejercicio').click();
+  await expect(speed).toHaveValue('75');
+  await page.reload();
+  await expect(page.getByTestId('sample-speed')).toHaveText('100 %');
+  await button(page, 'Probar con un ejercicio').click();
+  await expect(speed).toHaveValue('100');
+});
+
 test('opening a song leaves no trace of the transition', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Probar con un ejercicio').click();

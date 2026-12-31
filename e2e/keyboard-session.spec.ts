@@ -41,3 +41,23 @@ test('a whole practice session works without a mouse', async ({ page }) => {
   await page.keyboard.press('0');
   await expect(page.getByLabel('Velocidad en porcentaje')).toHaveValue('100');
 });
+
+test('a menu opened with its key comes next, and gives the focus back', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Probar con un ejercicio' }).click();
+  await expect(page.getByRole('button', { name: 'Reproducir' })).toBeEnabled({ timeout: 15_000 });
+  const trainer = page.getByRole('button', { name: 'Entrenador' });
+  for (const [key, first] of [
+    ['o', page.getByRole('button', { name: 'Elegir archivo' })],
+    ['e', page.getByLabel('Tónica')],
+  ] as const) {
+    await trainer.focus();
+    await page.keyboard.press(key);
+    await expect(first).toBeVisible();
+    await page.keyboard.press('Tab');
+    await expect(first).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(first).toBeHidden();
+    await expect(trainer).toBeFocused();
+  }
+});

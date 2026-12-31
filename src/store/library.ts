@@ -8,12 +8,15 @@ export const useLibraryStore = defineStore('library', {
   state: () => ({
     songs: [] as SavedSong[],
     lastRemoved: null as { title: string } | null,
+    /** Quitadas en esta visita, y no vueltas a abrir. */
+    removed: [] as string[],
   }),
   actions: {
     async load(): Promise<void> {
       this.songs = await storage.listSongs().catch(() => []);
     },
     async save(song: Omit<SavedSong, 'openedAt'>, bytes: Uint8Array): Promise<void> {
+      this.keep(song.id);
       try {
         await storage.saveSong({ ...song, openedAt: Date.now() }, bytes);
       } catch {
@@ -28,10 +31,13 @@ export const useLibraryStore = defineStore('library', {
       const bytes = await this.read(id);
       if (!song) return;
       await storage.deleteSong(id);
+      this.removed.push(id);
       const restoreSettings = takeSongSettings(id);
       restore = async () => {
-        if (bytes) await storage.saveSong({ ...song }, bytes);
+        // Primero los ajustes: si sigue abierta, lo que cambie desde ahora ya se guarda.
         restoreSettings();
+        this.keep(id);
+        if (bytes) await storage.saveSong({ ...song }, bytes);
       };
       this.lastRemoved = { title: song.title };
       await this.load();
@@ -40,6 +46,9 @@ export const useLibraryStore = defineStore('library', {
       await restore();
       this.forgetRemoved();
       await this.load();
+    },
+    keep(id: string): void {
+      this.removed = this.removed.filter((other) => other !== id);
     },
     forgetRemoved(): void {
       restore = async () => {};

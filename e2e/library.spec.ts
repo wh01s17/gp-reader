@@ -59,6 +59,33 @@ test('a removed song can be brought back with its settings', async ({ page }) =>
   await expect(page.getByText('Primera')).toHaveCount(0);
 });
 
+test('a song removed while open leaves no settings behind', async ({ page }) => {
+  const speed = page.getByLabel('Velocidad en porcentaje');
+  await page.goto('/');
+  await openFile(page, 'Primera');
+  await page.keyboard.press('-');
+  const remove = async () => {
+    await page.keyboard.press('o');
+    await button(page, 'Quitar: Primera').click();
+  };
+  await remove();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('-');
+  await expect(speed).toHaveValue('90');
+  await page.reload();
+  await openFile(page, 'Primera');
+  await expect(speed).toHaveValue('100');
+
+  // Al deshacer se vuelve a recordar.
+  await remove();
+  await button(page, 'Deshacer').click();
+  await expect(button(page, 'Quitar: Primera')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('-');
+  await page.reload();
+  await expect(recent(page).getByRole('button', { name: /^Primera\s+95 %/ })).toBeVisible();
+});
+
 test('the exercise is not saved as one of your songs', async ({ page }) => {
   await page.goto('/');
   await button(page, 'Probar con un ejercicio').click();

@@ -4,6 +4,13 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.17.1 (2026-12-31)
+
+**Correcciones**
+- Al abrir un menú con su tecla, `Tab` sigue por su contenido en vez de recorrer antes el resto de la pantalla.
+- El ejercicio empieza a la velocidad que muestra el inicio, no a la de la última vez.
+- Si quitas de recientes la canción que tienes abierta, sus ajustes ya no reaparecen al cambiar la velocidad.
+
 ## 1.17.0 (2026-12-31)
 
 **Nuevo**

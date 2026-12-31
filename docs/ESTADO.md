@@ -1,6 +1,6 @@
 # Estado
 
-**Fase actual:** 4 terminada: versión 1.17.0. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 4 terminada: versión 1.17.1. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó. El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
 **Bloqueos:** ninguno.
 
@@ -66,6 +66,13 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (tres correcciones, 1.17.1)
+
+Los tres comportamientos que quedaban abiertos de la revisión de la 1.9.2:
+- `PopMenu` da el foco al panel al abrirse, así que Tab sigue por su contenido. Al cerrarse, el foco vuelve a donde estaba. Comprobado en Chromium; en Firefox no se repitió la prueba.
+- `openExercise` aplica siempre la velocidad del inicio, también el 100 %.
+- El store de la biblioteca recuerda lo quitado en la visita (`removed`) y la sesión no guarda ajustes de esas canciones hasta que se deshace o se abre otra vez el archivo.
 
 ### 2026-12-31 (SoundFonts propios, 1.17)
 
@@ -145,7 +152,7 @@ Varias tablaturas abiertas a la vez, menú de compases (clic derecho, tecla de m
 
 Comprobado: `pnpm check`, `pnpm test` (380), `pnpm test:e2e` (81) y `pnpm test:corpus`, que ahora también corta tres tramos de cada archivo y compara notas y tempo. Capturas a 1360, 1000, 568 y 360 px. Pendiente: Firefox y lo nuevo de "Sin comprobar".
 
-De la revisión de la 1.9.2, `Mayús+Espacio` durante la reproducción ya no pausa (lo cubre `e2e/transport.spec.ts`). Siguen abiertos los otros tres comportamientos.
+De la revisión de la 1.9.2, `Mayús+Espacio` durante la reproducción ya no pausa (lo cubre `e2e/transport.spec.ts`). Los otros tres se corrigieron en la 1.17.1.
 
 ### 2026-12-30 (reproducción centrada)
 
