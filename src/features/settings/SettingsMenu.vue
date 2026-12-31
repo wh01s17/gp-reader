@@ -21,7 +21,12 @@ import {
   stepUiSize,
   stepZoom,
 } from '../../domain/view';
-import { DEFAULT_PREFERENCES, type NoteNames, type NoteScope } from '../../storage/preferences';
+import {
+  DEFAULT_PREFERENCES,
+  type MenuBarStyle,
+  type NoteNames,
+  type NoteScope,
+} from '../../storage/preferences';
 import ChoiceGroup from '../../ui/ChoiceGroup.vue';
 import PopMenu from '../../ui/PopMenu.vue';
 import { onPhone } from '../../ui/phone';
@@ -105,6 +110,10 @@ const spacings: [NoteSpacing, string][] = [
   ['normal', 'Normal'],
   ['wide', 'Separadas'],
 ];
+const bars: [MenuBarStyle, string][] = [
+  ['simple', 'Simple'],
+  ['classic', 'Clásica'],
+];
 const scopes: [NoteScope, string][] = [
   ['beat', 'Lo que suena'],
   ['next', 'Y la nota siguiente'],
@@ -180,6 +189,8 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
             <p class="hint">En fila, el teclado muestra solo las octavas de la pista. Si no caben, se apilan.</p>
             <!-- En un teléfono la barra ocupa justo el ancho: no hay cómo agrandarla. -->
             <template v-if="!onPhone()">
+              <ChoiceGroup row legend="Barra de arriba" :options="bars" :model-value="store.menuBar" @update:model-value="set({ menuBar: $event })" />
+              <p class="hint">La clásica suma los menús Edición, Ver, Reproducción, Herramientas y Ayuda.</p>
               <div class="line">
                 <span>Tamaño de la interfaz</span>
                 <SizeStepper of="la interfaz" :value="store.uiSize" :min="MIN_UI_SIZE" :max="MAX_UI_SIZE" @step="set({ uiSize: stepUiSize(store.uiSize, $event) })" @reset="set({ uiSize: 1 })" />

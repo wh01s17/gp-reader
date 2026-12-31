@@ -16,6 +16,8 @@ defineProps<{
   solid?: boolean;
   /** Sin fondo, como el menú de un programa. */
   flat?: boolean;
+  /** Lo que abre es una lista de `MenuList`. */
+  menu?: boolean;
   /** Marcado, como un botón pulsado. */
   on?: boolean;
   /** El panel se abre al costado del botón y no debajo. */
@@ -40,6 +42,7 @@ const anchor = `--pop-${id}`;
     :class="{ text, solid, flat, on }"
     :style="{ anchorName: anchor }"
     :popovertarget="id"
+    :aria-haspopup="menu ? 'menu' : undefined"
     :aria-label="label"
     :title="title ?? label"
     :data-shortcut="shortcut"
@@ -48,7 +51,7 @@ const anchor = `--pop-${id}`;
     <slot name="icon" />
   </button>
   <!-- Quien contiene el botón puede impedir que tome el foco: en el panel sí hace falta. -->
-  <div :id="id" ref="panel" popover autofocus tabindex="-1" class="panel" :class="{ aside }" :style="{ positionAnchor: anchor }" @toggle="onToggle" @mousedown.stop>
+  <div :id="id" ref="panel" popover autofocus tabindex="-1" class="panel" :class="{ aside, list: menu }" :style="{ positionAnchor: anchor }" @toggle="onToggle" @mousedown.stop>
     <slot :open="open" :close="close" />
   </div>
 </template>
@@ -130,6 +133,12 @@ const anchor = `--pop-${id}`;
     margin: 0.5rem 0 0 0.5rem;
     position-area: bottom span-left;
     position-try-fallbacks: flip-inline, bottom span-all;
+  }
+
+  /* Los de una barra caen desde el inicio de su nombre. */
+  .panel.list {
+    margin-inline: 0;
+    position-area: bottom span-right;
   }
 
   /* Centrado en el botón, y corrido lo justo para no salirse de la ventana. */

@@ -1,42 +1,31 @@
 <script setup lang="ts">
-import { computed } from 'vue';
 import { useSession } from '../../app/session';
-import { toggleNotation } from '../../domain/view';
-import { onPhone } from '../../ui/phone';
 import ScaleMenu from '../instruments/ScaleMenu.vue';
 import OrchestraButton from './OrchestraButton.vue';
+import { useSheetView } from './useSheetView';
 
 const session = useSession();
 const { store } = session;
-// Sin cuerdas no hay tablatura: esas pistas siempre van en partitura.
-const stringed = computed(() => store.shown.some((i) => store.tracks[i]?.kind === 'stringed'));
-const toggle = (part: 'tab' | 'score') =>
-  session.setNotation(toggleNotation(store.sheetNotation, part));
-/** En un teléfono caben la hoja y un panel: al abrir uno se cierra el otro. */
-function toggleBoard(board: 'neck' | 'keyboard') {
-  const on = !store[board];
-  const other = board === 'neck' ? 'keyboard' : 'neck';
-  session.setPreferences({ [board]: on, ...(on && onPhone() && { [other]: false }) });
-}
+const { stringed, tab, score, toggle, toggleBoard } = useSheetView();
 </script>
 
 <template>
   <div class="view">
     <div class="group" role="group" aria-label="Notación">
-      <button type="button" :disabled="!stringed" :aria-pressed="stringed && store.sheetNotation !== 'score'" @click="toggle('tab')">
+      <button type="button" :disabled="!stringed" :aria-pressed="tab" title="Mostrar la tablatura" @click="toggle('tab')">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M2 4h20M2 9h3m9 0h8M2 15h8m9 0h3M2 20h20" />
           <path d="M8 6.5h3L9 9c3.5-.6 2.6 3-1 2.5M16 12.5h-3V15c4-1.5 4 3.5 0 2.5" />
         </svg>
-        Tablatura
+        <span class="text">Tablatura</span>
       </button>
-      <button type="button" :disabled="!stringed" :aria-pressed="!stringed || store.sheetNotation !== 'tab'" @click="toggle('score')">
+      <button type="button" :disabled="!stringed" :aria-pressed="score" title="Mostrar la partitura (P)" @click="toggle('score')">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M8 17.5V5l12-2v12.5M8 9l12-2" />
           <ellipse cx="5.5" cy="18" rx="2.75" ry="2.25" fill="currentColor" />
           <ellipse cx="17.5" cy="16" rx="2.75" ry="2.25" fill="currentColor" />
         </svg>
-        Partitura
+        <span class="text">Partitura</span>
       </button>
       <OrchestraButton class="orchestra" />
     </div>
@@ -46,7 +35,7 @@ function toggleBoard(board: 'neck' | 'keyboard') {
           <path d="M2 5h20v14H2zM8 5v14M16 5v14M2 9h20M2 15h20" />
           <circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none" />
         </svg>
-        Mástil
+        <span class="text">Mástil</span>
       </button>
       <button type="button" :aria-pressed="store.keyboard" title="Mostrar el teclado (K)" @click="toggleBoard('keyboard')">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -54,7 +43,7 @@ function toggleBoard(board: 'neck' | 'keyboard') {
           <path d="M7 13v7m5-16v16m5-7v7" />
           <path fill="currentColor" stroke="none" d="M5 4h4v10H5zM15 4h4v10h-4z" />
         </svg>
-        Teclado
+        <span class="text">Teclado</span>
       </button>
       <ScaleMenu />
       <button type="button" class="chord" :aria-pressed="store.chord" title="Mostrar el acorde que suena (A)" @click="session.toggleChord()">
@@ -62,7 +51,7 @@ function toggleBoard(board: 'neck' | 'keyboard') {
           <path d="M4 4h16M4 4v17M12 4v17M20 4v17M4 12.5h16" />
           <g fill="currentColor"><circle cx="12" cy="8.25" r="1.75" /><circle cx="4" cy="16.75" r="1.75" /></g>
         </svg>
-        Acorde
+        <span class="text">Acorde</span>
       </button>
     </div>
   </div>

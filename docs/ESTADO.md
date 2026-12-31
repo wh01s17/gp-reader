@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 7 terminada: versión 1.42.2. Hechos los acordes, el buscador de escalas, la digitación automática, tocar con una grabación, escribir con un teclado MIDI y abrir archivos MIDI. De la fase 6 quedaron hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; elegir tiempos y transponer; texto, letra y secciones. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 7 terminada: versión 1.43.0. Hechos los acordes, el buscador de escalas, la digitación automática, tocar con una grabación, escribir con un teclado MIDI y abrir archivos MIDI. De la fase 6 quedaron hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; elegir tiempos y transponer; texto, letra y secciones. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 593 pruebas unitarias y 169 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 593 pruebas unitarias y 170 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -72,6 +72,12 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (barra clásica, 1.43)
+
+- Pedido del usuario: poder elegir entre la barra simple y una con menús completos. `shell/menus.ts` describe los menús, `ui/MenuList.vue` los dibuja y `shell/menuBar.ts` hace que se recorran con el mouse o las flechas. Archivo y Ajustes son los mismos paneles en las dos.
+- Al editar, los menús no muestran las teclas de una letra: ahí escriben música.
+- Entre 82 y 112 rem los botones de la hoja quedan solo con su icono, porque los menús ocupan ese lugar; el nombre está en Ver y al pasar el mouse. En un teléfono siempre va la simple.
 
 ### 2026-12-31 (barra de arriba, 1.42.2)
 

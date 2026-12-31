@@ -4,6 +4,11 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.43.0 (2026-12-31)
+
+**Nuevo**
+- Barra de menús clásica, en Ajustes › Disposición › Barra de arriba: suma Edición, Ver, Reproducción, Herramientas y Ayuda, con sus atajos y lo que está encendido marcado. Con un menú abierto, basta pasar el mouse por otro o usar las flechas. La barra simple sigue siendo la de siempre.
+
 ## 1.42.2 (2026-12-31)
 
 **Cambia**

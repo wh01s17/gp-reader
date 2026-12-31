@@ -13,6 +13,8 @@ import { THEME_IDS, type ThemeId } from '../domain/themes';
 import { clampUiSize, clampVolume, clampZoom, type Notation } from '../domain/view';
 
 export type NoteScope = 'beat' | 'bar' | 'next';
+/** Solo Archivo y Ajustes, o además un menú por tema, como en un programa de escritorio. */
+export type MenuBarStyle = 'simple' | 'classic';
 export type NoteNames = 'none' | 'sounding' | 'all';
 
 /** Lo que vale para todas las canciones. */
@@ -27,6 +29,8 @@ export interface Preferences extends SheetStyle {
   uiSize: number;
   /** Todos los compases en una sola línea horizontal. */
   singleLine: boolean;
+  /** No cambia nada en un teléfono: ahí no cabe otra. */
+  menuBar: MenuBarStyle;
   /** En el teléfono el panel se abre aparte sobre la hoja. */
   sidebar: boolean;
   metronome: boolean;
@@ -88,6 +92,7 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   tabDigits: 'plain',
   tabRhythm: 'auto',
   noteSpacing: 'normal',
+  menuBar: 'simple',
   sidebar: true,
   metronome: false,
   subdivision: 1,
@@ -130,6 +135,7 @@ const CHOICES: { [K in keyof Preferences]?: readonly Preferences[K][] } = {
   keyboardStyle: KEYBOARD_STYLES,
   notation: ['tab', 'score', 'both'],
   orchestraNotation: ['tab', 'score', 'both'],
+  menuBar: ['simple', 'classic'],
   noteScope: ['beat', 'bar', 'next'],
   noteNames: ['none', 'sounding', 'all'],
   musicFont: MUSIC_FONTS,

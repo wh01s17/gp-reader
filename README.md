@@ -71,6 +71,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Doce temas, trece mástiles, doce teclados y seis disposiciones.
 - Cuatro tipografías musicales, dos de ellas manuscritas, y a elección los números, el ritmo bajo la tablatura y la separación de las notas.
 - Lupas para la hoja, tamaño de toda la interfaz y pantalla completa.
+- Barra de arriba simple, o clásica con todos los menús de un programa de escritorio, en Ajustes › Disposición.
 
 ## Afinar y escuchar
 

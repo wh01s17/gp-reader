@@ -20,7 +20,7 @@ const title = computed(() => {
       <path d="M6 3c-2 0-2.5.5-2.5 2v14c0 1.5.5 2 2.5 2" />
       <path d="M8 5h13M8 8h13M8 11h13M8 15h13M8 18h13M8 21h13M8 5v16" stroke-width="1.4" />
     </svg>
-    Orquesta
+    <span class="text">Orquesta</span>
   </button>
 </template>
 

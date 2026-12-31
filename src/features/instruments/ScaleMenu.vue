@@ -52,7 +52,7 @@ const isOn = ({ root, id: kind }: ScaleMatch) =>
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M2 20h5v-5h5v-5h5V5h5" />
       </svg>
-      Escala
+      <span class="text">Escala</span>
     </template>
     <template #default="{ open }">
       <div v-if="open" class="menu">

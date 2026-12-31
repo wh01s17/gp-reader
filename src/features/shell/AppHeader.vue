@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 import { useSession } from '../../app/session';
 import { missingIn } from '../../domain/editing';
+import MenuList from '../../ui/MenuList.vue';
 import FileMenu from '../library/FileMenu.vue';
 import SettingsMenu from '../settings/SettingsMenu.vue';
 import TrackSwitch from '../tracks/TrackSwitch.vue';
 import ViewControls from '../view/ViewControls.vue';
+import { useMenuBar } from './menuBar';
+import { useMenus } from './menus';
 
 const session = useSession();
 const { store } = session;
@@ -24,12 +27,18 @@ const wrong = computed(() => {
 /** Un teléfono acostado no tiene alto para una fila con una sola pestaña: el nombre va aquí. */
 const alone = computed(() => (store.tabs.length === 1 ? store.tabs[0] : null));
 const mixing = defineModel<boolean>('mixing', { required: true });
-defineEmits<{ open: []; create: []; help: []; about: [] }>();
+const emit = defineEmits<{ open: []; create: []; help: []; about: [] }>();
+
+const classic = computed(() => store.menuBar === 'classic');
+const menus = useMenus({ help: () => emit('help'), about: () => emit('about') });
+const { edition, sheet, playback, tools } = menus;
+const bar = useTemplateRef<HTMLElement>('bar');
+const { onPointerover, onKeydown } = useMenuBar(bar, () => classic.value);
 </script>
 
 <template>
-  <header class="header">
-    <div class="identity">
+  <header class="header" :class="{ classic }">
+    <div ref="bar" class="identity" @pointerover="onPointerover" @keydown="onKeydown">
       <button
         class="sidebar"
         type="button"
@@ -46,7 +55,14 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
         </svg>
       </button>
       <FileMenu @pick="$emit('open')" @create="$emit('create')" />
+      <template v-if="classic">
+        <MenuList label="Edición" :items="edition" />
+        <MenuList label="Ver" :items="sheet" />
+        <MenuList label="Reproducción" :items="playback" />
+        <MenuList label="Herramientas" :items="tools" />
+      </template>
       <SettingsMenu foot @help="$emit('help')" @about="$emit('about')" />
+      <MenuList v-if="classic" label="Ayuda" :items="menus.help" />
     </div>
     <div class="song">
       <!-- A la vista está en su pestaña. -->
@@ -154,6 +170,32 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
   clip-path: inset(50%);
 }
 
+/* Solo palabras, como en un programa de escritorio. */
+@media (min-width: 761px) and (min-height: 431px) {
+  .classic .identity {
+    gap: 0;
+  }
+
+  .classic .identity > :deep(.trigger) {
+    padding-inline: 0.625rem;
+  }
+
+  .classic .identity > :deep(.trigger > svg) {
+    display: none;
+  }
+}
+
+/* Con los menús no caben los nombres: están en Ver y al pasar el mouse. */
+@container app (82rem <= width < 112rem) {
+  .classic .view :deep(.text) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 /* En dos filas: la canción y sus menús arriba, la vista abajo. */
 @container app (width < 82rem) {
   .header {
@@ -170,7 +212,8 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
 /* Teléfono */
 @media (max-width: 760px), (max-height: 430px) {
   .sidebar,
-  .header :deep(.word) {
+  .header :deep(.word),
+  .identity > :deep(.trigger[aria-haspopup="menu"]) {
     display: none;
   }
 
