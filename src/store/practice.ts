@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import type { ScaleChoice } from '../domain/scales';
+import type { SoundBank } from '../domain/soundBank';
 import type { TabView } from '../domain/tabs';
 import { DEFAULT_TRAINER } from '../domain/trainer';
 import type { BarRange, ScoreInfo, TrackMix, TrackView, TrainerConfig } from '../domain/types';
@@ -45,6 +46,11 @@ interface PracticeState extends Preferences {
   trainer: TrainerConfig;
   trainerOn: boolean;
   laps: number;
+  /** Banco de sonidos propio. `null` con el incluido. */
+  bank: SoundBank | null;
+  bankLoading: boolean;
+  /** Qué pasó con el último banco elegido. */
+  bankMessage: string | null;
   /** Avance de 0 a 1 mientras se exporta audio. */
   exporting: number | null;
 }
@@ -79,6 +85,9 @@ export const usePracticeStore = defineStore('practice', {
     trainer: { ...DEFAULT_TRAINER },
     trainerOn: false,
     laps: 0,
+    bank: null,
+    bankLoading: false,
+    bankMessage: null,
     exporting: null,
   }),
 });

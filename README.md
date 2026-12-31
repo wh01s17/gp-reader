@@ -59,6 +59,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Afinación de cada pista, predefinida o cuerda por cuerda.
 - Tono de la canción o de una pista, por semitonos.
 - Solo, silencio, volumen y paneo por pista.
+- Sonidos incluidos o tu propio SoundFont (`.sf2` o `.sf3`), en Ajustes › Sonidos.
 - 128 instrumentos para cambiar el de cada pista sin tocar el archivo.
 - Volúmenes separados para la canción y el metrónomo.
 

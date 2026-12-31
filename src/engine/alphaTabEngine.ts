@@ -24,6 +24,8 @@ import type { EngineEvents, ScoreEngine } from './types';
 type Beat = alphaTab.model.Beat;
 type Listeners = { [E in keyof EngineEvents]: Set<(payload: EngineEvents[E]) => void> };
 
+const INCLUDED_BANK = `${import.meta.env.BASE_URL}soundfont/default.sf3`;
+
 const barOf = (beat: Beat) => beat.voice.bar.index;
 
 function createSettings(scrollParent: HTMLElement): alphaTab.Settings {
@@ -31,7 +33,7 @@ function createSettings(scrollParent: HTMLElement): alphaTab.Settings {
   const base = import.meta.env.BASE_URL;
   settings.core.fontDirectory = `${base}font/`;
   settings.player.playerMode = alphaTab.PlayerMode.EnabledSynthesizer;
-  settings.player.soundFont = `${base}soundfont/default.sf3`;
+  settings.player.soundFont = INCLUDED_BANK;
   settings.player.scrollElement = scrollParent;
   settings.player.scrollMode = alphaTab.ScrollMode.OffScreen;
   settings.player.scrollOffsetY = -24;
@@ -101,6 +103,10 @@ export class AlphaTabEngine implements ScoreEngine {
   #theme: Theme | null = null;
   #clicks: [Subdivision, Accents] = [1, {}];
   #activeTrack = 0;
+  /** Se cumple cuando ya suena el banco incluido. */
+  readonly #included: Promise<void>;
+  #ownBank = false;
+  #addingBank = false;
   /** Se arma al pedirla y se descarta al cambiar de canción o de pista. */
   #timeline: TrackTimeline | null = null;
   #frame = -1;
@@ -166,14 +172,22 @@ export class AlphaTabEngine implements ScoreEngine {
     api.playerFinished.on(() => {
       if (this.#loop) this.#emit('loopCompleted', undefined);
     });
-    api.soundFontLoadFailed.on((cause) =>
+    api.soundFontLoadFailed.on((cause) => {
+      // De un banco propio avisa quien lo pidió.
+      if (this.#addingBank) return;
       this.#emit(
         'error',
         new LoadError('soundfont', 'No se pudieron cargar los sonidos. Recarga la página.', {
           cause,
         }),
-      ),
-    );
+      );
+    });
+    this.#included = new Promise((resolve) => {
+      const off = api.soundFontLoaded.on(() => {
+        off();
+        resolve();
+      });
+    });
     api.error.on((cause) =>
       this.#emit(
         'error',
@@ -399,6 +413,44 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#api.countInVolume = 0;
     this.#api.play();
     this.#api.countInVolume = countInVolume;
+  }
+
+  async setSoundBank(bytes: Uint8Array | null): Promise<void> {
+    if (!bytes && !this.#ownBank) return;
+    await this.#included;
+    // alphaTab pausa para cargar un banco.
+    const playing = this.#api.playerState === alphaTab.synth.PlayerState.Playing;
+    this.#addingBank = true;
+    try {
+      // Primero encima de lo que hay: si el archivo no sirve, nada cambia.
+      if (bytes) await this.#loadBank(bytes, true);
+      if (this.#ownBank) {
+        // El propio anterior solo se quita empezando de nuevo.
+        await this.#loadBank(INCLUDED_BANK, false);
+        this.#ownBank = false;
+        if (bytes) await this.#loadBank(bytes, true);
+      }
+      this.#ownBank = Boolean(bytes);
+    } finally {
+      this.#addingBank = false;
+      this.#resume ||= playing;
+      if (this.#midiReady) this.#continue();
+    }
+  }
+
+  #loadBank(source: Uint8Array | string, append: boolean): Promise<void> {
+    const { soundFontLoaded, soundFontLoadFailed } = this.#api;
+    return new Promise((resolve, reject) => {
+      const done = (error?: Error) => {
+        offLoaded();
+        offFailed();
+        if (!error) resolve();
+        else reject(new LoadError('soundfont', 'No se pudo cargar este banco.', { cause: error }));
+      };
+      const offLoaded = soundFontLoaded.on(() => done());
+      const offFailed = soundFontLoadFailed.on(done);
+      this.#api.loadSoundFont(source, append);
+    });
   }
 
   setMasterVolume(volume: number): void {

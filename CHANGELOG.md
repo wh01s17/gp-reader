@@ -4,6 +4,11 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.17.0 (2026-12-31)
+
+**Nuevo**
+- SoundFonts propios, `.sf2` o `.sf3`, en Ajustes › Sonidos. Lo que tu banco no traiga suena con el incluido, y el audio exportado también lo usa.
+
 ## 1.16.0 (2026-12-31)
 
 **Nuevo**

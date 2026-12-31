@@ -27,6 +27,7 @@ import { onPhone } from '../ui/phone';
 import { saveFile } from '../ui/saveFile';
 import { setUiSize, uiScale } from '../ui/uiScale';
 import { createFullScreen } from './fullScreen';
+import { createSoundBank } from './soundBank';
 
 type PositionListener = (position: EngineEvents['position']) => void;
 type InstrumentListener = (view: InstrumentView) => void;
@@ -66,6 +67,7 @@ export function createSession() {
   let engine: ScoreEngine | null = null;
   const documents = new Map<string, OpenDocument>();
   const fullScreen = createFullScreen(store);
+  const soundBank = createSoundBank(store, () => engine);
   let resolveEngine: (engine: ScoreEngine) => void = () => {};
   let engineReady = new Promise<ScoreEngine>((resolve) => {
     resolveEngine = resolve;
@@ -109,6 +111,7 @@ export function createSession() {
     });
     setPreferences(readPreferences());
     resolveEngine(engine);
+    void soundBank.restoreSoundBank();
   }
 
   function unmount(): void {
@@ -710,6 +713,8 @@ export function createSession() {
     setTranspose,
     setScale,
     toggleChord,
+    loadSoundBank: soundBank.loadSoundBank,
+    resetSoundBank: soundBank.resetSoundBank,
     setTrackTuning,
     transposeOf,
     setPreferences,

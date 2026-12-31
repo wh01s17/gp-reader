@@ -79,6 +79,8 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 32. **`contextmenu` en Linux y Mac llega al apretar, no al soltar**: un `popover="auto"` abierto ahí se cierra al soltar el botón. El menú de compases usa `manual`.
 33. **La marca de alphaTab no sale en canciones de hasta 10 compases** con una o dos pistas a la vista: es así en la propia biblioteca, y por eso no se ve en el ejercicio. En las demás va al final del primer sistema. Un fragmento corto de una canción larga la perdería, así que `excerpt.ts` escribe el crédito al pie, en la hoja y en la impresión.
 34. **Los clics del metrónomo se pueden reescribir en `midiLoad`**, que llega antes de cargar el MIDI: son los `AlphaTabMetronomeEvent`, y si hay alguno el sintetizador no genera los suyos. Solo tienen dos fuerzas: 120 si `metronomeNumerator` es exactamente 0 y 70 si no. Dos en el mismo instante se suman. La cuenta previa sale del primer clic desde donde se empieza y dura `(pulsos del compás + metronomeNumerator) × duración` menos lo que falte para ese clic: si el número miente, la cuenta dura de más o de menos. Sus propios clics no se pueden cambiar.
+35. **Varios bancos se apilan** con `loadSoundFont(datos, true)`: gana el último que traiga ese programa, y si ninguno lo trae se usa el piano. Un banco dañado dispara `soundFontLoadFailed` y no toca los demás, pero con `false` los anteriores ya se quitaron. No se puede quitar uno solo. Cargar un banco pausa la reproducción. `exportAudio` usa los que estén cargados.
+36. **El metrónomo toca la tecla 33 de la batería normal (banco 128, programa 0)** del último banco que la traiga. Si esa batería no tiene la tecla, el clic queda mudo sin avisar.
 
 ## Comprobar con MuseScore
 

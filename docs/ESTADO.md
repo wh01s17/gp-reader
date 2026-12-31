@@ -1,16 +1,17 @@
 # Estado
 
-**Fase actual:** 4 terminada: versión 1.16.0. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
-**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), y el metrónomo con subdivisiones y acentos (1.16). Siguen los SoundFonts propios y el EQ por pista, en [metrónomo y sonido](PLAN.md#metrónomo-y-sonido). El orden de lo que queda da igual, según el usuario. El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
+**Fase actual:** 4 terminada: versión 1.17.0. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó. El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 412 pruebas unitarias y 115 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 416 pruebas unitarias y 118 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
 - Metrónomo con subdivisiones y acentos por compás.
+- SoundFonts propios sobre el incluido.
 - Práctica a pantalla completa, lupas para la hoja y tamaño de la interfaz.
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
@@ -39,7 +40,7 @@
 - Nombre visible "GP Reader"; repositorio y dirección siguen como `gp-reader`.
 - Incorporar al plan de práctica las pestañas, el menú contextual para crear fragmentos y la pantalla completa.
 - Planificar el afinador con micrófono, afinaciones alternativas, transposición, escalas en el mástil, intervalos, identificación y diagramas de acordes.
-- Planificar las subdivisiones y los acentos del metrónomo, la carga de SoundFonts propios y el botón EQ por pista.
+- Metrónomo con subdivisiones y acentos, y SoundFonts propios. El EQ por pista se descartó: exigía un parche de alphaTab.
 - El editor queda pendiente.
 
 ## Supuestos tomados sin preguntar
@@ -55,6 +56,7 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 
 ## Sin comprobar
 
+- SoundFonts grandes, de cientos de MB: se probaron de hasta 4,3 MB.
 - El afinador con un micrófono y un instrumento reales: las pruebas usan un micrófono simulado.
 - MusicXML, TablEdit y Capella con canciones reales de usuarios: se probaron los archivos de alphaTab, casi todos cortos, y de Capella hay uno solo.
 - Mantener el dedo sobre un compás para abrir el menú, en un teléfono de verdad. En iOS no se espera que funcione; queda el botón junto a Bucle.
@@ -64,6 +66,12 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (SoundFonts propios, 1.17)
+
+Página Sonidos en Ajustes: banco en uso, cargar otro y volver al incluido. Se puede cambiar mientras suena.
+
+Comprobado en el audio con un banco generado por las pruebas: suena el propio, el segundo reemplaza al primero, uno dañado no cambia nada, lo que falta suena con el incluido, se repone al recargar y el WAV lo usa. También `pnpm check`, `pnpm test` (416), `pnpm test:e2e` (118), `pnpm test:corpus` (27) y capturas a 1360 y 360 px.
 
 ### 2026-12-31 (metrónomo, 1.16)
 

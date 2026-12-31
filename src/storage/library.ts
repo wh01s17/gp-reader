@@ -1,3 +1,5 @@
+import type { SoundBank } from '../domain/soundBank';
+
 export interface SavedSong {
   id: string;
   title: string;
@@ -66,6 +68,25 @@ export async function saveSong(song: SavedSong, bytes: Uint8Array): Promise<void
     files.put(bytes, song.id);
     return songs.put(song);
   });
+}
+
+/** Junto a los archivos de las canciones, que se guardan por su hash. */
+const BANK = 'sound-bank';
+
+export interface SavedBank extends SoundBank {
+  bytes: Uint8Array<ArrayBuffer>;
+}
+
+export async function readSavedBank(): Promise<SavedBank | undefined> {
+  return run('readonly', (_, files) => files.get(BANK));
+}
+
+export async function saveSoundBank(bank: SavedBank): Promise<void> {
+  await run('readwrite', (_, files) => files.put(bank, BANK));
+}
+
+export async function deleteSoundBank(): Promise<void> {
+  await run('readwrite', (_, files) => files.delete(BANK));
 }
 
 export async function deleteSong(id: string): Promise<void> {

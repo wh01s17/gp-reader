@@ -73,6 +73,8 @@ export interface ScoreEngine {
   setTrackMix(index: number, mix: TrackMix): void;
   /** Conserva los trastes, el lugar y la reproducción. Devuelve las pistas con sus alturas nuevas. */
   setTuning(index: number, tuning: number[] | null): TrackView[];
+  /** Un banco propio sobre el incluido; `null` lo quita. Si falla, sigue el que había. */
+  setSoundBank(bytes: Uint8Array | null): Promise<void>;
   setMasterVolume(volume: number): void;
   /** 0 los apaga. */
   setMetronome(volume: number): void;

@@ -21,6 +21,7 @@ import SizeStepper from '../../ui/SizeStepper.vue';
 import KeyboardSample from './KeyboardSample.vue';
 import LayoutSample from './LayoutSample.vue';
 import NeckSample from './NeckSample.vue';
+import SoundBankPage from './SoundBankPage.vue';
 import SwatchPicker from './SwatchPicker.vue';
 import ThemeSample from './ThemeSample.vue';
 
@@ -36,6 +37,7 @@ const TABS = [
   ['neck', 'Mástil'],
   ['keyboard', 'Teclado'],
   ['notes', 'Notas'],
+  ['sounds', 'Sonidos'],
 ] as const;
 type Tab = (typeof TABS)[number][0];
 const tab = shallowRef<Tab>('theme');
@@ -145,6 +147,8 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
               Todo en una línea
             </label>
           </template>
+
+          <SoundBankPage v-else-if="tab === 'sounds'" />
 
           <template v-else-if="tab === 'neck'">
             <SwatchPicker v-slot="{ id: style }" legend="Tipo" :options="necks" :model-value="store.neckStyle" @update:model-value="set({ neckStyle: $event })">

@@ -26,7 +26,7 @@ El usuario principal es un guitarrista que abre un archivo, elige su pista, la p
 | Modo práctica a pantalla completa | [Práctica 1.x](#práctica-a-pantalla-completa) |
 | Afinador con micrófono, afinaciones alternativas y transposición | [Práctica 1.x](#afinación-y-transposición) |
 | Escalas en el mástil, intervalos, identificación y diagramas de acordes | [Práctica 1.x](#escalas-intervalos-y-acordes) |
-| Metrónomo con subdivisiones y acentos, SoundFonts propios y EQ por pista | [Práctica 1.x](#metrónomo-y-sonido) |
+| Metrónomo con subdivisiones y acentos, y SoundFonts propios | [Práctica 1.x](#metrónomo-y-sonido) |
 | Editar (opcional) | 5 a 7 |
 
 ## Restricciones
@@ -38,7 +38,7 @@ El usuario principal es un guitarrista que abre un archivo, elige su pista, la p
 
 **Técnicas**
 - Se guarda siempre en `.gp` (formato de Guitar Pro 7/8). Es el único formato Guitar Pro que alphaTab exporta. Guitar Pro 5 no puede abrirlo, y la interfaz debe decirlo.
-- El banco predeterminado es el SoundFont General MIDI de alphaTab (4,3 MB). Se prevé admitir bancos locales del usuario.
+- El banco predeterminado es el SoundFont General MIDI de alphaTab (4,3 MB). Se pueden cargar bancos locales `.sf2` y `.sf3`.
 - El audio exige un gesto del usuario antes de empezar.
 
 **Legales**
@@ -160,7 +160,7 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 
 ## Próximas mejoras de práctica en la 1.x
 
-Lo marcado está en la aplicación (1.11 a 1.16) y lo que falta va sin orden fijo. El editor de las fases 5 a 7 sigue aplazado. Todas las funciones deben conservar el archivo original y mantener la velocidad junto a reproducir.
+Lo marcado está en la aplicación (1.11 a 1.17) y lo que falta va sin orden fijo. El editor de las fases 5 a 7 sigue aplazado. Todas las funciones deben conservar el archivo original y mantener la velocidad junto a reproducir.
 
 ### Pestañas y fragmentos
 
@@ -211,18 +211,18 @@ Lo marcado está en la aplicación (1.11 a 1.16) y lo que falta va sin orden fij
 ### Metrónomo y sonido
 
 - [x] **Metrónomo con subdivisiones y acentos.** Elegir la subdivisión del pulso y marcar qué pulsos se acentúan. Se proponen corcheas, tresillos y semicorcheas. Seguir los cambios de compás, tempo y velocidad, la cuenta previa y los reinicios del bucle. Conservar el control de volumen del clic.
-- [ ] **SoundFonts propios.** Cargar un banco local, mostrar el banco activo y poder volver al incluido. Probar archivos `.sf2` y `.sf3` con alphaTab antes de anunciar compatibilidad. Si falla la carga, recuperar el banco anterior y mostrar un error útil.
-- [ ] **Botón EQ por pista.** Abrir desde el mezclador un ecualizador que identifique la pista y permita ajustar sus bandas mientras suena, desactivar el efecto y restablecer los valores. Conservar los ajustes por canción y pista.
+- [x] **SoundFonts propios.** Cargar un banco local, mostrar el banco activo y poder volver al incluido. Probar archivos `.sf2` y `.sf3` con alphaTab antes de anunciar compatibilidad. Si falla la carga, recuperar el banco anterior y mostrar un error útil.
 
 **Aceptación**
 
 - Medir los clics y sus acentos en 4/4 y 6/8, al cambiar de velocidad y durante varias vueltas de un bucle. Comprobar que el volumen de la canción sigue siendo independiente.
 - Probar un banco válido, uno dañado y la vuelta al predeterminado. Comprobar el sonido en reproducción y verificar qué banco usa la exportación WAV.
-- Con dos pistas sonando, medir que ajustar una banda afecta solo a la pista elegida. Comprobar que la otra pista y el metrónomo conservan su sonido y que desactivar el EQ recupera la señal inicial.
 
 **Cómo quedó el metrónomo.** La cuenta previa dura lo mismo y sigue marcando solo los pulsos, con el primero acentuado: alphaTab genera sus clics aparte y no admite otros. Los acentos valen para todas las canciones con ese compás. Medido en `e2e/metronome.spec.ts`.
 
-**Pruebas técnicas previas.** Evaluar `loadSoundFont` en el motor. Para el EQ, comprobar primero si se puede procesar el audio de cada pista por separado antes de la mezcla final. Un filtro sobre la salida general afectaría también a las demás pistas. Medir latencia y consumo, y documentar qué ajustes se aplican al WAV.
+**Cómo quedaron los SoundFonts.** El banco propio va encima del incluido, que pone lo que falte, y se guarda en IndexedDB. Un archivo dañado no cambia nada. Si el banco trae batería sin la nota 33, el metrónomo no suena y Ajustes lo avisa. Medido en `e2e/sound-bank.spec.ts`.
+
+**Descartado por el usuario: EQ por pista.** alphaTab entrega las pistas ya mezcladas. Se probó en una copia que se puede filtrar cada nota antes de la mezcla sin tocar las demás pistas, pero exige un parche de la biblioteca (MPL-2.0: habría que publicarlo y revisarlo en cada actualización). No hacerlo sin que lo pida.
 
 ## Fase 5: base del editor
 
