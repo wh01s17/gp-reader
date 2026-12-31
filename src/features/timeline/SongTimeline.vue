@@ -4,6 +4,7 @@ import { canFullScreen } from '../../app/fullScreen';
 import { useSession } from '../../app/session';
 import { MAX_ZOOM, MIN_ZOOM, stepZoom } from '../../domain/view';
 import PositionBar from './PositionBar.vue';
+import SectionPicker from './SectionPicker.vue';
 import SectionStrip from './SectionStrip.vue';
 import TrackMap from './TrackMap.vue';
 
@@ -38,7 +39,10 @@ onBeforeUnmount(() => stop());
 
 <template>
   <div class="timeline">
-    <SectionStrip v-if="store.info?.sections.length" class="inset" :bars="bars" />
+    <template v-if="store.info?.sections.length">
+      <SectionPicker />
+      <SectionStrip class="inset" :bars="bars" />
+    </template>
     <TrackMap v-if="store.map" class="inset" :bars="bars" />
     <span ref="time" class="elapsed" data-testid="time">0:00</span>
     <PositionBar />

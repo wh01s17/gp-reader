@@ -4,6 +4,11 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.44.2 (2026-12-31)
+
+**Corrige**
+- En el teléfono, las secciones de la canción se leen: en vez de la fila de nombres cortados hay una lista con la sección actual, y flechas para ir a la anterior o a la siguiente.
+
 ## 1.44.1 (2026-12-31)
 
 **Corrige**

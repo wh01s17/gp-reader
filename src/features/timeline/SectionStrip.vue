@@ -62,6 +62,13 @@ const marks = computed(() => {
   white-space: nowrap;
 }
 
+/* En un teléfono la reemplaza la lista. */
+@media (max-width: 760px), (max-height: 430px) {
+  .strip {
+    display: none;
+  }
+}
+
 .mark[aria-current] {
   color: var(--text);
   font-weight: 700;

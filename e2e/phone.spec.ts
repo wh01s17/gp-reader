@@ -58,6 +58,34 @@ test('on a phone the tracks open over the sheet and close on choosing one', asyn
   await expect(button(page, 'Silenciar: pista activa')).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('on a phone the sections are a list with the current one in full', async ({ page }) => {
+  await page.goto('/');
+  const names = ['Intro', 'Verso', 'En un sueño inmóvil', 'Verso', 'Final'];
+  const tex = `\\track "G" \\staff {tabs} ${names.map((name) => `\\section "${name}" :1 5.4 | 7.4`).join(' | ')}`;
+  await page
+    .getByTestId('file')
+    .setInputFiles({ name: 'partes.alphatex', mimeType: 'text/plain', buffer: Buffer.from(tex) });
+  await expect(button(page, 'Reproducir')).toBeEnabled({ timeout: 15_000 });
+  const list = page.getByRole('combobox', { name: 'Sección' });
+  const shown = () => list.locator('option:checked');
+  for (const [width, height] of [
+    [844, 340],
+    [360, 640],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(list).toBeInViewport({ ratio: 1 });
+    expect(await overflow(page)).toEqual([0, 0]);
+    expect(await sheetHeight(page)).toBeGreaterThan(110);
+  }
+  await expect(shown()).toHaveText('Intro (compás 1)');
+  await list.selectOption('En un sueño inmóvil (compás 5)');
+  await expect(page.getByText('Compás 5 de 10')).toBeVisible();
+  await button(page, 'Sección siguiente').tap();
+  await expect(shown()).toHaveText('Verso (compás 7)');
+  await button(page, 'Sección anterior').tap();
+  await expect(page.getByText('Compás 5 de 10')).toBeVisible();
+});
+
 test('on a phone one board opens at a time and follows the notes', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 664 });
   await practice(page);
