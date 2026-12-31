@@ -4,6 +4,11 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.45.1 (2026-12-31)
+
+**Corrige**
+- Las canciones suenan bastante más fuerte, a un nivel parecido al de la música de otras aplicaciones. Un limitador evita que las que tienen muchos instrumentos saturen. El audio que exportas sale también más fuerte. Con una grabación, los instrumentos y el metrónomo suben menos, para no taparla.
+
 ## 1.45.0 (2026-12-31)
 
 **Nuevo**

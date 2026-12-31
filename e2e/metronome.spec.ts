@@ -43,7 +43,7 @@ async function listen(page: Page, ms: number) {
   const quiet = Math.round(0.05 / step);
   for (let i = 1; i < peaks.length - quiet; i++) {
     const last = clicks.at(-1);
-    if ((peaks[i] ?? 0) < 0.008 || (last && i * step - last.at < 0.05)) continue;
+    if ((peaks[i] ?? 0) < 0.04 || (last && i * step - last.at < 0.05)) continue;
     clicks.push({ at: i * step, peak: Math.max(...peaks.slice(i, i + quiet)) });
   }
   return clicks;

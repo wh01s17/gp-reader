@@ -74,6 +74,32 @@ test('mute, solo and volume change what is heard', async ({ page }) => {
   expect(await settled(page)).toBeLessThan(full / 100);
 });
 
+test('a song sounds as loud as other music and a crowded one does not clip', async ({ page }) => {
+  await tapAudio(page);
+  await open(page);
+  await button(page, 'Bucle').click();
+  await button(page, 'Reproducir').click();
+  // Tal como sale de alphaTab, el ejercicio no pasa de 0,1.
+  expect(await settled(page)).toBeGreaterThan(0.3);
+
+  const riff = Array(8).fill(':8 (0.6 2.5 2.4) 0.6 0.6 (3.6 5.5 5.4) 0.6 0.6 (5.6 7.5 7.4) 0.6');
+  const tracks = Array.from(
+    { length: 10 },
+    (_, i) => `\\track "G${i}" \\instrument DistortionGuitar \\staff {tabs} ${riff.join(' | ')}`,
+  );
+  await page.getByTestId('file').setInputFiles({
+    name: 'muchas.alphatex',
+    mimeType: 'text/plain',
+    buffer: Buffer.from(`\\title "Muchas" . ${tracks.join('\n')}`),
+  });
+  await expect(page.getByRole('button', { name: /^G9/ })).toBeVisible();
+  await expect(button(page, 'Reproducir')).toBeEnabled({ timeout: 15_000 });
+  await button(page, 'Reproducir').click();
+  const crowded = await settled(page);
+  expect(crowded).toBeGreaterThan(0.4);
+  expect(crowded).toBeLessThanOrEqual(1);
+});
+
 /** Parte de la energía sobre 1 kHz: distingue un bajo de un instrumento brillante. */
 const brightness = (page: Page) =>
   page.evaluate(() => {

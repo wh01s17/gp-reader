@@ -1,7 +1,8 @@
 import * as alphaTab from '@coderline/alphatab';
 import type { TrackMix } from '../domain/types';
-import { toPcm16, wavHeader } from '../domain/wav';
+import { amplify, toPcm16, wavHeader } from '../domain/wav';
 import { dressedCopy } from './orchestraSheet';
+import { LOUDNESS } from './speaker';
 
 const SAMPLE_RATE = 44100;
 const CHUNK_MS = 2000;
@@ -145,5 +146,6 @@ export async function renderWav(
   } finally {
     exporter.destroy();
   }
+  amplify(parts, LOUDNESS);
   return new Blob([wavHeader(bytes, SAMPLE_RATE), ...parts], { type: 'audio/wav' });
 }

@@ -114,6 +114,7 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 67. **Un `.gp` guarda los puntos contados desde el primero**, y lo que ese tarda en llegar va en `FramePadding`, que solo se escribe si hay grabación. Para guardarlos sin el audio hace falta una de cero bytes (`src/engine/recording.ts`).
 68. **`currentTime` y `endTime` siguen el tempo escrito** aunque mande la grabación. El tempo real está en `modifiedTempo`, ya multiplicado por la velocidad.
 69. **Un compás con signo de repetir los anteriores (`simileMark`) suena, pero `tickCache` no trae sus notas**: solo un silencio del largo del compás. Las notas hay que buscarlas en el compás de origen (`sourceOf`), o ponerlas de verdad en el compás (`writeOut`). La línea de reproducción va de silencio a silencio, así que al final de ese compás ya entra en el siguiente.
+70. **Suena unos 12 dB más bajo que la música grabada y no trae limitador.** `masterVolume` admite hasta 3, pero una canción cargada satura. Desde la 1.10, `api.player.output.destination` acepta un nodo propio; hay que ponerlo de nuevo con cada reproductor, y el de una grabación no lo tiene. Leer `output.context` hace que alphaTab ya no lo suspenda en pausa, aunque sí lo reanuda al reproducir. El `DynamicsCompressorNode` agrega ganancia por su cuenta: ×1,5 con umbral −6 y razón 20.
 
 ## Comprobar con MuseScore
 

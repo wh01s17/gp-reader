@@ -11,6 +11,15 @@ export function toPcm16(samples: Float32Array): Int16Array<ArrayBuffer> {
   return pcm;
 }
 
+/** Sube el volumen hasta `gain` veces, o hasta donde el pico más alto todavía cabe. */
+export function amplify(parts: Int16Array[], gain: number): void {
+  let peak = 0;
+  for (const part of parts) for (const value of part) peak = Math.max(peak, Math.abs(value));
+  const applied = Math.max(1, Math.min(gain, (0.97 * 32767) / peak));
+  for (const part of parts)
+    for (let i = 0; i < part.length; i++) part[i] = Math.round((part[i] ?? 0) * applied);
+}
+
 /** WAV estéreo de 16 bits. */
 export function wavHeader(dataBytes: number, sampleRate: number): ArrayBuffer {
   const view = new DataView(new ArrayBuffer(HEADER_BYTES));

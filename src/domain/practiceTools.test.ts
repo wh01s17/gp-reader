@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { nextSection, sectionAt } from './sections';
-import { toPcm16, wavHeader } from './wav';
+import { amplify, toPcm16, wavHeader } from './wav';
 
 const sections = [
   { name: 'Verso', start: 4, end: 11 },
@@ -15,6 +15,25 @@ test('finds the current section and the ones around it', () => {
   expect(nextSection(sections, 14, -1)?.name).toBe('Coro');
   expect(nextSection(sections, 12, -1)?.name).toBe('Verso');
   expect(nextSection(sections, 4, -1)).toBeUndefined();
+});
+
+test('raises exported audio by the gain or as far as its loudest peak allows', () => {
+  const quiet = [new Int16Array([100, -200]), new Int16Array([0, 50])];
+  amplify(quiet, 6);
+  expect(quiet.map((part) => [...part])).toEqual([
+    [600, -1200],
+    [0, 300],
+  ]);
+  const loud = [new Int16Array([1000]), new Int16Array([-16000])];
+  amplify(loud, 6);
+  expect(loud[1]?.[0]).toBe(-31784);
+  expect(loud[0]?.[0]).toBe(1986);
+  const full = [new Int16Array([32767, -5])];
+  amplify(full, 6);
+  expect([...(full[0] ?? [])]).toEqual([32767, -5]);
+  const silence = [new Int16Array(3)];
+  amplify(silence, 6);
+  expect([...(silence[0] ?? [])]).toEqual([0, 0, 0]);
 });
 
 test('writes a stereo 16-bit WAV and clips instead of wrapping', () => {

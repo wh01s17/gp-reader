@@ -32,6 +32,7 @@ import {
 } from './scoreView';
 import { musicFamily, prepareStyle } from './sheetStyle';
 import { notePrints, restoreSigns, withSigns, writeOut } from './simile';
+import { LOUDNESS_WITH_RECORDING, Speaker } from './speaker';
 import { colorSheet } from './theme';
 import { retune } from './tuning';
 import type { EngineEvents, GpFile, KeptScore, ScoreEngine, SheetView } from './types';
@@ -153,6 +154,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
   #revealAfterRender = false;
   #drag: { from: Beat; to: Beat } | null = null;
   readonly #editCursor: EditCursorLayer;
+  readonly #speaker: Speaker;
   #checksBars = false;
   #repeatSigns = true;
   /** alphaTab está dibujando la hoja en otro hilo. */
@@ -178,6 +180,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
           )
         : render(score, ...rest);
     this.#editCursor = new EditCursorLayer(api, host);
+    this.#speaker = new Speaker(api);
 
     api.midiLoad.on((midi) => placeClicks(midi, ...this.#clicks));
     api.midiLoaded.on(() => {
@@ -186,11 +189,15 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
       this.#applyPlayback();
       this.#start();
     });
-    api.playerReady.on(() => this.#announceReady());
+    api.playerReady.on(() => {
+      this.#speaker.attach();
+      this.#announceReady();
+    });
     api.playerStateChanged.on((e) => {
       const playing = e.state === alphaTab.synth.PlayerState.Playing;
       this.#emit('state', playing ? 'playing' : e.stopped ? 'stopped' : 'paused');
       cancelAnimationFrame(this.#animation);
+      this.#speaker.release();
       if (playing) this.#animate();
       else {
         this.#showFrame(this.#activeTimeline().indexAt(api.tickPosition));
@@ -269,6 +276,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     cancelAnimationFrame(this.#animation);
     for (const set of Object.values(this.#listeners)) set.clear();
     this.#style = null;
+    this.#speaker.destroy();
     this.#api.destroy();
   }
 
@@ -357,6 +365,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     const { player } = this.#api.settings;
     // Sin su audio, el sintetizador también seguiría las marcas.
     this.#api.useSyncPoints = withRecording;
+    this.#api.synthesizerVolume = withRecording ? LOUDNESS_WITH_RECORDING : 1;
     if (player.playerMode === mode) return;
     player.playerMode = mode;
     this.#api.updateSettings();
@@ -381,7 +390,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     this.#announceReady();
     if (this.#resume) this.#continue();
     else this.#followEditCursor();
-    if (this.#playWhenReady) this.#api.play();
+    if (this.#playWhenReady) this.#speaker.play();
     this.#playWhenReady = false;
   }
 
@@ -498,7 +507,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
   }
 
   hear(beat: Beat): void {
-    if (this.#api.playerState !== alphaTab.synth.PlayerState.Playing) this.#api.playBeat(beat);
+    if (this.#api.playerState !== alphaTab.synth.PlayerState.Playing) this.#speaker.playBeat(beat);
   }
 
   shownTracks(): number[] {
@@ -544,7 +553,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
   play(): void {
     // Con ediciones recientes, primero el audio nuevo: sigue solo en cuanto esté.
     if (this.#staleMidi !== null) this.#updateMidi();
-    if (this.#midiReady && !this.#restoringBank) this.#api.play();
+    if (this.#midiReady && !this.#restoringBank) this.#speaker.play();
     else this.#playWhenReady = true;
   }
 
@@ -706,7 +715,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     this.#resume = false;
     const { countInVolume } = this.#api;
     this.#api.countInVolume = 0;
-    this.#api.play();
+    this.#speaker.play();
     this.#api.countInVolume = countInVolume;
   }
 
@@ -965,7 +974,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
         if (this.#editCursor.cursor) return;
         const tick = this.#api.tickCache?.getBeatStart(drag.from) ?? 0;
         if (this.#api.playerState !== alphaTab.synth.PlayerState.Playing)
-          this.#api.playBeat(drag.from);
+          this.#speaker.playBeat(drag.from);
         this.#emit('beatClicked', { barIndex: from, tick });
       } else {
         const to = barOf(drag.to);
