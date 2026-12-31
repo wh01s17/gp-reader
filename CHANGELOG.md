@@ -4,6 +4,16 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.29.0 (2026-12-31)
+
+**Nuevo**
+- Botón Compás al editar: cambia el compás, la tonalidad, el tempo y el swing desde donde estás hasta el próximo cambio. Vale para todos los instrumentos.
+- Repeticiones: marca dónde empiezan, dónde terminan y cuántas veces suenan, con finales distintos para cada vuelta.
+- Atajos: [ y ] para empezar y terminar una repetición.
+
+**Corregido**
+- Borrar el primer o el último compás de una repetición ya no la rompe.
+
 ## 1.28.0 (2026-12-31)
 
 **Nuevo**

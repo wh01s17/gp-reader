@@ -283,6 +283,50 @@ test('a grace note takes the cursor to choose its fret, and leaves with the same
   expect(read((await download(page)).bytes)[0]).toBe('3:5/4 3:7/4 r/4 r/4');
 });
 
+test('meter, key, tempo and repeats are set from the bar panel and reach the saved file', async ({
+  page,
+}) => {
+  await open(page);
+  await button(page, 'Editar').click();
+  await expect(button(page, 'Compás')).toBeEnabled();
+  await type(page, 'Control+ArrowRight [ Control+ArrowRight ]');
+  await button(page, 'Compás').click();
+  const panel = page.locator('[popover]:popover-open');
+  await expect(panel).toContainText('Desde aquí vuelve al compás 2.');
+  const times = panel.getByLabel('Veces que suena en total');
+  await times.fill('3');
+  await times.press('Enter');
+  await button(page, '3/4').click();
+  await panel.getByLabel('Tonalidad').selectOption('-1,true');
+  const tempo = panel.getByLabel('Tempo en negras por minuto');
+  await tempo.fill('90');
+  await tempo.press('Enter');
+  await expect(button(page, 'Quitar tempo')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+
+  const { bytes } = await download(page);
+  const score = importer.ScoreLoader.loadScoreFromBytes(new Uint8Array(bytes), new Settings());
+  expect(
+    score.masterBars.map((bar) => [
+      bar.timeSignatureNumerator,
+      bar.keySignature,
+      bar.tempoAutomations.map(({ value }) => value).join(),
+      bar.isRepeatStart,
+      bar.repeatCount,
+    ]),
+  ).toEqual([
+    [4, 0, '120', false, 0],
+    [4, 0, '', true, 0],
+    [3, -1, '90', false, 3],
+    [3, -1, '', false, 0],
+  ]);
+
+  // Cada cambio es un paso.
+  await type(page, 'Control+z Control+z Control+z Control+z Control+z Control+z');
+  await expect(button(page, 'Deshacer')).toBeDisabled();
+});
+
 test('a song keeps its changes and history while another tab is open', async ({ page }) => {
   await open(page);
   await type(page, 'Shift+E 1');

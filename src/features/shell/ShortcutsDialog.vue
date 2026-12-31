@@ -83,6 +83,7 @@ const groups = [
       ['Insert', 'Insertar un tiempo'],
       ['Ctrl + Insert', 'Insertar un compás'],
       ['→ al final', 'Agregar un compás'],
+      ['[ y ]', 'Empezar y terminar una repetición'],
       ['Ctrl + Z', 'Deshacer'],
       ['Ctrl + Y', 'Rehacer'],
       ['Alt + −  +  0', 'Velocidad, mientras editas'],

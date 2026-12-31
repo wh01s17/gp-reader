@@ -251,7 +251,7 @@ Comprobado todo menos MuseScore, que ya no está instalado en este equipo. En su
 - [x] Efectos: slide, hammer/pull, vibrato, palm mute, let ring, nota muerta y fantasma, staccato, armónicos, tapping, slap/pop, rasgueos, acentos y dinámica (1.27).
 - [x] Efectos: bend (editor de curva), apoyatura y trino (1.28).
 - [x] Compases: agregar, insertar y borrar en todas las pistas (1.20).
-- [ ] Compases: cambiar compás, tonalidad, repeticiones, finales alternativos, tempo y triplet feel.
+- [x] Compases: cambiar compás, tonalidad, repeticiones, finales alternativos, tempo y triplet feel (1.29).
 - [x] Vista de orquesta: todos los instrumentos a la vez, con nombres y llaves por familia, para leer, escribir e imprimir (1.24).
 - [x] Pistas: crear, borrar y reordenar, y canción nueva con un conjunto (1.26).
 - [ ] Pistas: agregar una batería, editar la afinación del archivo (conservar trastes o conservar notas), cejilla e instrumento.

@@ -5,6 +5,7 @@ import { peakOf, toneName } from '../../domain/bend';
 import { DURATION_NAMES, DURATIONS, describeWrongBar } from '../../domain/editing';
 import { EFFECTS, isBendShape } from '../../domain/effects';
 import { spellingName } from '../../domain/staff';
+import BarPanel from './BarPanel.vue';
 import DiscardMenu from './DiscardMenu.vue';
 import EffectsMenu from './EffectsMenu.vue';
 import NoteIcon from './NoteIcon.vue';
@@ -96,6 +97,7 @@ const draft = computed(() => {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13v14H8l-6-7zM11 9l6 6m0-6-6 6" /></svg>
         </button>
       </div>
+      <BarPanel />
       <div class="group" role="group" aria-label="Compases">
         <button type="button" class="tool" :disabled="locked" aria-label="Agregar compás al final" title="Agregar un compás al final (→ en el último también lo agrega)" @click="session.edit((e) => e.addBar())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h10M2 12h10M2 18h10M12 6v12M18.5 8.5v7M15 12h7" /></svg>
@@ -225,7 +227,11 @@ const draft = computed(() => {
 /* En un portátil, las de la tablatura y las de la partitura entran justas en una fila. */
 @media (760px < width <= 1400px) {
   .tools {
-    column-gap: 0.625rem;
+    column-gap: 0.5rem;
+  }
+
+  .tools :deep(.trigger.solid) {
+    padding: 0 0.5rem;
   }
 
   .tools :deep(.group) {

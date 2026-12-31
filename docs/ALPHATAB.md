@@ -101,6 +101,9 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 54. **La forma de un bend la deduce `finish`, y simplifica los puntos.** Solo lo hace con `bendType` en `Custom`; quita los que sobran, así que hay que volver a leer la curva después. Entre 0 y 60 va el tiempo, y cada unidad de altura es un cuarto de tono.
 55. **`trillValue` es una altura y no un traste.** Al cambiar el traste, la cuerda o la afinación hay que moverlo, o el trino suena y se escribe a otra distancia.
 56. **Una apoyatura es un `Beat` con `graceType`**, con `displayDuration` 0. La que va antes del pulso se relee con `graceSlash`: sin ponerlo al crearla, cambia el dibujo tras guardar.
+57. **Cada compás hereda la agrupación de corcheas del anterior** (`beamingRules`), aunque su cifra sea otra. Un `.gp` siempre la trae, así que cambiar el compás obliga a escribir una nueva y a devolver la de antes donde termina el cambio.
+58. **Un `.gp` guarda una sola armadura por compás**, la del primer pentagrama. Las demás salen de su transposición, y una canción que tenía otra cosa vuelve distinta.
+59. **Un final alternativo sigue valiendo en los compases sin marcar** al reproducir, pero su corchete solo cubre los marcados. Una repetición sin inicio vuelve al inicio del grupo, que puede ser el compás 1.
 
 ## Comprobar con MuseScore
 

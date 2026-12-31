@@ -1,3 +1,4 @@
+import type { BarMarks } from './barMarks';
 import type { CurvePoint } from './bend';
 import type { EffectId } from './effects';
 import type { Spelling } from './staff';
@@ -75,6 +76,8 @@ export interface EditState {
   /** Qué tiempo del compás es, sin contar apoyaturas: el que oye quien toca. */
   step: number;
   isGrace: boolean;
+  /** Lo del compás del cursor. */
+  marks: BarMarks;
   /** La nota de la línea del cursor o la que se escribiría ahí. `null` en la tablatura. */
   spelling: Spelling | null;
   /** Si el instrumento alcanza esa nota. */

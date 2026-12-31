@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 6 en curso: versión 1.28.0. Hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos y los efectos; siguen los cambios de compás, tonalidad, repeticiones y tempo, y copiar y pegar. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 6 en curso: versión 1.29.0. Hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos los efectos y los cambios de compás, tonalidad, tempo y repeticiones; sigue copiar y pegar compases. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 491 pruebas unitarias y 154 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 501 pruebas unitarias y 155 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -72,6 +72,13 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (compás, tonalidad, tempo y repeticiones, 1.29)
+
+- Todo está en el botón Compás de la barra de edición, y también se puede usar en la batería.
+- Las notas no se mueven al cambiar el compás: los que quedan largos o cortos se marcan en rojo.
+- Volver a poner el tempo que venía quita el cambio.
+- Falta: anacrusa, segno y coda, que se leen y se conservan pero no se editan.
 
 ### 2026-12-31 (bend, apoyatura y trino, 1.28)
 

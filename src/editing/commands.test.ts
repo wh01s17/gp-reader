@@ -3,6 +3,7 @@ import * as alphaTab from '@coderline/alphatab';
 import { expect, test } from 'vitest';
 import { QUARTER } from '../domain/editing';
 import type { EditContext } from '../engine/editable';
+import * as barMarks from './barMarks';
 import { insertBar, removeBar } from './bars';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
@@ -74,6 +75,13 @@ function everyCommand(context: EditContext, bar: number, index: number, track = 
           note ? staffNotes.respell(note, staffNotes.semitone(note, -1)) : null,
         ]),
     ...(['grace', 'bendRelease', 'trill'] as const).map((id) => toggleEffect(beat, note, id)),
+    barMarks.setMeter(voice.bar, { numerator: 6, denominator: 8 }),
+    barMarks.setKey(voice.bar, { fifths: -3, minor: true }),
+    barMarks.setFeel(voice.bar, 2),
+    barMarks.setTempo(voice.bar, 87),
+    barMarks.toggleRepeatStart(voice.bar),
+    barMarks.setRepeats(voice.bar, 3),
+    barMarks.toggleEnding(voice.bar, 2),
     insertBar(voice.bar, bar),
     insertBar(voice.bar, context.score.masterBars.length),
     removeBar(voice.bar),

@@ -33,6 +33,8 @@ const KEYS: Record<string, Action> = {
   '-': (editor) => editor.stepDuration(-1),
   '.': (editor) => editor.toggleDot(),
   '/': (editor) => editor.toggleTriplet(),
+  '[': (editor) => editor.toggleRepeatStart(),
+  ']': (editor) => editor.toggleRepeatEnd(),
 };
 
 const CTRL_KEYS: Record<string, Action> = {
@@ -72,7 +74,11 @@ function changeSpeed(key: string, session: Session): boolean {
 
 /** Lo que no es de la edición sigue siendo de la práctica. */
 export function handleEditShortcut(event: KeyboardEvent, session: Session): boolean {
-  const { key, ctrlKey, altKey, shiftKey, timeStamp } = event;
+  const { key, shiftKey, timeStamp } = event;
+  // En teclados que escriben [ y ] con AltGr, Windows la informa como Ctrl y Alt juntas.
+  const typed = key === '[' || key === ']';
+  const ctrlKey = event.ctrlKey && !typed;
+  const altKey = event.altKey && !typed;
   if (altKey && (ctrlKey || shiftKey)) return false;
   if (altKey && changeSpeed(key, session)) return true;
   // Con un panel abierto, Escape lo cierra a él y se sigue editando.

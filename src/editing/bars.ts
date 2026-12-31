@@ -4,6 +4,7 @@ import { ScoreCommand } from './commands';
 
 const { Bar, Beat, MasterBar, Voice } = alphaTab.model;
 type Bar = alphaTab.model.Bar;
+type MasterBar = alphaTab.model.MasterBar;
 type Score = alphaTab.model.Score;
 
 const stavesOf = (score: Score) => score.tracks.flatMap((track) => track.staves);
@@ -80,6 +81,17 @@ export function insertBar(near: Bar, index: number): ScoreCommand {
   );
 }
 
+/** Sin el primero o el último, lo que se repetía se sigue repitiendo. */
+function keepRepeat({ masterBars }: Score, gone: MasterBar): void {
+  const { index, isRepeatStart, isRepeatEnd, repeatCount } = gone;
+  const next = masterBars[index];
+  const before = masterBars[index - 1];
+  // Uno solo que se repetía se va con su repetición.
+  if (isRepeatStart && !isRepeatEnd && next) next.isRepeatStart = true;
+  if (isRepeatEnd && !isRepeatStart && before && !before.isRepeatEnd)
+    before.repeatCount = repeatCount;
+}
+
 /** Quita el compás en todas las pistas. `null` si es el único. */
 export function removeBar(bar: Bar): ScoreCommand | null {
   const { score } = bar.staff.track;
@@ -90,11 +102,13 @@ export function removeBar(bar: Bar): ScoreCommand | null {
     bar,
     () => {
       const [gone] = score.masterBars.splice(index, 1);
+      if (gone) keepRepeat(score, gone);
       for (const { bars } of stavesOf(score)) bars.splice(index, 1);
       const next = score.masterBars[index];
       if (gone && next) {
         // Lo que empezaba aquí sigue valiendo para lo que viene.
         next.section ??= gone.section;
+        next.beamingRules ??= gone.beamingRules;
         if (!next.tempoAutomations.some((tempo) => !tempo.ratioPosition)) {
           const last = gone.tempoAutomations.at(-1);
           const { Automation } = alphaTab.model;

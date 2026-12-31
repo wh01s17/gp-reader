@@ -1,4 +1,5 @@
 import type * as alphaTab from '@coderline/alphatab';
+import type { Feel, Key } from '../domain/barMarks';
 import { type CurvePoint, sameCurve } from '../domain/bend';
 import {
   DURATIONS,
@@ -13,11 +14,13 @@ import {
 } from '../domain/editing';
 import { type Dynamic, type EffectId, isGraceEffect } from '../domain/effects';
 import type { Part } from '../domain/ensembles';
+import type { Meter } from '../domain/metronome';
 import { BOTTOM_LINE, HIGHEST, LOWEST, nearestLine, type Spelling } from '../domain/staff';
 import type { Notation } from '../domain/view';
 import type { EditableEngine, EditContext } from '../engine/editable';
 import { isBlank, isShort } from '../engine/fill';
 import type { ScoreEngine } from '../engine/types';
+import * as barMarks from './barMarks';
 import { insertBar, removeBar } from './bars';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
@@ -26,6 +29,7 @@ import { firstOf, isGrace } from './grace';
 import * as staffNotes from './staffNotes';
 import { addTrack, moveTrack, removeTrack } from './tracks';
 
+type Bar = alphaTab.model.Bar;
 type Beat = alphaTab.model.Beat;
 type Note = alphaTab.model.Note;
 type Staff = alphaTab.model.Staff;
@@ -528,6 +532,52 @@ export class Editor {
     if (this.#run(removeBar(this.#voice.bar))) this.moveTo({ beat: 0 });
   }
 
+  // Lo que vale para todos los instrumentos desde el compás del cursor: también en la batería.
+
+  setMeter(meter: Meter): void {
+    this.#mark((bar) => barMarks.setMeter(bar, meter));
+  }
+
+  /** La tonalidad como suena. */
+  setKey(key: Key): void {
+    this.#mark((bar) => barMarks.setKey(bar, key));
+  }
+
+  setFeel(feel: Feel): void {
+    this.#mark((bar) => barMarks.setFeel(bar, feel));
+  }
+
+  setTempo(tempo: number): void {
+    this.#mark((bar) => barMarks.setTempo(bar, tempo));
+  }
+
+  /** Sigue con el que venía. */
+  dropTempo(): void {
+    this.#mark(barMarks.dropTempo);
+  }
+
+  toggleRepeatStart(): void {
+    this.#mark(barMarks.toggleRepeatStart);
+  }
+
+  toggleRepeatEnd(): void {
+    this.#mark((bar) => barMarks.setRepeats(bar, bar.masterBar.isRepeatEnd ? 0 : 2));
+  }
+
+  /** Cuántas veces suena en total lo que termina en este compás. */
+  setRepeats(times: number): void {
+    this.#mark((bar) => barMarks.setRepeats(bar, times));
+  }
+
+  toggleEnding(pass: number): void {
+    this.#mark((bar) => barMarks.toggleEnding(bar, pass));
+  }
+
+  #mark(command: (bar: Bar) => commands.ScoreCommand | null): void {
+    this.#typing.reset();
+    this.#runAnywhere(command(this.#voice.bar));
+  }
+
   // Instrumentos.
 
   addTrack(part: Part): void {
@@ -673,6 +723,7 @@ export class Editor {
       step:
         this.#voice.beats.slice(0, this.#cursor.beat).filter((each) => !isGrace(each)).length + 1,
       isGrace: isGrace(beat),
+      marks: barMarks.marksOf(this.#voice.bar),
       locked: this.#locked,
       edited: this.edited,
       changed: this.#bus.changedSinceMark,
