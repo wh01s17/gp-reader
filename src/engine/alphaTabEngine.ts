@@ -1,6 +1,7 @@
 import * as alphaTab from '@coderline/alphatab';
 import type { EditCursor, PickedPlace, Span } from '../domain/editing';
 import type { Accents, Subdivision } from '../domain/metronome';
+import type { Recording, SyncPoint } from '../domain/recording';
 import type { HeardNotes } from '../domain/scaleFinder';
 import { SHEET_STYLE_KEYS, type SheetStyle } from '../domain/sheetStyle';
 import { nextStart } from '../domain/steps';
@@ -19,6 +20,7 @@ import { toLoadError } from './loadError';
 import { dressed } from './orchestraSheet';
 import { dropMadeUpStrings } from './pitched';
 import { Playhead } from './playhead';
+import { attachRecording, ownRecording, syncPointsOf, withoutRecording } from './recording';
 import { countLossyCurves, toGp } from './saveGp';
 import {
   applyNotation,
@@ -131,8 +133,11 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
   #activeTrack = 0;
   /** Se cumple cuando ya suena el banco incluido. */
   readonly #included: Promise<void>;
-  #ownBank = false;
+  /** El propio, sobre el incluido. */
+  #ownBank: Uint8Array | null = null;
   #addingBank = false;
+  /** Volviendo a poner el propio en un reproductor nuevo: hasta entonces, tocar se cortaría. */
+  #restoringBank: object | null = null;
   /** Se arma al pedirla y se descarta al cambiar de canción o de pista. */
   #timeline: TrackTimeline | null = null;
   /** Las que tienen algo cambiado en la mezcla. */
@@ -174,11 +179,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
       this.#midiReady = true;
       this.#timeline = null;
       this.#applyPlayback();
-      this.#announceReady();
-      if (this.#resume) this.#continue();
-      else this.#followEditCursor();
-      if (this.#playWhenReady) this.#api.play();
-      this.#playWhenReady = false;
+      this.#start();
     });
     api.playerReady.on(() => this.#announceReady());
     api.playerStateChanged.on((e) => {
@@ -203,7 +204,10 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
         endMs: e.endTime,
         barIndex,
         barStart: start,
-        tempo: e.originalTempo,
+        // El de la grabación no es el escrito.
+        tempo: this.#api.useSyncPoints
+          ? Math.round(e.modifiedTempo / this.#speed)
+          : e.originalTempo,
       });
       if (!e.isSeek) {
         const ticksPerMs = (e.modifiedTempo * QUARTER_TICKS) / 60_000;
@@ -294,6 +298,8 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
 
     const shown = trackIndexes.filter((index) => score.tracks[index]);
     this.#revealAfterRender = true;
+    // Una grabación es de su canción: si esta tiene, llega después.
+    this.#usePlayer(false);
     this.#api.renderScore(score, shown.length ? shown : [0]);
     return { info: describeScore(score), tracks: describeTracks(score) };
   }
@@ -306,9 +312,69 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     return handle;
   }
 
-  saveGp(): GpFile | null {
+  saveGp(draft = false): GpFile | null {
     const { score, settings } = this.#api;
-    return score && { bytes: toGp(score, settings), lossyCurves: countLossyCurves(score) };
+    if (!score) return null;
+    const bytes = withoutRecording(score, draft, () => toGp(score, settings));
+    return { bytes, lossyCurves: countLossyCurves(score) };
+  }
+
+  ownRecording(): Recording | null {
+    const { score } = this.#api;
+    return score && ownRecording(score);
+  }
+
+  syncPoints(): SyncPoint[] {
+    const { score } = this.#api;
+    return score ? syncPointsOf(score) : [];
+  }
+
+  setRecording(recording: Recording | null): void {
+    const { score } = this.#api;
+    if (!score) return;
+    attachRecording(score, recording);
+    this.#rememberPlace();
+    this.#usePlayer(Boolean(recording));
+    this.#api.loadMidiForScore();
+  }
+
+  setRecordingVolume(volume: number): void {
+    this.#api.mediaVolume = volume;
+  }
+
+  /** Con grabación, alphaTab usa otro reproductor, que parte sin banco propio. */
+  #usePlayer(withRecording: boolean): void {
+    const { EnabledSynthesizer, EnabledBackingTrackWithSynthesizer } = alphaTab.PlayerMode;
+    const mode = withRecording ? EnabledBackingTrackWithSynthesizer : EnabledSynthesizer;
+    const { player } = this.#api.settings;
+    // Sin su audio, el sintetizador también seguiría las marcas.
+    this.#api.useSyncPoints = withRecording;
+    if (player.playerMode === mode) return;
+    player.playerMode = mode;
+    this.#api.updateSettings();
+    this.#emit('ready', false);
+    const bank = this.#ownBank;
+    const turn = bank && {};
+    this.#restoringBank = turn;
+    if (!bank) return;
+    const off = this.#api.soundFontLoaded.on(async () => {
+      off();
+      if (this.#restoringBank !== turn) return;
+      await this.#loadBank(bank, true).catch(() => {});
+      if (this.#restoringBank !== turn) return;
+      this.#restoringBank = null;
+      this.#start();
+    });
+  }
+
+  /** Con todo cargado, sigue lo que se dejó a medias. */
+  #start(): void {
+    if (!this.#midiReady || this.#restoringBank) return;
+    this.#announceReady();
+    if (this.#resume) this.#continue();
+    else this.#followEditCursor();
+    if (this.#playWhenReady) this.#api.play();
+    this.#playWhenReady = false;
   }
 
   editContext(): EditContext | null {
@@ -469,7 +535,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
   play(): void {
     // Con ediciones recientes, primero el audio nuevo: sigue solo en cuanto esté.
     if (this.#staleMidi !== null) this.#updateMidi();
-    if (this.#midiReady) this.#api.play();
+    if (this.#midiReady && !this.#restoringBank) this.#api.play();
     else this.#playWhenReady = true;
   }
 
@@ -613,12 +679,16 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
 
   /** Sigue desde el mismo lugar y, si sonaba, sonando. */
   #reloadMidi(): void {
+    this.#rememberPlace();
+    this.#api.loadMidiForScore();
+  }
+
+  #rememberPlace(): void {
     const tick = this.currentTick();
     if (tick !== null) this.#pendingTick = tick;
     this.#resume ||= this.#api.playerState === alphaTab.synth.PlayerState.Playing;
     this.#midiReady = false;
     this.#seekTarget = null;
-    this.#api.loadMidiForScore();
   }
 
   /** Sin repetir la cuenta de entrada: la reproducción nunca se detuvo para quien toca. */
@@ -643,10 +713,10 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
       if (this.#ownBank) {
         // El propio anterior solo se quita empezando de nuevo.
         await this.#loadBank(INCLUDED_BANK, false);
-        this.#ownBank = false;
+        this.#ownBank = null;
         if (bytes) await this.#loadBank(bytes, true);
       }
-      this.#ownBank = Boolean(bytes);
+      this.#ownBank = bytes;
     } finally {
       this.#addingBank = false;
       this.#resume ||= playing;
@@ -794,7 +864,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
 
   /** Las notas y los sonidos cargan por separado y en cualquier orden: hacen falta ambos. */
   #announceReady(): void {
-    if (!this.#midiReady || !this.#api.isReadyForPlayback) return;
+    if (!this.#midiReady || this.#restoringBank || !this.#api.isReadyForPlayback) return;
     this.#emit('ready', true);
     this.#frame = -1;
     this.#showFrame(this.#activeTimeline().indexAt(this.#seekTarget ?? this.#api.tickPosition));

@@ -37,6 +37,8 @@ export interface Preferences extends SheetStyle {
   countIn: boolean;
   /** Volumen de todas las pistas juntas, sin el metrónomo. */
   songVolume: number;
+  /** Volumen de la grabación que se puso a la canción. */
+  recordingVolume: number;
   /** Volumen del metrónomo y de la cuenta previa. */
   clickVolume: number;
   masterVolume: number;
@@ -90,6 +92,7 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   accents: {},
   countIn: false,
   songVolume: 1,
+  recordingVolume: 1,
   clickVolume: 0.7,
   masterVolume: 1,
   map: false,
@@ -136,6 +139,7 @@ const CLAMPS: { [K in keyof Preferences]?: (value: number) => number } = {
   orchestraZoom: clampZoom,
   uiSize: clampUiSize,
   songVolume: clampVolume,
+  recordingVolume: clampVolume,
   clickVolume: clampVolume,
   masterVolume: clampVolume,
   neckScale: clampScale,

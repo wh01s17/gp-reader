@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useTemplateRef } from 'vue';
 import { useSession } from '../../app/session';
 import PopMenu from '../../ui/PopMenu.vue';
 import StartIcon from '../../ui/StartIcon.vue';
@@ -8,9 +9,19 @@ import SongList from './SongList.vue';
 defineEmits<{ pick: []; create: [] }>();
 const session = useSession();
 const { store } = session;
+const picker = useTemplateRef<HTMLInputElement>('picker');
+
+function onRecording(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  // Para poder elegir otra vez el mismo.
+  input.value = '';
+  if (file) void session.recording.add(file);
+}
 </script>
 
 <template>
+  <input ref="picker" type="file" accept="audio/*" hidden data-testid="recording-file" @change="onRecording" />
   <PopMenu solid flat label="Archivo" title="Archivo (O)" shortcut="open">
     <template #icon>
       <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -35,6 +46,10 @@ const { store } = session;
             <StartIcon name="audio" />Exportar audio {{ store.loopOn ? 'del bucle' : '' }} (WAV)
           </button>
           <p class="hint">El audio sale con tu mezcla y a velocidad original: silencia una pista para tocarla tú.</p>
+          <hr />
+          <button type="button" class="item" :disabled="!store.songId" title="Un MP3 u otro audio de la canción, para tocar encima. No sale de este navegador" @click="picker?.click(), close()">
+            <StartIcon name="recording" />{{ store.recording ? 'Cambiar la grabación' : 'Tocar con una grabación' }}
+          </button>
         </div>
         <section class="recent" aria-label="Recientes">
           <h2 class="heading">Recientes</h2>

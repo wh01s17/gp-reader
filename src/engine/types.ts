@@ -1,5 +1,6 @@
 import type { PickedPlace, WrongBar } from '../domain/editing';
 import type { Accents, Subdivision } from '../domain/metronome';
+import type { Recording, SyncPoint } from '../domain/recording';
 import type { HeardNotes } from '../domain/scaleFinder';
 import type { SheetStyle } from '../domain/sheetStyle';
 import type { Theme } from '../domain/themes';
@@ -86,8 +87,18 @@ export interface ScoreEngine {
   /** Ya, o en cuanto termine el dibujo en curso. Al cargar otra canción se olvida lo que espera. */
   whenDrawn(work: () => void): void;
   keep(): KeptScore | null;
-  /** La canción como archivo de Guitar Pro 7, sin los ajustes de práctica. */
-  saveGp(): GpFile | null;
+  /**
+   * La canción como archivo de Guitar Pro 7, sin los ajustes de práctica ni la grabación puesta aquí. Un
+   * borrador (`draft`) guarda dónde quedaron sus marcas.
+   */
+  saveGp(draft?: boolean): GpFile | null;
+  /** La grabación que trae el archivo. */
+  ownRecording(): Recording | null;
+  /** Las marcas como están ahora: al editar se mueven con sus compases. */
+  syncPoints(): SyncPoint[];
+  /** Suena junto a la canción y marca el tiempo. Conserva el lugar y la reproducción. */
+  setRecording(recording: Recording | null): void;
+  setRecordingVolume(volume: number): void;
   /** Se agregaron, quitaron o movieron pistas: avisa cuáles hay y muestra esas. */
   arrange(shown: number[]): void;
   showTracks(indexes: number[]): void;

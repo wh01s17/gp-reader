@@ -4,6 +4,14 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.39.0 (2026-12-31)
+
+**Nuevo**
+- Toca con la grabación original: en Archivo, «Tocar con una grabación» pone un MP3, OGG, WAV u otro audio que tengas. Marcas dónde empieza cada compás mientras la escuchas, y desde ahí la hoja, el mástil, el bucle y la velocidad la siguen.
+- Con tempo parejo basta marcar el primer compás y unos pocos más. Después puedes mover todas las marcas juntas, si la hoja va tarde o adelantada.
+- Tiene su propio volumen en el panel de sonido, junto al de la canción: baja la canción para oír solo la grabación, o al revés.
+- La grabación se guarda en tu navegador con la canción, y no va en los `.gp` que descargas. Los archivos de Guitar Pro 8 que ya traen una la usan sola.
+
 ## 1.38.0 (2026-12-31)
 
 **Nuevo**

@@ -10,6 +10,7 @@ const PATHS = {
   print:
     'M7 9V3h10v6M7 17H4a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-3M7 14h10v7H7z',
   midi: 'M3 5h18v14H3zM9 5v14M15 5v14M7.5 5v7h3V5M13.5 5v7h3V5',
+  recording: 'M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM12 14.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z',
   audio: 'M3 10v4M7.5 6v12M12 3v18M16.5 7v10M21 10v4',
 };
 </script>

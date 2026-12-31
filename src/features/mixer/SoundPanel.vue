@@ -20,7 +20,7 @@ const percent = (value: number) => `${Math.round(value * 100)} %`;
         </button>
         <ClickMenu />
       </div>
-      <button type="button" :aria-pressed="store.countIn" title="Un compás de cuenta antes de empezar (C)" @click="session.setPreferences({ countIn: !store.countIn })">
+      <button type="button" :aria-pressed="store.countIn" :disabled="store.recording !== null" :title="store.recording ? 'Con una grabación no hay cuenta: se oye su propio comienzo' : 'Un compás de cuenta antes de empezar (C)'" @click="session.setPreferences({ countIn: !store.countIn })">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h.01M8 12h.01M13 12h.01" class="dots" /><path d="M17 7l5 5-5 5z" fill="currentColor" /></svg>
         Cuenta
       </button>
@@ -33,6 +33,16 @@ const percent = (value: number) => `${Math.round(value * 100)} %`;
       <span aria-hidden="true">Canción</span>
       <MiniSlider label="Volumen de la canción, sin el metrónomo" :value="store.songVolume" :text="percent(store.songVolume)" @change="session.setPreferences({ songVolume: $event })" @reset="session.setPreferences({ songVolume: 1 })" />
     </div>
+    <template v-if="store.recording">
+      <div class="row">
+        <span aria-hidden="true">Grabación</span>
+        <MiniSlider label="Volumen de la grabación" :value="store.recordingVolume" :text="percent(store.recordingVolume)" @change="session.setPreferences({ recordingVolume: $event })" @reset="session.setPreferences({ recordingVolume: 1 })" />
+      </div>
+      <div class="recording">
+        <button type="button" :class="{ pending: !store.recording.synced }" title="Marcar dónde empieza cada compás" @click="store.syncing = true">Sincronizar</button>
+        <button type="button" title="Quitar la grabación de esta canción" @click="session.recording.remove()">Quitar</button>
+      </div>
+    </template>
     <div class="row">
       <span aria-hidden="true">Clic</span>
       <MiniSlider label="Volumen del metrónomo y la cuenta" :value="store.clickVolume" :text="percent(store.clickVolume)" @change="session.setPreferences({ clickVolume: $event })" />
@@ -91,6 +101,23 @@ const percent = (value: number) => `${Math.round(value * 100)} %`;
   stroke-width: 3.5;
 }
 
+.recording {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.375rem;
+  margin: 0.125rem 0 0.25rem;
+}
+
+.recording button {
+  height: 1.875rem;
+  font-size: var(--small);
+}
+
+.recording .pending {
+  background: var(--text);
+  color: var(--on-text);
+}
+
 .split {
   display: flex;
   gap: 2px;
@@ -123,7 +150,8 @@ const percent = (value: number) => `${Math.round(value * 100)} %`;
     --control: 2.25rem;
   }
 
-  .toggles button {
+  .toggles button,
+  .recording button {
     height: 2.5rem;
   }
 }

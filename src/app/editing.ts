@@ -158,7 +158,7 @@ export function createEditing(
       if (store.songId === songId && store.draft === null) store.draft = result;
     };
     try {
-      const file = store.edited ? engineOf()?.saveGp() : null;
+      const file = store.edited ? engineOf()?.saveGp(true) : null;
       // Deshecho hasta el principio, no hay nada que recordar.
       if (file) await saveDraft(songId, file.bytes);
       else await deleteDraft(songId);
@@ -204,6 +204,7 @@ export function createEditing(
     withEditor,
     copyBars,
     pasteBars,
+    scheduleDraft,
     flushDraft,
     discard,
     saveGp,

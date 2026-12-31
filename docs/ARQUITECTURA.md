@@ -39,7 +39,7 @@ Las dependencias van hacia abajo. `domain/` no importa nada de las demás capas;
 ```
 src/
   app/          App.vue (solo composición), session.ts (une motor y store), shortcuts.ts, editing.ts y
-                editShortcuts.ts (modo edición), arranging.ts (la mezcla sigue a su pista), fullScreen.ts, soundBank.ts, useFileDrop.ts, theme.css
+                editShortcuts.ts (modo edición), arranging.ts (la mezcla sigue a su pista), fullScreen.ts, soundBank.ts, recording.ts, useFileDrop.ts, theme.css
   engine/       ScoreEngine: alphaTabEngine.ts, scoreView.ts (Score a vistas simples), orchestraSheet.ts (la vista de orquesta), pitched.ts (quita las cuerdas inventadas), excerpt.ts (recorta compases),
                 tuning.ts (cambia la afinación), clicks.ts (coloca los clics del metrónomo),
                 editable.ts (la puerta al Score), editCursor.ts (cursor sobre la hoja), saveGp.ts, frames.ts y playhead.ts
@@ -189,6 +189,8 @@ export interface InstrumentView {
 **Metrónomo:** `session.setPreferences` con `subdivision` o `accents` → `engine.setClicks` → se vuelve a generar el MIDI desde el mismo lugar, como con la afinación → `engine/clicks.ts` reescribe los clics en `midiLoad`, antes de que lleguen al sintetizador. Los acentos se guardan por compás (`domain/metronome.ts`) y solo si no son los habituales.
 
 **Banco de sonidos:** `app/soundBank.ts` lee el archivo, `domain/soundBank.ts` lo revisa (que esté entero, su nombre y si trae el clic) → `engine.setSoundBank` lo pone sobre el incluido → se guarda en IndexedDB y se repone al abrir la aplicación. No se guarda antes de cargar: un archivo malo no reemplaza al bueno.
+
+**Grabación:** `app/recording.ts` recibe el audio y lo guarda en IndexedDB con sus marcas → `features/mixer/SyncDialog.vue` anota en qué milisegundo empieza cada compás → `domain/recording.ts` deja solo las marcas donde cambia el tempo → `engine.setRecording` (`engine/recording.ts`) las pone en el `Score` y cambia de reproductor. Al editar, las marcas se mueven con sus compases y se guardan en el borrador, sin el audio; `saveGp` devuelve al archivo lo que traía. Se repone al mostrar la canción, sin hacer esperar.
 
 **Afinador:** `session.openTuner` pausa la canción y abre `features/tuner/TunerDialog.vue` → `microphone.ts` pide el micrófono sin los filtros para voz y entrega 4096 muestras cada 50 ms → `domain/tuner.ts` halla la frecuencia (YIN) y la compara con la afinación de la pista elegida. No pasa por el motor ni por alphaTab. Al cerrar, por cualquier vía, se detiene el micrófono.
 

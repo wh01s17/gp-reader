@@ -273,7 +273,7 @@ Orden según interés del usuario:
 - [x] Construir acordes e insertarlos en la partitura (1.36).
 - [x] Escalas sobre el teclado (1.15) y buscador de escala de un pasaje (1.37).
 - [x] Digitación automática (1.38).
-- [ ] Sincronizar con una grabación de audio (alphaTab ya trae pista de fondo y puntos de sincronía).
+- [x] Sincronizar con una grabación de audio, marcando los compases mientras suena (1.39). En los fragmentos no suena.
 - [ ] Entrada por MIDI (Web MIDI). La percusión ya se escribe desde la 1.31.
 - [ ] Importar archivos MIDI (alphaTab no los lee, y no dicen cuerda ni traste). MusicXML, TablEdit y Capella ya abren desde la 1.8.
 

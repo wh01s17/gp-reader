@@ -38,6 +38,7 @@ import { setUiSize, uiScale } from '../ui/uiScale';
 import { addInstrument, createArranging } from './arranging';
 import { createEditing, type EditedDocument } from './editing';
 import { createFullScreen } from './fullScreen';
+import { createRecordings } from './recording';
 import { createSoundBank } from './soundBank';
 
 type PositionListener = (position: EngineEvents['position']) => void;
@@ -81,6 +82,11 @@ export function createSession() {
   const documents = new Map<string, OpenDocument>();
   const fullScreen = createFullScreen(store);
   const soundBank = createSoundBank(store, () => engine);
+  const recording = createRecordings(
+    store,
+    () => engine,
+    () => editing.scheduleDraft(),
+  );
   const editing = createEditing(
     store,
     () => engine,
@@ -232,6 +238,7 @@ export function createSession() {
     await editing.flushDraft();
     // Antes de cargar: después el motor ya tiene la otra.
     if (leaving?.editor) leaving.kept = target.keep();
+    recording.leave();
     const orchestra = Boolean(practice.orchestra);
     const loading = () => {
       target.setSheetView(sheetView(orchestra), null);
@@ -300,6 +307,8 @@ export function createSession() {
     target.setLoop(store.loopOn ? loop : null);
     if (practice.tick == null) target.seekBar(bar);
     else target.seekTick(practice.tick);
+    // Sin esperarla: la canción ya se puede tocar, y se puede pasar a otra pestaña.
+    void recording.restore(store.songId, Boolean(document.draft || document.editor?.edited));
   }
 
   async function showOpen(id: string): Promise<void> {
@@ -481,9 +490,13 @@ export function createSession() {
     }
   }
 
+  function pause(): void {
+    if (store.playing) engine?.pause();
+  }
+
   /** La canción se calla: el micrófono también la oiría. */
   function openTuner(): void {
-    if (store.playing) engine?.pause();
+    pause();
     store.tuner = true;
   }
 
@@ -741,6 +754,7 @@ export function createSession() {
     }
     if (change.singleLine !== undefined) engine.setSingleLine(store.singleLine);
     if (change.songVolume !== undefined) for (const i of store.mixes.keys()) sendMix(i);
+    if (change.recordingVolume !== undefined) engine.setRecordingVolume(store.recordingVolume);
     if (change.masterVolume !== undefined) engine.setMasterVolume(store.masterVolume);
     engine.setMetronome(store.metronome ? store.clickVolume : 0);
     engine.setCountIn(store.countIn ? store.clickVolume : 0);
@@ -872,8 +886,10 @@ export function createSession() {
     },
     togglePlay,
     openTuner,
+    pause,
     playFromStart,
     stopPlayback,
+    recording,
     goToBar,
     toStart,
     step,

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { soundBankFile } from './soundBankFile';
+import { tone } from './toneFile';
 
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 /** Dos pistas de un compás largo: guitarra (25), que trae el banco propio, y bajo (33), que no. */
@@ -56,11 +57,11 @@ const expectOther = (page: Page, hertz: number) =>
     )
     .toBe(true);
 
-async function open(page: Page) {
+async function open(page: Page, song = SONG) {
   await page.goto('/');
   await page
     .getByTestId('file')
-    .setInputFiles({ name: 'dos.alphatex', mimeType: 'text/plain', buffer: Buffer.from(SONG) });
+    .setInputFiles({ name: 'dos.alphatex', mimeType: 'text/plain', buffer: Buffer.from(song) });
   await expect(button(page, 'Reproducir')).toBeEnabled({ timeout: 15_000 });
 }
 async function sounds(page: Page) {
@@ -198,4 +199,27 @@ test('takes compressed banks, and warns when the click is missing', async ({ pag
     buffer: Buffer.from('MThd no es un banco'),
   });
   await expect(page.getByText('Este archivo no es un SoundFont.')).toBeVisible();
+});
+
+test('the own bank keeps sounding along with a recording', async ({ page }) => {
+  await tapAudio(page);
+  // Con notas cortas: el sintetizador se une a la grabación un instante después y se salta la primera.
+  await open(
+    page,
+    `\\tempo 60 . \\track "Guitarra" \\instrument 25 ${Array(8).fill(':8 0.6 0.6 0.6 0.6 0.6 0.6 0.6 0.6').join(' | ')}`,
+  );
+  await sounds(page);
+  await choose(page, bank('Tono'));
+  await expect(inUse(page)).toHaveText('Tono');
+  await page.keyboard.press('Escape');
+  await page
+    .getByTestId('recording-file')
+    .setInputFiles({ name: 'Ensayo.wav', mimeType: 'audio/wav', buffer: tone(20) });
+  await page.getByRole('dialog').getByRole('button', { name: 'Cerrar' }).click();
+  await expect(button(page, 'Reproducir')).toBeEnabled({ timeout: 15_000 });
+  await button(page, 'Bucle').click();
+  await button(page, 'Reproducir').click();
+  await expectTone(page, HERTZ);
+  await button(page, 'Quitar').click();
+  await expectTone(page, HERTZ);
 });

@@ -109,6 +109,10 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 62. **`note.stringTuning` ya incluye la cejilla**, y `trillFret` se calcula con él. Los trastes del modelo se cuentan desde la cejilla, así que al moverla hay que leer los trinos antes.
 63. **La letra no está en las notas.** `Lyrics` guarda sílabas en orden y la n-ésima va en el n-ésimo tiempo con notas desde `startBar`. Quitar o agregar compases la corre. `beat.lyrics` se lee del pentagrama del tiempo: al mover un tiempo a otro pentagrama hay que leerla antes.
 64. **Los diagramas de acordes del inicio solo se dibujan con la hoja entera.** Con `firstChangedMasterBar` no aparecen ni se van. `Editor` compara `drawnChords` antes y después, y si cambió pide dibujar todo. Al reabrir un `.gp`, `barreFrets` trae el mismo traste repetido.
+65. **Tocar con una grabación es otro reproductor.** Con `PlayerMode.EnabledBackingTrackWithSynthesizer` la grabación (`score.backingTrack.rawAudioFile`) marca el tiempo y el sintetizador la sigue. Al cambiar de modo con `updateSettings`, alphaTab crea un reproductor nuevo con el banco incluido: hay que volver a poner el propio y esperar, porque cargarlo pausa. No hace la cuenta previa, y se salta las notas de los primeros milisegundos tras dar play: una redonda al inicio puede no oírse.
+66. **Los puntos de sincronía valen también sin grabación** (`useSyncPoints`, encendido de fábrica): el sintetizador solo seguiría los tiempos del audio. El motor lo apaga cuando no hay una puesta.
+67. **Un `.gp` guarda los puntos contados desde el primero**, y lo que ese tarda en llegar va en `FramePadding`, que solo se escribe si hay grabación. Para guardarlos sin el audio hace falta una de cero bytes (`src/engine/recording.ts`).
+68. **`currentTime` y `endTime` siguen el tempo escrito** aunque mande la grabación. El tempo real está en `modifiedTempo`, ya multiplicado por la velocidad.
 
 ## Comprobar con MuseScore
 

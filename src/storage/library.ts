@@ -1,3 +1,4 @@
+import type { Recording } from '../domain/recording';
 import type { SoundBank } from '../domain/soundBank';
 
 export interface SavedSong {
@@ -104,10 +105,26 @@ export async function deleteDraft(id: string): Promise<void> {
   await run('readwrite', (_, files) => files.delete(draftKey(id)));
 }
 
+/** La grabación que se puso a una canción. */
+const recordingKey = (id: string) => `recording:${id}`;
+
+export async function readRecording(id: string): Promise<Recording | undefined> {
+  return run('readonly', (_, files) => files.get(recordingKey(id)));
+}
+
+export async function saveRecording(id: string, recording: Recording): Promise<void> {
+  await run('readwrite', (_, files) => files.put(recording, recordingKey(id)));
+}
+
+export async function deleteRecording(id: string): Promise<void> {
+  await run('readwrite', (_, files) => files.delete(recordingKey(id)));
+}
+
 export async function deleteSong(id: string): Promise<void> {
   await run('readwrite', (songs, files) => {
     files.delete(id);
     files.delete(draftKey(id));
+    files.delete(recordingKey(id));
     return songs.delete(id);
   });
 }

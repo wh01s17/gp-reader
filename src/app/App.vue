@@ -18,6 +18,7 @@ import { enterPractice } from '../features/home/enterPractice';
 import HomeScreen from '../features/home/HomeScreen.vue';
 import InstrumentPanel from '../features/instruments/InstrumentPanel.vue';
 import SoundPanel from '../features/mixer/SoundPanel.vue';
+import SyncDialog from '../features/mixer/SyncDialog.vue';
 import NewSongDialog from '../features/new-song/NewSongDialog.vue';
 import ScoreView from '../features/score-view/ScoreView.vue';
 import AboutDialog from '../features/shell/AboutDialog.vue';
@@ -125,6 +126,7 @@ onBeforeUnmount(() => {
     <ShortcutsDialog ref="help" />
     <AboutDialog ref="about" />
     <TunerDialog />
+    <SyncDialog />
     <EditBar v-if="store.editing" />
     <SaveNotice />
     <ExportNotice />

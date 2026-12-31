@@ -52,6 +52,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Velocidad de 25 % a 200 %, que cambia mientras suena.
 - Bucle por compases o secciones, y un entrenador que sube la velocidad en cada vuelta.
 - Metrónomo con subdivisiones y acentos a elección, y cuenta previa.
+- Tu grabación de la canción (MP3, OGG, WAV y otros) sonando con la hoja: marcas dónde empieza cada compás y el bucle y la velocidad la siguen. La grabación no sale del navegador.
 - Avance y retroceso por compases. Para saltar a uno, pulsa el número de compás y escribe el destino.
 - Mapa de la canción para ver qué toca cada pista y saltar a cualquier parte.
 - Varias tablaturas en pestañas. Cada una conserva su velocidad, bucle, pistas y posición.
@@ -78,7 +79,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Solo, silencio, volumen y paneo por pista.
 - Sonidos incluidos o tu propio SoundFont (`.sf2` o `.sf3`), en Ajustes › Sonidos.
 - 128 instrumentos para cambiar el de cada pista sin tocar el archivo.
-- Volúmenes separados para la canción y el metrónomo.
+- Volúmenes separados para la canción, la grabación y el metrónomo.
 
 ## Editar y componer
 

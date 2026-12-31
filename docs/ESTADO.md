@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 6 en curso: versión 1.38.0. Hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; elegir tiempos y transponer; texto, letra y secciones. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 7 en curso: versión 1.39.0. Hechos los acordes, el buscador de escalas, la digitación automática y tocar con una grabación; faltan la entrada y la importación de MIDI. De la fase 6 quedaron hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; elegir tiempos y transponer; texto, letra y secciones. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 570 pruebas unitarias y 163 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 577 pruebas unitarias y 165 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -72,6 +72,12 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (tocar con una grabación, 1.39)
+
+- La grabación lleva el tiempo y el sintetizador la sigue (trampas 65 a 68 de ALPHATAB). Comprobado con un WAV de prueba: 3 s por compás donde la canción dice 2, a media velocidad, en bucle, tras editar y tras recargar.
+- Las marcas a mano tiemblan: `pointsFrom` descarta las que se apartan menos de 45 ms del tempo parejo.
+- Límites: en los fragmentos no hay grabación; el reloj de la barra cuenta con el tempo escrito; la cuenta previa se desactiva; tras dar play puede faltar la primera nota del sintetizador. Falta probar con grabaciones reales y en Firefox.
 
 ### 2026-12-31 (digitación automática, 1.38)
 
