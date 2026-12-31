@@ -35,8 +35,8 @@ const KEYS: Record<string, Action> = {
   '-': (editor) => editor.stepDuration(-1),
   '.': (editor) => editor.toggleDot(),
   '/': (editor) => editor.toggleTriplet(),
-  '[': (editor) => editor.toggleRepeatStart(),
-  ']': (editor) => editor.toggleRepeatEnd(),
+  '[': (editor) => editor.bars.toggleRepeatStart(),
+  ']': (editor) => editor.bars.toggleRepeatEnd(),
 };
 
 const CTRL_KEYS: Record<string, Action> = {
@@ -48,6 +48,7 @@ const CTRL_KEYS: Record<string, Action> = {
   c: (_, session) => session.copyBars(),
   x: (_, session) => session.copyBars({ cut: true }),
   v: (_, session) => session.pasteBars(false),
+  a: (editor) => editor.chooseAll(),
   z: (editor) => editor.undo(),
   Z: (editor) => editor.redo(),
   y: (editor) => editor.redo(),
@@ -57,6 +58,22 @@ const ALT_KEYS: Record<string, Action> = {
   ArrowUp: (editor) => editor.shift(-1),
   ArrowDown: (editor) => editor.shift(1),
   s: (editor) => editor.toggleEffect('shift'),
+};
+
+/** Con Mayús, moverse elige los tiempos de entre medio. */
+const extending =
+  (move: (editor: Editor) => void): Action =>
+  (editor) =>
+    editor.extend(() => move(editor));
+const SHIFT_KEYS: Record<string, Action> = {
+  ArrowLeft: extending((editor) => editor.moveBeat(-1)),
+  ArrowRight: extending((editor) => editor.moveBeat(1)),
+  Home: extending((editor) => editor.toStart()),
+  End: extending((editor) => editor.toEnd()),
+};
+const CTRL_SHIFT_KEYS: Record<string, Action> = {
+  ArrowLeft: extending((editor) => editor.moveBar(-1)),
+  ArrowRight: extending((editor) => editor.moveBar(1)),
 };
 
 /** De Do a Si, como se nombran en casi todos los programas de notación. */
@@ -91,7 +108,9 @@ export function handleEditShortcut(event: KeyboardEvent, session: Session): bool
   // Con un panel abierto, Escape lo cierra a él y se sigue editando.
   const paneled = key === 'Escape' && document.querySelector(':popover-open');
   if (key === 'Escape' && !paneled && !session.store.fullScreen) {
-    void session.setEditing(false);
+    // Primero suelta lo elegido; otra vez, sale.
+    if (session.store.edit?.chosen) session.edit((editor) => editor.release());
+    else void session.setEditing(false);
     return true;
   }
   // En un botón, Enter es del botón.
@@ -109,7 +128,9 @@ export function handleEditShortcut(event: KeyboardEvent, session: Session): bool
     session.edit((editor) => editor.writeLetter(degree));
     return true;
   }
-  const action = (ctrlKey ? CTRL_KEYS : altKey ? ALT_KEYS : KEYS)[key];
+  const held = ctrlKey ? CTRL_SHIFT_KEYS : SHIFT_KEYS;
+  const action =
+    (shiftKey ? held[key] : undefined) ?? (ctrlKey ? CTRL_KEYS : altKey ? ALT_KEYS : KEYS)[key];
   if (!action) return false;
   // Texto elegido en la página: copiar es del navegador.
   if (ctrlKey && key === 'c' && getSelection()?.toString()) return false;

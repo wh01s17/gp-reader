@@ -258,10 +258,11 @@ Comprobado todo menos MuseScore, que ya no está instalado en este equipo. En su
 - [x] Pistas: editar la afinación del archivo (conservar trastes o conservar notas), cejilla, instrumento y nombre (1.32).
 - [x] Marcar compases, copiarlos, cortarlos y pegarlos, también entre pistas y canciones (1.30).
 - [x] Voces 1 a 4 (1.33).
-- [ ] Selección de tiempos sueltos dentro de un compás.
+- [x] Selección de tiempos sueltos dentro de un compás (1.34).
 - [x] Escribir en la partitura: por línea o por letra, alteraciones, acordes y ligaduras, también en piano (1.21).
 - [x] Canción nueva desde cero, con una guía y estilos de música que proponen los valores (1.20).
-- [ ] Transponer las notas del documento con deshacer. Texto, letra y marcadores.
+- [x] Transponer las notas del documento con deshacer (1.34).
+- [ ] Texto, letra y marcadores.
 
 **Aceptación:** cada comando pasa la prueba genérica de deshacer y conserva su efecto tras guardar y reabrir.
 

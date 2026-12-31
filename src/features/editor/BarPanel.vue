@@ -12,13 +12,13 @@ import {
   MAX_NUMERATOR,
   MAX_REPEATS,
 } from '../../domain/barMarks';
-import { rangeContains } from '../../domain/bars';
-import { DURATION_NAMES } from '../../domain/editing';
+import { beatsText, DURATION_NAMES } from '../../domain/editing';
 import { type Meter, meterName } from '../../domain/metronome';
 import { MAX_TEMPO, METERS, MIN_TEMPO } from '../../domain/newSong';
 import { rangeName } from '../../domain/tabs';
 import NumberField from '../../ui/NumberField.vue';
 import PopMenu from '../../ui/PopMenu.vue';
+import { useChosenBars } from './chosenBars';
 
 /** Lo que vale para todos los instrumentos: compás, tonalidad, tempo, swing y repeticiones. */
 const session = useSession();
@@ -28,14 +28,16 @@ const meter = computed(() => marks.value?.meter ?? { numerator: 4, denominator: 
 const bar = computed(() => store.edit?.cursor.bar ?? 0);
 
 /** Lo que se copiaría: lo elegido o el compás del cursor. */
+const bars = useChosenBars();
 const chosen = computed(() => {
-  const { loop, loopOn } = store;
-  const inside = loopOn && loop && rangeContains(loop, bar.value);
-  return rangeName(inside ? loop : { start: bar.value, end: bar.value });
+  const beats = store.edit?.chosen;
+  return beats
+    ? `${beatsText(beats)} de la voz ${(store.edit?.cursor.voice ?? 0) + 1}`
+    : rangeName(bars.value);
 });
 
 const setMeter = (change: Partial<Meter>) =>
-  session.edit((editor) => editor.setMeter({ ...meter.value, ...change }));
+  session.edit((editor) => editor.bars.setMeter({ ...meter.value, ...change }));
 
 const KEYS = [false, true].map((minor) => ({
   name: minor ? 'Menor' : 'Mayor',
@@ -45,11 +47,11 @@ const FIGURES = DURATION_NAMES;
 const keyId = computed(() => `${marks.value?.key.fifths},${marks.value?.key.minor}`);
 function setKey(event: Event) {
   const [fifths, minor] = (event.target as HTMLSelectElement).value.split(',');
-  session.edit((editor) => editor.setKey({ fifths: Number(fifths), minor: minor === 'true' }));
+  session.edit((editor) => editor.bars.setKey({ fifths: Number(fifths), minor: minor === 'true' }));
 }
 function setFeel(event: Event) {
   const feel = Number((event.target as HTMLSelectElement).value) as Feel;
-  session.edit((editor) => editor.setFeel(feel));
+  session.edit((editor) => editor.bars.setFeel(feel));
 }
 function setDenominator(event: Event) {
   setMeter({ denominator: Number((event.target as HTMLSelectElement).value) });
@@ -82,7 +84,7 @@ const repeatText = computed(() => {
             <button type="button" :disabled="!store.edit?.clip?.fits" title="Reemplaza lo que haya desde este compás (Ctrl + V)" @click="session.pasteBars(false)">Pegar encima</button>
             <button type="button" :disabled="!store.edit?.clip?.fits" title="Agrega compases antes de este y corre los demás" @click="session.pasteBars(true)">Pegar en nuevos</button>
           </div>
-          <p class="hint" role="status">{{ store.clip ? `Copiado: ${store.clip}.` : 'Arrastra sobre la hoja para elegir varios. El clic derecho también abre estas opciones.' }}</p>
+          <p class="hint" role="status">{{ store.clip ? `Copiado: ${store.clip}.` : 'Arrastra sobre la hoja para elegir varios compases, o dentro de uno para elegir tiempos. El clic derecho también abre estas opciones.' }}</p>
         </section>
         <section role="group" aria-label="Desde este compás">
           <h3 class="heading">Desde el compás {{ bar + 1 }} hasta el próximo cambio</h3>
@@ -97,8 +99,8 @@ const repeatText = computed(() => {
                 <option v-for="value in DENOMINATORS" :key="value" :value="value">{{ value }}, {{ FIGURES[value].toLowerCase() }}</option>
               </select>
             </label>
-            <NumberField label="Tempo en negras por minuto" caption="Tempo (BPM)" :value="marks.tempo" :min="MIN_TEMPO" :max="MAX_TEMPO" @commit="(tempo) => session.edit((e) => e.setTempo(tempo))" />
-            <button v-if="marks.tempoHere && bar" type="button" class="drop" title="Seguir con el tempo que venía" @click="session.edit((e) => e.dropTempo())">Quitar tempo</button>
+            <NumberField label="Tempo en negras por minuto" caption="Tempo (BPM)" :value="marks.tempo" :min="MIN_TEMPO" :max="MAX_TEMPO" @commit="(tempo) => session.edit((e) => e.bars.setTempo(tempo))" />
+            <button v-if="marks.tempoHere && bar" type="button" class="drop" title="Seguir con el tempo que venía" @click="session.edit((e) => e.bars.dropTempo())">Quitar tempo</button>
           </div>
           <div class="pair">
             <label class="field">
@@ -120,22 +122,22 @@ const repeatText = computed(() => {
         <section role="group" aria-label="Repetición">
           <h3 class="heading">Repetición</h3>
           <div class="repeat">
-            <button type="button" class="mark" :aria-pressed="marks.repeatStart" title="Empieza a repetirse en este compás ([)" @click="session.edit((e) => e.toggleRepeatStart())">
+            <button type="button" class="mark" :aria-pressed="marks.repeatStart" title="Empieza a repetirse en este compás ([)" @click="session.edit((e) => e.bars.toggleRepeatStart())">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4v16" stroke-width="4" /><path d="M10.5 4v16" /><circle cx="16" cy="9" r="1.75" fill="currentColor" stroke="none" /><circle cx="16" cy="15" r="1.75" fill="currentColor" stroke="none" /></svg>
               Empieza aquí
             </button>
-            <button type="button" class="mark" :aria-pressed="marks.repeats > 0" title="Se repite hasta el final de este compás (])" @click="session.edit((e) => e.toggleRepeatEnd())">
+            <button type="button" class="mark" :aria-pressed="marks.repeats > 0" title="Se repite hasta el final de este compás (])" @click="session.edit((e) => e.bars.toggleRepeatEnd())">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4v16" stroke-width="4" /><path d="M13.5 4v16" /><circle cx="8" cy="9" r="1.75" fill="currentColor" stroke="none" /><circle cx="8" cy="15" r="1.75" fill="currentColor" stroke="none" /></svg>
               Termina aquí
             </button>
             <div class="times" :inert="!marks.repeats" :class="{ off: !marks.repeats }">
-              <NumberField label="Veces que suena en total" caption="Veces" :value="marks.repeats || 2" :min="2" :max="MAX_REPEATS" @commit="(times) => session.edit((e) => e.setRepeats(times))" />
+              <NumberField label="Veces que suena en total" caption="Veces" :value="marks.repeats || 2" :min="2" :max="MAX_REPEATS" @commit="(times) => session.edit((e) => e.bars.setRepeats(times))" />
             </div>
           </div>
           <p class="hint" :class="{ missing: marks.unclosed }" role="status">{{ repeatText }}</p>
           <h3 class="heading">Final distinto: tocar este compás solo en la vuelta</h3>
           <div class="endings">
-            <button v-for="pass in MAX_ENDINGS" :key="pass" type="button" class="small" :aria-label="`Vuelta ${pass}`" :aria-pressed="marks.endings.includes(pass)" @click="session.edit((e) => e.toggleEnding(pass))">{{ pass }}</button>
+            <button v-for="pass in MAX_ENDINGS" :key="pass" type="button" class="small" :aria-label="`Vuelta ${pass}`" :aria-pressed="marks.endings.includes(pass)" @click="session.edit((e) => e.bars.toggleEnding(pass))">{{ pass }}</button>
           </div>
         </section>
       </div>

@@ -70,6 +70,8 @@ const groups = [
       ['R', 'Silencio'],
       ['L', 'Ligar con la anterior'],
       ['Q', 'Siguiente voz del pentagrama'],
+      ['Mayús + ← →', 'Elegir varios tiempos'],
+      ['Ctrl + A', 'Elegir todo el instrumento'],
       ['Supr', 'Borrar la nota'],
       ['Ctrl + Supr', 'Borrar el tiempo'],
       ['H', 'Ligado (hammer-on o pull-off)'],

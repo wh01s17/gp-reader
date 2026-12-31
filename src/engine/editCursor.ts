@@ -3,6 +3,7 @@ import {
   type EditCursor,
   missingIn,
   type PickedPlace,
+  type Span,
   VOICES,
   type WrongBar,
 } from '../domain/editing';
@@ -32,6 +33,7 @@ export class EditCursorLayer {
   readonly #mark = document.createElement('div');
   readonly #line = document.createElement('div');
   #cursor: EditCursor | null = null;
+  #chosen: Span | null = null;
   #wrong: WrongBar[] = [];
 
   constructor(api: alphaTab.AlphaTabApi, host: HTMLElement) {
@@ -55,8 +57,9 @@ export class EditCursorLayer {
     return beats?.[beat] ?? beats?.at(-1) ?? null;
   }
 
-  show(cursor: EditCursor | null): void {
+  show(cursor: EditCursor | null, chosen: Span | null = null): void {
     this.#cursor = cursor && { ...cursor };
+    this.#chosen = cursor && chosen;
     this.#draw();
   }
 
@@ -76,6 +79,7 @@ export class EditCursorLayer {
     if (!this.#api.boundsLookup) return;
     if (this.#layer.parentElement !== surface) surface.append(this.#layer);
     this.#layer.replaceChildren(...this.#wrong.flatMap((bar) => this.#drawWrong(bar)));
+    if (this.#cursor && this.#chosen) this.#drawChosen(this.#cursor, this.#chosen);
     if (this.#cursor) this.#drawCursor(this.#cursor);
   }
 
@@ -105,6 +109,34 @@ export class EditCursorLayer {
       band.append(label);
       return band;
     });
+  }
+
+  /** Una banda por compás, de la primera nota elegida a la última. */
+  #drawChosen(cursor: EditCursor, { from, to }: Span): void {
+    for (let index = from.bar; index <= to.bar; index++)
+      for (const bar of this.#barsAt(index, cursor)) {
+        const beats = beatsIn(bar, cursor.voice).filter(
+          ({ beat }) =>
+            !beat.isEmpty &&
+            (index > from.bar || beat.index >= from.beat) &&
+            (index < to.bar || beat.index <= to.beat),
+        );
+        const [first] = beats;
+        const last = beats.at(-1);
+        if (!first || !last) continue;
+        const band = document.createElement('div');
+        band.className = 'edit-chosen';
+        const { y, h } = bar.visualBounds;
+        const half = bar.lineSpacing;
+        place(
+          band,
+          first.onNotesX - half,
+          y - 6,
+          last.onNotesX - first.onNotesX + 2 * half,
+          h + 12,
+        );
+        this.#layer.append(band);
+      }
   }
 
   #drawCursor(cursor: EditCursor): void {
@@ -170,13 +202,18 @@ export class EditCursorLayer {
       Math.max(visualBounds.y - y, y - visualBounds.y - visualBounds.h, 0);
     const target = master?.bars.toSorted((a, b) => away(a) - away(b))[0];
     if (!target) return null;
-    const beatAt = (voice: number): number => {
+    const beatAt = (voice: number): { beat: number; exact: boolean } => {
       const beats = beatsIn(target, voice);
-      const near = beats.findLast(({ realBounds }) => realBounds.x <= x) ?? beats[0];
-      if (!near) return 0;
+      const away = ({ onNotesX }: BeatBounds) => Math.abs(x - onNotesX);
+      const near = beats.toSorted((a, b) => away(a) - away(b))[0];
+      if (!near) return { beat: 0, exact: false };
       // Bien pasado el último tiempo, el lugar libre: si no lo hay, el editor vuelve al último.
-      const past = near === beats.at(-1) && x > near.onNotesX + target.lineSpacing * WIDTH * 1.5;
-      return near.beat.index + (past ? 1 : 0);
+      const reach = target.lineSpacing * WIDTH;
+      const past = near === beats.at(-1) && x > near.onNotesX + reach * 1.5;
+      return {
+        beat: near.beat.index + (past ? 1 : 0),
+        exact: away(near) <= reach,
+      };
     };
     const voice = this.#cursor?.voice ?? 0;
     const { bar } = target;
@@ -188,8 +225,8 @@ export class EditCursorLayer {
       staff: bar.staff.index,
       bar: bar.index,
       voice,
-      beat: beatAt(voice),
-      others: Array.from({ length: VOICES }, (_, i) => ({ voice: i, beat: beatAt(i) })).filter(
+      ...beatAt(voice),
+      others: Array.from({ length: VOICES }, (_, i) => ({ voice: i, ...beatAt(i) })).filter(
         (each) => each.voice !== voice,
       ),
       string: tab

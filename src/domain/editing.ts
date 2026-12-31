@@ -51,9 +51,30 @@ export interface EditCursor {
 /** Cuántas caben en un pentagrama. */
 export const VOICES = 4;
 
+/** Un tiempo de la voz del cursor. */
+export interface BeatPlace {
+  bar: number;
+  beat: number;
+}
+
+/** De un tiempo a otro, los dos incluidos. */
+export interface Span {
+  from: BeatPlace;
+  to: BeatPlace;
+}
+
+/** Qué se transpone. */
+export type TransposeScope = 'beats' | 'bars' | 'track' | 'song';
+
+/** «3 tiempos». Vacío si no hay ninguno. */
+export const beatsText = (count: number): string =>
+  count ? `${count} ${count > 1 ? 'tiempos' : 'tiempo'}` : '';
+
 /** Un clic en la hoja: con la voz en que se escribe y, en cada una de las demás, el tiempo más cercano. */
 export interface PickedPlace extends EditCursor {
-  others: { voice: number; beat: number }[];
+  /** Si cayó sobre ese tiempo, y no solo cerca. */
+  exact: boolean;
+  others: { voice: number; beat: number; exact: boolean }[];
 }
 
 /** Un compás con más o menos música que la que dice su cifra. En negras. */
@@ -87,7 +108,11 @@ export interface EditState {
   /** Qué tiempo del compás es, sin contar apoyaturas: el que oye quien toca. */
   step: number;
   isGrace: boolean;
-  /** Los compases copiados, y si se pueden pegar en la pista del cursor. */
+  /** Cuántos tiempos hay elegidos: lo que se haga vale para todos. */
+  chosen: number;
+  /** Moverse elige: lo mismo que mantener Mayús. */
+  choosing: boolean;
+  /** Lo copiado, y si se pueden pegar en la pista del cursor. */
   clip: { text: string; fits: boolean } | null;
   /** Lo del compás del cursor. */
   marks: BarMarks;

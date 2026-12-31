@@ -22,7 +22,8 @@ import {
   type TrainerConfig,
 } from '../domain/types';
 import type { Notation } from '../domain/view';
-import type { Editor, TrackSetup } from '../editing/editor';
+import type { Editor } from '../editing/editor';
+import type { TrackSetup } from '../editing/trackEditor';
 import type { EngineEvents, ScoreEngine, SheetView } from '../engine/types';
 import { readDraft } from '../storage/library';
 import { type Preferences, readPreferences, writePreferences } from '../storage/preferences';
@@ -126,9 +127,15 @@ export function createSession() {
       if (store.loopOn && store.loop && !rangeContains(store.loop, barIndex)) setLoopOn(false);
       engine?.seekTick(tick);
     });
-    engine.on('editPicked', (place) => {
+    engine.on('editPicked', ({ place, extend }) => {
       if (!store.shown.includes(place.track)) return;
-      editing.withEditor((editor) => editor.pick(place));
+      editing.withEditor((editor) =>
+        extend ? editor.extend(() => editor.pick(place)) : editor.pick(place),
+      );
+    });
+    engine.on('editDragged', ({ from, to }) => {
+      if (store.shown.includes(from.track))
+        editing.withEditor((editor) => editor.pickBetween(from, to));
     });
     engine.on('wrongBars', (wrong) => {
       store.wrongBars = wrong;
@@ -399,7 +406,11 @@ export function createSession() {
     const { loop } = store;
     const pointed = bar === undefined ? null : engine?.placeFromPoint(x, y);
     // El cursor va donde se hizo clic, como en cualquier editor.
-    if (pointed && store.editing) editing.withEditor((editor) => editor.moveTo(pointed));
+    // Con tiempos elegidos se queda: el menú es para ellos.
+    if (pointed && store.editing && !store.edit?.chosen) {
+      const { others: _, exact: __, ...place } = pointed;
+      editing.withEditor((editor) => editor.moveTo(place));
+    }
     const { track, staff } = pointed ?? store.edit?.cursor ?? { track: store.track, staff: 0 };
     const range =
       loop && (bar === undefined || rangeContains(loop, bar))
@@ -874,7 +885,7 @@ export function createSession() {
     /** Lo que la canción dice del instrumento a la vista. El sonido de práctica lo taparía. */
     setUpTrack(change: TrackSetup): void {
       if (change.program !== undefined) setMix(store.track, { program: null });
-      editing.withEditor((editor) => editor.setUpTrack(change));
+      editing.withEditor((editor) => editor.tracks.setUp(change));
     },
     setNotation,
     setZoom,

@@ -206,50 +206,60 @@ function fits(id: EffectId, notes: Note[]): boolean {
   return id !== 'natural' || notes.every((note) => harmonicNode(note.fret) !== null);
 }
 
-/** Los que tiene lo que está bajo el cursor, y los que admite. */
-export function effectsAt(beat: Beat | undefined, note: Note | undefined) {
-  const notes = targetsOf(beat, note);
+/** Varios tiempos lo tienen si lo tiene cada uno con notas. */
+function isOnAll(id: EffectId, beats: readonly Beat[], note: Note | undefined): boolean {
+  const sounding = beats.length > 1 ? beats.filter((beat) => beat.notes.length) : beats;
+  return sounding.length > 0 && sounding.every((beat) => isOn(id, beat, targetsOf(beat, note)));
+}
+
+/** Los que tiene lo elegido o lo que está bajo el cursor, y los que admite. `note` va con un solo tiempo. */
+export function effectsAt(beats: readonly Beat[], note: Note | undefined) {
   const ids = Object.keys(EFFECTS) as EffectId[];
-  const on = beat ? ids.filter((id) => isOn(id, beat, notes)) : [];
-  return { on, available: ids.filter((id) => on.includes(id) || fits(id, notes)) };
+  const on = ids.filter((id) => isOnAll(id, beats, note));
+  const admits = (id: EffectId) => beats.some((beat) => fits(id, targetsOf(beat, note)));
+  return { on, available: ids.filter((id) => on.includes(id) || admits(id)) };
 }
 
 /** Lo pone, o lo quita si ya estaba. `null` si no corresponde. */
 export function toggleEffect(
-  beat: Beat | undefined,
+  beats: readonly Beat[],
   note: Note | undefined,
   id: EffectId,
 ): ScoreCommand | null {
-  const notes = targetsOf(beat, note);
-  if (!beat) return null;
-  const on = isOn(id, beat, notes);
-  if (!on && !fits(id, notes)) return null;
+  const on = isOnAll(id, beats, note);
+  const targets = on ? beats : beats.filter((beat) => fits(id, targetsOf(beat, note)));
+  const [first] = targets;
+  if (!first) return null;
   const { name } = EFFECTS[id];
   return new ScoreCommand(
     `${on ? 'Quitar' : 'Poner'} ${name.toLowerCase()}`,
-    beat.voice.bar,
+    first.voice.bar,
     () => {
-      if (isOfNote(id)) for (const each of notes) NOTE_KINDS[id].set(each, !on, notes);
-      else BEAT_KINDS[id].set(beat, !on, notes);
+      for (const beat of targets) {
+        const notes = targetsOf(beat, note);
+        if (isOfNote(id)) for (const each of notes) NOTE_KINDS[id].set(each, !on, notes);
+        else BEAT_KINDS[id].set(beat, !on, notes);
+      }
     },
   );
 }
 
 /** La curva de la nota del cursor o de la primera del acorde que tenga. */
-export function bendAt(beat: Beat | undefined, note: Note | undefined): CurvePoint[] | null {
-  const bent = targetsOf(beat, note).find((each) => each.hasBend);
+export function bendAt(beats: readonly Beat[], note: Note | undefined): CurvePoint[] | null {
+  const bent = beats.flatMap((beat) => targetsOf(beat, note)).find((each) => each.hasBend);
   return bent ? curveOf(bent) : null;
 }
 
 /** Cambia la curva de las que ya tienen bend. */
 export function setBend(
-  beat: Beat | undefined,
+  beats: readonly Beat[],
   note: Note | undefined,
   points: readonly CurvePoint[],
 ): ScoreCommand | null {
-  const bent = targetsOf(beat, note).filter((each) => each.hasBend);
-  if (!beat || !bent.length) return null;
-  return new ScoreCommand('Cambiar bend', beat.voice.bar, () => {
+  const bent = beats.flatMap((beat) => targetsOf(beat, note)).filter((each) => each.hasBend);
+  const [first] = bent;
+  if (!first) return null;
+  return new ScoreCommand('Cambiar bend', first.beat.voice.bar, () => {
     for (const each of bent) setCurve(each, points);
   });
 }
@@ -258,17 +268,31 @@ export function setBend(
 export function setDynamic(beat: Beat, dynamic: Dynamic): ScoreCommand | null {
   const before = beat.dynamics;
   if ((before as number) === dynamic) return null;
+  const beats = [beat, ...beatsAfter(beat)];
+  const end = beats.findIndex((each) => each.dynamics !== before);
+  return dynamicOn(beats.slice(0, end < 0 ? undefined : end), dynamic);
+}
+
+function beatsAfter(beat: Beat): Beat[] {
   const { voice } = beat;
   const beats = voice.bar.staff.bars
     .slice(voice.bar.index)
     .flatMap((bar) => bar.voices[voice.index]?.beats ?? []);
-  const start = beats.indexOf(beat);
-  const end = beats.findIndex((each, i) => i > start && each.dynamics !== before);
+  return beats.slice(beats.indexOf(beat) + 1);
+}
+
+/** Solo en esos tiempos: lo que sigue conserva la suya. */
+export function dynamicOn(beats: readonly Beat[], dynamic: Dynamic): ScoreCommand | null {
+  const [first] = beats;
+  const last = beats.at(-1);
+  if (!first || !last || beats.every((beat) => (beat.dynamics as number) === dynamic)) return null;
   const name = DYNAMICS.find(([value]) => value === dynamic)?.[1] ?? '';
-  return new ScoreCommand(`Dinámica ${name}`, voice.bar, () => {
-    for (const each of beats.slice(start, end < 0 ? undefined : end)) {
+  const next = beatsAfter(last).find((beat) => beat.notes.length);
+  return new ScoreCommand(`Dinámica ${name}`, first.voice.bar, () => {
+    // Que se dibuje donde cambia, aunque el archivo trajera sus propias marcas.
+    if (next && (next.dynamics as number) !== dynamic) next.showDynamics = undefined;
+    for (const each of beats) {
       each.dynamics = dynamic as unknown as alphaTab.model.DynamicValue;
-      // Que se dibuje donde cambia, aunque el archivo trajera sus propias marcas.
       each.showDynamics = undefined;
     }
   });

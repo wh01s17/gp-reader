@@ -1,5 +1,5 @@
 import * as alphaTab from '@coderline/alphatab';
-import type { EditCursor } from '../domain/editing';
+import type { EditCursor, PickedPlace, Span } from '../domain/editing';
 import type { Accents, Subdivision } from '../domain/metronome';
 import { SHEET_STYLE_KEYS, type SheetStyle } from '../domain/sheetStyle';
 import { nextStart } from '../domain/steps';
@@ -101,6 +101,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     barsSelected: new Set(),
     loopCompleted: new Set(),
     editPicked: new Set(),
+    editDragged: new Set(),
     wrongBars: new Set(),
     edited: new Set(),
     error: new Set(),
@@ -402,8 +403,8 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     this.#emit('wrongBars', wrong);
   }
 
-  showEditCursor(cursor: EditCursor | null): void {
-    this.#editCursor.show(cursor);
+  showEditCursor(cursor: EditCursor | null, chosen: Span | null = null): void {
+    this.#editCursor.show(cursor, chosen);
     if (this.#api.playerState === alphaTab.synth.PlayerState.Playing) return;
     this.#editCursor.reveal();
     this.#followEditCursor();
@@ -505,7 +506,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     return beat && barOf(beat);
   }
 
-  placeFromPoint(clientX: number, clientY: number): EditCursor | null {
+  placeFromPoint(clientX: number, clientY: number): PickedPlace | null {
     return this.#editCursor.pick(clientX, clientY);
   }
 
@@ -835,13 +836,16 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
       this.#drag = null;
     });
     let dragged = false;
-    this.#host.addEventListener('click', ({ clientX, clientY }) => {
-      const editing = this.#editCursor.cursor !== null;
-      const place = editing && !dragged ? this.#editCursor.pick(clientX, clientY) : null;
-      if (place) this.#emit('editPicked', place);
+    let pressed: PickedPlace | null = null;
+    this.#host.addEventListener('click', ({ clientX, clientY, shiftKey }) => {
+      const place = this.#editCursor.cursor && this.placeFromPoint(clientX, clientY);
+      if (!place) return;
+      if (!dragged) this.#emit('editPicked', { place, extend: shiftKey });
+      else if (pressed?.bar === place.bar) this.#emit('editDragged', { from: pressed, to: place });
     });
-    this.#host.addEventListener('pointerdown', () => {
+    this.#host.addEventListener('pointerdown', ({ clientX, clientY }) => {
       dragged = false;
+      pressed = this.placeFromPoint(clientX, clientY);
     });
     this.#api.beatMouseDown.on((beat) => {
       this.#drag = { from: beat, to: beat };
@@ -867,6 +871,8 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
         this.#emit('beatClicked', { barIndex: from, tick });
       } else {
         const to = barOf(drag.to);
+        // Editando, dentro de un compás se eligen sus tiempos, y eso llega con el clic.
+        if (this.#editCursor.cursor && from === to) return;
         const { track } = drag.from.voice.bar.staff;
         const [start, end] = [Math.min(from, to), Math.max(from, to)];
         this.#emit('barsSelected', { start, end, track: track.index });

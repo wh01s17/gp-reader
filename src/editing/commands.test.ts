@@ -9,7 +9,8 @@ import { ensureVoice, insertBar, removeBar } from './bars';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
 import { changeHit, toggleHit } from './drums';
-import { toggleEffect } from './effects';
+import { dynamicOn, toggleEffect } from './effects';
+import { beatsBetween, removeBeats, silence, transpose, transposeSong } from './passage';
 import { setCapo, setProgram, setTuning } from './setup';
 import * as staffNotes from './staffNotes';
 
@@ -60,9 +61,27 @@ function everyCommand(
   const strings = staffOf(context, track).tuning.length;
   const string = note?.isStringed ? strings - note.string + 1 : 1;
   const drums = staffOf(context, track).isPercussion;
+  const beats = beat ? [beat] : [];
+  // Desde ahí hasta el final del compás que sigue.
+  const staff = staffOf(context, track);
+  const passage = beatsBetween(staff, voiceIndex, {
+    from: { bar, beat: index },
+    to: { bar: bar + 1, beat: 99 },
+  });
   const stringed = strings > 0 && !drums;
   const at = (line: number, alter: number | null) =>
     staffNotes.spellingAt(voice, index, line, alter);
+  // Copian el pentagrama entero: basta con algunos tiempos.
+  const onPassage = () => [
+    transpose(passage, 1),
+    transpose(passage, -12),
+    transposeSong(voice.bar, 3),
+    removeBeats(passage),
+    silence(passage),
+    commands.changeValue(passage, { duration: 8 }),
+    toggleEffect(passage, undefined, drums ? 'ghost' : 'staccato'),
+    dynamicOn(passage, 1),
+  ];
   return [
     stringed ? commands.writeFret(voice, index, string, 9, EIGHTH) : null,
     stringed ? commands.writeFret(voice, index, strings, 0, EIGHTH) : null,
@@ -72,8 +91,8 @@ function everyCommand(
     note ? commands.removeNote(note) : null,
     note?.isStringed ? commands.moveToString(note, string + 1) : null,
     note?.isStringed ? commands.moveToString(note, string - 1) : null,
-    beat ? commands.changeValue(beat, { duration: 16, dots: 1, triplet: false }) : null,
-    beat ? commands.changeValue(beat, { duration: 8, dots: 0, triplet: true }) : null,
+    commands.changeValue(beats, { duration: 16, dots: 1, triplet: false }),
+    commands.changeValue(beats, { duration: 8, dots: 0, triplet: true }),
     beat ? commands.removeBeat(beat) : null,
     ...(drums
       ? [
@@ -81,7 +100,7 @@ function everyCommand(
           toggleHit(voice, index, 46, EIGHTH),
           toggleHit(voice, index, 64, EIGHTH),
           note ? changeHit(note, 49) : null,
-          toggleEffect(beat, note, 'ghost'),
+          toggleEffect(beats, note, 'ghost'),
         ]
       : [
           staffNotes.writeSpelling(voice, index, at(5, null), EIGHTH, false),
@@ -89,7 +108,8 @@ function everyCommand(
           note ? staffNotes.respell(note, staffNotes.semitone(note, 1)) : null,
           note ? staffNotes.respell(note, staffNotes.semitone(note, -1)) : null,
         ]),
-    ...(['grace', 'bendRelease', 'trill'] as const).map((id) => toggleEffect(beat, note, id)),
+    ...(['grace', 'bendRelease', 'trill'] as const).map((id) => toggleEffect(beats, note, id)),
+    ...(index % 3 ? [] : onPassage()),
     barMarks.setMeter(voice.bar, { numerator: 6, denominator: 8 }),
     barMarks.setKey(voice.bar, { fifths: -3, minor: true }),
     barMarks.setFeel(voice.bar, 2),
@@ -314,7 +334,7 @@ test('changing one part of the value keeps the rest', () => {
   const context = read(':8 {tu 5} 5.3 6.3 7.3 8.3 9.3 | r');
   const beat = voiceOf(context, 0).beats[0];
   if (!beat) throw new Error('Sin tiempo');
-  commands.changeValue(beat, { dots: 1 }).execute(context);
+  commands.changeValue([beat], { dots: 1 })?.execute(context);
   expect([beat.duration, beat.dots, beat.tupletNumerator, beat.tupletDenominator]).toEqual([
     8, 1, 5, 4,
   ]);

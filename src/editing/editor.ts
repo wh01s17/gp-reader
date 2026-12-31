@@ -1,10 +1,7 @@
 import type * as alphaTab from '@coderline/alphatab';
-import type { Feel, Key } from '../domain/barMarks';
 import { type CurvePoint, sameCurve } from '../domain/bend';
 import { drumAtLine, drumBeside, drumForKey, drumLineBeside } from '../domain/drums';
 import {
-  DURATIONS,
-  type Duration,
   type EditCursor,
   type EditState,
   FretTyping,
@@ -12,28 +9,33 @@ import {
   type PickedPlace,
   positionFor,
   QUARTER,
+  type Span,
   stepDuration,
+  type TransposeScope,
 } from '../domain/editing';
 import { type Dynamic, type EffectId, isGraceEffect } from '../domain/effects';
-import type { Part } from '../domain/ensembles';
-import type { Meter } from '../domain/metronome';
 import { BOTTOM_LINE, HIGHEST, LOWEST, nearestLine, type Spelling } from '../domain/staff';
 import type { BarRange } from '../domain/types';
 import type { Notation } from '../domain/view';
 import type { EditableEngine, EditContext } from '../engine/editable';
 import { isBlank, isShort } from '../engine/fill';
 import type { ScoreEngine } from '../engine/types';
-import * as barMarks from './barMarks';
+import { type Arrangement, idOf, nextTrack } from './arrangement';
+import { BarEditor } from './barEditor';
+import { marksOf } from './barMarks';
 import { ensureVoice, insertBar, removeBar } from './bars';
+import { copyBeats, pasteBeats } from './beatClip';
 import { type Clip, canPaste, clearBars, clipText, copyBars, pasteBars } from './clipboard';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
 import * as drums from './drums';
-import { bendAt, effectsAt, setBend, setDynamic, toggleEffect } from './effects';
+import { bendAt, dynamicOn, effectsAt, setBend, setDynamic, toggleEffect } from './effects';
 import { firstOf, isGrace } from './grace';
-import * as setup from './setup';
+import * as passage from './passage';
+import { beatsOf } from './reading';
+import { Selection } from './selection';
 import * as staffNotes from './staffNotes';
-import { addTrack, moveTrack, removeTrack } from './tracks';
+import { TrackEditor } from './trackEditor';
 
 type Bar = alphaTab.model.Bar;
 type Beat = alphaTab.model.Beat;
@@ -41,43 +43,6 @@ type Note = alphaTab.model.Note;
 type Staff = alphaTab.model.Staff;
 type Track = alphaTab.model.Track;
 type Voice = alphaTab.model.Voice;
-
-function noteValue(beat: Beat): NoteValue {
-  const duration = beat.duration as unknown as Duration;
-  const known = DURATIONS.includes(duration);
-  return {
-    // Las que casi nadie usa (cuadrada, garrapatea) se muestran como la más parecida.
-    duration: known ? duration : (duration as number) > 64 ? 64 : 1,
-    dots: Math.min(2, beat.dots) as NoteValue['dots'],
-    triplet: beat.tupletNumerator === 3 && beat.tupletDenominator === 2,
-  };
-}
-
-/** Cambiaron las pistas o su orden. Cada una conserva su número aunque se quite y vuelva. */
-export interface Arrangement {
-  before: number[];
-  after: number[];
-  /** Dónde quedó el cursor. */
-  track: number;
-}
-
-const trackIds = new WeakMap<Track, number>();
-let lastId = 0;
-function idOf(track: Track): number {
-  const id = trackIds.get(track) ?? ++lastId;
-  trackIds.set(track, id);
-  return id;
-}
-
-/** Lo que se cambia del instrumento. */
-export interface TrackSetup {
-  name?: string;
-  program?: number;
-  tuning?: readonly number[];
-  capo?: number;
-  /** Qué pasa con lo escrito al cambiar las cuerdas o la cejilla. */
-  keep?: setup.Keep;
-}
 
 /** Lo copiado. Es de toda la aplicación: se puede pegar en otra canción abierta. */
 let clip: Clip | null = null;
@@ -112,6 +77,9 @@ export class Editor {
   /** Elegida para la próxima nota del pentagrama. */
   #alter: number | null = null;
   #value: NoteValue = { ...QUARTER };
+  readonly #selection = new Selection();
+  readonly bars = new BarEditor((command) => this.#runHere(command));
+  readonly tracks = new TrackEditor((command) => this.#runHere(command));
 
   /** El motor de la aplicación también es editable; nadie más necesita saberlo. */
   constructor(
@@ -209,13 +177,60 @@ export class Editor {
     this.#cursor.line = Math.min(Math.max(HIGHEST, cursor.line), LOWEST);
     const { beats } = this.#voice;
     this.#cursor.beat = clamp(cursor.beat, this.#hasFreePlace() ? beats.length : beats.length - 1);
-    if (this.#beat && !isBlank(this.#beat)) this.#value = noteValue(this.#beat);
+    if (this.#beat && !isBlank(this.#beat)) this.#value = commands.figureOf(this.#beat);
   }
 
   /** Falta música en el compás, y se puede seguir después del último tiempo. */
   #hasFreePlace(): boolean {
     const last = this.#voice.beats.at(-1);
     return Boolean(last && !isBlank(last)) && isShort(this.#voice);
+  }
+
+  // Elegir varios tiempos.
+
+  get #span(): Span | null {
+    return this.#selection.spanTo(this.#cursor);
+  }
+
+  /** Los elegidos o, si no hay, el del cursor. */
+  get #targets(): Beat[] {
+    const span = this.#span;
+    if (span) return passage.beatsBetween(this.#staff, this.#cursor.voice, span);
+    return this.#beat ? [this.#beat] : [];
+  }
+
+  /** La del cursor, si lo que se haga es solo para ella. */
+  get #target(): Note | undefined {
+    return this.#span ? undefined : this.#note;
+  }
+
+  get hasChosen(): boolean {
+    return this.#span !== null;
+  }
+
+  /** Mueve el cursor y deja elegido lo que haya entre medio. */
+  extend(move: () => void): void {
+    this.#selection.extend(this.#cursor, move);
+  }
+
+  /** Para elegir sin teclado: mientras dure, moverse o tocar la hoja lleva la selección hasta ahí. */
+  toggleChoosing(): void {
+    if (this.hasChosen) this.#selection.drop();
+    else this.#selection.keepChoosing(this.#cursor);
+    this.publish();
+  }
+
+  /** Toda la voz del instrumento. */
+  chooseAll(): void {
+    const last = this.#staff.bars.length - 1;
+    // Con el cursor al inicio, para que la hoja no salte al final.
+    this.moveTo({ bar: last, beat: Number.MAX_SAFE_INTEGER });
+    this.extend(() => this.moveTo({ bar: 0, beat: 0 }));
+  }
+
+  release(): void {
+    this.#selection.drop();
+    this.publish();
   }
 
   // Moverse.
@@ -233,6 +248,7 @@ export class Editor {
       (key) => now[key] !== before[key],
     );
     if (moved) this.#alter = null;
+    this.#selection.follow(before, now);
     // En otro tiempo, a su nota más cercana. Con una línea pedida, justo ahí.
     if (moved && place.line === undefined) this.#toNearestNote();
     this.publish();
@@ -248,14 +264,24 @@ export class Editor {
   }
 
   /** Un clic en la hoja lleva el cursor. En el pentagrama, otro en el mismo lugar escribe la nota. */
-  pick({ others, ...place }: PickedPlace): void {
+  pick({ others, exact, ...place }: PickedPlace): void {
     const { track, staff, bar, beat, on, line } = this.#cursor;
     this.moveTo(place);
-    const other = this.#note ? undefined : others.find((each) => this.#noteIn(each));
-    if (other) this.moveTo({ ...other, line: place.line });
+    const over = this.hasChosen || (exact && this.#note);
+    const other = over ? undefined : others.find((each) => each.exact && this.#noteIn(each));
+    if (other) this.moveTo({ voice: other.voice, beat: other.beat, line: place.line });
     const now = this.#cursor;
     const same = now.track === track && now.staff === staff && now.bar === bar && now.beat === beat;
-    if (same && on === 'staff' && now.on === 'staff' && now.line === line) this.writeHere();
+    if (same && !this.hasChosen && on === 'staff' && now.on === 'staff' && now.line === line)
+      this.writeHere();
+  }
+
+  /** Arrastrar dentro de un compás elige sus tiempos. */
+  pickBetween(from: PickedPlace, to: PickedPlace): void {
+    this.#selection.drop();
+    const { others: _, exact: __, ...start } = from;
+    this.moveTo(start);
+    this.extend(() => this.moveTo({ bar: to.bar, beat: to.beat }));
   }
 
   /** Si otra voz tiene una nota justo donde está el cursor. */
@@ -303,7 +329,8 @@ export class Editor {
 
   moveBeat(direction: 1 | -1): void {
     const { bar, beat } = this.#cursor;
-    const last = this.#voice.beats.length - (this.#hasFreePlace() ? 0 : 1);
+    const free = !this.hasChosen && this.#hasFreePlace();
+    const last = this.#voice.beats.length - (free ? 0 : 1);
     const next = beat + direction;
     if (next >= 0 && next <= last) this.moveTo({ beat: next });
     else if (this.#staff.bars[bar + direction])
@@ -322,7 +349,7 @@ export class Editor {
 
   /** Avanzar más allá del final sigue la canción, salvo que el último compás aún esté vacío. */
   #continue(): void {
-    if (!this.#voice.beats.every(isBlank)) this.addBar();
+    if (!this.hasChosen && !this.#voice.beats.every(isBlank)) this.addBar();
   }
 
   /** Hacia abajo, la cuerda más grave o la línea siguiente. Lejos, pasa al pentagrama de al lado. */
@@ -375,8 +402,37 @@ export class Editor {
 
   // Escribir.
 
+  /** Lo que se escribe es en el cursor: lo elegido se suelta. */
   #run(command: commands.ScoreCommand | null, join = false): boolean {
     if (!command) return false;
+    this.#selection.drop();
+    return this.#apply(command, join);
+  }
+
+  /** Un cambio a lo elegido, que sigue elegido aunque se agreguen o quiten apoyaturas. */
+  #runOnTargets(command: commands.ScoreCommand | null): boolean {
+    if (!command) return false;
+    const { anchor } = this.#selection;
+    const held = anchor && this.#staff.bars[anchor.bar]?.voices[this.#cursor.voice];
+    const [start, end] = [held && anchor && held.beats[anchor.beat], this.#beat];
+    const done = this.#apply(command);
+    if (!done || !anchor || !held || !start || !end) return done;
+    const beat = this.#voice.beats.indexOf(end);
+    const from = held.beats.indexOf(start);
+    if (beat < 0 || from < 0) return done;
+    this.#selection.start({ ...anchor, beat: from });
+    this.#cursor.beat = beat;
+    this.publish();
+    return done;
+  }
+
+  /** Lo que se hace al compás del cursor o a su instrumento. */
+  #runHere(command: (bar: Bar) => commands.ScoreCommand | null): void {
+    this.#typing.reset();
+    this.#run(command(this.#voice.bar));
+  }
+
+  #apply(command: commands.ScoreCommand, join = false): boolean {
     command.place = { ...this.#cursor };
     if (!this.#bus.run(command, this.#context, join)) return false;
     this.#changed(command);
@@ -404,12 +460,9 @@ export class Editor {
   #arrange(track: number): boolean {
     const { tracks } = this.#context.score;
     const before = this.#tracks;
-    if (tracks.length === before.length && tracks.every((t, i) => t === before[i])) return false;
+    const next = nextTrack(before, tracks, track);
+    if (next === null) return false;
     this.#tracks = [...tracks];
-    const arrived = tracks.findIndex((t) => !before.includes(t));
-    const held = before[track];
-    const same = held ? tracks.indexOf(held) : -1;
-    const next = arrived >= 0 ? arrived : same >= 0 ? same : track;
     this.#place({ ...this.#cursor, track: next, staff: next === track ? this.#cursor.staff : 0 });
     this.#toNearestNote();
     this.#onArrange({
@@ -532,11 +585,12 @@ export class Editor {
   }
 
   /**
-   * Medio tono arriba (-1) o abajo (1). En la tablatura, a la cuerda de al lado sin cambiar cómo suena. En la
-   * batería, al golpe que se escribe al lado.
+   * Medio tono arriba (-1) o abajo (1). En la tablatura, una sola nota va a la cuerda de al lado sin cambiar
+   * cómo suena. En la batería, al golpe que se escribe al lado.
    */
   shift(direction: 1 | -1): void {
-    if (this.#drums) this.#shiftHit(direction);
+    if (this.#span) this.transpose(-direction, 'beats');
+    else if (this.#drums) this.#shiftHit(direction);
     else if (!this.#onStaff) this.#shiftString(direction);
     else if (this.#note)
       this.#respell(this.#note, staffNotes.semitone(this.#note, direction > 0 ? -1 : 1));
@@ -567,6 +621,10 @@ export class Editor {
 
   rest(): void {
     this.#typing.reset();
+    if (this.#span) {
+      this.#runOnTargets(passage.silence(this.#targets, 'Escribir silencios'));
+      return;
+    }
     this.#run(commands.writeRest(this.#voice, this.#cursor.beat, this.#value));
   }
 
@@ -590,11 +648,17 @@ export class Editor {
 
   deleteNote(): void {
     this.#typing.reset();
-    if (this.#note) this.#run(commands.removeNote(this.#note));
+    if (this.#span) this.#runOnTargets(passage.silence(this.#targets));
+    else if (this.#note) this.#run(commands.removeNote(this.#note));
   }
 
   deleteBeat(): void {
     this.#typing.reset();
+    const span = this.#span;
+    if (span) {
+      if (this.#run(passage.removeBeats(this.#targets))) this.moveTo(span.from);
+      return;
+    }
     const beat = this.#beat;
     if (beat && !(beat.isEmpty && this.#voice.beats.length === 1)) this.#dropping(beat);
   }
@@ -632,120 +696,88 @@ export class Editor {
     if (this.#run(removeBar(this.#voice.bar))) this.moveTo({ beat: 0 });
   }
 
-  // Copiar y pegar compases enteros. Sin rango, el del cursor.
+  // Copiar y pegar compases enteros. Sin rango, los tiempos elegidos o el compás del cursor.
 
   /** Los de su instrumento o, con `all`, los de todos. */
-  copyBars(range: BarRange = this.#here, all = false): void {
-    clip = copyBars(this.#context, range, all ? null : this.#staff.track);
+  copyBars(range?: BarRange, all = false): void {
+    const span = range || all ? null : this.#span;
+    const { voice } = this.#cursor;
+    clip = span
+      ? copyBeats(this.#context, this.#staff, voice, span)
+      : copyBars(this.#context, range ?? this.#here, all ? null : this.#staff.track);
     this.publish();
   }
 
-  /** Copia y deja esos compases vacíos. */
-  cutBars(range: BarRange = this.#here, all = false): void {
+  /** Copia y deja esos compases vacíos, o esos tiempos en silencio. */
+  cutBars(range?: BarRange, all = false): void {
     this.copyBars(range, all);
-    this.#run(clearBars(this.#voice.bar, range, all));
+    if (clip?.passage) this.#runOnTargets(passage.silence(this.#targets, 'Cortar tiempos'));
+    else this.#run(clearBars(this.#voice.bar, range ?? this.#here, all));
   }
 
-  /** Desde el compás del cursor, encima de lo que haya o antes de él en compases nuevos. */
+  /** Desde el cursor, encima de lo que haya, o antes de su compás en compases nuevos. */
   pasteBars(insert: boolean): void {
     this.#typing.reset();
-    if (!clip || !this.#run(pasteBars(this.#voice.bar, clip, insert))) return;
-    this.moveTo({ beat: 0 });
+    if (!clip) return;
+    if (clip.passage) this.#pasteBeats(clip, insert);
+    else if (this.#run(pasteBars(this.#voice.bar, clip, insert))) this.moveTo({ beat: 0 });
+  }
+
+  /** Queda después de lo pegado, para seguir desde ahí. */
+  #pasteBeats(copied: Clip, insert: boolean): void {
+    const at = this.#span?.from ?? this.#cursor;
+    const voice = this.#staff.bars[at.bar]?.voices[this.#cursor.voice];
+    const pasted = voice && pasteBeats(voice, at.beat, copied, insert);
+    if (!pasted || !this.#run(pasted.command)) return;
+    const last = pasted.last();
+    if (!last) return;
+    this.moveTo({ bar: last.voice.bar.index, beat: last.voice.beats.indexOf(last) });
+    const ends = this.#beat === last && this.#cursor.bar === this.#staff.bars.length - 1;
+    if (!ends || this.#hasFreePlace()) this.moveBeat(1);
+  }
+
+  /** Sube o baja semitonos lo elegido, los compases del rango, el instrumento o todos. */
+  transpose(semitones: number, scope: TransposeScope, range: BarRange = this.#here): void {
+    this.#typing.reset();
+    const { bar } = this.#voice;
+    if (scope === 'beats') {
+      if (this.#runOnTargets(passage.transpose(this.#targets, semitones))) this.#hear();
+      return;
+    }
+    if (scope === 'song') this.#run(passage.transposeSong(bar, semitones));
+    else {
+      const { staves } = this.#staff.track;
+      const { start, end } = scope === 'bars' ? range : { start: 0, end: undefined };
+      const bars = staves.flatMap((each) =>
+        each.bars.slice(start, end === undefined ? undefined : end + 1),
+      );
+      this.#run(passage.transpose(beatsOf(bars), semitones));
+    }
+    this.#toNearestNote();
+    this.publish();
   }
 
   get #here(): BarRange {
     return { start: this.#cursor.bar, end: this.#cursor.bar };
   }
 
-  // Lo que vale para todos los instrumentos desde el compás del cursor.
-
-  setMeter(meter: Meter): void {
-    this.#mark((bar) => barMarks.setMeter(bar, meter));
-  }
-
-  /** La tonalidad como suena. */
-  setKey(key: Key): void {
-    this.#mark((bar) => barMarks.setKey(bar, key));
-  }
-
-  setFeel(feel: Feel): void {
-    this.#mark((bar) => barMarks.setFeel(bar, feel));
-  }
-
-  setTempo(tempo: number): void {
-    this.#mark((bar) => barMarks.setTempo(bar, tempo));
-  }
-
-  /** Sigue con el que venía. */
-  dropTempo(): void {
-    this.#mark(barMarks.dropTempo);
-  }
-
-  toggleRepeatStart(): void {
-    this.#mark(barMarks.toggleRepeatStart);
-  }
-
-  toggleRepeatEnd(): void {
-    this.#mark((bar) => barMarks.setRepeats(bar, bar.masterBar.isRepeatEnd ? 0 : 2));
-  }
-
-  /** Cuántas veces suena en total lo que termina en este compás. */
-  setRepeats(times: number): void {
-    this.#mark((bar) => barMarks.setRepeats(bar, times));
-  }
-
-  toggleEnding(pass: number): void {
-    this.#mark((bar) => barMarks.toggleEnding(bar, pass));
-  }
-
-  #mark(command: (bar: Bar) => commands.ScoreCommand | null): void {
-    this.#typing.reset();
-    this.#run(command(this.#voice.bar));
-  }
-
-  // Instrumentos.
-
-  /** Cómo es el del cursor en el archivo, y no solo al practicar. */
-  setUpTrack({ name, program, tuning, capo, keep = 'frets' }: TrackSetup): void {
-    this.#typing.reset();
-    const { bar } = this.#voice;
-    if (name !== undefined) this.#run(setup.setName(bar, name));
-    if (program !== undefined) this.#run(setup.setProgram(bar, program));
-    if (tuning) this.#run(setup.setTuning(bar, tuning, keep));
-    if (capo !== undefined) this.#run(setup.setCapo(bar, capo, keep));
-  }
-
-  addTrack(part: Part): void {
-    this.#typing.reset();
-    this.#run(addTrack(this.#voice.bar, part));
-  }
-
-  /** Quita el instrumento del cursor. */
-  removeTrack(): void {
-    this.#typing.reset();
-    this.#run(removeTrack(this.#voice.bar));
-  }
-
-  /** -1: más arriba en la partitura. */
-  moveTrack(direction: 1 | -1): void {
-    this.#typing.reset();
-    this.#run(moveTrack(this.#voice.bar, direction));
-  }
-
   /** Cambia el tiempo del cursor. Si está vacío, queda elegido para lo próximo que se escriba. */
   setValue(change: Partial<NoteValue>): void {
     this.#typing.reset();
     this.#value = { ...this.#value, ...change };
-    const beat = this.#beat;
-    if (beat && !isBlank(beat)) this.#run(commands.changeValue(beat, change));
-    else this.publish();
+    const beats = this.#targets.filter(
+      (beat) => !isBlank(beat) && (!this.hasChosen || !isGrace(beat)),
+    );
+    if (!this.#runOnTargets(commands.changeValue(beats, change))) this.publish();
   }
 
   /** A la nota del cursor o, si no hay, al acorde. Lo quita si ya lo tenía. */
   toggleEffect(id: EffectId): void {
     this.#typing.reset();
     const beat = this.#beat;
-    if (!this.#run(toggleEffect(beat, this.#note, id))) return;
+    const single = !this.hasChosen;
+    if (!this.#runOnTargets(toggleEffect(this.#targets, this.#target, id))) return;
+    if (!single) return;
     // La apoyatura nueva queda bajo el cursor, para cambiarle el traste. Sin ella, vuelve a su nota.
     if (isGraceEffect(id) && beat && this.#voice.beats.includes(beat) && !isGrace(this.#beat))
       this.moveTo({ beat: this.#voice.beats.indexOf(beat) });
@@ -756,15 +788,16 @@ export class Editor {
   /** La curva del bend que ya tiene la nota. */
   setBend(points: readonly CurvePoint[]): void {
     this.#typing.reset();
-    const now = bendAt(this.#beat, this.#note);
+    const now = bendAt(this.#targets, this.#target);
     if (!now || sameCurve(now, points)) return;
-    if (this.#run(setBend(this.#beat, this.#note, points))) this.#hear();
+    if (this.#runOnTargets(setBend(this.#targets, this.#target, points))) this.#hear();
   }
 
   setDynamic(dynamic: Dynamic): void {
     this.#typing.reset();
     const beat = this.#beat;
-    if (beat && this.#run(setDynamic(beat, dynamic))) this.#hear();
+    if (this.hasChosen) this.#runOnTargets(dynamicOn(this.#targets, dynamic));
+    else if (beat && this.#run(setDynamic(beat, dynamic))) this.#hear();
   }
 
   /** 1: más corta. */
@@ -798,6 +831,7 @@ export class Editor {
   #travel(command: commands.ScoreCommand | undefined, go: () => void): void {
     if (!command) return;
     this.#typing.reset();
+    this.#selection.drop();
     const { track } = this.#cursor;
     go();
     if (command.place) this.#cursor = command.place;
@@ -815,6 +849,7 @@ export class Editor {
 
   /** Quita lo hecho desde `enter`. */
   discard(): void {
+    this.#selection.drop();
     if (!this.#bus.changedSinceMark) return;
     this.#bus.rollback(this.#context);
     this.version++;
@@ -828,6 +863,7 @@ export class Editor {
   /** Quita el cursor de la hoja. El historial queda. */
   leave(): void {
     this.#typing.reset();
+    this.#selection.drop();
     this.#engine.showEditCursor(null);
   }
 
@@ -846,9 +882,10 @@ export class Editor {
 
   /** Avisa cómo quedó todo y lo muestra en la hoja. */
   publish(): void {
-    this.#engine.showEditCursor(this.#cursor);
+    this.#engine.showEditCursor(this.#cursor, this.#span);
     const beat = this.#beat;
-    const { on, available } = effectsAt(beat, this.#note);
+    const targets = this.#targets;
+    const { on, available } = effectsAt(targets, this.#target);
     this.#onChange({
       cursor: { ...this.#cursor },
       value: { ...this.#value },
@@ -858,16 +895,18 @@ export class Editor {
       alter: this.#alter,
       isTied: Boolean(this.#note?.isTieDestination),
       hasNote: Boolean(this.#note),
-      hasNotes: Boolean(beat?.notes.length),
+      hasNotes: targets.some((each) => each.notes.length),
+      chosen: this.hasChosen ? targets.length : 0,
+      choosing: this.#selection.choosing,
       effects: on,
       effectsHere: available,
       dynamic: beat?.notes.length ? beat.dynamics : null,
-      bend: bendAt(beat, this.#note),
+      bend: bendAt(targets, this.#target),
       step:
         this.#voice.beats.slice(0, this.#cursor.beat).filter((each) => !isGrace(each)).length + 1,
       isGrace: isGrace(beat),
       clip: clip && { text: clipText(clip), fits: canPaste(clip, this.#voice.bar) },
-      marks: barMarks.marksOf(this.#voice.bar),
+      marks: marksOf(this.#voice.bar),
       voices: this.#voice.bar.voices
         .filter((each) => !each.beats.every(isBlank))
         .map((v) => v.index),

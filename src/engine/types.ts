@@ -1,4 +1,4 @@
-import type { EditCursor, PickedPlace, WrongBar } from '../domain/editing';
+import type { PickedPlace, WrongBar } from '../domain/editing';
 import type { Accents, Subdivision } from '../domain/metronome';
 import type { SheetStyle } from '../domain/sheetStyle';
 import type { Theme } from '../domain/themes';
@@ -35,7 +35,10 @@ export interface EngineEvents {
   barsSelected: BarRange & { track: number };
   loopCompleted: undefined;
   /** En modo edición, un clic en la hoja. No sale `beatClicked`. */
-  editPicked: PickedPlace;
+  /** `extend`: con Mayús, elige hasta ahí. */
+  editPicked: { place: PickedPlace; extend: boolean };
+  /** Se arrastró dentro de un compás. */
+  editDragged: { from: PickedPlace; to: PickedPlace };
   /** Con `setBarChecks`, los compases a la vista que tienen música de más o de menos. */
   wrongBars: WrongBar[];
   /** Poco después de editar: los datos de la canción y sus pistas ya cambiados. */
@@ -99,7 +102,7 @@ export interface ScoreEngine {
   /** Compás dibujado en ese punto de la ventana. */
   barFromPoint(clientX: number, clientY: number): number | null;
   /** Lo mismo con su pista y su pentagrama. */
-  placeFromPoint(clientX: number, clientY: number): EditCursor | null;
+  placeFromPoint(clientX: number, clientY: number): PickedPlace | null;
   /** Marca compases en la hoja sin cambiar lo que suena. `null` deja a la vista solo el bucle. */
   highlight(range: BarRange | null): void;
   /** Compás que suena en ese momento, contando repeticiones, y dónde empieza. */

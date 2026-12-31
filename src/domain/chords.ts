@@ -1,3 +1,5 @@
+import { pitchName } from './pitch';
+
 /** Semitonos sobre la fundamental → cómo se escribe. De lo más común a lo más raro. */
 const TYPES: readonly (readonly [string, readonly number[]])[] = [
   ['', [0, 4, 7]],
@@ -106,3 +108,14 @@ export function chordShape(
     pressed.length > FINGERS && to > from && !crossesOpen ? { fret: low, from, to } : null;
   return { frets, first, rows, barre };
 }
+
+const FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const STEPS: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+/** «Am7/G» un tono más arriba es «Bm7/A». Lo que no empieza con una nota queda como estaba. */
+export const transposeChordName = (name: string, semitones: number, flats: boolean): string =>
+  name.replace(/(^|\/)([A-G])([#♯b♭]?)/g, (_, start: string, letter: string, sign: string) => {
+    const alter = sign === '#' || sign === '♯' ? 1 : sign ? -1 : 0;
+    const pitch = ((((STEPS[letter] ?? 0) + alter + semitones) % 12) + 12) % 12;
+    return start + (flats ? FLATS[pitch] : pitchName(pitch));
+  });

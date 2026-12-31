@@ -407,6 +407,42 @@ test('a second voice is written over the first and a click goes back to it', asy
   ]);
 });
 
+test('some beats are chosen by dragging or with the keyboard, changed together and pasted', async ({
+  page,
+}) => {
+  await open(page);
+  await type(page, 'Shift+E Shift+ArrowRight');
+  await expect(button(page, '2 tiempos')).toBeVisible();
+  await button(page, 'Transponer').click();
+  await page.getByRole('button', { name: 'Subir un semitono', exact: true }).click();
+  await type(page, 'Escape');
+  await expect(button(page, '2 tiempos')).toBeVisible();
+  await type(page, 'Control+c Escape');
+  await expect(button(page, 'Elegir')).toBeVisible();
+  await expect(editBar(page)).toBeVisible();
+  await type(page, 'Control+ArrowRight Control+v');
+  await expect(editBar(page)).toContainText('Compás 2, tiempo 3');
+
+  // Arrastrar dentro de un compás elige sus tiempos y no el compás.
+  const band = page.locator('.edit-chosen').first();
+  await type(page, 'Home Shift+ArrowRight');
+  const box = await band.boundingBox();
+  if (!box) throw new Error('Sin marca');
+  await type(page, 'Escape Control+ArrowRight');
+  await expect(band).toHaveCount(0);
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + 10, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, y, { steps: 5 });
+  await page.mouse.move(box.x + box.width - 10, y, { steps: 5 });
+  await page.mouse.up();
+  await expect(button(page, '2 tiempos')).toBeVisible();
+  await type(page, '+ Delete');
+
+  const { bytes } = await download(page);
+  expect(read(bytes).slice(0, 2)).toEqual(['r/8 r/8 r/4 r/4', '3:6/4 3:8/4 r/4 r/4']);
+});
+
 test('a drum kit is added and written with numbers, pads and clicks', async ({ page }) => {
   await open(page);
   await button(page, 'Agregar instrumento').click();

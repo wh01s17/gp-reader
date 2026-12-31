@@ -109,9 +109,9 @@ test('a grace hit is on the same drum, and bends are for strings', () => {
   const [beat] = voiceOf(context).beats;
   const note = beat?.notes[0];
   for (const id of ['bend', 'trill', 'vibrato'] as const)
-    expect(toggleEffect(beat, note, id)).toBeNull();
-  run(context, toggleEffect(beat, note, 'grace'));
-  run(context, toggleEffect(beat, note, 'ghost'));
+    expect(toggleEffect(beat ? [beat] : [], note, id)).toBeNull();
+  run(context, toggleEffect(beat ? [beat] : [], note, 'grace'));
+  run(context, toggleEffect(beat ? [beat] : [], note, 'ghost'));
   for (const each of [context, reopened(context)]) {
     expect(hits(each).slice(0, 2)).toEqual([[38], [38]]);
     expect(voiceOf(each).beats[0]?.graceType).not.toBe(0);

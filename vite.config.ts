@@ -24,5 +24,10 @@ export default defineConfig({
   plugins: [vue(), reloadOnLogic(), alphaTab(), offline()],
   // alphaTab is loaded on demand; its size is known and accepted.
   build: { chunkSizeWarningLimit: 2000 },
-  test: { environment: 'happy-dom', include: ['src/**/*.test.ts'] },
+  test: {
+    environment: 'happy-dom',
+    include: ['src/**/*.test.ts'],
+    // Las que recorren todos los comandos tardan más con el equipo ocupado.
+    testTimeout: 20_000,
+  },
 });

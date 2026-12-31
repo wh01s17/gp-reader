@@ -1,5 +1,5 @@
 import * as alphaTab from '@coderline/alphatab';
-import type { EditCursor, NoteValue } from '../domain/editing';
+import { DURATIONS, type Duration, type EditCursor, type NoteValue } from '../domain/editing';
 import { harmonicNode } from '../domain/effects';
 import type { EditContext } from '../engine/editable';
 import { isBlank } from '../engine/fill';
@@ -50,6 +50,17 @@ export class ScoreCommand implements EditCommand<EditContext> {
 }
 
 export const staffOf = (voice: Voice) => voice.bar.staff;
+
+export function figureOf(beat: Beat): NoteValue {
+  const duration = beat.duration as unknown as Duration;
+  const known = DURATIONS.includes(duration);
+  return {
+    // Las que casi nadie usa (cuadrada, garrapatea) se muestran como la más parecida.
+    duration: known ? duration : (duration as number) > 64 ? 64 : 1,
+    dots: Math.min(2, beat.dots) as NoteValue['dots'],
+    triplet: beat.tupletNumerator === 3 && beat.tupletDenominator === 2,
+  };
+}
 
 /** Solo lo indicado: cambiar el puntillo no deshace un quintillo que ya estaba. */
 function setValue(beat: Beat, { duration, dots, triplet }: Partial<NoteValue>): void {
@@ -184,8 +195,15 @@ export function writeRest(voice: Voice, index: number, value: NoteValue): ScoreC
   });
 }
 
-export function changeValue(beat: Beat, value: Partial<NoteValue>): ScoreCommand {
-  return new ScoreCommand('Cambiar duración', beat.voice.bar, () => setValue(beat, value));
+export function changeValue(
+  beats: readonly Beat[],
+  value: Partial<NoteValue>,
+): ScoreCommand | null {
+  const [first] = beats;
+  if (!first) return null;
+  return new ScoreCommand('Cambiar duración', first.voice.bar, () => {
+    for (const beat of beats) setValue(beat, value);
+  });
 }
 
 /** Hasta dónde busca alphaTab la nota de la que viene una ligadura. */

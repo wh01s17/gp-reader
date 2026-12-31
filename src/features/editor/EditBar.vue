@@ -3,7 +3,13 @@ import { computed } from 'vue';
 import { useSession } from '../../app/session';
 import { peakOf, toneName } from '../../domain/bend';
 import { drumName } from '../../domain/drums';
-import { DURATION_NAMES, DURATIONS, describeWrongBar, VOICES } from '../../domain/editing';
+import {
+  beatsText,
+  DURATION_NAMES,
+  DURATIONS,
+  describeWrongBar,
+  VOICES,
+} from '../../domain/editing';
 import { EFFECTS, isBendShape } from '../../domain/effects';
 import { spellingName } from '../../domain/staff';
 import BarPanel from './BarPanel.vue';
@@ -11,6 +17,7 @@ import DiscardMenu from './DiscardMenu.vue';
 import EffectsMenu from './EffectsMenu.vue';
 import NoteIcon from './NoteIcon.vue';
 import StaffTools from './StaffTools.vue';
+import TransposePanel from './TransposePanel.vue';
 
 const session = useSession();
 const { store } = session;
@@ -144,7 +151,14 @@ const draft = computed(() => {
           @click="session.edit((e) => e.setVoice(n - 1))"
         >{{ n }}</button>
       </span>
-      <span class="place">{{ place }}</span>
+      <span class="picking" @mousedown.prevent>
+        <button type="button" class="pick" :disabled="!edit" :aria-pressed="Boolean(edit?.chosen || edit?.choosing)" title="Elegir varios tiempos: muévete o toca hasta dónde (Mayús + flechas)" @click="session.edit((e) => e.toggleChoosing())">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4m8 0h4v4m0 8v4h-4M8 20H4v-4M12 4h.01M12 20h.01M4 12h.01M20 12h.01M8.5 12h7" /></svg>
+          <span>{{ beatsText(edit?.chosen ?? 0) || 'Elegir' }}</span>
+        </button>
+        <TransposePanel />
+      </span>
+      <span class="place" :title="place">{{ place }}</span>
       <span v-if="effects" class="current">{{ effects }}</span>
       <button v-if="wrong" type="button" class="wrong" title="Ir a ese compás" @click="session.fixBar(wrong)">{{ describeWrongBar(wrong) }}</button>
       <span class="draft" role="status">{{ draft }}</span>
@@ -230,11 +244,58 @@ const draft = computed(() => {
   }
 }
 
+.picking {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.pick,
+.picking > :deep(.trigger) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  width: auto;
+  height: 1.625rem;
+  padding: 0 0.5rem;
+  font-size: var(--small);
+}
+
+.pick:not([aria-pressed="true"]),
+.picking > :deep(.trigger:not(:disabled)) {
+  color: var(--text);
+}
+
+.pick {
+  /* «12 tiempos» no empuja lo que sigue. */
+  min-width: 6.25rem;
+}
+
+.pick svg,
+.picking > :deep(.trigger svg) {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  .pick,
+  .picking > :deep(.trigger) {
+    height: 2.25rem;
+  }
+}
+
 .place {
   /* El resto de la línea no baila al mover el cursor. */
   min-width: 13rem;
+  overflow: hidden;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .wrong {
@@ -268,8 +329,23 @@ const draft = computed(() => {
   }
 }
 
+/* Con lugar, una línea: lo que se lee ahí cambia de largo y no debe mover la hoja. */
+@media (width > 1200px) and (height > 430px) {
+  .status {
+    flex-wrap: nowrap;
+  }
+
+  .status > * {
+    flex: none;
+  }
+
+  .status > .place {
+    flex: 0 1 auto;
+  }
+}
+
 /* En un portátil, las de la tablatura y las de la partitura entran justas en una fila. */
-@media (760px < width <= 1400px) {
+@media (760px < width <= 1500px) {
   .tools {
     column-gap: 0.5rem;
   }

@@ -21,10 +21,15 @@ defineProps<{
   /** El panel se abre al costado del botón y no debajo. */
   aside?: boolean;
 }>();
+const emit = defineEmits<{ open: [] }>();
 const id = useId();
 const panel = useTemplateRef<HTMLDivElement>('panel');
 const open = shallowRef(false);
 const close = () => panel.value?.hidePopover();
+function onToggle(event: Event): void {
+  open.value = (event as ToggleEvent).newState === 'open';
+  if (open.value) emit('open');
+}
 const anchor = `--pop-${id}`;
 </script>
 
@@ -42,7 +47,7 @@ const anchor = `--pop-${id}`;
   >
     <slot name="icon" />
   </button>
-  <div :id="id" ref="panel" popover autofocus tabindex="-1" class="panel" :class="{ aside }" :style="{ positionAnchor: anchor }" @toggle="open = ($event as ToggleEvent).newState === 'open'">
+  <div :id="id" ref="panel" popover autofocus tabindex="-1" class="panel" :class="{ aside }" :style="{ positionAnchor: anchor }" @toggle="onToggle">
     <slot :open="open" :close="close" />
   </div>
 </template>

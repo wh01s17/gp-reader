@@ -150,10 +150,10 @@ const sharedWith = (track: TrackView) =>
             @reset="session.setTrackBalance(track.index, null)"
           />
           <div v-if="store.editing" class="arrange" role="group" :aria-label="`Lugar de ${track.name}`">
-            <button type="button" :disabled="track.index === 0" :aria-label="`Subir ${track.name}`" title="Más arriba en la partitura" @click="session.edit((e) => e.moveTrack(-1))">
+            <button type="button" :disabled="track.index === 0" :aria-label="`Subir ${track.name}`" title="Más arriba en la partitura" @click="session.edit((e) => e.tracks.move(-1))">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
             </button>
-            <button type="button" :disabled="track.index === store.tracks.length - 1" :aria-label="`Bajar ${track.name}`" title="Más abajo en la partitura" @click="session.edit((e) => e.moveTrack(1))">
+            <button type="button" :disabled="track.index === store.tracks.length - 1" :aria-label="`Bajar ${track.name}`" title="Más abajo en la partitura" @click="session.edit((e) => e.tracks.move(1))">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
             </button>
             <PopMenu solid aside label="Ajustar instrumento" title="Nombre, instrumento, afinación y cejilla de la canción">
@@ -165,7 +165,7 @@ const sharedWith = (track: TrackView) =>
                 <TrackSetup v-if="open" :track="track" />
               </template>
             </PopMenu>
-            <button type="button" class="remove" :disabled="store.tracks.length < 2" :aria-label="`Quitar ${track.name}`" title="Quitar el instrumento con su música. Se puede deshacer" @click="session.edit((e) => e.removeTrack())">
+            <button type="button" class="remove" :disabled="store.tracks.length < 2" :aria-label="`Quitar ${track.name}`" title="Quitar el instrumento con su música. Se puede deshacer" @click="session.edit((e) => e.tracks.remove())">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg>
               Quitar
             </button>

@@ -4,6 +4,18 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.34.0 (2026-12-31)
+
+**Nuevo**
+- Elige varios tiempos: arrastra dentro de un compás, usa Mayús con las flechas, Mayús y clic, o el botón Elegir. Ctrl + A elige todo el instrumento.
+- Con tiempos elegidos, la figura, el puntillo, los efectos, la dinámica, el silencio y el borrado valen para todos.
+- Copia, corta y pega solo esos tiempos. Al pegar reemplazan lo que dura lo mismo, y lo que no cabe sigue en el compás siguiente.
+- Botón Transponer: sube o baja semitonos u octavas de lo elegido, unos compases, un instrumento o toda la canción, con su tonalidad. Queda en la canción y se puede deshacer.
+
+**Cambia**
+- Un clic en la hoja lleva el cursor a la nota más cercana.
+- Escape suelta primero lo elegido y después sale de la edición.
+
 ## 1.33.0 (2026-12-31)
 
 **Nuevo**

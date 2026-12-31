@@ -1,4 +1,5 @@
 import * as alphaTab from '@coderline/alphatab';
+import { beatsText, type Span } from '../domain/editing';
 import type { BarRange } from '../domain/types';
 import type { EditContext } from '../engine/editable';
 import { writeMeter } from './barMarks';
@@ -23,6 +24,8 @@ export interface Clip {
   readonly all: boolean;
   readonly count: number;
   readonly name: string;
+  /** Solo unos tiempos de esos compases, de una voz. */
+  readonly passage?: { staff: number; voice: number; span: Span; count: number };
 }
 
 /** Hasta dónde llega una ligadura. */
@@ -37,7 +40,7 @@ function sourceOf(bar: Bar): Bar {
 }
 
 /** El paso por JSON copia todos los campos y rehace los enlaces: los que apuntaban fuera desaparecen. */
-function cloneOf(score: Score, settings: alphaTab.Settings): Score {
+export function cloneOf(score: Score, settings: alphaTab.Settings): Score {
   const clone = JsonConverter.jsObjectToScore(JsonConverter.scoreToJsObject(score), settings);
   const words = score.tracks.flatMap((track) => track.staves.flatMap(({ bars }) => beatsOf(bars)));
   const beats = clone.tracks.flatMap((track) => track.staves.flatMap(({ bars }) => beatsOf(bars)));
@@ -107,10 +110,40 @@ function targetsOf(clip: Clip, near: Bar): Target[] {
 }
 
 /** «2 compases de Guitarra». */
-export const clipText = ({ count, name }: Clip): string =>
-  `${count > 1 ? `${count} compases` : '1 compás'} de ${name}`;
+export function clipText({ count, name, passage }: Clip): string {
+  const what = passage ? beatsText(passage.count) : `${count} ${count > 1 ? 'compases' : 'compás'}`;
+  return `${what} de ${name}`;
+}
 
-export const canPaste = (clip: Clip, near: Bar): boolean => targetsOf(clip, near).length > 0;
+export const canPaste = (clip: Clip, near: Bar): boolean =>
+  clip.passage
+    ? clip.readings[0]?.[clip.passage.staff]?.percussion === near.staff.isPercussion
+    : targetsOf(clip, near).length > 0;
+
+/** Que las notas copiadas suenen igual en otro instrumento. */
+export function settle(beats: Beat[], from: Reading, staff: Staff): void {
+  const to = readingOf(staff);
+  if (from.percussion) rehome(beats, staff.track);
+  else if (!sameReading(from, to)) adapt(beats, from, to, staff, true);
+}
+
+/** Los nombres y diagramas de acordes que traiga la copia. */
+export function bringChords(source: Staff, staff: Staff): void {
+  for (const [id, chord] of source.chords ?? []) {
+    if (staff.hasChord(id)) continue;
+    // Una tabla nueva: la de antes queda anotada para deshacer.
+    staff.chords = new Map(staff.chords);
+    staff.addChord(id, chord);
+  }
+}
+
+/** La hoja y el sonido los buscan por su número: el de la copia ya puede ser de otro. */
+export function renumber(beats: Beat[]): void {
+  for (const beat of beats) {
+    beat.id = new Beat().id;
+    for (const note of beat.notes) note.id = new Note().id;
+  }
+}
 
 /** Cada batería numera sus golpes a su manera: el 3 de una puede ser el 7 de otra. */
 function rehome(beats: Beat[], track: Track): void {
@@ -135,11 +168,7 @@ function fill(bar: Bar, source: Bar): void {
   for (const pedal of bar.sustainPedals) pedal.bar = bar;
   for (const voice of bar.voices) {
     voice.bar = bar;
-    // La hoja y el sonido los buscan por su número: el de la copia ya puede ser de otro.
-    for (const beat of voice.beats) {
-      beat.id = new Beat().id;
-      for (const note of beat.notes) note.id = new Note().id;
-    }
+    renumber(voice.beats);
   }
 }
 
@@ -184,11 +213,8 @@ export function pasteBars(near: Bar, clip: Clip, insert: boolean): ScoreCommand 
         const source = copy.tracks[track]?.staves[index];
         const from = clip.readings[track]?.[index];
         if (!source || !from) continue;
-        const to = readingOf(staff);
-        if (from.percussion) rehome(beatsOf(source.bars), staff.track);
-        else if (!sameReading(from, to)) adapt(beatsOf(source.bars), from, to, staff, true);
-        for (const [id, chord] of source.chords ?? [])
-          if (!staff.hasChord(id)) staff.addChord(id, chord);
+        settle(beatsOf(source.bars), from, staff);
+        bringChords(source, staff);
         source.bars.forEach((bar, i) => {
           const target = staff.bars[at + i];
           if (target) fill(target, bar);

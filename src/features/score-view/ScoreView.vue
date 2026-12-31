@@ -159,6 +159,11 @@ function onContextmenu(event: MouseEvent) {
   border-top: 1px solid var(--speed);
 }
 
+.sheet :deep(.edit-chosen) {
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--speed) 22%, transparent);
+}
+
 .sheet :deep(.edit-line) {
   border-left: 1px dashed var(--speed);
 }

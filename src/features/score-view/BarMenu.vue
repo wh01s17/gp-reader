@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 import { useSession } from '../../app/session';
+import { beatsText } from '../../domain/editing';
 import { rangeInSong, rangeName } from '../../domain/tabs';
 import type { BarPlace, BarRange } from '../../domain/types';
 
@@ -28,6 +29,8 @@ const canEdit = computed(() => Boolean(store.songId));
 const canPaste = computed(
   () => canEdit.value && Boolean(store.clip) && (!store.edit || Boolean(store.edit.clip?.fits)),
 );
+/** «3 tiempos», si hay elegidos. */
+const beats = computed(() => beatsText(store.edit?.chosen ?? 0));
 const bars = computed(() => (props.range.end > props.range.start ? 'compases' : 'compás'));
 
 const before = document.activeElement;
@@ -87,9 +90,20 @@ onBeforeUnmount(() => {
 <template>
   <div ref="menu" popover="manual" class="menu" role="menu" :aria-label="heading" @keydown="onKeydown" @contextmenu.prevent>
     <p class="heading" aria-hidden="true">{{ heading }}<template v-if="part">, {{ part }}</template></p>
+    <template v-if="beats">
+      <button type="button" role="menuitem" class="item" @click="run(() => session.copyBars())">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8h11v12H9zM15 8V4H4v12h5" /></svg>
+        <span>Copiar {{ beats }}</span><kbd aria-hidden="true">Ctrl + C</kbd>
+      </button>
+      <button type="button" role="menuitem" class="item" title="Los copia y deja silencios" @click="run(() => session.copyBars({ cut: true }))">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.75" /><circle cx="18" cy="18" r="2.75" /><path d="M7.5 15.5 17 3M16.5 15.5 7 3" /></svg>
+        <span>Cortar {{ beats }}</span><kbd aria-hidden="true">Ctrl + X</kbd>
+      </button>
+      <hr class="line" />
+    </template>
     <button type="button" role="menuitem" class="item" :disabled="!canEdit" title="Con sus notas, silencios, efectos y dinámica" @click="run(() => session.copyBars({}, props))">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 8h11v12H9zM15 8V4H4v12h5" /></svg>
-      <span>Copiar {{ bars }}</span><kbd v-if="store.editing" aria-hidden="true">Ctrl + C</kbd>
+      <span>Copiar {{ bars }}</span><kbd v-if="store.editing && !beats" aria-hidden="true">Ctrl + C</kbd>
     </button>
     <button v-if="many" type="button" role="menuitem" class="item" :disabled="!canEdit" @click="run(() => session.copyBars({ all: true }, props))">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h16M4 20h16M4 5v15M20 5v15" /></svg>
@@ -97,7 +111,7 @@ onBeforeUnmount(() => {
     </button>
     <button type="button" role="menuitem" class="item" :disabled="!canEdit" title="Los copia y los deja vacíos" @click="run(() => session.copyBars({ cut: true }, props))">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.75" /><circle cx="18" cy="18" r="2.75" /><path d="M7.5 15.5 17 3M16.5 15.5 7 3" /></svg>
-      <span>Cortar {{ bars }}</span><kbd v-if="store.editing" aria-hidden="true">Ctrl + X</kbd>
+      <span>Cortar {{ bars }}</span><kbd v-if="store.editing && !beats" aria-hidden="true">Ctrl + X</kbd>
     </button>
     <button type="button" role="menuitem" class="item" :disabled="!canPaste" title="Reemplaza lo que haya desde este compás" @click="run(() => session.pasteBars(false, props))">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H5v16h14V5h-3M8 3h8v4H8zM12 10.5v7m-3-3 3 3 3-3" /></svg>

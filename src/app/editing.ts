@@ -2,7 +2,8 @@ import { rangeContains } from '../domain/bars';
 import type { EditState } from '../domain/editing';
 import { rangeInSong } from '../domain/tabs';
 import type { BarPlace, BarRange } from '../domain/types';
-import type { Arrangement, Editor } from '../editing/editor';
+import type { Arrangement } from '../editing/arrangement';
+import type { Editor } from '../editing/editor';
 import type { KeptScore, ScoreEngine } from '../engine/types';
 import { deleteDraft, saveDraft } from '../storage/library';
 import { useLibraryStore } from '../store/library';
@@ -113,7 +114,8 @@ export function createEditing(
   /** Copia o corta compases: los del menú o, sin él, los elegidos o el del cursor. */
   function copyBars({ all = false, cut = false } = {}, menu?: { range: BarRange; at: BarPlace }) {
     void onBars(menu?.at ?? null, (editor) => {
-      const range = menu?.range ?? selected(editor.cursor.bar);
+      // Los tiempos elegidos mandan sobre los compases del bucle.
+      const range = menu?.range ?? (editor.hasChosen ? undefined : selected(editor.cursor.bar));
       if (cut) editor.cutBars(range, all);
       else editor.copyBars(range, all);
     });

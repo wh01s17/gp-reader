@@ -29,11 +29,11 @@ const beatAt = (context: EditContext, index: number) => {
 };
 const at = (context: EditContext, index: number) => {
   const beat = beatAt(context, index);
-  return effectsAt(beat, beat.notes[0]).on;
+  return effectsAt([beat], beat.notes[0]).on;
 };
 function toggle(context: EditContext, index: number, id: EffectId) {
   const beat = beatAt(context, index);
-  return toggleEffect(beat, beat.notes[0], id)?.execute(context) ?? false;
+  return toggleEffect([beat], beat.notes[0], id)?.execute(context) ?? false;
 }
 
 test('every effect undone leaves the document as it was, and redone gives the same', () => {
@@ -43,7 +43,7 @@ test('every effect undone leaves the document as it was, and redone gives the sa
   beatsOf(context).forEach((beat, index) => {
     for (const id of IDS)
       for (const note of [beat.notes[0], undefined]) {
-        const command = toggleEffect(beat, note, id);
+        const command = toggleEffect([beat], note, id);
         if (!command?.execute(context)) continue;
         tried++;
         const where = `${command.label}, tiempo ${index + 1}`;
@@ -108,19 +108,19 @@ test('effects that exclude each other are swapped', () => {
 test('without a note under the cursor the whole chord takes it', () => {
   const context = read(`${HEAD}:4 (5.2 7.3 7.4) r r r`);
   const beat = beatAt(context, 0);
-  toggleEffect(beat, beat.notes[0], 'palmMute')?.execute(context);
-  expect(effectsAt(beat, undefined).on).toEqual([]);
-  toggleEffect(beat, undefined, 'palmMute')?.execute(context);
+  toggleEffect([beat], beat.notes[0], 'palmMute')?.execute(context);
+  expect(effectsAt([beat], undefined).on).toEqual([]);
+  toggleEffect([beat], undefined, 'palmMute')?.execute(context);
   expect(beat.notes.every((note) => note.isPalmMute)).toBe(true);
-  expect(toggleEffect(beatAt(context, 1), undefined, 'palmMute')).toBeNull();
+  expect(toggleEffect([beatAt(context, 1)], undefined, 'palmMute')).toBeNull();
 });
 
 test('only offers what the note admits', () => {
   const guitar = read(`${HEAD}:4 6.3 r r r`);
-  expect(effectsAt(beatAt(guitar, 0), undefined).available).not.toContain('natural');
-  expect(effectsAt(beatAt(guitar, 1), undefined).available).toEqual([]);
+  expect(effectsAt([beatAt(guitar, 0)], undefined).available).not.toContain('natural');
+  expect(effectsAt([beatAt(guitar, 1)], undefined).available).toEqual([]);
   const piano = read('\\track "Piano" \\staff {score} \\tuning piano \\instrument 0\n:4 c4 r r r');
-  const { available } = effectsAt(beatAt(piano, 0), undefined);
+  const { available } = effectsAt([beatAt(piano, 0)], undefined);
   expect(available).toContain('staccato');
   expect(available).not.toContain('hammer');
 });
@@ -220,15 +220,15 @@ test('a drawn curve is kept, saved and undone', () => {
     { at: 36, value: 6 },
     { at: 54, value: 2 },
   ];
-  const command = setBend(beat, beat.notes[0], curve);
+  const command = setBend([beat], beat.notes[0], curve);
   command?.execute(context);
-  expect(bendAt(beat, beat.notes[0])).toEqual(curve);
+  expect(bendAt([beat], beat.notes[0])).toEqual(curve);
   const saved = beatAt(read(toGp(context.score, settings)), 0);
-  expect(bendAt(saved, saved.notes[0])).toEqual(curve);
+  expect(bendAt([saved], saved.notes[0])).toEqual(curve);
   command?.undo(context);
   expect(json(context)).toBe(before);
-  expect(bendAt(beat, undefined)).toEqual(bendCurve('bendRelease'));
-  expect(setBend(beatAt(context, 1), undefined, curve)).toBeNull();
+  expect(bendAt([beat], undefined)).toEqual(bendCurve('bendRelease'));
+  expect(setBend([beatAt(context, 1)], undefined, curve)).toBeNull();
 });
 
 test('a trill keeps its distance when the note changes', () => {
