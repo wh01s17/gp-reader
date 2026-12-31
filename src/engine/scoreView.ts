@@ -2,9 +2,13 @@ import type * as alphaTab from '@coderline/alphatab';
 import { MIN_FRETS } from '../domain/fretboard';
 import type { ScoreInfo, Section, TrackKind, TrackView } from '../domain/types';
 import type { Notation } from '../domain/view';
-import { writtenTuning } from './tuning';
+import { writtenStringTuning, writtenTuning } from './tuning';
 
 type Track = alphaTab.model.Track;
+
+/** Lo que trae el archivo y aquí se cambia solo para verlo u oírlo. */
+const writtenChannels = new WeakMap<Track, number[]>();
+const writtenView = new WeakMap<alphaTab.model.Staff, { tab: boolean; notes: boolean }>();
 
 function kindOf(track: Track): TrackKind {
   // La percusión también trae seis "cuerdas" en cero: se decide antes que isStringed.
@@ -94,6 +98,7 @@ export function describeScore(score: alphaTab.model.Score): ScoreInfo {
 export function separateDrums(score: alphaTab.model.Score): void {
   const drums = score.tracks.filter((track) => track.isPercussion);
   drums.forEach((track, i) => {
+    if (!writtenChannels.has(track)) writtenChannels.set(track, channelsOf(track));
     track.playbackInfo.primaryChannel = 9 + 16 * i;
     track.playbackInfo.secondaryChannel = 9 + 16 * i;
   });
@@ -140,8 +145,39 @@ export function applyNotation(score: alphaTab.model.Score, notation: Notation): 
     const stringed = kindOf(track) === 'stringed';
     for (const staff of track.staves) {
       const hasTab = stringed && staff.isStringed;
+      if (!writtenView.has(staff))
+        writtenView.set(staff, { tab: staff.showTablature, notes: staff.showStandardNotation });
       staff.showTablature = hasTab && notation !== 'score';
       staff.showStandardNotation = !hasTab || notation !== 'tab';
     }
+  }
+}
+
+/**
+ * Hace algo con la canción como la trae su archivo: qué pentagramas muestra, los canales de las baterías y
+ * la afinación. Son ajustes de práctica, no ediciones, y no deben llegar al archivo guardado.
+ */
+export function asWritten<T>(score: alphaTab.model.Score, work: () => T): T {
+  const undo: (() => void)[] = [];
+  for (const track of score.tracks) {
+    const info = track.playbackInfo;
+    const { primaryChannel, secondaryChannel } = info;
+    const [first, second] = writtenChannels.get(track) ?? [];
+    info.primaryChannel = first ?? primaryChannel;
+    info.secondaryChannel = second ?? secondaryChannel;
+    undo.push(() => Object.assign(info, { primaryChannel, secondaryChannel }));
+    for (const staff of track.staves) {
+      const { showTablature, showStandardNotation, stringTuning } = staff;
+      const view = writtenView.get(staff);
+      staff.showTablature = view?.tab ?? showTablature;
+      staff.showStandardNotation = view?.notes ?? showStandardNotation;
+      staff.stringTuning = writtenStringTuning(staff);
+      undo.push(() => Object.assign(staff, { showTablature, showStandardNotation, stringTuning }));
+    }
+  }
+  try {
+    return work();
+  } finally {
+    for (const back of undo) back();
   }
 }
