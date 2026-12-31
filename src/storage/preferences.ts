@@ -48,6 +48,8 @@ export interface Preferences {
   noteNames: NoteNames;
   /** Do Re Mi en vez de C D E. */
   latinNames: boolean;
+  /** Nombre y digitación del acorde que suena. */
+  chord: boolean;
   /** Con una escala elegida, intervalos en vez de nombres. */
   intervals: boolean;
   leftHanded: boolean;
@@ -82,6 +84,7 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   noteScope: 'beat',
   noteNames: 'sounding',
   latinNames: false,
+  chord: false,
   intervals: false,
   leftHanded: false,
   fitKeyboard: false,

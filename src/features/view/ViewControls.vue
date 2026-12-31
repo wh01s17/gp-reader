@@ -55,6 +55,13 @@ function toggleBoard(board: 'neck' | 'keyboard') {
         Teclado
       </button>
       <ScaleMenu />
+      <button type="button" class="chord" :aria-pressed="store.chord" title="Mostrar el acorde que suena (A)" @click="session.toggleChord()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 4h16M4 4v17M12 4v17M20 4v17M4 12.5h16" />
+          <g fill="currentColor"><circle cx="12" cy="8.25" r="1.75" /><circle cx="4" cy="16.75" r="1.75" /></g>
+        </svg>
+        Acorde
+      </button>
     </div>
   </div>
 </template>
@@ -118,6 +125,13 @@ svg {
   svg,
   .group > :deep(.trigger svg) {
     width: 1.125rem;
+  }
+}
+
+/* No cabe uno más: está en el menú de Escala. */
+@media (max-width: 459px) {
+  .group > .chord {
+    display: none;
   }
 }
 

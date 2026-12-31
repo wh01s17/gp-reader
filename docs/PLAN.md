@@ -203,8 +203,8 @@ Pedidos pendientes. El orden y los detalles de interacción son propuestas para 
 
 - [x] **Escalas en el mástil.** Elegir tónica y escala, destacar la tónica y mostrar las posiciones de las notas en todas las cuerdas. La nota que suena debe seguir distinguiéndose.
 - [x] **Visualizador de intervalos.** Elegir una nota de referencia y alternar entre nombres de notas e intervalos en el mástil. Distinguir, por ejemplo, tercera menor y tercera mayor.
-- [ ] **Identificador de acordes.** Analizar las notas simultáneas de la pista activa en el tiempo seleccionado o en reproducción. Mostrar el nombre y el bajo en las inversiones. Ante una combinación ambigua, mostrar alternativas o indicar que faltan notas.
-- [ ] **Diagramas de acordes.** Mostrar la digitación del acorde con cuerdas al aire, silenciadas y pisadas, traste de inicio y cejilla cuando corresponda. Adaptar el dibujo a la afinación y a la orientación del mástil.
+- [x] **Identificador de acordes.** Analizar las notas simultáneas de la pista activa en el tiempo seleccionado o en reproducción. Mostrar el nombre y el bajo en las inversiones. Ante una combinación ambigua, mostrar alternativas o indicar que faltan notas.
+- [x] **Diagramas de acordes.** Mostrar la digitación del acorde con cuerdas al aire, silenciadas y pisadas, traste de inicio y cejilla cuando corresponda. Adaptar el dibujo a la afinación y a la orientación del mástil.
 
 **Aceptación.** En Do mayor, destacar Do, mostrar Mi como tercera mayor y Sol como quinta justa. Identificar Do mayor y su primera inversión a partir de las notas de un ejercicio propio. Comparar el diagrama con los trastes de la tablatura. Repetir con otra afinación, con la pista silenciada y en modo zurdo.
 

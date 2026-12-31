@@ -50,6 +50,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 **Ver**
 - Tablatura, partitura o ambas, de una o varias pistas.
 - En escritorio, el botón a la izquierda del título oculta el panel de pistas y sonido. Vuelve a pulsarlo para recuperarlo.
+- Nombre y digitación del acorde que suena.
 - Escalas en el mástil y el teclado, con nombres de notas o intervalos.
 - Afinador con micrófono, con la afinación de la pista. El sonido no sale del navegador.
 - Afinación de cada pista, predefinida o cuerda por cuerda, y tono de la canción o de una pista por semitonos.
@@ -83,6 +84,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 | `Mayús` + `F` | Pantalla completa |
 | `T` | Afinador |
 | `E` | Escala |
+| `A` | Acorde que suena |
 | `?` | Ver todos los atajos |
 
 <details>

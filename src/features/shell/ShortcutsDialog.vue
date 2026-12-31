@@ -40,6 +40,7 @@ const groups = [
       ['F', 'Mástil'],
       ['K', 'Teclado'],
       ['E', 'Escala'],
+      ['A', 'Acorde que suena'],
       ['P', 'Partitura'],
       ['G', 'Mapa de la canción'],
       ['Mayús + F', 'Pantalla completa'],

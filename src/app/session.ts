@@ -539,6 +539,12 @@ export function createSession() {
     if (scale && !store.neck && !store.keyboard) setPreferences({ neck: true });
   }
 
+  function toggleChord(): void {
+    const chord = !store.chord;
+    // Va junto al mástil o al teclado.
+    setPreferences({ chord, ...(chord && !store.neck && !store.keyboard && { neck: true }) });
+  }
+
   function setTranspose(semitones: number): void {
     store.transpose = clampTranspose(semitones);
     for (const i of store.mixes.keys()) sendMix(i);
@@ -701,6 +707,7 @@ export function createSession() {
       setMix(index, { transpose: clampTranspose(semitones) }),
     setTranspose,
     setScale,
+    toggleChord,
     setTrackTuning,
     transposeOf,
     setPreferences,

@@ -7,6 +7,7 @@ import { clampScale, DEFAULT_PREFERENCES } from '../../storage/preferences';
 import ResizeHandle from '../../ui/ResizeHandle.vue';
 import { uiScale } from '../../ui/uiScale';
 import { useSize } from '../../ui/useSize';
+import ChordCard from './ChordCard.vue';
 import KeyboardView from './KeyboardView.vue';
 import NeckView from './NeckView.vue';
 
@@ -44,6 +45,11 @@ const track = computed(() => {
 const drums = computed(() => track.value?.kind === 'percussion');
 const shown = computed(() =>
   props.board === 'keyboard' ? !drums.value : track.value?.kind === 'stringed',
+);
+/** Una sola vez: junto al mástil, que tiene alto para la digitación, o junto al teclado si no hay. */
+const chord = computed(
+  () =>
+    store.chord && (props.board !== 'keyboard' || !store.neck || track.value?.kind !== 'stringed'),
 );
 const message = computed(() => {
   if (shown.value) return '';
@@ -91,7 +97,9 @@ let splitBefore = 0;
         @step="setScale(scale + $event * grow * 0.1)"
         @reset="setScale(1)"
       />
-      <div v-if="props.board === 'both'" ref="row" class="board pair">
+      <div class="board content">
+      <ChordCard v-if="chord" :track="track" />
+      <div v-if="props.board === 'both'" ref="row" class="wide pair">
         <NeckView :key="track.index" class="half" :track="track" :style="{ flexGrow: split }" />
         <ResizeHandle
           vertical
@@ -106,8 +114,11 @@ let splitBefore = 0;
         />
         <KeyboardView class="half" :track="track" fit :style="{ flexGrow: 1 - split }" />
       </div>
-      <NeckView v-else-if="props.board === 'neck'" :key="track.index" class="board" :track="track" />
-      <KeyboardView v-else class="board" :track="track" />
+      <div v-else class="wide">
+        <NeckView v-if="props.board === 'neck'" :key="track.index" class="full" :track="track" />
+        <KeyboardView v-else class="full" :track="track" />
+      </div>
+      </div>
       <p class="message cramped">No hay espacio para el {{ board.name }}: agranda la ventana.</p>
     </template>
   </section>
@@ -121,13 +132,29 @@ let splitBefore = 0;
   gap: 0.5rem;
   min-height: 2.5rem;
   padding: 0 1rem 0 0.5rem;
-  overflow: auto hidden;
+  overflow: hidden;
   container-type: size;
 }
 
 .board {
   flex: 1 1 0;
   min-height: 0;
+}
+
+.content {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* En un teléfono el mástil no cabe: se desplaza él y el acorde queda quieto. */
+.wide {
+  flex: 1;
+  min-width: 0;
+  overflow: auto hidden;
+}
+
+.full {
+  height: 100%;
 }
 
 .cramped {

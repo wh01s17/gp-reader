@@ -51,6 +51,10 @@ const setKind = (value: string) => {
           <option v-for="kind in SCALE_IDS" :key="kind" :value="kind">{{ SCALES[kind].name }}</option>
         </select>
         <ChoiceGroup v-if="store.scale" row class="labels" legend="Rotular con" :options="labels" :model-value="store.intervals" @update:model-value="session.setPreferences({ intervals: $event })" />
+        <label class="chord">
+          <input type="checkbox" :checked="store.chord" @change="session.toggleChord()" />
+          Mostrar el acorde que suena
+        </label>
       </div>
     </template>
   </PopMenu>
@@ -64,6 +68,21 @@ const setKind = (value: string) => {
   gap: 0.5rem 1rem;
   width: 17rem;
   max-width: 100%;
+}
+
+.chord {
+  display: none;
+}
+
+/* En un teléfono de pie su botón no cabe en la cabecera. */
+@media (max-width: 459px) {
+  .chord {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--control);
+  }
 }
 
 .labels {

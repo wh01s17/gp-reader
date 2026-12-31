@@ -1,15 +1,15 @@
 # Estado
 
 **Fase actual:** 4 terminada: versión 1.9.2. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
-**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación y transposición están hechos, sin número de versión todavía. Sigue [escalas, intervalos y acordes](PLAN.md#escalas-intervalos-y-acordes). El orden de lo que queda da igual, según el usuario. El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
+**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos, sin número de versión todavía. Sigue [metrónomo y sonido](PLAN.md#metrónomo-y-sonido). El orden de lo que queda da igual, según el usuario. El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 398 pruebas unitarias y 107 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 404 pruebas unitarias y 112 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
-- Escalas e intervalos en el mástil y el teclado.
+- Escalas, intervalos y acordes en el mástil y el teclado.
 - Práctica a pantalla completa, lupas para la hoja y tamaño de la interfaz.
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
@@ -62,6 +62,14 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (acordes)
+
+Botón «Acorde»: nombre del acorde que suena, otros nombres posibles si es ambiguo (C6 o Am7/C), bajo de las inversiones y digitación con cuerdas al aire, mudas, traste inicial y cejilla. En un teléfono de pie se activa desde el menú de Escala. Reconoce las notas simultáneas, no los arpegios.
+
+Con `pnpm dev`, cambiar un `.ts` recarga la página entera: el usuario encontró dos veces la interfaz con una mitad vieja y otra nueva.
+
+Comprobado: `pnpm check`, `pnpm test` (404), `pnpm test:e2e` (112) y capturas a 1360, 1000 y 360 px.
 
 ### 2026-12-30 (escalas e intervalos)
 
