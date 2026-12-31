@@ -91,6 +91,7 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 44. **Las llaves solo unen pistas seguidas con el mismo instrumento MIDI** (`GroupSimilarInstruments`): violín y violonchelo quedan separados. `renderer.renderScore` copia la canción en el acto, así que se puede cambiar antes y reponer después.
 45. **`print` dibuja más tarde**, cuando cargan las letras de la ventana: ahí hay que pasarle una copia de la canción.
 46. **El nombre de una pista sin `style` sale del color de lo último dibujado.** Un `TrackStyle` lo arregla.
+47. **Un `.gp` siempre trae cuerdas.** `Gp7Exporter` le pone a una flauta o a un piano la afinación de una guitarra, con la tablatura escondida. `dropMadeUpStrings` las quita al abrir.
 
 ## Comprobar con MuseScore
 

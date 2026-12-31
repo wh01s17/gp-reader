@@ -4,6 +4,11 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.24.1 (2026-12-31)
+
+**Corregido**
+- Un piano, una flauta o un violín guardados en `.gp` se reabrían como si fueran una guitarra, con cuerdas y afinación. También pasaba al recargar una canción a medio escribir. Los archivos que ya guardaste se abren bien ahora.
+
 ## 1.24.0 (2026-12-31)
 
 **Nuevo**

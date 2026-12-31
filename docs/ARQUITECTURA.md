@@ -40,7 +40,7 @@ Las dependencias van hacia abajo. `domain/` no importa nada de las demás capas;
 src/
   app/          App.vue (solo composición), session.ts (une motor y store), shortcuts.ts, editing.ts y
                 editShortcuts.ts (modo edición), fullScreen.ts, soundBank.ts, useFileDrop.ts, theme.css
-  engine/       ScoreEngine: alphaTabEngine.ts, scoreView.ts (Score a vistas simples), orchestraSheet.ts (la vista de orquesta), excerpt.ts (recorta compases),
+  engine/       ScoreEngine: alphaTabEngine.ts, scoreView.ts (Score a vistas simples), orchestraSheet.ts (la vista de orquesta), pitched.ts (quita las cuerdas inventadas), excerpt.ts (recorta compases),
                 tuning.ts (cambia la afinación), clicks.ts (coloca los clics del metrónomo),
                 editable.ts (la puerta al Score), editCursor.ts (cursor sobre la hoja), saveGp.ts, frames.ts y playhead.ts
                 (notas y posición en cada cuadro), theme.ts, sheetStyle.ts (tipografía, números, plicas y

@@ -15,6 +15,7 @@ import { wrongBars } from './fill';
 import { TrackTimeline } from './frames';
 import { toLoadError } from './loadError';
 import { dressed } from './orchestraSheet';
+import { dropMadeUpStrings } from './pitched';
 import { Playhead } from './playhead';
 import { countLossyCurves, toGp } from './saveGp';
 import {
@@ -69,7 +70,8 @@ function parse(data: Uint8Array, settings: alphaTab.Settings): alphaTab.model.Sc
   try {
     const score = alphaTab.importer.ScoreLoader.loadScoreFromBytes(data, settings);
     if (!score.tracks.length || !score.masterBars.length) throw new Error('Empty score');
-    if (joinLinkedStaves(score)) score.finish(settings);
+    const joined = joinLinkedStaves(score);
+    if (dropMadeUpStrings(score) || joined) score.finish(settings);
     return score;
   } catch (cause) {
     throw toLoadError(data, cause);

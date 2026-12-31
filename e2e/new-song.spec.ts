@@ -110,3 +110,18 @@ test('a piano song opens with its keyboard', async ({ page }) => {
   await start(page, 'Sin título');
   await expect(button(page, 'Teclado')).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('a piano being written is still a piano after a reload', async ({ page }) => {
+  await button(page, 'Nueva').click();
+  await guide(page).getByLabel('Título').fill('Para piano');
+  await button(page, '3. Tono y pistas').click();
+  await guide(page).getByLabel('Piano', { exact: true }).check();
+  await guide(page).getByLabel('Guitarra', { exact: true }).uncheck();
+  await start(page, 'Para piano');
+  await type(page, 'c ArrowRight d ArrowRight e');
+  await expect(page.getByText('Cambios guardados')).toBeVisible();
+  await page.reload();
+  await button(page, /^Para piano/).click();
+  await expect(button(page, 'Tono de Piano: 0')).toBeVisible();
+  await expect(button(page, 'Tablatura')).toBeDisabled();
+});
