@@ -164,9 +164,9 @@ Pedidos pendientes. El orden y los detalles de interacción son propuestas para 
 
 ### Pestañas y fragmentos
 
-- [ ] **Varias tablaturas abiertas.** Abrir archivos y canciones de la biblioteca en pestañas dentro de GP Reader. Poder cambiar de pestaña y cerrarla con ratón, teclado o pantalla táctil. Al cambiar, pausar la anterior y conservar por pestaña la posición, la velocidad, el bucle, el entrenador, las pistas visibles, la pista activa y la mezcla. Solo suena la activa.
-- [ ] **Menú contextual de compases.** Marcar uno o varios compases completos y hacer clic derecho sobre la selección sin perderla. Ofrecer «Abrir selección en otra pestaña», «Repetir selección» y «Quitar selección». Permitir abrir el mismo menú con teclado y desde un botón en pantallas táctiles. Mantener el gesto actual de arrastrar para repetir.
-- [ ] **Nueva tablatura con la selección.** Crear una pestaña independiente con solo los compases marcados, incluidos ambos extremos. Se propone conservar todas las pistas y la mezcla de partida. Mantener el tempo, el compás, la tonalidad, la afinación y la cejilla vigentes al comenzar, y respetar sus cambios internos. Identificar el fragmento por canción y rango de origen.
+- [x] **Varias tablaturas abiertas.** Abrir archivos y canciones de la biblioteca en pestañas dentro de GP Reader. Poder cambiar de pestaña y cerrarla con ratón, teclado o pantalla táctil. Al cambiar, pausar la anterior y conservar por pestaña la posición, la velocidad, el bucle, el entrenador, las pistas visibles, la pista activa y la mezcla. Solo suena la activa.
+- [x] **Menú contextual de compases.** Marcar uno o varios compases completos y hacer clic derecho sobre la selección sin perderla. Ofrecer «Abrir selección en otra pestaña», «Repetir selección» y «Quitar selección». Permitir abrir el mismo menú con teclado y desde un botón en pantallas táctiles. Mantener el gesto actual de arrastrar para repetir.
+- [x] **Nueva tablatura con la selección.** Crear una pestaña independiente con solo los compases marcados, incluidos ambos extremos. Se propone conservar todas las pistas y la mezcla de partida. Mantener el tempo, el compás, la tonalidad, la afinación y la cejilla vigentes al comenzar, y respetar sus cambios internos. Identificar el fragmento por canción y rango de origen.
 
 **Aceptación**
 
@@ -174,7 +174,7 @@ Pedidos pendientes. El orden y los detalles de interacción son propuestas para 
 - Marcar del compás 9 al 12 y abrir la selección. La pestaña nueva contiene cuatro compases. La hoja, el mapa, la navegación y el audio se limitan a ellos incluso con el bucle apagado. Cambiar su velocidad, comprobar que el original conserva sus ajustes, cerrarlo y seguir practicando el fragmento.
 - Probar un compás aislado, una selección en sentido inverso, un cambio de tempo y cortes en ligaduras y repeticiones. Ningún salto debe salir del fragmento.
 
-**Implementación propuesta.** Separar la identidad de cada pestaña del identificador del archivo para que dos fragmentos no compartan ajustes por accidente. Mantener el modelo de alphaTab dentro del motor. Hoy `barsSelected` activa el bucle directamente en `src/app/session.ts`. Conservar el rango seleccionado al abrir el menú y distinguirlo del estado de repetición. Evaluar `display.startBar` y `display.barCount` para la hoja y comprobar por separado los límites de reproducción y navegación.
+**Cómo quedó.** El fragmento no usa `display.startBar`: se recorta el `Score` recién leído (`src/engine/excerpt.ts`), y así ninguna parte de la aplicación puede salirse. Los compases del fragmento se numeran desde 1; la pestaña y la cabecera dicen de qué compases de la canción salen. Los ajustes de un fragmento duran mientras su pestaña está abierta. Las pestañas no se recuerdan al recargar. Detalles en [ARQUITECTURA.md](ARQUITECTURA.md#flujos).
 
 ### Práctica a pantalla completa
 

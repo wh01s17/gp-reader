@@ -41,6 +41,8 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Avanza o retrocede por compases. Para saltar a uno concreto, pulsa el número de compás, escribe el destino y confirma.
 - Pausa para seguir donde quedaste o pulsa Detener para volver al inicio de la canción o del bucle.
 - Bucle por compases o secciones, y un entrenador que sube la velocidad en cada vuelta.
+- Varias tablaturas abiertas en pestañas. Cada una conserva su velocidad, bucle, pistas y posición.
+- Compases en su propia pestaña: arrastra para elegirlos, haz clic derecho y abre la selección. En el teléfono, usa el botón ⋮ junto a Bucle.
 - Metrónomo y cuenta previa.
 - Mapa de la canción para ver qué toca cada pista y saltar a cualquier parte.
 
@@ -72,6 +74,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 | `L` | Bucle. También puedes arrastrar sobre la tablatura |
 | `S` / `M` | Solo o silencio de la pista activa |
 | `F` / `K` | Mostrar u ocultar el mástil o el teclado |
+| `,` / `.` | Pestaña anterior o siguiente |
 | `?` | Ver todos los atajos |
 
 <details>

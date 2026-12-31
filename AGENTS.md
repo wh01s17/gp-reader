@@ -46,7 +46,7 @@ La instalación en Wine es **solo referencia de comportamiento**. La carpeta `Gu
 | `pnpm format` | Formato y arreglos automáticos de Biome |
 | `pnpm test` | Pruebas unitarias (Vitest) |
 | `pnpm test:e2e` | Pruebas de navegador contra el build de producción (Playwright) |
-| `pnpm test:corpus` | Abre los archivos de prueba de alphaTab en la aplicación (antes: `node tools/fetch-corpus.mjs`). Repítelo si cambia `src/engine/` |
+| `pnpm test:corpus` | Abre los archivos de prueba de alphaTab en la aplicación y prueba fragmentos de cada uno (antes: `node tools/fetch-corpus.mjs`). Repítelo si cambia `src/engine/` |
 | `pnpm build` | Build estático en `dist/` |
 
 Antes de dar una tarea por hecha: `pnpm check`, `pnpm test` y, si afecta a la UI, `pnpm test:e2e`.

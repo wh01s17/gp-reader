@@ -1,12 +1,13 @@
 # Estado
 
 **Fase actual:** 4 terminada: versión 1.9.2. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
-**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Se propone empezar por las pestañas para poder abrir una selección de compases en otra pestaña. El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
+**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Las pestañas y los fragmentos están hechos, sin número de versión todavía. Sigue la [práctica a pantalla completa](PLAN.md#práctica-a-pantalla-completa). El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 367 pruebas unitarias y 71 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 380 pruebas unitarias y 81 de navegador.
+- Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
 - Fase 4: biblioteca local, uso sin conexión e instalación, secciones, mapa, ayuda, impresión y exportación a MIDI y WAV.
@@ -45,16 +46,27 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 - Interfaz en español, escritorio primero.
 - Vue con Vite, sin Nuxt.
 - Guardar solo en `.gp`.
+- Pestañas: la tira aparece desde la segunda, abrir una canción ya abierta va a su pestaña y al recargar no se recuperan.
+- Fragmentos: conservan la velocidad y la mezcla de partida, se numeran desde 1 y sus ajustes se pierden al cerrar la pestaña.
 
 ## Sin comprobar
 
 - MusicXML, TablEdit y Capella con canciones reales de usuarios: se probaron los archivos de alphaTab, casi todos cortos, y de Capella hay uno solo.
+- Mantener el dedo sobre un compás para abrir el menú, en un teléfono de verdad. En iOS no se espera que funcione; queda el botón junto a Bucle.
 - Safari y teléfonos reales. Las pruebas de navegador incluyen teléfonos emulados en Chromium desde 360 × 640 de pie y 568 × 320 acostados.
 - Firefox, que es el navegador del usuario. Falta repetir en escritorio el recorrido con teclado que falló en Firefox 162 sin interfaz gráfica y probar el resto de la suite. La integración continua solo usa Chromium.
 
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-30 (pestañas y fragmentos)
+
+Varias tablaturas abiertas a la vez, menú de compases (clic derecho, tecla de menú o botón junto a Bucle) y fragmentos en una pestaña propia. Entre 1360 y 1439 px, Bucle y Entrenador van sin icono para que la fila siga cabiendo.
+
+Comprobado: `pnpm check`, `pnpm test` (380), `pnpm test:e2e` (81) y `pnpm test:corpus`, que ahora también corta tres tramos de cada archivo y compara notas y tempo. Capturas a 1360, 1000, 568 y 360 px. Pendiente: Firefox y lo nuevo de "Sin comprobar".
+
+De la revisión de la 1.9.2, `Mayús+Espacio` durante la reproducción ya no pausa (lo cubre `e2e/transport.spec.ts`). Siguen abiertos los otros tres comportamientos.
 
 ### 2026-12-30 (reproducción centrada)
 

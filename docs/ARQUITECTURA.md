@@ -39,14 +39,15 @@ Las dependencias van hacia abajo. `domain/` no importa nada de las demás capas;
 ```
 src/
   app/          App.vue (solo composición), session.ts (une motor y store), shortcuts.ts, useFileDrop.ts, theme.css
-  engine/       ScoreEngine: alphaTabEngine.ts, scoreView.ts (Score a vistas simples), frames.ts y playhead.ts
+  engine/       ScoreEngine: alphaTabEngine.ts, scoreView.ts (Score a vistas simples), excerpt.ts (recorta compases),
+                frames.ts y playhead.ts
                 (notas y posición en cada cuadro), theme.ts, export.ts, loadError.ts, types.ts
-  domain/       funciones puras y probadas: velocidad, entrenador, compases, mástil, teclado, alturas,
+  domain/       funciones puras y probadas: velocidad, entrenador, compases, pestañas, mástil, teclado, alturas,
                 instrumentos, temas, acabados, disposiciones. types.ts, los tipos que comparten todos
   editing/      CommandBus, comandos, cursor (desde la fase 5; aún no existe)
   store/        practice.ts y library.ts (Pinia)
   storage/      library.ts (IndexedDB), preferences.ts y songSettings.ts (localStorage)
-  features/     home/ shell/ settings/ library/ export/ view/ score-view/ timeline/ transport/ speed/
+  features/     home/ shell/ tabs/ settings/ library/ export/ view/ score-view/ timeline/ transport/ speed/
                 tracks/ mixer/ instruments/ (mástil y teclado)
   ui/           piezas sin lógica de la app: deslizador, menú, diálogo, tamaños, applyTheme.ts, motion.ts
   offline/      sw.js
@@ -160,6 +161,12 @@ El `CommandBus` pasa cada `execute` y `undo` por `edit()`, que después hace sie
 
 **Abrir:** archivo → `ArrayBuffer` → `ScoreLoader` → si falla, `LoadError` y el documento anterior sigue abierto → vistas de pistas al store → render de la primera pista → MIDI → `ready`.
 
+**Pestañas:** hay un solo motor. Cada pestaña guarda en la sesión los bytes de su archivo y su práctica (`Practice`: posición, velocidad, bucle, entrenador, pistas y mezcla, con solo y silencio), y mostrarla vuelve a cargar el archivo. Abrir, cambiar y cerrar pasan de a uno por `inTurn`. La identidad es la canción, o la canción más el rango si es un fragmento (`domain/tabs`): abrir algo ya abierto va a su pestaña. `store.songId` es `null` en un fragmento, y por eso sus ajustes no llegan a `localStorage`. La tira se ve desde la segunda pestaña, y la última no se cierra.
+
+**Fragmento:** `engine.load(bytes, pistas, rango)` → `excerpt` recorta el `Score` → el resto de la aplicación ve una canción corta. El primer compás hereda tempo, barrado, instrumento, volumen y paneo; compás, tonalidad, afinación y cejilla ya están en cada compás o pista. Una nota ligada a otra anterior al corte se toca. Las repeticiones que no caben enteras y los saltos (segno, coda) se quitan.
+
+**Menú de compases:** clic derecho, dedo mantenido, tecla de menú o el botón junto a Bucle → `session.openBarMenu` decide el rango: el elegido (`store.loop`, esté o no repitiéndose) o, si se señala un compás de afuera, solo ese. `engine.highlight` lo marca mientras el menú está abierto, sin cambiar lo que suena.
+
 **Mezcla:** `session.setMix` cambia la pista y las que comparten su canal → el volumen que recibe el motor es el de la pista por el de la canción (`songVolume`) → `engine.setTrackMix`. Al exportar audio se usa la mezcla de las pistas, sin `songVolume` ni el general.
 
 **Velocidad:** tecla o clic → `session.setSpeed` → `store.speed` (redondeado a 1 % y limitado de 0,25 a 2) → `engine.setSpeed` → se guarda para la canción. No pausa ni regenera el MIDI. Los BPM mostrados son el tempo del compás actual por la velocidad.
@@ -194,5 +201,7 @@ El `CommandBus` pasa cada `execute` y `undo` por `edit()`, que después hace sie
 | 13 | Doce temas a elección | Un solo tema, Tokyo Night: era la decisión inicial; el usuario pidió poder elegir |
 | 14 | Seis disposiciones fijas, elegidas en miniatura | Arrastrar los paneles libremente: más complejo de usar para un resultado que cabe en seis casos |
 | 15 | Cambiar el instrumento como ajuste de práctica | Editar el `Score`: sería una edición, con deshacer y guardado, para algo que solo afecta a lo que se oye |
+| 16 | Recortar el `Score` para los fragmentos | `display.startBar` y `barCount`: solo limitan la hoja; mapa, navegación, audio, exportación y numeración necesitarían cada uno su propio límite |
+| 17 | Un motor que recarga al cambiar de pestaña | Un motor por pestaña: cada uno con su sintetizador, su banco de sonidos y su hoja en memoria |
 
 Para cambiar una decisión, añade una fila con el motivo; no reescribas las anteriores.

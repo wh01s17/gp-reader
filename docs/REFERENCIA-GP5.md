@@ -63,6 +63,8 @@ Los nuestros siguen a GP5 salvo cuando el navegador o el sistema reservan la com
 | Pista anterior / siguiente | Ctrl+↑ / ↓ | Igual |
 | Marcador anterior / siguiente | Mayús+Tab / Ctrl+Tab | Alt+Mayús+← / → |
 | Abrir | Ctrl+O | Igual, y O |
+| Pestaña anterior / siguiente | No tiene | `,` / `.` (el navegador reserva Ctrl+Tab) |
+| Cerrar la pestaña | No tiene | Mayús+W |
 | Imprimir | Ctrl+P | Igual |
 | Guardar | Ctrl+S | Editor: igual |
 | Partitura nueva | Ctrl+N | Editor: desde el menú |

@@ -75,6 +75,9 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 29. **Un MusicXML sin tablatura abre como partitura**, sin cuerda ni traste: se ve en el teclado, no en el mástil. alphaTab no calcula digitaciones.
 30. **De Capella solo se lee `.capx`** (el `.cap` antiguo es binario), y de TablEdit, lo guardado con la versión 3 o posterior y sin protección.
 
+31. **Para recortar compases no basta con acortar las listas**: las notas guardan enlaces (ligadura, slide, hammer-on) hacia las que ya no están. Pasar por `JsonConverter` los rehace, y los que apuntan fuera desaparecen. Antes hay que heredar lo que se anota solo donde cambia (tempo, `beamingRules`, automatizaciones de instrumento, volumen y paneo), copiar las notas de los compases con `simileMark` y reescribir la letra, que se cuenta desde la primera sílaba. Lo hace `src/engine/excerpt.ts`, probado con tres cortes en cada archivo del corpus.
+32. **`contextmenu` en Linux y Mac llega al apretar, no al soltar**: un `popover="auto"` abierto ahí se cierra al soltar el botón. El menú de compases usa `manual`.
+
 ## Comprobar con MuseScore
 
 MuseScore 4.7.8 (`mscore`) abre los `.gp` exportados. Notas en el MusicXML que genera, desde el original y desde el exportado:
