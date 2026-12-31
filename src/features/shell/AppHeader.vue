@@ -2,21 +2,16 @@
 import { computed } from 'vue';
 import { useSession } from '../../app/session';
 import { missingIn } from '../../domain/editing';
-import { rangeName } from '../../domain/tabs';
-import type { ScoreInfo } from '../../domain/types';
 import FileMenu from '../library/FileMenu.vue';
 import SettingsMenu from '../settings/SettingsMenu.vue';
 import TrackSwitch from '../tracks/TrackSwitch.vue';
 import ViewControls from '../view/ViewControls.vue';
 
-const props = defineProps<{ info: ScoreInfo }>();
 const session = useSession();
 const { store } = session;
 const sidebarLabel = computed(() =>
   store.sidebar ? 'Ocultar panel de pistas y sonido' : 'Mostrar panel de pistas y sonido',
 );
-const credits = computed(() => [props.info.artist, props.info.album].filter(Boolean).join(', '));
-const excerpt = computed(() => store.tabs.find((tab) => tab.id === store.tab)?.range);
 /** Fuera de la edición, lo que quedó por corregir. */
 const wrong = computed(() => {
   const [first] = store.wrongBars;
@@ -26,6 +21,8 @@ const wrong = computed(() => {
     count > 1 ? `${count} compases por corregir` : `Compás ${first.bar + 1}: ${missingIn(first)}`;
   return { first, text };
 });
+/** Un teléfono acostado no tiene alto para una fila con una sola pestaña: el nombre va aquí. */
+const alone = computed(() => (store.tabs.length === 1 ? store.tabs[0] : null));
 const mixing = defineModel<boolean>('mixing', { required: true });
 defineEmits<{ open: []; create: []; help: []; about: [] }>();
 </script>
@@ -50,11 +47,11 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
       </button>
       <FileMenu @pick="$emit('open')" @create="$emit('create')" />
       <div class="song">
-        <h1 class="title" :title="store.songTitle">{{ store.songTitle }}</h1>
+        <!-- A la vista está en su pestaña. -->
+        <h1 class="title" :class="{ alone }" :title="store.songTitle">{{ store.songTitle }}</h1>
         <p v-if="store.edited" class="edited">Editada</p>
         <button v-if="wrong" type="button" class="wrong" title="Ir a ese compás para corregirlo" @click="session.fixBar(wrong.first)">{{ wrong.text }}</button>
-        <p v-if="excerpt" class="excerpt">{{ rangeName(excerpt) }}</p>
-        <p v-if="credits" class="artist" :title="credits">{{ credits }}</p>
+        <p v-if="alone?.credits" class="artist" :title="alone.credits">{{ alone.credits }}</p>
       </div>
     </div>
     <ViewControls class="view" />
@@ -142,6 +139,7 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
 }
 
 .song {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -151,27 +149,12 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
   margin-inline: 0.75rem;
 }
 
+/* Para lectores de pantalla. */
 .title {
-  font-size: 1.125rem;
-  font-weight: 700;
-  line-height: 1.2;
-}
-
-.title,
-.excerpt,
-.artist {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* Bajo el título: así la barra mide lo mismo con cualquier canción. */
-.artist {
-  flex-basis: 100%;
-  color: var(--text-dim);
-  font-size: var(--small);
-  line-height: 1.2;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
 }
 
 /* En dos filas: la canción y sus menús arriba, la vista abajo. */
@@ -198,14 +181,15 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
   }
 
   .identity {
-    flex: 1 0 calc(100% - 3.5rem);
+    flex: 1 0 5rem;
   }
 
   .song {
     margin-inline: 0.25rem;
   }
 
-  .settings {
+  .settings,
+  .editing {
     order: -1;
   }
 
@@ -214,17 +198,46 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
   }
 
   .view {
-    flex: 1 0 auto;
+    flex: 1 0 100%;
     order: 0;
   }
 
   .editing {
     margin: 0;
   }
+}
 
-  /* En un fragmento importa más de qué compases es. */
-  .excerpt + .artist {
-    display: none;
+.artist {
+  display: none;
+}
+
+@media (max-height: 430px) {
+  .title.alone {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .title.alone,
+  .artist {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 681px) and (max-height: 430px) {
+  .artist {
+    display: block;
+    flex-basis: 100%;
+    color: var(--text-dim);
+    font-size: var(--small);
+    line-height: 1.2;
   }
 }
 
@@ -243,7 +256,8 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
     flex: none;
   }
 
-  .settings {
+  .settings,
+  .editing {
     order: 1;
   }
 }
@@ -252,10 +266,6 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
   .header {
     padding-inline: 0.5rem;
     gap: 0.25rem;
-  }
-
-  .artist {
-    display: none;
   }
 }
 </style>

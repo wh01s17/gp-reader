@@ -39,7 +39,8 @@ test('the bar fits at every width without cutting its buttons', async ({ page })
     await page.setViewportSize({ width, height });
     for (const name of ['Archivo', 'Tablatura', 'Orquesta', 'Acorde', 'Editar', 'Ajustes'])
       await expect(button(page, name)).toBeInViewport({ ratio: 1 });
-    const title = page.getByRole('heading', { level: 1 });
+    const title = page.getByRole('navigation').getByText('Ejercicio en Mi menor');
+    await expect(title).toBeInViewport({ ratio: 1 });
     expect(await title.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     const tall = (await page.locator('header').first().boundingBox())?.height ?? 0;
     expect(Math.round(tall / 50)).toBe(rows);

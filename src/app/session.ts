@@ -8,7 +8,14 @@ import { nextSection } from '../domain/sections';
 import { SHEET_STYLE_KEYS } from '../domain/sheetStyle';
 import { songId } from '../domain/songId';
 import { clampSpeed, stepSpeed } from '../domain/speed';
-import { rangeInSong, type TabView, tabAfterClosing, tabBeside, tabId } from '../domain/tabs';
+import {
+  creditsOf,
+  rangeInSong,
+  type TabView,
+  tabAfterClosing,
+  tabBeside,
+  tabId,
+} from '../domain/tabs';
 import { themeOf } from '../domain/themes';
 import { DEFAULT_TRAINER, normalizeTrainer, speedAfterLaps } from '../domain/trainer';
 import { clampTranspose, totalTranspose } from '../domain/transpose';
@@ -267,6 +274,9 @@ export function createSession() {
     const bar = Math.min(practice.bar ?? 0, info.barCount - 1);
     const loopOn = Boolean(loop && practice.loopOn);
     documents.set(tab.id, document);
+    // Se conocen al leerla, y antes de mostrar la pestaña: así no cambia de ancho.
+    tab.title = info.title || tab.title;
+    tab.credits = creditsOf(info);
     const tabs = [...store.tabs];
     if (!tabs.some((t) => t.id === tab.id)) {
       const place = tabs.findIndex((t) => t.id === after);
@@ -348,9 +358,6 @@ export function createSession() {
           if (!draft) throw error;
           return show(tabView, document);
         });
-        // El título de la canción se conoce al leerla.
-        const tab = store.tabs.find((t) => t.id === id);
-        if (tab && store.info?.title) tab.title = store.info.title;
       }
       const title = store.tabs.find((t) => t.id === id)?.title ?? '';
       if (fileName) void library.save({ id, title, artist: store.info?.artist ?? '' }, bytes);

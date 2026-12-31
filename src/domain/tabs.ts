@@ -1,13 +1,18 @@
-import type { BarRange } from './types';
+import type { BarRange, ScoreInfo } from './types';
 
 /** Una tablatura abierta. */
 export interface TabView {
   /** La misma canción entera y cada fragmento suyo son pestañas distintas, con ajustes distintos. */
   id: string;
   title: string;
+  /** De quién es y en qué disco. */
+  credits?: string;
   /** Compases de la canción de origen, si es un fragmento. */
   range: BarRange | null;
 }
+
+export const creditsOf = ({ artist, album }: Pick<ScoreInfo, 'artist' | 'album'>): string =>
+  [artist, album].filter(Boolean).join(', ');
 
 export const tabId = (songId: string, range: BarRange | null): string =>
   range ? `${songId}#${range.start}-${range.end}` : songId;

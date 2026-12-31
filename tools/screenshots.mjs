@@ -70,7 +70,7 @@ async function open(at, name, tex) {
 }
 
 async function save({ page }, path) {
-  await page.mouse.move(0, 0);
+  await page.mouse.move(700, 5);
   await page.waitForTimeout(500);
   await page.screenshot({ path });
   await page.context().close();

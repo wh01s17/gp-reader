@@ -30,14 +30,16 @@ function onKeydown(event: KeyboardEvent, id: string) {
 </script>
 
 <template>
-  <nav ref="strip" class="strip" aria-label="Tablaturas abiertas">
+  <nav ref="strip" class="strip" :class="{ alone: store.tabs.length === 1 }" aria-label="Tablaturas abiertas">
     <ul class="tabs">
       <li v-for="tab in store.tabs" :key="tab.id" class="tab" :class="{ current: tab.id === store.tab }" @auxclick.middle.prevent="close(tab.id)">
-        <button type="button" class="select" :aria-current="tab.id === store.tab ? 'page' : undefined" :title="tabName(tab)" @click="session.showTab(tab.id)" @keydown="onKeydown($event, tab.id)">
+        <button type="button" class="select" :aria-current="tab.id === store.tab ? 'page' : undefined" :aria-label="tabName(tab)" :title="[tabName(tab), tab.credits].filter(Boolean).join('\n')" @click="session.showTab(tab.id)" @keydown="onKeydown($event, tab.id)">
           <span class="name">{{ tab.title }}</span>
           <span v-if="tab.range" class="range">{{ tabName({ ...tab, title: '' }) }}</span>
+          <span v-if="tab.credits" class="credits">{{ tab.credits }}</span>
         </button>
-        <button type="button" class="close" :aria-label="`Cerrar: ${tabName(tab)}`" title="Cerrar" @click="close(tab.id)">
+        <!-- La última no se cierra: siempre queda una canción a la vista. -->
+        <button v-if="store.tabs.length > 1" type="button" class="close" :aria-label="`Cerrar: ${tabName(tab)}`" title="Cerrar" @click="close(tab.id)">
           <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
         </button>
       </li>
@@ -82,16 +84,37 @@ function onKeydown(event: KeyboardEvent, id: string) {
 
 .select {
   display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  max-width: 15rem;
+  align-items: baseline;
+  line-height: 2.25rem;
+  gap: 0.5rem;
+  max-width: min(24rem, 75vw);
   padding-inline: 1rem 0.25rem;
 }
 
-.name {
+.select:last-child {
+  padding-inline-end: 1rem;
+}
+
+.name,
+.credits {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* El autor usa lo que deje libre el título. */
+.name {
+  flex: none;
+  max-width: 100%;
+}
+
+.name:has(+ .range) {
+  max-width: calc(100% - 4rem);
+}
+
+.credits {
+  color: var(--text-dim);
+  font-size: var(--small);
 }
 
 .range {
@@ -112,6 +135,13 @@ function onKeydown(event: KeyboardEvent, id: string) {
   stroke: currentColor;
   stroke-width: 1.75;
   stroke-linecap: round;
+}
+
+/* Acostado, un teléfono no tiene alto que ceder: el nombre va en la barra. */
+@media (max-height: 430px) {
+  .alone {
+    display: none;
+  }
 }
 
 @media (hover: hover) {

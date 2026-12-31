@@ -4,6 +4,14 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.42.1 (2026-12-31)
+
+**Cambia**
+- El nombre de la canción va siempre en su pestaña, junto al autor y el disco, también si hay una sola abierta. Antes estaba además en la barra de arriba, repetido y descuadrado.
+
+**Corrige**
+- En el teléfono, una pestaña recién abierta ya no queda cortada en el borde.
+
 ## 1.42.0 (2026-12-31)
 
 **Nuevo**

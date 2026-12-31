@@ -120,8 +120,8 @@ onBeforeUnmount(() => {
       data-testid="file"
       @change="onPick"
     />
-    <TabStrip v-if="store.tabs.length > 1" />
-    <AppHeader v-if="store.info" v-model:mixing="mixing" data-enter="top" :info="store.info" @open="pickFile" @create="creator?.show()" @help="help?.show()" @about="about?.show()" />
+    <TabStrip v-if="store.info" data-enter="top" />
+    <AppHeader v-if="store.info" v-model:mixing="mixing" data-enter="top" @open="pickFile" @create="creator?.show()" @help="help?.show()" @about="about?.show()" />
     <NewSongDialog ref="creator" />
     <ShortcutsDialog ref="help" />
     <AboutDialog ref="about" />

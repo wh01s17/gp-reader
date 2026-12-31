@@ -54,7 +54,8 @@ test.beforeEach(async ({ page }) => {
 
 test('each tab keeps its own speed, loop, track, mix and place', async ({ page }) => {
   await openFile(page, 'Primera');
-  await expect(tabs(page)).toBeHidden();
+  // Una sola no se puede cerrar.
+  await expect(tabs(page).getByRole('button')).toHaveCount(1);
   await setField(page, 'Velocidad en porcentaje', 70);
   await loop(page, 2, 4);
   await button(page, 'Compás siguiente').click();
@@ -93,6 +94,37 @@ test('each tab keeps its own speed, loop, track, mix and place', async ({ page }
   await expect(page.getByRole('button', { name: /^Bajo/ })).toHaveAttribute('aria-current', 'true');
 });
 
+test('the title and the artist are always on the tab, and only there', async ({ page }) => {
+  const by = (artist: string) => exercise.replace('GP Reader', artist);
+  const header = page.locator('header').first();
+  const alone = async () => {
+    await expect(header).not.toContainText('banda', { useInnerText: true });
+    // Queda para los lectores de pantalla, sin ocupar lugar.
+    const title = await page.getByRole('heading', { level: 1 }).boundingBox();
+    expect(title?.width).toBeLessThanOrEqual(1);
+  };
+  await openFile(page, 'Primera', by('Una banda'));
+  await expect(tabs(page)).toContainText('PrimeraUna banda');
+  await alone();
+  // Al entrar baja hasta su lugar.
+  const place = () => tab(page, 'Primera').boundingBox();
+  await expect.poll(async () => (await place())?.y).toBe(0);
+  const before = await place();
+
+  await openFile(page, 'Segunda', by('Otra banda'));
+  await expect(tabs(page)).toContainText('SegundaOtra banda');
+  await alone();
+  const after = await place();
+  expect([after?.x, after?.y]).toEqual([before?.x, before?.y]);
+
+  // Un teléfono acostado no tiene alto de sobra: con una sola, el nombre va en la barra.
+  await button(page, 'Cerrar: Primera').click();
+  await page.setViewportSize({ width: 740, height: 360 });
+  await expect(tabs(page)).toBeHidden();
+  await expect(header).toContainText('Segunda', { useInnerText: true });
+  await expect(header).toContainText('Otra banda', { useInnerText: true });
+});
+
 test('a tab left before it was ready keeps its place', async ({ page }) => {
   await openFile(page, 'Primera');
   for (let i = 0; i < 4; i++) await button(page, 'Compás siguiente').click();
@@ -127,7 +159,7 @@ test('tabs close from the keyboard and the mouse, and a broken file closes none'
   await expect(tabs(page).getByRole('listitem')).toHaveCount(2);
   await page.keyboard.press('Shift+W');
   await expect(page.getByRole('heading', { name: 'Tercera' })).toBeVisible();
-  await expect(tabs(page)).toBeHidden();
+  await expect(tabs(page).getByRole('button')).toHaveCount(1);
   await page.keyboard.press('Shift+W');
   await expect(page.getByRole('heading', { name: 'Tercera' })).toBeVisible();
 });
@@ -147,7 +179,7 @@ test('the marked bars open in their own tab and nothing leaves them', async ({ p
   await expect(menu).toBeHidden();
 
   await expect(tab(page, 'Primera (3-6)')).toHaveAttribute('aria-current', 'page');
-  await expect(page.getByText('Compases 3 a 6')).toBeVisible();
+  await expect(tabs(page)).toContainText('(3-6)');
   await ready(page);
   await expect(button(page, 'Compás 1 de 4')).toBeVisible();
   await expect(button(page, 'Bucle')).toHaveAttribute('aria-pressed', 'false');
@@ -167,7 +199,7 @@ test('the marked bars open in their own tab and nothing leaves them', async ({ p
   await expect(field(page, 'Primer compás del bucle')).toHaveValue('3');
   await button(page, 'Cerrar: Primera').click();
   await ready(page);
-  await expect(page.getByText('Compases 3 a 6')).toBeVisible();
+  await expect(tabs(page)).toContainText('(3-6)');
   await expect(speed(page)).toHaveValue('50');
 
   // Un fragmento del fragmento sigue contando desde la canción.
