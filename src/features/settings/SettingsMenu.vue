@@ -208,6 +208,11 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
               <input type="checkbox" :checked="store.singleLine" @change="set({ singleLine: checked($event) })" />
               Todo en una línea
             </label>
+            <label class="check">
+              <input type="checkbox" :checked="store.repeatSigns" @change="set({ repeatSigns: checked($event) })" />
+              Signos de repetir compases
+            </label>
+            <p class="hint">Sin ellos, cada compás muestra las notas que repite.{{ store.edited ? ' Como esta canción tiene cambios, puede que lo veas recién al volver a abrirla.' : '' }}</p>
             <SwatchPicker v-slot="{ id: font }" four legend="Símbolos" :options="musicFonts" :model-value="store.musicFont" @update:model-value="set({ musicFont: $event })">
               <SheetSample :font="font" />
             </SwatchPicker>

@@ -1,6 +1,6 @@
 import type * as alphaTab from '@coderline/alphatab';
 import type { EditContext } from '../engine/editable';
-import { farLinks, relink } from './relink';
+import { farLinks, relink } from '../engine/relink';
 
 type Staff = alphaTab.model.Staff;
 type Fields = Record<string, unknown>;

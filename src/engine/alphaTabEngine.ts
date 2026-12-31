@@ -31,6 +31,7 @@ import {
   separateDrums,
 } from './scoreView';
 import { musicFamily, prepareStyle } from './sheetStyle';
+import { notePrints, restoreSigns, withSigns, writeOut } from './simile';
 import { colorSheet } from './theme';
 import { retune } from './tuning';
 import type { EngineEvents, GpFile, KeptScore, ScoreEngine, SheetView } from './types';
@@ -153,6 +154,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
   #drag: { from: Beat; to: Beat } | null = null;
   readonly #editCursor: EditCursorLayer;
   #checksBars = false;
+  #repeatSigns = true;
   /** alphaTab está dibujando la hoja en otro hilo. */
   #drawing: ReturnType<typeof setTimeout> | null = null;
   #afterDrawing: (() => void)[] = [];
@@ -280,6 +282,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     const kept = data instanceof Uint8Array ? null : keptScores.get(data);
     const whole = kept ?? parse(data as Uint8Array, this.#api.settings);
     const score = range ? excerpt(whole, range, this.#api.settings) : whole;
+    if (!this.#repeatSigns) writeOut(score, this.#api.settings);
     applyNotation(score, this.#notation);
     separateDrums(score);
     const retuned = score.tracks.filter((track, i) => retune(track, tunings[i] ?? null));
@@ -318,8 +321,10 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
   saveGp(draft = false): GpFile | null {
     const { score, settings } = this.#api;
     if (!score) return null;
-    const bytes = withoutRecording(score, draft, () => toGp(score, settings));
-    return { bytes, lossyCurves: countLossyCurves(score) };
+    return withSigns(score, () => ({
+      bytes: withoutRecording(score, draft, () => toGp(score, settings)),
+      lossyCurves: countLossyCurves(score),
+    }));
   }
 
   ownRecording(): Recording | null {
@@ -382,6 +387,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
 
   editContext(): EditContext | null {
     const { score, settings } = this.#api;
+    if (score) notePrints(score);
     return score && { score, settings };
   }
 
@@ -817,6 +823,19 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     this.#revealAfterRender = true;
     this.#api.updateSettings((settings) => {
       settings.display.scale = scale;
+    });
+  }
+
+  setRepeatSigns(on: boolean, now: boolean): void {
+    if (this.#repeatSigns === on) return;
+    this.#repeatSigns = on;
+    const { score, settings } = this.#api;
+    if (!score || !now) return;
+    this.whenDrawn(() => {
+      const change = this.#repeatSigns ? restoreSigns : writeOut;
+      if (!change(score, settings)) return;
+      this.#revealAfterRender = true;
+      this.refresh(null, true);
     });
   }
 

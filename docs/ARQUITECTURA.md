@@ -49,7 +49,7 @@ src/
                 instrumentos, afinaciones, afinador, tono, metrónomo, escalas,
                 acordes, conjuntos, efectos, golpes de batería, temas, acabados, disposiciones. types.ts, los tipos que comparten todos
   editing/      editor.ts (cursor, historial y qué hace cada acción), commands.ts, change.ts (anota y deshace),
-                relink.ts (enlaces entre notas), bars.ts (insertar y borrar compases, agregar voces), staffNotes.ts (notas por su lugar en el
+                bars.ts (insertar y borrar compases, agregar voces), staffNotes.ts (notas por su lugar en el
                 pentagrama), effects.ts (cómo se toca cada nota), grace.ts (apoyaturas), barMarks.ts (compás, tonalidad, tempo, swing y repeticiones), clipboard.ts (copiar y pegar compases), drums.ts (golpes de la batería), tracks.ts (agregar, mover y quitar pistas), setup.ts (nombre, instrumento, afinación y cejilla), reading.ts (las mismas notas en otras cuerdas), passage.ts y
                 beatClip.ts (cambiar, transponer, copiar y pegar varios tiempos), selection.ts (lo elegido), barEditor.ts y
                 trackEditor.ts (la parte del editor de compases y de instrumentos), arrangement.ts (orden de las pistas), words.ts (texto y letra), chords.ts (acordes escritos), refinger.ts (digitación automática), played.ts (lo tocado en un teclado MIDI), commandBus.ts
@@ -145,7 +145,8 @@ export interface InstrumentView {
 ## Edición
 
 - **Un comando** (`ScoreCommand`) es un nombre, el compás que cambia y una función que modifica el modelo. No escribe su inverso: `Change.record` copia los campos antes y después de `finish` y guarda solo lo distinto. Hace falta porque `finish` también cambia notas vecinas (ligaduras, enlaces, let ring) y no lo revierte.
-- Antes de `finish`, `relink` suelta los enlaces que ya no llevan a la nota siguiente.
+- `src/engine/simile.ts` cambia los signos de repetir compases por copias de las notas al cargar (`writeOut`), si así se eligió, y los repone al guardar donde nada cambió (`withSigns`).
+- Antes de `finish`, `relink` (`src/engine/relink.ts`) suelta los enlaces que ya no llevan a la nota siguiente.
 - **Un comando nuevo** se agrega a `everyCommand` en `commands.test.ts`: la prueba genérica lo deshace y rehace sobre una canción y sobre todo el corpus.
 - **Dos lugares donde escribir:** `EditCursor.on` dice si se escribe en la tablatura (`string`) o en el pentagrama (`line`: 0 es la línea de arriba y crece hacia abajo). Lo decide lo que esté a la vista; con ambas, el último clic. `domain/staff.ts` pasa de línea a altura y de vuelta, y elige cuerda y traste; `staffNotes.ts` agrega lo que depende del modelo: clave, armadura, transposición, 8va y alteraciones anteriores. Su prueba dibuja las notas con alphaTab y compara la línea.
 - **Efectos:** `src/domain/effects.ts` tiene nombre, explicación, tecla y dibujo de cada uno, y de ahí salen el panel y la línea de estado. `src/editing/effects.ts` dice cómo se lee y se escribe cada uno en el modelo; para agregar otro bastan esas dos entradas, y las pruebas exigen que se deshaga y que sobreviva a guardar.

@@ -4,6 +4,11 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.45.0 (2026-12-31)
+
+**Nuevo**
+- Se pueden quitar los signos de repetir compases y ver en su lugar las notas que repiten, en Ajustes › Hoja › Signos de repetir compases. Suena igual, el cursor avanza nota por nota y esos compases se pueden editar por separado. El `.gp` que descargues conserva los signos donde nada cambió. Si la canción abierta ya tiene cambios que se pueden deshacer, se ve al volver a abrirla.
+
 ## 1.44.2 (2026-12-31)
 
 **Corrige**

@@ -241,7 +241,7 @@ export function createSession() {
     editing.leave();
     await editing.flushDraft();
     // Antes de cargar: después el motor ya tiene la otra.
-    if (leaving?.editor) leaving.kept = target.keep();
+    if (leaving) leaving.kept = leaving.editor?.hasHistory ? target.keep() : null;
     recording.leave();
     const orchestra = Boolean(practice.orchestra);
     const loading = () => {
@@ -769,6 +769,12 @@ export function createSession() {
       engine.setSheetStyle({ musicFont, tabDigits, tabRhythm, noteSpacing });
     }
     if (change.singleLine !== undefined) engine.setSingleLine(store.singleLine);
+    if (change.repeatSigns !== undefined) {
+      const editor = store.tab === null ? undefined : documents.get(store.tab)?.editor;
+      engine.setRepeatSigns(store.repeatSigns, !editor?.hasHistory);
+      // El tiempo del cursor puede ya no existir.
+      editing.withEditor((e) => e.setNotation(store.sheetNotation));
+    }
     if (change.songVolume !== undefined) for (const i of store.mixes.keys()) sendMix(i);
     if (change.recordingVolume !== undefined) engine.setRecordingVolume(store.recordingVolume);
     if (change.masterVolume !== undefined) engine.setMasterVolume(store.masterVolume);

@@ -29,6 +29,8 @@ export interface Preferences extends SheetStyle {
   uiSize: number;
   /** Todos los compases en una sola línea horizontal. */
   singleLine: boolean;
+  /** Los signos de repetir compases, o las notas que repiten. */
+  repeatSigns: boolean;
   /** No cambia nada en un teléfono: ahí no cabe otra. */
   menuBar: MenuBarStyle;
   /** En el teléfono el panel se abre aparte sobre la hoja. */
@@ -88,6 +90,7 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   orchestraZoom: 0.7,
   uiSize: 1,
   singleLine: false,
+  repeatSigns: true,
   musicFont: 'bravura',
   tabDigits: 'plain',
   tabRhythm: 'auto',

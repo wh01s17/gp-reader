@@ -117,6 +117,11 @@ export class Editor {
     return this.#fromDraft || !this.#bus.pristine;
   }
 
+  /** Hay algo que deshacer o rehacer: las notas de la canción no se pueden cambiar por otras. */
+  get hasHistory(): boolean {
+    return !this.#bus.pristine || this.#bus.nextRedo !== undefined;
+  }
+
   // Dónde se está.
 
   get #context(): EditContext {

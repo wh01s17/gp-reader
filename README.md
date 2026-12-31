@@ -70,6 +70,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Nombre y digitación del acorde que suena.
 - Doce temas, trece mástiles, doce teclados y seis disposiciones.
 - Cuatro tipografías musicales, dos de ellas manuscritas, y a elección los números, el ritmo bajo la tablatura y la separación de las notas.
+- Los signos de repetir compases, o en su lugar las notas que repiten.
 - Lupas para la hoja, tamaño de toda la interfaz y pantalla completa.
 - Barra de arriba simple, o clásica con todos los menús de un programa de escritorio, en Ajustes › Disposición.
 

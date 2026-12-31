@@ -149,6 +149,11 @@ export interface ScoreEngine {
   /** Carga la tipografía si hace falta y redibuja, sin pausar. Si no puede, deja la que había. */
   setSheetStyle(style: SheetStyle): void;
   setZoom(scale: number): void;
+  /**
+   * Los signos de repetir compases o, sin ellos, las notas que repiten. Con `now` en `false` vale desde la próxima
+   * canción que se cargue: deshacer no encontraría las notas de antes.
+   */
+  setRepeatSigns(on: boolean, now: boolean): void;
   /** Todos los compases en una sola línea horizontal. */
   setSingleLine(on: boolean): void;
   /** Si la hoja sigue al cursor durante la reproducción. */

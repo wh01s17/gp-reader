@@ -2,14 +2,14 @@ import * as alphaTab from '@coderline/alphatab';
 import { beatsText, type Span } from '../domain/editing';
 import type { BarRange } from '../domain/types';
 import type { EditContext } from '../engine/editable';
-import { sourceOf } from '../engine/simile';
+import { renumber, sourceOf } from '../engine/simile';
 import { writeMeter } from './barMarks';
 import { blankBar, openBars } from './bars';
 import { ScoreCommand, untie } from './commands';
 import { adapt, beatsOf, type Reading, readingOf, sameReading } from './reading';
 import { keepLyrics, noteWords, type Words } from './words';
 
-const { Bar, Beat, JsonConverter, Note, Score, SimileMark, Staff, SustainPedalMarkerType, Track } =
+const { Bar, JsonConverter, Score, SimileMark, Staff, SustainPedalMarkerType, Track } =
   alphaTab.model;
 type Bar = alphaTab.model.Bar;
 type Beat = alphaTab.model.Beat;
@@ -128,14 +128,6 @@ export function bringChords(source: Staff, staff: Staff): void {
     // Una tabla nueva: la de antes queda anotada para deshacer.
     staff.chords = new Map(staff.chords);
     staff.addChord(id, chord);
-  }
-}
-
-/** La hoja y el sonido los buscan por su número: el de la copia ya puede ser de otro. */
-export function renumber(beats: Beat[]): void {
-  for (const beat of beats) {
-    beat.id = new Beat().id;
-    for (const note of beat.notes) note.id = new Note().id;
   }
 }
 

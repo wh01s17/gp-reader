@@ -184,6 +184,12 @@ export function useMenus(emit: { help: () => void; about: () => void }) {
       checked: store.singleLine,
       run: () => set({ singleLine: !store.singleLine }),
     },
+    {
+      label: 'Signos de repetir compases',
+      icon: 'M18 4 6 20M7 8h.01M17 16h.01',
+      checked: store.repeatSigns,
+      run: () => set({ repeatSigns: !store.repeatSigns }),
+    },
     null,
     {
       label: 'Acercar la hoja',
