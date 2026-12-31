@@ -8,6 +8,8 @@ export interface TrackView {
   program: number;
   /** MIDI de cada cuerda. Índice 0 = cuerda más aguda. */
   tuning: number[];
+  /** La que trae el archivo, por si se cambió. */
+  writtenTuning: number[];
   capo: number;
   /** Al menos 24, o hasta el traste más alto que usa. Cuenta desde la cejuela, no desde la cejilla. */
   fretCount: number;
@@ -61,6 +63,8 @@ export interface TrackMix {
   program: number | null;
   /** Semitonos sobre lo escrito, sin contar los de la canción. */
   transpose: number;
+  /** `null` deja la afinación del archivo. */
+  tuning: number[] | null;
 }
 
 export interface ActiveNote {

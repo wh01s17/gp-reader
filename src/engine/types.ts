@@ -42,6 +42,8 @@ export interface ScoreEngine {
     data: Uint8Array,
     trackIndexes: number[],
     range?: BarRange | null,
+    /** Por pista; `null` deja la del archivo. */
+    tunings?: (number[] | null)[],
   ): Promise<{ info: ScoreInfo; tracks: TrackView[] }>;
   showTracks(indexes: number[]): void;
   /** La pista que siguen `step` y `instrumentView`. */
@@ -68,6 +70,8 @@ export interface ScoreEngine {
   setSpeed(multiplier: number): void;
   setLoop(range: BarRange | null): void;
   setTrackMix(index: number, mix: TrackMix): void;
+  /** Conserva los trastes, el lugar y la reproducción. Devuelve las pistas con sus alturas nuevas. */
+  setTuning(index: number, tuning: number[] | null): TrackView[];
   setMasterVolume(volume: number): void;
   /** 0 los apaga. */
   setMetronome(volume: number): void;

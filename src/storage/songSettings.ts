@@ -22,10 +22,13 @@ export interface SongSettings {
   /** Semitonos de la canción y, aparte, de cada pista. */
   transpose: number;
   transposes: number[];
+  /** Afinación de cada pista; `null` deja la del archivo. */
+  tunings: (number[] | null)[];
 }
 
 const key = (songId: string) => `gp-reader:song:${songId}`;
-const isProgram = (n: unknown): n is number =>
+/** Los números MIDI, de instrumento o de nota, van de 0 a 127. */
+const isMidi = (n: unknown): n is number =>
   Number.isInteger(n) && (n as number) >= 0 && (n as number) < 128;
 const isBar = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0;
 
@@ -45,10 +48,13 @@ export function readSongSettings(songId: string): Partial<SongSettings> {
         balances: raw.balances.map((b) => (typeof b === 'number' ? clampVolume(b) : null)),
       }),
       ...(Array.isArray(raw.programs) && {
-        programs: raw.programs.map((p) => (isProgram(p) ? p : null)),
+        programs: raw.programs.map((p) => (isMidi(p) ? p : null)),
       }),
       ...(raw.transpose !== undefined && { transpose: clampTranspose(raw.transpose) }),
       ...(Array.isArray(raw.transposes) && { transposes: raw.transposes.map(clampTranspose) }),
+      ...(Array.isArray(raw.tunings) && {
+        tunings: raw.tunings.map((t) => (Array.isArray(t) && t.every(isMidi) ? t : null)),
+      }),
       ...(raw.trainer && { trainer: normalizeTrainer(raw.trainer) }),
     };
   } catch {

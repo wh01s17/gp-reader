@@ -16,6 +16,7 @@ import {
   separateDrums,
 } from './scoreView';
 import { colorSheet } from './theme';
+import { retune } from './tuning';
 import type { EngineEvents, ScoreEngine } from './types';
 
 type Beat = alphaTab.model.Beat;
@@ -88,6 +89,8 @@ export class AlphaTabEngine implements ScoreEngine {
   #pendingTick: number | null = null;
   #pendingBar: number | null = null;
   #midiReady = false;
+  /** Sonaba al cambiar la afinación: hay que seguir en cuanto esté el MIDI nuevo. */
+  #resume = false;
   /** Destino de la última búsqueda: el sintetizador tarda en confirmarla. */
   #seekTarget: number | null = null;
   #notation: Notation = 'tab';
@@ -115,6 +118,7 @@ export class AlphaTabEngine implements ScoreEngine {
       this.#timeline = null;
       this.#applyPlayback();
       this.#announceReady();
+      this.#continue();
     });
     api.playerReady.on(() => this.#announceReady());
     api.playerStateChanged.on((e) => {
@@ -179,11 +183,18 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#api.destroy();
   }
 
-  async load(data: Uint8Array, trackIndexes: number[], range: BarRange | null = null) {
+  async load(
+    data: Uint8Array,
+    trackIndexes: number[],
+    range: BarRange | null = null,
+    tunings: (number[] | null)[] = [],
+  ) {
     const whole = parse(data, this.#api.settings);
     const score = range ? excerpt(whole, range, this.#api.settings) : whole;
     applyNotation(score, this.#notation);
     separateDrums(score);
+    const retuned = score.tracks.filter((track, i) => retune(track, tunings[i] ?? null));
+    if (retuned.length) score.finish(this.#api.settings);
 
     if (this.#api.score) this.#api.stop();
     this.#midiReady = false;
@@ -191,6 +202,7 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#loop = null;
     this.#pendingBar = null;
     this.#pendingTick = null;
+    this.#resume = false;
     this.#seekTarget = null;
     this.#timeline = null;
 
@@ -348,6 +360,34 @@ export class AlphaTabEngine implements ScoreEngine {
     this.#api.changeTrackBalance([track], mix.balance === null ? null : mix.balance * 16);
     this.#api.changeTrackProgram([track], mix.program);
     this.#api.changeTrackTranspositionPitch([track], mix.transpose);
+  }
+
+  setTuning(index: number, tuning: number[] | null) {
+    const { score, settings } = this.#api;
+    const track = score?.tracks[index];
+    if (!score || !track) return [];
+    if (retune(track, tuning)) {
+      const tick = this.currentTick();
+      if (tick !== null) this.#pendingTick = tick;
+      this.#resume ||= this.#api.playerState === alphaTab.synth.PlayerState.Playing;
+      this.#midiReady = false;
+      this.#seekTarget = null;
+      score.finish(settings);
+      this.#revealAfterRender = true;
+      this.#api.render();
+      this.#api.loadMidiForScore();
+    }
+    return describeTracks(score);
+  }
+
+  /** Sin repetir la cuenta de entrada: la reproducción nunca se detuvo para quien toca. */
+  #continue(): void {
+    if (!this.#resume) return;
+    this.#resume = false;
+    const { countInVolume } = this.#api;
+    this.#api.countInVolume = 0;
+    this.#api.play();
+    this.#api.countInVolume = countInVolume;
   }
 
   setMasterVolume(volume: number): void {

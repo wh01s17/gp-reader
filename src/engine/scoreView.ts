@@ -2,6 +2,7 @@ import type * as alphaTab from '@coderline/alphatab';
 import { MIN_FRETS } from '../domain/fretboard';
 import type { ScoreInfo, Section, TrackKind, TrackView } from '../domain/types';
 import type { Notation } from '../domain/view';
+import { writtenTuning } from './tuning';
 
 type Track = alphaTab.model.Track;
 
@@ -52,6 +53,7 @@ export function describeTracks(score: alphaTab.model.Score): TrackView[] {
       program: track.playbackInfo.program,
       ...extentOf(track),
       tuning: kind === 'stringed' && staff ? [...staff.tuning] : [],
+      writtenTuning: kind === 'stringed' && staff ? writtenTuning(staff) : [],
       capo: staff?.capo ?? 0,
       balance: track.playbackInfo.balance / 16,
       sharesChannelWith: score.tracks

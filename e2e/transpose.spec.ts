@@ -50,7 +50,7 @@ test('the song sounds two semitones higher, drums stay, and zero gives it back',
   // El mástil conserva el traste y dice lo que se oye.
   await expect(page.getByTestId('neck-note')).toHaveText('F#');
   await expect(page.getByRole('img', { name: 'Mástil: cuerda 1, traste 0' })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^Instrumento de A: .*tono \+2$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Afinación de A: .*tono \+2$/ })).toBeVisible();
 
   await button(page, 'Tono de la canción: +2, volver a 0').click();
   expect((await wav(page)).equals(written)).toBe(true);
@@ -66,9 +66,9 @@ test('the song sounds two semitones higher, drums stay, and zero gives it back',
 test('a track moves on its own on top of the song, and it is remembered', async ({ page }) => {
   const two = `\\track "A" ${strings} :1 0.1 \\track "B" ${strings} :1 0.1`;
   const tone = (name: string, text: string) =>
-    page.getByRole('button', { name: new RegExp(`^Instrumento de ${name}:.*tono ${text}$`) });
+    page.getByRole('button', { name: new RegExp(`^Afinación de ${name}:.*tono ${text}$`) });
   await open(page, two);
-  await page.getByRole('button', { name: /^Instrumento de A:/ }).click();
+  await page.getByRole('button', { name: /^Afinación de A:/ }).click();
   await button(page, 'Bajar un semitono A').click();
   await page.keyboard.press('Escape');
   await button(page, 'Bajar un semitono la canción').click();

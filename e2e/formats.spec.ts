@@ -13,7 +13,7 @@ test('a MusicXML guitar with notation and tab opens as tab, and shows both on de
   await expect(button(page, 'Reproducir')).toBeEnabled({ timeout: 15_000 });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dos pentagramas');
   await expect(
-    page.getByRole('button', { name: 'Instrumento de Guitarra: Guitarra acústica, E A D G B E' }),
+    page.getByRole('button', { name: 'Instrumento de Guitarra: Guitarra acústica' }),
   ).toBeVisible();
 
   const height = async () => (await page.locator('.at-surface').boundingBox())?.height ?? 0;

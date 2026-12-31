@@ -190,7 +190,7 @@ Pedidos pendientes. El orden y los detalles de interacción son propuestas para 
 ### Afinación y transposición
 
 - [ ] **Afinador con micrófono.** Pedir permiso al activarlo. Mostrar la nota detectada, la cuerda objetivo y la desviación en cents, indicando si hay que subir o bajar. Procesar el audio localmente, sin grabarlo, y liberar el micrófono al cerrar el afinador. Si se deniega el permiso, explicar cómo recuperarlo y permitir seguir practicando.
-- [ ] **Afinaciones alternativas.** Elegir una afinación predefinida o ajustar cada cuerda de la pista activa. Usar la misma afinación en el afinador, el mástil y los diagramas. Para la reproducción se propone conservar los trastes y cambiar las alturas de las cuerdas afectadas. Poder restaurar la afinación del archivo.
+- [x] **Afinaciones alternativas.** Elegir una afinación predefinida o ajustar cada cuerda de la pista activa. Usar la misma afinación en el afinador, el mástil y los diagramas. Para la reproducción se propone conservar los trastes y cambiar las alturas de las cuerdas afectadas. Poder restaurar la afinación del archivo.
 - [x] **Transposición.** Subir o bajar por semitonos la canción o una pista melódica. Indicar el desplazamiento y permitir volver a cero. Mantener la percusión sin cambios. Distinguir la digitación escrita de las alturas que se oyen al mostrar notas, intervalos y acordes.
 
 **Aceptación**

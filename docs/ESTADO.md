@@ -6,9 +6,9 @@
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 386 pruebas unitarias y 95 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 390 pruebas unitarias y 98 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
-- Transposición de la canción o de una pista.
+- Transposición de la canción o de una pista, y afinaciones alternativas.
 - Práctica a pantalla completa, lupas para la hoja y tamaño de la interfaz.
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
@@ -62,9 +62,15 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
 
+### 2026-12-30 (afinaciones)
+
+Un clic en la afinación de una pista abre las predefinidas para ese instrumento, cada cuerda por separado (hasta 12 semitonos de la del archivo) y el tono de la pista, que salió del menú de instrumentos. Se conservan los trastes y cambia lo que se oye; se recuerda por canción.
+
+Comprobado: `pnpm check`, `pnpm test` (390), `pnpm test:e2e` (98) y capturas a 1360 y 360 px. Drop D baja solo la sexta (medido en el audio exportado), también con cejilla y sin cortar la reproducción. Sin probar aparte: modo zurdo.
+
 ### 2026-12-30 (transposición)
 
-Tono de toda la canción en el panel de sonido y de cada pista en el menú de su instrumento, hasta 12 semitonos. Se recuerda por canción, vale en el audio exportado y no toca la hoja ni el MIDI exportado. Junto a la afinación se ve cuánto se corrió la pista.
+Tono de toda la canción en el panel de sonido y de cada pista junto a su afinación, hasta 12 semitonos. Se recuerda por canción, vale en el audio exportado y no toca la hoja ni el MIDI exportado. Junto a la afinación se ve cuánto se corrió la pista.
 
 Comprobado: `pnpm check`, `pnpm test` (386), `pnpm test:e2e` (95) y capturas a 1360 y 360 px. Sin probar: dos pistas en el mismo canal, porque alphaTab los reparte al abrir.
 

@@ -7,6 +7,7 @@ import { rangeInSong, type TabView, tabAfterClosing, tabBeside, tabId } from '..
 import { themeOf } from '../domain/themes';
 import { DEFAULT_TRAINER, normalizeTrainer, speedAfterLaps } from '../domain/trainer';
 import { clampTranspose, totalTranspose } from '../domain/transpose';
+import { tuningChange } from '../domain/tunings';
 import {
   type BarRange,
   type InstrumentView,
@@ -165,7 +166,12 @@ export function createSession() {
     const wanted = [...new Set([practice.track ?? 0, ...(practice.shown ?? [])])].sort(
       (a, b) => a - b,
     );
-    const { info, tracks } = await target.load(document.bytes, wanted, tab.range);
+    const { info, tracks } = await target.load(
+      document.bytes,
+      wanted,
+      tab.range,
+      practice.mixes?.map((mix) => mix.tuning),
+    );
     exporting?.abort();
     if (leaving && left) leaving.practice = left;
 
@@ -197,6 +203,7 @@ export function createSession() {
             balance: null,
             program: null,
             transpose: 0,
+            tuning: null,
           },
       ),
       transpose: practice.transpose ?? 0,
@@ -238,8 +245,8 @@ export function createSession() {
       const id = songId(bytes);
       if (documents.has(id)) await showOpen(id);
       else {
-        const { volumes, balances, programs, transposes, ...saved } = readSongSettings(id);
-        const lists = [volumes, balances, programs, transposes];
+        const { volumes, balances, programs, transposes, tunings, ...saved } = readSongSettings(id);
+        const lists = [volumes, balances, programs, transposes, tunings];
         const count = Math.max(...lists.map((list) => list?.length ?? 0));
         const mixes = Array.from({ length: count }, (_, i) => ({
           mute: false,
@@ -248,6 +255,7 @@ export function createSession() {
           balance: balances?.[i] ?? null,
           program: programs?.[i] ?? null,
           transpose: transposes?.[i] ?? 0,
+          tuning: tunings?.[i] ?? null,
         }));
         const title = fileName?.replace(/\.[^.]+$/, '') ?? 'Sin título';
         await show(
@@ -507,6 +515,14 @@ export function createSession() {
     }
   }
 
+  function setTrackTuning(index: number, wanted: number[] | null): void {
+    const mix = store.mixes[index];
+    const track = store.tracks[index];
+    if (!engine || !mix || !track) return;
+    mix.tuning = tuningChange(track.writtenTuning, wanted);
+    store.tracks = engine.setTuning(index, mix.tuning);
+  }
+
   function setTranspose(semitones: number): void {
     store.transpose = clampTranspose(semitones);
     for (const i of store.mixes.keys()) sendMix(i);
@@ -578,7 +594,7 @@ export function createSession() {
       store.loopOn,
       store.trainer,
       store.shown,
-      store.mixes.map((mix) => [mix.volume, mix.balance, mix.program, mix.transpose]),
+      store.mixes.map((mix) => [mix.volume, mix.balance, mix.program, mix.transpose, mix.tuning]),
       store.transpose,
     ],
     () => {
@@ -588,6 +604,7 @@ export function createSession() {
       const balances = store.mixes.map((mix) => mix.balance);
       const programs = store.mixes.map((mix) => mix.program);
       const transposes = store.mixes.map((mix) => mix.transpose);
+      const tunings = store.mixes.map((mix) => mix.tuning);
       writeSongSettings(store.songId, {
         speed,
         track,
@@ -601,6 +618,7 @@ export function createSession() {
         programs,
         transpose,
         transposes,
+        tunings,
       });
     },
   );
@@ -663,6 +681,7 @@ export function createSession() {
     setTrackTranspose: (index: number, semitones: number) =>
       setMix(index, { transpose: clampTranspose(semitones) }),
     setTranspose,
+    setTrackTuning,
     transposeOf,
     setPreferences,
     setFollowing,

@@ -116,7 +116,7 @@ test('exports the loop as audio with the current mix', async ({ page }) => {
 
   // Suena con el instrumento elegido, y al volver al de la canción sale igual que antes.
   const choose = async (from: string, to: string | RegExp) => {
-    await button(page, `Instrumento de Guitarra: ${from}, E A D G B E`).click();
+    await button(page, `Instrumento de Guitarra: ${from}`).click();
     await page.getByRole('radio', { name: to }).check();
     await page.keyboard.press('Escape');
   };

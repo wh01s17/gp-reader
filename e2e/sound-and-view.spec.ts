@@ -93,8 +93,7 @@ const brightness = (page: Page) =>
     return high / all;
   });
 
-const instrument = (page: Page, name: string) =>
-  page.getByRole('button', { name: new RegExp(`^${name}, E A D G`) });
+const instrument = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 
 test('a track can play with another instrument, live and after reloading', async ({ page }) => {
   await tapAudio(page);

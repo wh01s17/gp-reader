@@ -6,9 +6,9 @@ import { transposeText } from '../../domain/transpose';
 import type { TrackView } from '../../domain/types';
 import MiniSlider from '../../ui/MiniSlider.vue';
 import PopMenu from '../../ui/PopMenu.vue';
-import TransposeStepper from '../mixer/TransposeStepper.vue';
 import InstrumentIcon from './InstrumentIcon.vue';
 import InstrumentList from './InstrumentList.vue';
+import TuningPanel from './TuningPanel.vue';
 
 const session = useSession();
 const { store } = session;
@@ -19,13 +19,15 @@ const instrumentOf = (track: TrackView) =>
   isDrums(track) ? 'Batería' : instrumentName(programOf(track));
 const tuningOf = (track: TrackView) => tuningLabel(track.tuning, store.latinNames);
 const instrumentLabel = (track: TrackView) =>
-  [
-    `Instrumento de ${track.name}: ${instrumentOf(track)}`,
-    tuningOf(track),
-    session.transposeOf(track.index) && `tono ${transposeText(session.transposeOf(track.index))}`,
-  ]
-    .filter(Boolean)
-    .join(', ');
+  `Instrumento de ${track.name}: ${instrumentOf(track)}`;
+/** Una pista sin cuerdas no se afina, pero sí se transpone. */
+const pitchLabel = (track: TrackView) => {
+  const shift = session.transposeOf(track.index);
+  const tone = shift ? `tono ${transposeText(shift)}` : '';
+  return track.tuning.length
+    ? `Afinación de ${track.name}: ${[tuningOf(track), tone].filter(Boolean).join(', ')}`
+    : `Tono de ${track.name}: ${transposeText(shift)}`;
+};
 const iconOf = (track: TrackView) => (isDrums(track) ? 'drum' : instrumentIcon(programOf(track)));
 const isShown = (track: TrackView) => store.shown.includes(track.index);
 const balanceOf = (track: TrackView) => store.mixes[track.index]?.balance ?? track.balance;
@@ -100,27 +102,33 @@ const sharedWith = (track: TrackView) =>
           <span class="which">{{ instrumentOf(track) }}</span>
         </p>
         <div v-else class="sound">
-          <PopMenu text aside :label="instrumentLabel(track)" title="Cambiar el instrumento y el tono">
-            <template #icon>
-              <span class="instrument">
-                <InstrumentIcon :name="iconOf(track)" />
-                <span class="line">
-                  <span class="which" :class="{ changed: store.mixes[track.index]?.program !== null }">{{ instrumentOf(track) }}</span>
-                  <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2.5 3.5 3.5-3.5 3.5" /></svg>
-                  <!-- El espacio separa los dos textos para quien los lee sin verlos. -->
-                  {{ ' ' }}<span v-if="track.tuning.length" class="tuning">{{ tuningOf(track) }}</span>
-                  <span v-if="session.transposeOf(track.index)" class="shift">{{ transposeText(session.transposeOf(track.index)) }}</span>
+          <div class="pick">
+            <PopMenu text aside :label="instrumentLabel(track)" title="Cambiar el instrumento">
+              <template #icon>
+                <span class="instrument">
+                  <InstrumentIcon :name="iconOf(track)" />
+                  <span class="line">
+                    <span class="which" :class="{ changed: store.mixes[track.index]?.program !== null }">{{ instrumentOf(track) }}</span>
+                    <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2.5 3.5 3.5-3.5 3.5" /></svg>
+                  </span>
                 </span>
-              </span>
-            </template>
-            <template #default="{ open }">
-              <div v-if="open" class="tone">
-                <span aria-hidden="true">Tono de la pista</span>
-                <TransposeStepper :of="track.name" :value="store.mixes[track.index]?.transpose ?? 0" @change="session.setTrackTranspose(track.index, $event)" />
-              </div>
-              <InstrumentList v-if="open" :program="store.mixes[track.index]?.program ?? null" :original="track.program" @pick="session.setTrackProgram(track.index, $event)" />
-            </template>
-          </PopMenu>
+              </template>
+              <template #default="{ open }">
+                <InstrumentList v-if="open" :program="store.mixes[track.index]?.program ?? null" :original="track.program" @pick="session.setTrackProgram(track.index, $event)" />
+              </template>
+            </PopMenu>
+          </div>
+          <div class="pitch">
+            <PopMenu text aside :label="pitchLabel(track)" :title="track.tuning.length ? 'Cambiar la afinación y el tono' : 'Cambiar el tono'">
+              <template #icon>
+                <span class="tuning" :class="{ changed: store.mixes[track.index]?.tuning }">{{ tuningOf(track) || 'Tono' }}</span>
+                <span v-if="session.transposeOf(track.index)" class="shift">{{ transposeText(session.transposeOf(track.index)) }}</span>
+              </template>
+              <template #default="{ open }">
+                <TuningPanel v-if="open" :track="track" />
+              </template>
+            </PopMenu>
+          </div>
         </div>
         <svg class="icon speaker" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
@@ -189,8 +197,21 @@ const sharedWith = (track: TrackView) =>
 }
 
 .sound {
+  display: flex;
   grid-column: 1 / -1;
+  /* Con Do Re Mi la afinación puede no caber al lado: baja entera, sin cortar el instrumento. */
+  flex-wrap: wrap;
   min-width: 0;
+}
+
+.pick {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pitch {
+  flex: none;
+  margin-left: auto;
 }
 
 /* A la izquierda, una sola columna de iconos: ver, instrumento y volumen. */
@@ -218,10 +239,8 @@ const sharedWith = (track: TrackView) =>
   padding-left: 0.5rem;
 }
 
-/* Con Do Re Mi la afinación puede no caber al lado: baja entera, sin cortar el instrumento. */
 .line {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   padding-left: 0.5rem;
 }
@@ -241,20 +260,21 @@ const sharedWith = (track: TrackView) =>
 }
 
 .tuning {
-  margin-left: auto;
+  padding: 0 0.25rem;
+  color: var(--text-dim);
+  font-size: var(--small);
 }
 
-.shift {
-  margin-left: 0.375rem;
+.tuning.changed {
   color: var(--text);
   font-weight: 700;
 }
 
-.tone {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.5rem;
+.shift {
+  padding-right: 0.25rem;
+  font-size: var(--small);
+  color: var(--text);
+  font-weight: 700;
 }
 
 .shared {
