@@ -33,6 +33,16 @@ test('every position matches the tab, repeats included', () => {
   expect(line.view(0).bar).toHaveLength(4);
 });
 
+test('bars that repeat the previous ones show the notes that sound', () => {
+  const { line } = timeline(`\\track "A" \\staff {tabs} \\ts 2 4 :4 0.6 3.5 | 5.1 2.4 |
+    \\simile firstofdouble r | \\simile secondofdouble r | \\simile simple r | \\simile none :2 12.1`);
+  const pair = ['0.6', '3.5', '5.1', '2.4'];
+  expect(positions(line)).toEqual([...pair, ...pair, '5.1', '2.4', '12.1']);
+  expect(line.starts).toEqual([...Array(10).keys(), 10].map((beat) => beat * 960));
+  expect(line.view(4).struck).toHaveLength(1);
+  expect(line.view(4).bar).toHaveLength(2);
+});
+
 test('only the notes played right now strike their string', () => {
   const { line } = timeline('\\track "A" \\staff {tabs} :4 (0.6 2.4) 3.5 -.5 3.5');
   const struck = line.starts.map((_, i) => line.view(i).struck.map((note) => note.string));

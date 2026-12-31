@@ -1,5 +1,6 @@
 import type * as alphaTab from '@coderline/alphatab';
 import type { ActiveNote, InstrumentView } from '../domain/types';
+import { sourceOf } from './simile';
 
 type Beat = alphaTab.model.Beat;
 type Note = alphaTab.model.Note;
@@ -34,8 +35,16 @@ export class TrackTimeline {
 
   constructor(bars: alphaTab.midi.MasterBarTickLookup[], trackIndex: number) {
     const isMine = (beat: Beat) => beat.voice.bar.staff.track.index === trackIndex;
+    const lookups = new Map(bars.map((bar) => [bar.masterBar.index, bar]));
     for (const bar of bars) {
-      for (let slice = bar.firstBeat; slice; slice = slice.nextBeat) {
+      // De un «igual que antes» alphaTab solo anota el signo: sus notas están en el compás que repite.
+      const { index, score } = bar.masterBar;
+      const written = score.tracks[trackIndex]?.staves
+        .map((staff) => staff.bars[index])
+        .find((own) => own?.simileMark);
+      const played = (written && lookups.get(sourceOf(written).index)) ?? bar;
+      for (let slice = played.firstBeat; slice; slice = slice.nextBeat) {
+        if (slice.start >= bar.end - bar.start) break;
         const sounding = slice.highlightedBeats.filter((item) => isMine(item.beat));
         if (!sounding.some((item) => item.playbackStart === slice.start)) continue;
         this.#frames.push({

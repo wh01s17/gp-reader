@@ -113,6 +113,7 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 66. **Los puntos de sincronía valen también sin grabación** (`useSyncPoints`, encendido de fábrica): el sintetizador solo seguiría los tiempos del audio. El motor lo apaga cuando no hay una puesta.
 67. **Un `.gp` guarda los puntos contados desde el primero**, y lo que ese tarda en llegar va en `FramePadding`, que solo se escribe si hay grabación. Para guardarlos sin el audio hace falta una de cero bytes (`src/engine/recording.ts`).
 68. **`currentTime` y `endTime` siguen el tempo escrito** aunque mande la grabación. El tempo real está en `modifiedTempo`, ya multiplicado por la velocidad.
+69. **Un compás con signo de repetir los anteriores (`simileMark`) suena, pero `tickCache` no trae sus notas**: solo un silencio del largo del compás. Las notas hay que buscarlas en el compás de origen (`sourceOf`). La línea de reproducción va de silencio a silencio, así que al final de ese compás ya entra en el siguiente.
 
 ## Comprobar con MuseScore
 

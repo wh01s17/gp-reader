@@ -1,5 +1,6 @@
 import * as alphaTab from '@coderline/alphatab';
 import type { BarRange } from '../domain/types';
+import { sourceOf } from './simile';
 
 const {
   Automation,
@@ -20,14 +21,6 @@ const CREDIT = 'Partitura hecha con alphaTab';
 
 const beatsOf = (bars: Bar[]): Beat[] =>
   bars.flatMap((bar) => bar.voices.flatMap((voice) => voice.beats));
-
-/** El compás se imprime como «igual que antes»: de dónde salen en realidad sus notas. */
-function sourceOf(bar: Bar): Bar {
-  if (bar.simileMark === SimileMark.None) return bar;
-  const back = bar.simileMark === SimileMark.Simple ? 1 : 2;
-  const source = bar.staff.bars[bar.index - back];
-  return source ? sourceOf(source) : bar;
-}
 
 /** Una repetición o un salto con un extremo fuera del tramo ya no se puede tocar como estaba. */
 function cutJumps(score: Score, { start, end }: BarRange): void {

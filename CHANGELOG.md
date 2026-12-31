@@ -4,6 +4,11 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.44.1 (2026-12-31)
+
+**Corrige**
+- El mástil y el teclado muestran las notas también en los compases con el signo de repetir los anteriores (la barra con dos puntos). Antes sonaban, pero no se marcaba nada.
+
 ## 1.44.0 (2026-12-31)
 
 **Nuevo**

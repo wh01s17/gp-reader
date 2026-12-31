@@ -2,6 +2,7 @@ import * as alphaTab from '@coderline/alphatab';
 import { beatsText, type Span } from '../domain/editing';
 import type { BarRange } from '../domain/types';
 import type { EditContext } from '../engine/editable';
+import { sourceOf } from '../engine/simile';
 import { writeMeter } from './barMarks';
 import { blankBar, openBars } from './bars';
 import { ScoreCommand, untie } from './commands';
@@ -31,14 +32,6 @@ export interface Clip {
 
 /** Hasta dónde llega una ligadura. */
 const TIE_BARS = 4;
-
-/** Un compás escrito como «igual que antes» se copia con las notas que suenan. */
-function sourceOf(bar: Bar): Bar {
-  if (bar.simileMark === SimileMark.None) return bar;
-  const back = bar.simileMark === SimileMark.Simple ? 1 : 2;
-  const source = bar.staff.bars[bar.index - back];
-  return source ? sourceOf(source) : bar;
-}
 
 /** El paso por JSON copia todos los campos y rehace los enlaces: los que apuntaban fuera desaparecen. */
 export function cloneOf(score: Score, settings: alphaTab.Settings): Score {
