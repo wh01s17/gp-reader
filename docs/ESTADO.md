@@ -1,13 +1,14 @@
 # Estado
 
 **Fase actual:** 4 terminada: versión 1.9.2. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
-**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Las pestañas y los fragmentos están hechos, sin número de versión todavía. Sigue la [práctica a pantalla completa](PLAN.md#práctica-a-pantalla-completa). El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
+**Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos y pantalla completa están hechos, sin número de versión todavía. Sigue [afinación y transposición](PLAN.md#afinación-y-transposición). El orden de lo que queda da igual, según el usuario. El editor (fases 5 a 7) sigue aplazado hasta que lo pida el usuario.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 380 pruebas unitarias y 81 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 381 pruebas unitarias y 86 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
+- Práctica a pantalla completa.
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
 - Fase 4: biblioteca local, uso sin conexión e instalación, secciones, mapa, ayuda, impresión y exportación a MIDI y WAV.
@@ -59,6 +60,12 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-30 (pantalla completa)
+
+Modo práctica con botón en la línea de tiempo y `Mayús+F`; se sale con `Esc`. Al cambiar el ancho de la hoja en pausa, el cursor vuelve a quedar a la vista. Los fragmentos cortos de una canción larga perdían la marca de alphaTab (la biblioteca la omite hasta 10 compases): ahora llevan el crédito al pie.
+
+Comprobado: `pnpm check`, `pnpm test` (381), `pnpm test:e2e` (86) y capturas a 1360, 568 y 360 px. La reproducción no se corta al entrar ni al salir. Pendiente: iPhone, donde solo se aprovecha la ventana.
 
 ### 2026-12-30 (pestañas y fragmentos)
 

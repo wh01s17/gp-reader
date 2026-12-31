@@ -77,6 +77,7 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 
 31. **Para recortar compases no basta con acortar las listas**: las notas guardan enlaces (ligadura, slide, hammer-on) hacia las que ya no están. Pasar por `JsonConverter` los rehace, y los que apuntan fuera desaparecen. Antes hay que heredar lo que se anota solo donde cambia (tempo, `beamingRules`, automatizaciones de instrumento, volumen y paneo), copiar las notas de los compases con `simileMark` y reescribir la letra, que se cuenta desde la primera sílaba. Lo hace `src/engine/excerpt.ts`, probado con tres cortes en cada archivo del corpus.
 32. **`contextmenu` en Linux y Mac llega al apretar, no al soltar**: un `popover="auto"` abierto ahí se cierra al soltar el botón. El menú de compases usa `manual`.
+33. **La marca de alphaTab no sale en canciones de hasta 10 compases** con una o dos pistas a la vista: es así en la propia biblioteca, y por eso no se ve en el ejercicio. En las demás va al final del primer sistema. Un fragmento corto de una canción larga la perdería, así que `excerpt.ts` escribe el crédito al pie, en la hoja y en la impresión.
 
 ## Comprobar con MuseScore
 

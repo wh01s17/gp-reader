@@ -43,6 +43,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Bucle por compases o secciones, y un entrenador que sube la velocidad en cada vuelta.
 - Varias tablaturas abiertas en pestañas. Cada una conserva su velocidad, bucle, pistas y posición.
 - Compases en su propia pestaña: arrastra para elegirlos, haz clic derecho y abre la selección. En el teléfono, usa el botón ⋮ junto a Bucle.
+- Pantalla completa con la hoja, el mástil, el teclado y los controles.
 - Metrónomo y cuenta previa.
 - Mapa de la canción para ver qué toca cada pista y saltar a cualquier parte.
 
@@ -75,6 +76,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 | `S` / `M` | Solo o silencio de la pista activa |
 | `F` / `K` | Mostrar u ocultar el mástil o el teclado |
 | `,` / `.` | Pestaña anterior o siguiente |
+| `Mayús` + `F` | Pantalla completa |
 | `?` | Ver todos los atajos |
 
 <details>

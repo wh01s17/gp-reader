@@ -65,6 +65,7 @@ Los nuestros siguen a GP5 salvo cuando el navegador o el sistema reservan la com
 | Abrir | Ctrl+O | Igual, y O |
 | Pestaña anterior / siguiente | No tiene | `,` / `.` (el navegador reserva Ctrl+Tab) |
 | Cerrar la pestaña | No tiene | Mayús+W |
+| Pantalla completa | Sin atajo directo identificado | Mayús+F. Salir: también Esc |
 | Imprimir | Ctrl+P | Igual |
 | Guardar | Ctrl+S | Editor: igual |
 | Partitura nueva | Ctrl+N | Editor: desde el menú |
