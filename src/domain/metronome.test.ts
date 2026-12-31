@@ -1,5 +1,12 @@
 import { expect, test } from 'vitest';
-import { accentsOf, figureName, readAccents, readSubdivision, toggleAccent } from './metronome';
+import {
+  accentsOf,
+  figureName,
+  pulseAt,
+  readAccents,
+  readSubdivision,
+  toggleAccent,
+} from './metronome';
 
 const meter = (name: string) => {
   const [numerator = 4, denominator = 4] = name.split('/').map(Number);
@@ -43,4 +50,11 @@ test('ignores stored values that make no sense', () => {
   expect(readAccents({ '4/4': [0, 2], '3/4': 'x', nope: [1], '5/4': [-1] })).toEqual({
     '4/4': [0, 2],
   });
+});
+
+test('the pulse follows the denominator', () => {
+  const quarters = { numerator: 4, denominator: 4 };
+  expect(pulseAt(3840, 3840, quarters)).toEqual({ beat: 0, left: 1 });
+  expect(pulseAt(3840 + 1200, 3840, quarters)).toEqual({ beat: 1, left: 0.75 });
+  expect(pulseAt(1200, 0, { numerator: 6, denominator: 8 })).toEqual({ beat: 2, left: 0.5 });
 });

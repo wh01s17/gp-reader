@@ -2,6 +2,7 @@
 import { useSession } from '../../app/session';
 import MiniSlider from '../../ui/MiniSlider.vue';
 import ClickMenu from './ClickMenu.vue';
+import MetronomeIcon from './MetronomeIcon.vue';
 import TransposeStepper from './TransposeStepper.vue';
 
 const session = useSession();
@@ -14,7 +15,7 @@ const percent = (value: number) => `${Math.round(value * 100)} %`;
     <div class="toggles">
       <div class="split">
         <button type="button" :aria-pressed="store.metronome" title="Metrónomo (N)" @click="session.setPreferences({ metronome: !store.metronome })">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l4 18H5zM6.5 15h11M12 15l6-9" /></svg>
+          <MetronomeIcon />
           Metrónomo
         </button>
         <ClickMenu />

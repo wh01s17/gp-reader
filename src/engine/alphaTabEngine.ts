@@ -175,12 +175,14 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     api.playerPositionChanged.on((e) => {
       if (!e.isSeek || Math.abs(e.currentTick - (this.#seekTarget ?? 0)) <= 1)
         this.#seekTarget = null;
+      const { barIndex, start } = this.barAt(e.currentTick);
       this.#emit('position', {
         tick: e.currentTick,
         endTick: e.endTick,
         timeMs: e.currentTime,
         endMs: e.endTime,
-        barIndex: this.barAt(e.currentTick).barIndex,
+        barIndex,
+        barStart: start,
         tempo: e.originalTempo,
       });
       if (!e.isSeek) {

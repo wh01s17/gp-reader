@@ -21,6 +21,8 @@ export interface EngineEvents {
     timeMs: number;
     endMs: number;
     barIndex: number;
+    /** Dónde empezó el compás que suena. */
+    barStart: number;
     tempo: number;
   };
   state: 'stopped' | 'playing' | 'paused';

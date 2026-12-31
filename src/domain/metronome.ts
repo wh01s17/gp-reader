@@ -3,6 +3,19 @@ export interface Meter {
   denominator: number;
 }
 
+const WHOLE_TICKS = 3840;
+
+/** En qué pulso del compás se está, y qué parte de él queda. */
+export function pulseAt(
+  tick: number,
+  barStart: number,
+  { denominator }: Meter,
+): { beat: number; left: number } {
+  const pulses = Math.max(0, ((tick - barStart) * denominator) / WHOLE_TICKS);
+  const beat = Math.floor(pulses);
+  return { beat, left: 1 - (pulses - beat) };
+}
+
 /** Pulsos acentuados de cada compás, contados desde 0: `{ '4/4': [0, 2] }`. */
 export type Accents = Readonly<Record<string, readonly number[]>>;
 

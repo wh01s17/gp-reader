@@ -142,3 +142,42 @@ test('the count-in stays one bar and leads into the subdivisions', async ({ page
   for (const gap of gaps.slice(4)) expect(gap).toBeCloseTo(0.25, 1);
   expect(gaps.length).toBeGreaterThan(8);
 });
+
+test('the pendulum swings with the beat while the metronome is on', async ({ page }) => {
+  await page.goto('/');
+  await button(page, 'Probar con un ejercicio').click();
+  await expect(button(page, 'Reproducir')).toBeEnabled({ timeout: 15_000 });
+  /** Cuántas veces cambia de sentido en ese tiempo. */
+  const turns = (ms: number) =>
+    page.getByTestId('pendulum').evaluate(async (arm, time) => {
+      const angle = () => {
+        const { a, b } = (arm as SVGGraphicsElement).transform.baseVal.consolidate()?.matrix ?? {
+          a: 1,
+          b: 0,
+        };
+        return Math.atan2(b, a);
+      };
+      let count = 0;
+      let last = angle();
+      let direction = 0;
+      const end = performance.now() + time;
+      while (performance.now() < end) {
+        await new Promise(requestAnimationFrame);
+        const now = angle();
+        const going = Math.abs(now - last) < 1e-4 ? direction : Math.sign(now - last);
+        if (direction && going !== direction) count++;
+        direction = going;
+        last = now;
+      }
+      return count;
+    }, ms);
+  expect(await turns(400)).toBe(0);
+  await button(page, 'Metrónomo').click();
+  // En pausa también se mueve, al tempo de la canción.
+  expect(await turns(2500)).toBeGreaterThanOrEqual(2);
+  await button(page, 'Reproducir').click();
+  expect(await turns(2500)).toBeGreaterThanOrEqual(2);
+  await button(page, 'Metrónomo').click();
+  await page.waitForTimeout(400);
+  expect(await turns(400)).toBe(0);
+});
