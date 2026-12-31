@@ -49,7 +49,7 @@ src/
                 instrumentos, afinaciones, afinador, tono, metrónomo, escalas,
                 acordes, temas, acabados, disposiciones. types.ts, los tipos que comparten todos
   editing/      editor.ts (cursor, historial y qué hace cada acción), commands.ts, change.ts (anota y deshace),
-                relink.ts (enlaces entre notas), fill.ts (compases cortos o largos), bars.ts (insertar y borrar compases), commandBus.ts
+                relink.ts (enlaces entre notas), fill.ts (compases cortos o largos), bars.ts (insertar y borrar compases), staffNotes.ts (notas por su lugar en el pentagrama), commandBus.ts
   store/        practice.ts y library.ts (Pinia)
   storage/      library.ts (IndexedDB: canciones y banco de sonidos), preferences.ts y songSettings.ts (localStorage)
   features/     home/ shell/ tabs/ settings/ library/ export/ view/ score-view/ timeline/ transport/ speed/
@@ -143,6 +143,8 @@ export interface InstrumentView {
 - **Un comando** (`ScoreCommand`) es un nombre, el compás que cambia y una función que modifica el modelo. No escribe su inverso: `Change.record` copia los campos antes y después de `finish` y guarda solo lo distinto. Hace falta porque `finish` también cambia notas vecinas (ligaduras, enlaces, let ring) y no lo revierte.
 - Antes de `finish`, `relink` suelta los enlaces que ya no llevan a la nota siguiente.
 - **Un comando nuevo** se agrega a `everyCommand` en `commands.test.ts`: la prueba genérica lo deshace y rehace sobre una canción y sobre todo el corpus.
+- **Dos lugares donde escribir:** `EditCursor.on` dice si se escribe en la tablatura (`string`) o en el pentagrama (`line`: 0 es la línea de arriba y crece hacia abajo). Lo decide lo que esté a la vista; con ambas, el último clic. `domain/staff.ts` pasa de línea a altura y de vuelta, y elige cuerda y traste; `staffNotes.ts` agrega lo que depende del modelo: clave, armadura, transposición, 8va y alteraciones anteriores. Su prueba dibuja las notas con alphaTab y compara la línea.
+- **Un clic en el pentagrama solo mueve el cursor**; el segundo en el mismo lugar escribe. Así recorrer la hoja no agrega notas.
 - **Los comandos de compases** (`bars.ts`) cambian todas las pistas. Para no copiar la canción entera, su `Scope` limita las notas que se copian a unos compases alrededor; de los demás solo se anotan índices y vecinos. Después se redibuja todo.
 - **Después de cada cambio** el motor redibuja desde el compás anterior y rehace el MIDI tras 300 ms, o al pulsar reproducir. En `canon.gp5` (224 compases) son unos 55 ms de cambio y 60 de dibujo.
 - **Mientras alphaTab dibuja no se edita:** `engine.whenDrawn` pone la acción en cola (trampa 40). Guardar y salir pasan por la misma cola.

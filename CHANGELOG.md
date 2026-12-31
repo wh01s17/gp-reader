@@ -4,6 +4,20 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.21.0 (2026-12-31)
+
+**Nuevo**
+- Editar en la partitura, no solo en la tablatura:
+  - Un clic en una línea o un espacio muestra la nota que quedaría ahí, y otro clic o `Enter` la escribe. Repítelo en otras líneas para armar un acorde.
+  - Con las letras `A` a `G` (La a Sol) se escribe la nota más cercana. `↑` y `↓` mueven el cursor por las líneas.
+  - Sostenido, bemol y natural con botones. `Alt+↑` y `Alt+↓` suben o bajan la nota medio tono.
+  - Se respetan la clave, la armadura y las alteraciones del compás. En guitarra y bajo, la cuerda y el traste se eligen solos, cerca de donde venía la mano.
+- El piano se escribe en sus dos pentagramas, también con ligaduras.
+
+**Mejoras**
+- Al editar con solo la partitura a la vista ya no aparece la tablatura.
+- Metrónomo y Cuenta tienen icono.
+
 ## 1.20.0 (2026-12-31)
 
 **Nuevo**

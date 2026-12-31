@@ -1,3 +1,5 @@
+import type { Spelling } from './staff';
+
 /** Figuras de redonda a semifusa: 4 es una negra. */
 export const DURATIONS = [1, 2, 4, 8, 16, 32, 64] as const;
 export type Duration = (typeof DURATIONS)[number];
@@ -35,6 +37,10 @@ export interface EditCursor {
   beat: number;
   /** 1 = cuerda más aguda. */
   string: number;
+  /** En cuál de los dos se escribe: un traste en la tablatura o una altura en el pentagrama. */
+  on: 'tab' | 'staff';
+  /** Línea o espacio del pentagrama: 0 es la línea de arriba y crece hacia abajo. */
+  line: number;
 }
 
 /** Un compás con más o menos música que la que dice su cifra. En negras. */
@@ -53,6 +59,12 @@ export interface EditState {
   isTied: boolean;
   /** Si el cursor tiene una nota debajo. */
   hasNote: boolean;
+  /** La nota de la línea del cursor o la que se escribiría ahí. `null` en la tablatura. */
+  spelling: Spelling | null;
+  /** Si el instrumento alcanza esa nota. */
+  reachable: boolean;
+  /** Alteración elegida para la próxima nota. */
+  alter: number | null;
   /** La batería todavía no se edita. */
   locked: boolean;
   wrong: WrongBar[];

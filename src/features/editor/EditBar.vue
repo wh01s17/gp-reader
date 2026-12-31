@@ -2,14 +2,18 @@
 import { computed } from 'vue';
 import { useSession } from '../../app/session';
 import { DURATION_NAMES, DURATIONS, describeWrongBar } from '../../domain/editing';
+import { spellingName } from '../../domain/staff';
 import DiscardMenu from './DiscardMenu.vue';
 import NoteIcon from './NoteIcon.vue';
+import StaffTools from './StaffTools.vue';
 
 const session = useSession();
 const { store } = session;
 const edit = computed(() => store.edit);
 const stringed = computed(() => store.tracks[edit.value?.cursor.track ?? 0]?.kind === 'stringed');
 const locked = computed(() => !edit.value || edit.value.locked);
+/** Con la partitura a la vista. No depende del cursor: así la hoja no salta al pasar de una a otra. */
+const staffTools = computed(() => store.notation !== 'tab' || !stringed.value);
 /** El problema del compás donde se está; si no tiene, el primero que haya. */
 const wrong = computed(() => {
   const all = edit.value?.wrong ?? [];
@@ -18,7 +22,13 @@ const wrong = computed(() => {
 const place = computed(() => {
   const { bar, beat, string } = edit.value?.cursor ?? { bar: 0, beat: 0, string: 1 };
   const where = `Compás ${bar + 1}, tiempo ${beat + 1}`;
-  return stringed.value ? `${where}, cuerda ${string}` : where;
+  const { spelling, hasNote, reachable } = edit.value ?? {};
+  if (!spelling) return stringed.value ? `${where}, cuerda ${string}` : where;
+  const name = `${where}, ${spellingName(spelling, store.latinNames)}`;
+  if (hasNote) return name;
+  return reachable
+    ? `${name} (Enter u otro clic la escribe)`
+    : `${name} (no se alcanza en este instrumento)`;
 });
 const draft = computed(() => {
   if (store.draft === 'failed') return 'No caben en el navegador: guarda el archivo';
@@ -28,8 +38,9 @@ const draft = computed(() => {
 </script>
 
 <template>
-  <section class="edit" aria-label="Edición">
-    <div class="tools">
+  <section class="edit" :class="{ tall: staffTools }" aria-label="Edición">
+    <!-- El mouse no deja el foco en un botón: Enter sigue escribiendo la nota. -->
+    <div class="tools" @mousedown.prevent>
       <div class="group" role="group" aria-label="Figura">
         <button
           v-for="duration in DURATIONS"
@@ -55,10 +66,11 @@ const draft = computed(() => {
         <button type="button" class="tool" :disabled="locked" :aria-pressed="edit?.isRest" aria-label="Silencio" title="Silencio (R)" @click="session.edit((e) => e.rest())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 3 5.5 6.5c-3.5 3-3 4 .5 7.5-5-1.5-6.5 1.5-3 4.5" /></svg>
         </button>
-        <button type="button" class="tool" :disabled="locked || !stringed" :aria-pressed="edit?.isTied" aria-label="Ligar" title="Ligar con la nota anterior: sigue sonando (L)" @click="session.edit((e) => e.tie())">
+        <button type="button" class="tool" :disabled="locked" :aria-pressed="edit?.isTied" aria-label="Ligar" title="Ligar con la nota anterior: sigue sonando (L)" @click="session.edit((e) => e.tie())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="5" cy="13.5" rx="2.75" ry="2" transform="rotate(-20 5 13.5)" fill="currentColor" /><ellipse cx="17" cy="13.5" rx="2.75" ry="2" transform="rotate(-20 17 13.5)" fill="currentColor" /><path d="M7.6 12.5V3M19.6 12.5V3M5 18.5c3 3 9 3 12 0" /></svg>
         </button>
       </div>
+      <StaffTools v-if="staffTools" />
       <div class="group" role="group" aria-label="Tiempo">
         <button type="button" class="tool" :disabled="locked" aria-label="Insertar tiempo" title="Insertar un tiempo antes (Insert o I)" @click="session.edit((e) => e.insertBeat())">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16M20 4v16M12 8v8m-4-4h8" /></svg>
@@ -122,7 +134,7 @@ const draft = computed(() => {
   gap: 0.5rem 1.25rem;
 }
 
-.group {
+.tools :deep(.group) {
   display: flex;
   gap: 0.25rem;
 }
@@ -131,14 +143,14 @@ const draft = computed(() => {
   margin-inline-start: auto;
 }
 
-.tool {
+.tools :deep(.tool) {
   display: grid;
   place-items: center;
   width: var(--control);
   padding: 0;
 }
 
-.tool :deep(svg) {
+.tools :deep(.tool svg) {
   width: 1.375rem;
   fill: none;
   stroke: currentColor;
@@ -176,6 +188,24 @@ const draft = computed(() => {
   margin-inline-start: auto;
 }
 
+/* Con las de la partitura no caben todas en una fila: las de salir bajan junto al estado. */
+@media (width > 760px) and (height > 430px) {
+  .tall {
+    position: relative;
+  }
+
+  .tall .end {
+    position: absolute;
+    right: 1rem;
+    bottom: 0.5rem;
+  }
+
+  .tall .status {
+    min-height: var(--control);
+    padding-inline-end: 24rem;
+  }
+}
+
 /* Teléfono: una sola fila que se desliza, para no quitarle alto a la hoja. */
 @media (max-width: 760px), (max-height: 430px) {
   .edit {
@@ -188,8 +218,8 @@ const draft = computed(() => {
     scrollbar-width: none;
   }
 
-  .group,
-  .group > button {
+  .tools :deep(.group),
+  .tools :deep(.group > button) {
     flex: none;
   }
 

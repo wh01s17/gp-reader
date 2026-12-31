@@ -116,7 +116,7 @@ export function createSession() {
     });
     engine.on('editPicked', (place) => {
       if (!store.shown.includes(place.track)) return;
-      editing.withEditor((editor) => editor.moveTo(place));
+      editing.withEditor((editor) => editor.pick(place));
     });
     engine.on('edited', ({ info, tracks }) => {
       store.info = info;
@@ -646,8 +646,10 @@ export function createSession() {
       return;
     }
     if (change.theme) engine.setTheme(themeOf(change.theme));
-    if (change.notation && (change.notation !== before || !store.info))
-      engine.setNotation(editing.shownNotation());
+    if (change.notation && (change.notation !== before || !store.info)) {
+      engine.setNotation(store.notation);
+      editing.withEditor((editor) => editor.setNotation(store.notation));
+    }
     if (change.zoom !== undefined) engine.setZoom(store.zoom * uiScale());
     if (SHEET_STYLE_KEYS.some((key) => change[key] !== undefined)) {
       const { musicFont, tabDigits, tabRhythm, noteSpacing } = store;

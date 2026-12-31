@@ -42,7 +42,7 @@ export class ScoreCommand implements EditCommand<EditContext> {
   }
 }
 
-const staffOf = (voice: Voice) => voice.bar.staff;
+export const staffOf = (voice: Voice) => voice.bar.staff;
 
 /** Solo lo indicado: cambiar el puntillo no deshace un quintillo que ya estaba. */
 function setValue(beat: Beat, { duration, dots, triplet }: Partial<NoteValue>): void {
@@ -57,7 +57,7 @@ function setValue(beat: Beat, { duration, dots, triplet }: Partial<NoteValue>): 
 }
 
 /** El tiempo del cursor. En el lugar libre, uno nuevo; si estaba vacío, toma la figura elegida. */
-function ensureBeat(voice: Voice, index: number, value: NoteValue): Beat {
+export function ensureBeat(voice: Voice, index: number, value: NoteValue): Beat {
   voice.bar.simileMark = SimileMark.None;
   const found = voice.beats[index];
   if (found && !isBlank(found)) return found;
@@ -68,7 +68,7 @@ function ensureBeat(voice: Voice, index: number, value: NoteValue): Beat {
   return beat;
 }
 
-function untie(note: Note): void {
+export function untie(note: Note): void {
   if (note.tieOrigin?.tieDestination === note) note.tieOrigin.tieDestination = null;
   note.tieOrigin = null;
   note.isTieDestination = false;
@@ -139,13 +139,48 @@ export function changeValue(beat: Beat, value: Partial<NoteValue>): ScoreCommand
 /** Hasta dónde busca alphaTab la nota de la que viene una ligadura. */
 const TIE_BARS = 3;
 
-function hasNoteBefore(voice: Voice, index: number, string: number): boolean {
+/** La nota de la que vendría una ligadura en ese tiempo. */
+export function noteBefore(
+  voice: Voice,
+  index: number,
+  same: (note: Note) => boolean,
+): Note | undefined {
   const { bars } = staffOf(voice);
   const first = Math.max(0, voice.bar.index - TIE_BARS);
-  return bars.slice(first, voice.bar.index + 1).some((bar) => {
-    const beats = bar.voices[voice.index]?.beats ?? [];
-    const before = bar === voice.bar ? beats.slice(0, index) : beats;
-    return before.some((beat) => beat.notes.some((note) => note.string === string));
+  return bars
+    .slice(first, voice.bar.index + 1)
+    .flatMap((bar) => {
+      const beats = bar.voices[voice.index]?.beats ?? [];
+      return bar === voice.bar ? beats.slice(0, index) : beats;
+    })
+    .flatMap((beat) => beat.notes)
+    .findLast(same);
+}
+
+/** Liga con la anterior de la misma altura. Sirve para cuerdas y teclas: copia de ella lo que falte. */
+export function tieTo(
+  voice: Voice,
+  index: number,
+  note: Note | undefined,
+  origin: Note | undefined,
+  value: NoteValue,
+): ScoreCommand | null {
+  const tied = note?.isTieDestination;
+  if (!tied && !origin) return null;
+  return new ScoreCommand(tied ? 'Quitar ligadura' : 'Ligar nota', voice.bar, () => {
+    if (tied && note) return untie(note);
+    const beat = ensureBeat(voice, index, value);
+    let target = note;
+    if (!target && origin) {
+      target = new Note();
+      target.string = origin.string;
+      target.fret = origin.fret;
+      target.octave = origin.octave;
+      target.tone = origin.tone;
+      target.accidentalMode = origin.accidentalMode;
+      beat.addNote(target);
+    }
+    if (target) target.isTieDestination = true;
   });
 }
 
@@ -160,20 +195,8 @@ export function toggleTie(
   value: NoteValue,
 ): ScoreCommand | null {
   const staff = staffOf(voice);
-  const tied = noteOn(staff, voice.beats[index], string)?.isTieDestination;
-  if (!tied && !hasNoteBefore(voice, index, modelString(staff, string))) return null;
-  return new ScoreCommand(tied ? 'Quitar ligadura' : 'Ligar nota', voice.bar, () => {
-    const beat = ensureBeat(voice, index, value);
-    let note = noteOn(staff, beat, string);
-    if (tied && note) return untie(note);
-    if (!note) {
-      note = new Note();
-      note.string = modelString(staff, string);
-      note.fret = 0;
-      beat.addNote(note);
-    }
-    note.isTieDestination = true;
-  });
+  const origin = noteBefore(voice, index, (note) => note.string === modelString(staff, string));
+  return tieTo(voice, index, noteOn(staff, voice.beats[index], string), origin, value);
 }
 
 function reindex(voice: Voice): void {

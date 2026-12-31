@@ -253,6 +253,7 @@ Comprobado todo menos MuseScore, que ya no está instalado en este equipo. En su
 - [ ] Compases: cambiar compás, tonalidad, repeticiones, finales alternativos, tempo y triplet feel.
 - [ ] Pistas: crear, borrar, reordenar, editar la afinación del archivo (conservar trastes o conservar notas), cejilla e instrumento.
 - [ ] Selección múltiple, copiar, cortar y pegar entre pistas. Voces 1 y 2 (hasta 4).
+- [x] Escribir en la partitura: por línea o por letra, alteraciones, acordes y ligaduras, también en piano (1.21).
 - [x] Canción nueva desde cero, con una guía y estilos de música que proponen los valores (1.20).
 - [ ] Transponer las notas del documento con deshacer. Texto, letra y marcadores.
 

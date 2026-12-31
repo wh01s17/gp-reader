@@ -11,6 +11,9 @@ const isTab = (bar: BarBounds) => bar.staffId === 'tab';
 const firstVoice = (bar: BarBounds): BeatBounds[] =>
   bar.beats.filter((beat) => beat.beat.voice.index === 0);
 
+/** Una nota fantasma del pentagrama, en espacios entre líneas. */
+const HEAD = { width: 1.35, height: 1.1 };
+
 /** El cursor de edición y las marcas de los compases mal medidos, dibujados sobre la hoja. */
 export class EditCursorLayer {
   readonly #api: alphaTab.AlphaTabApi;
@@ -84,9 +87,9 @@ export class EditCursorLayer {
     });
   }
 
-  #drawCursor({ bar: index, beat, string }: EditCursor): void {
+  #drawCursor({ bar: index, beat, string, on, line }: EditCursor): void {
     const bars = this.#barsAt(index);
-    const target = bars.find(isTab) ?? bars[0];
+    const target = bars.find((bar) => isTab(bar) === (on === 'tab')) ?? bars[0];
     if (!target) return;
     const beats = firstVoice(target);
     const found = beats.find((bounds) => bounds.beat.index === beat);
@@ -104,17 +107,32 @@ export class EditCursorLayer {
     const top = first.visualBounds.y - 6;
     place(this.#line, x, top, 0, lowest.visualBounds.y + lowest.visualBounds.h + 6 - top);
     this.#layer.append(this.#line);
-    const size = target.lineSpacing * WIDTH;
+    const space = target.lineSpacing;
+    const size = space * WIDTH;
+    this.#mark.classList.toggle('on-staff', !isTab(target));
     if (isTab(target))
       place(this.#mark, x - size / 2, target.getLineY(string - 1) - size / 2, size, size);
     else {
-      const { y, h } = target.visualBounds;
-      place(this.#mark, x - size, y - 4, size * 2, h + 8);
+      const middle = (at: number) => target.firstLineY + (at * space) / 2;
+      const { width, height } = HEAD;
+      place(
+        this.#mark,
+        x - (width * space) / 2,
+        middle(line) - (height * space) / 2,
+        width * space,
+        height * space,
+      );
+      for (const at of ledgerLines(line)) {
+        const ledger = document.createElement('div');
+        ledger.className = 'edit-ledger';
+        place(ledger, x - space, middle(at), space * 2, 0);
+        this.#layer.append(ledger);
+      }
     }
     this.#layer.append(this.#mark);
   }
 
-  /** El lugar de la hoja en ese punto de la ventana. Sin tablatura debajo, conserva la cuerda. */
+  /** El lugar de la hoja en ese punto de la ventana. */
   pick(clientX: number, clientY: number): EditCursor | null {
     const box = this.#host.querySelector('.at-surface')?.getBoundingClientRect();
     const lookup = this.#api.boundsLookup;
@@ -137,15 +155,26 @@ export class EditCursorLayer {
     const past = near && near === last && x > near.onNotesX + target.lineSpacing * WIDTH * 1.5;
     const { bar } = target;
     const lines = bar.staff.tuning.length;
-    const line = Math.round((y - target.firstLineY) / target.lineSpacing) + 1;
+    const spaces = (y - target.firstLineY) / target.lineSpacing;
+    const tab = isTab(target);
     return {
       track: bar.staff.track.index,
       staff: bar.staff.index,
       bar: bar.index,
       beat: (near?.beat.index ?? 0) + (past ? 1 : 0),
-      string: isTab(target) ? Math.min(lines, Math.max(1, line)) : this.#cursor.string,
+      string: tab ? Math.min(lines, Math.max(1, Math.round(spaces) + 1)) : this.#cursor.string,
+      on: tab ? 'tab' : 'staff',
+      line: tab ? this.#cursor.line : Math.round(spaces * 2),
     };
   }
+}
+
+/** Las adicionales que hacen falta para llegar hasta ahí. */
+function ledgerLines(line: number): number[] {
+  const lines: number[] = [];
+  for (let at = -2; at >= line; at -= 2) lines.push(at);
+  for (let at = 10; at <= line; at += 2) lines.push(at);
+  return lines;
 }
 
 function place(element: HTMLElement, x: number, y: number, width: number, height: number): void {

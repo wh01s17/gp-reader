@@ -6,6 +6,7 @@ import type { EditContext } from '../engine/editable';
 import { insertBar, removeBar } from './bars';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
+import * as staffNotes from './staffNotes';
 
 const settings = new alphaTab.Settings();
 const HEAD = '\\tempo 100\n.\n\\track "Guitarra" \\staff {score tabs} \\instrument 29\n';
@@ -47,7 +48,10 @@ function everyCommand(context: EditContext, bar: number, index: number, track = 
   const note = beat?.notes[0];
   const strings = staffOf(context, track).tuning.length;
   const string = note?.isStringed ? strings - note.string + 1 : 1;
-  const stringed = strings > 0 && !staffOf(context, track).isPercussion;
+  const drums = staffOf(context, track).isPercussion;
+  const stringed = strings > 0 && !drums;
+  const at = (line: number, alter: number | null) =>
+    staffNotes.spellingAt(voice, index, line, alter);
   return [
     stringed ? commands.writeFret(voice, index, string, 9, EIGHTH) : null,
     stringed ? commands.writeFret(voice, index, strings, 0, EIGHTH) : null,
@@ -60,6 +64,14 @@ function everyCommand(context: EditContext, bar: number, index: number, track = 
     beat ? commands.changeValue(beat, { duration: 16, dots: 1, triplet: false }) : null,
     beat ? commands.changeValue(beat, { duration: 8, dots: 0, triplet: true }) : null,
     beat ? commands.removeBeat(beat) : null,
+    ...(drums
+      ? []
+      : [
+          staffNotes.writeSpelling(voice, index, at(5, null), EIGHTH, false),
+          staffNotes.writeSpelling(voice, index, at(9, 1), EIGHTH, true),
+          note ? staffNotes.respell(note, staffNotes.semitone(note, 1)) : null,
+          note ? staffNotes.respell(note, staffNotes.semitone(note, -1)) : null,
+        ]),
     insertBar(voice.bar, bar),
     insertBar(voice.bar, context.score.masterBars.length),
     removeBar(voice.bar),

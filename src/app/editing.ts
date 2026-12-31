@@ -1,6 +1,5 @@
 import type { EditState } from '../domain/editing';
 import { rangeInSong } from '../domain/tabs';
-import type { Notation } from '../domain/view';
 import type { Editor } from '../editing/editor';
 import type { KeptScore, ScoreEngine } from '../engine/types';
 import { deleteDraft, saveDraft } from '../storage/library';
@@ -38,10 +37,6 @@ export function createEditing(
     onMove(state.cursor.track, state.cursor.bar);
   }
 
-  /** Los trastes se escriben en la tablatura: con solo partitura no se vería la cuerda. */
-  const shownNotation = (): Notation =>
-    store.editing && store.notation === 'score' ? 'both' : store.notation;
-
   async function setEditing(on: boolean): Promise<void> {
     const engine = engineOf();
     const document = documentOf();
@@ -52,7 +47,6 @@ export function createEditing(
       return;
     }
     store.editing = true;
-    if (shownNotation() !== store.notation) engine.setNotation(shownNotation());
     // Lo que se teclee mientras carga espera su turno.
     arriving = [];
     try {
@@ -66,7 +60,7 @@ export function createEditing(
       return;
     }
     const { editor } = document;
-    editor.enter();
+    editor.enter(store.notation);
     // Al volver al mismo compás se conserva el tiempo exacto.
     if (editor.cursor.bar === store.bar && editor.cursor.track === store.track) editor.publish();
     else editor.moveTo({ track: store.track, staff: 0, bar: store.bar, beat: 0 });
@@ -78,9 +72,7 @@ export function createEditing(
   function leave(): void {
     if (!store.editing) return;
     documentOf()?.editor?.leave();
-    const before = shownNotation();
     store.editing = false;
-    if (shownNotation() !== before) engineOf()?.setNotation(shownNotation());
     store.edit = null;
     void flushDraft();
   }
@@ -171,7 +163,6 @@ export function createEditing(
   }
 
   return {
-    shownNotation,
     setEditing,
     leave,
     discardAndLeave,

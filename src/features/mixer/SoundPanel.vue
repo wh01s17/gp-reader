@@ -14,11 +14,13 @@ const percent = (value: number) => `${Math.round(value * 100)} %`;
     <div class="toggles">
       <div class="split">
         <button type="button" :aria-pressed="store.metronome" title="Metrónomo (N)" @click="session.setPreferences({ metronome: !store.metronome })">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l4 18H5zM6.5 15h11M12 15l6-9" /></svg>
           Metrónomo
         </button>
         <ClickMenu />
       </div>
       <button type="button" :aria-pressed="store.countIn" title="Un compás de cuenta antes de empezar (C)" @click="session.setPreferences({ countIn: !store.countIn })">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h.01M8 12h.01M13 12h.01" class="dots" /><path d="M17 7l5 5-5 5z" fill="currentColor" /></svg>
         Cuenta
       </button>
     </div>
@@ -63,6 +65,28 @@ const percent = (value: number) => `${Math.round(value * 100)} %`;
 .toggles button {
   height: 2rem;
   font-size: var(--small);
+}
+
+.toggles > button,
+.split > :first-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+}
+
+.toggles svg:not(.trigger svg) {
+  flex: none;
+  width: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.toggles .dots {
+  stroke-width: 3.5;
 }
 
 .split {

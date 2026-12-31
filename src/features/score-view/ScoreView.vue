@@ -147,6 +147,18 @@ function onContextmenu(event: MouseEvent) {
   border-radius: 3px;
 }
 
+/* Dónde caería la nota. Sobre una escrita, la rodea y se ve a través. */
+.sheet :deep(.edit-cursor.on-staff) {
+  border-width: 1px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--speed) 70%, transparent);
+  transform: rotate(-18deg);
+}
+
+.sheet :deep(.edit-ledger) {
+  border-top: 1px solid var(--speed);
+}
+
 .sheet :deep(.edit-line) {
   border-left: 1px dashed var(--speed);
 }

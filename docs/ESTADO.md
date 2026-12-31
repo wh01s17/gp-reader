@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 6 en curso: versión 1.20.0. Hechas la canción nueva y los compases; siguen los efectos, las pistas y copiar y pegar. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 6 en curso: versión 1.21.0. Hechas la canción nueva, los compases y la escritura en la partitura; siguen los efectos, las pistas y copiar y pegar. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 447 pruebas unitarias y 137 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 456 pruebas unitarias y 140 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -16,7 +16,7 @@
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
 - Fase 5: modo edición con cursor, deshacer y rehacer, copia automática de los cambios y descarga en `.gp`.
-- De la fase 6: canción nueva con guía y estilos de música; agregar, insertar y borrar compases.
+- De la fase 6: canción nueva con guía y estilos de música; agregar, insertar y borrar compases; escribir en la partitura.
 - Fase 4: biblioteca local, uso sin conexión e instalación, secciones, mapa, ayuda, impresión y exportación a MIDI y WAV.
 - Inicio con un riff en perspectiva que recorre las seis cuerdas y sigue la velocidad elegida y un mástil que responde al puntero, acerca de y animaciones con GSAP.
 - Ajustes en un solo menú: doce temas, trece mástiles, doce teclados, movimiento de cuerdas y teclas, y seis disposiciones del mástil y el teclado, dos de ellas en la misma fila.
@@ -43,6 +43,7 @@
 - Incorporar al plan de práctica las pestañas, el menú contextual para crear fragmentos y la pantalla completa.
 - Planificar el afinador con micrófono, afinaciones alternativas, transposición, escalas en el mástil, intervalos, identificación y diagramas de acordes.
 - Metrónomo con subdivisiones y acentos, y SoundFonts propios. El EQ por pista se descartó: exigía un parche de alphaTab.
+- Editar también en la partitura, no solo en la tablatura.
 - El editor, desde el 2026-12-31. Su barra tiene que ofrecer descartar y salir.
 - Botón para una canción nueva en el inicio, con una guía para configurar lo básico. El estilo de música propone valores: con jazz, las corcheas van con swing, y se puede apagar.
 
@@ -71,6 +72,15 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (escribir en la partitura, 1.21)
+
+El usuario pidió editar también en la partitura. Cómo funciona, en [ARQUITECTURA.md](ARQUITECTURA.md#edición).
+
+- Comprobado: en los archivos del corpus que caben en la prueba (unas 15.600 notas), la línea calculada es la que dibuja alphaTab. Quedan fuera las notas sin altura, las de cabeza especial y las barras de ritmo, que alphaTab dibuja siempre al centro: ahí el cursor no cae sobre la cabeza. Los comandos nuevos se deshacen en todo el corpus y las alteraciones elegidas siguen al guardar y reabrir.
+- La cuerda se elige por cercanía a la última posición. Para cambiarla hay que tener la tablatura a la vista: `Alt+↑/↓` ahí.
+- Revisado en capturas a 1360, 820 y 390 px. En un teléfono de verdad no se probó acertar a la línea con el dedo; quedan los botones de subir y bajar.
+- Metrónomo y Cuenta con icono, por pedido del usuario.
 
 ### 2026-12-31 (canción nueva, 1.20)
 
