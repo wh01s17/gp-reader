@@ -8,6 +8,9 @@ import TrackMap from './TrackMap.vue';
 const session = useSession();
 const { store } = session;
 const bars = computed(() => (store.ready ? session.playedBars() : []));
+const fullScreenLabel = computed(() =>
+  store.fullScreen ? 'Salir de pantalla completa' : 'Pantalla completa',
+);
 const time = useTemplateRef<HTMLSpanElement>('time');
 const total = useTemplateRef<HTMLSpanElement>('total');
 
@@ -40,13 +43,16 @@ onBeforeUnmount(() => stop());
     <button type="button" class="toggle" :aria-pressed="store.map" aria-label="Mapa de la canción" title="Mapa de la canción (G)" @click="session.setPreferences({ map: !store.map })">
       <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h6M12 5h5M3 10h3M9 10h8M3 15h9M15 15h2" /></svg>
     </button>
+    <button type="button" class="toggle" :aria-label="fullScreenLabel" :title="`${fullScreenLabel} (Mayús + F)`" @click="session.setFullScreen(!store.fullScreen)">
+      <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path :d="store.fullScreen ? 'M8 3v5H3M12 3v5h5M8 17v-5H3M12 17v-5h5' : 'M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5'" /></svg>
+    </button>
   </div>
 </template>
 
 <style scoped>
 .timeline {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
   align-items: center;
   gap: 0.25rem 0.625rem;
   font-variant-numeric: tabular-nums;
@@ -94,5 +100,6 @@ onBeforeUnmount(() => stop());
   stroke: currentColor;
   stroke-width: 2;
   stroke-linecap: round;
+  stroke-linejoin: round;
 }
 </style>

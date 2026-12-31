@@ -23,6 +23,7 @@ import { applyTheme } from '../ui/applyTheme';
 import { onPhone } from '../ui/phone';
 import { saveFile } from '../ui/saveFile';
 import { uiScale } from '../ui/uiScale';
+import { createFullScreen } from './fullScreen';
 
 type PositionListener = (position: EngineEvents['position']) => void;
 type InstrumentListener = (view: InstrumentView) => void;
@@ -59,6 +60,7 @@ export function createSession() {
   let lastInstrumentView: InstrumentView | null = null;
   let engine: ScoreEngine | null = null;
   const documents = new Map<string, OpenDocument>();
+  const fullScreen = createFullScreen(store);
   let resolveEngine: (engine: ScoreEngine) => void = () => {};
   let engineReady = new Promise<ScoreEngine>((resolve) => {
     resolveEngine = resolve;
@@ -582,12 +584,14 @@ export function createSession() {
     unmount,
     dispose: () => {
       stopSaving();
+      fullScreen.dispose();
       unmount();
     },
     openFile: (file: File) => open(file, file.name),
     openSaved,
     openExercise,
     openExcerpt,
+    setFullScreen: fullScreen.set,
     showTab: (id: string) => inTurn(() => showOpen(id)),
     closeTab,
     stepTab,

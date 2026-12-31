@@ -40,6 +40,7 @@ const groups = [
       ['K', 'Teclado'],
       ['P', 'Partitura'],
       ['G', 'Mapa de la canción'],
+      ['Mayús + F', 'Pantalla completa'],
       ['O', 'Abrir'],
       [',  .', 'Pestaña anterior o siguiente'],
       ['Mayús + W', 'Cerrar la pestaña'],

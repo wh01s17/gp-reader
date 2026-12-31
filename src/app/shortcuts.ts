@@ -1,3 +1,4 @@
+import { nextTick } from 'vue';
 import { toggleNotation } from '../domain/view';
 import type { Session } from './session';
 
@@ -19,11 +20,19 @@ const COMMANDS: Record<string, string> = {
 };
 
 /** Un clic real: los menús se anclan a su botón y le devuelven el foco al cerrarse. */
-function runCommand(event: KeyboardEvent, commands = COMMANDS): boolean {
+function runCommand(
+  event: KeyboardEvent,
+  commands: Record<string, string>,
+  session?: Session,
+): boolean {
   const command = commands[(event.ctrlKey ? 'Ctrl+' : '') + event.key];
   const button = command && document.querySelector<HTMLElement>(`[data-shortcut=${command}]`);
   if (!button) return false;
-  button.click();
+  // «Abrir» se ancla a la cabecera, que en pantalla completa no está.
+  if (command === 'open' && session?.store.fullScreen) {
+    void session.setFullScreen(false);
+    void nextTick(() => button.click());
+  } else button.click();
   return true;
 }
 
@@ -65,7 +74,7 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
     session.step(horizontal, event.ctrlKey);
     return true;
   }
-  if (runCommand(event)) return true;
+  if (runCommand(event, COMMANDS, session)) return true;
   if (event.ctrlKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
     session.stepTrack(event.key === 'ArrowDown' ? 1 : -1);
     return true;
@@ -125,6 +134,13 @@ export function handleShortcut(event: KeyboardEvent, session: Session): boolean 
       return true;
     case '.':
       session.stepTab(1);
+      return true;
+    case 'F':
+      if (!event.repeat) void session.setFullScreen(!store.fullScreen);
+      return true;
+    case 'Escape':
+      if (!store.fullScreen) return false;
+      void session.setFullScreen(false);
       return true;
     case 'W':
       if (store.tab && !event.repeat) void session.closeTab(store.tab);

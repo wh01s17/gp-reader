@@ -20,6 +20,8 @@ interface PracticeState extends Preferences {
   /** Pistas dibujadas en la hoja. Siempre incluye la activa. */
   shown: number[];
 
+  /** Modo práctica: solo la hoja, los instrumentos y los controles. No se recuerda. */
+  fullScreen: boolean;
   loading: boolean;
   ready: boolean;
   playing: boolean;
@@ -53,6 +55,7 @@ export const usePracticeStore = defineStore('practice', {
     mixes: [],
     track: 0,
     shown: [0],
+    fullScreen: false,
     loading: false,
     ready: false,
     playing: false,
