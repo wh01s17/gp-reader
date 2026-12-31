@@ -22,7 +22,7 @@ import { usePracticeStore } from '../store/practice';
 import { applyTheme } from '../ui/applyTheme';
 import { onPhone } from '../ui/phone';
 import { saveFile } from '../ui/saveFile';
-import { uiScale } from '../ui/uiScale';
+import { setUiSize, uiScale } from '../ui/uiScale';
 import { createFullScreen } from './fullScreen';
 
 type PositionListener = (position: EngineEvents['position']) => void;
@@ -496,6 +496,7 @@ export function createSession() {
     const before = store.notation;
     store.$patch(change);
     if (change.theme) applyTheme(change.theme);
+    if (change.uiSize !== undefined) setUiSize(change.uiSize);
     if (!engine) {
       writePreferences(store);
       return;
@@ -545,6 +546,8 @@ export function createSession() {
     engine?.setFollow(following);
   }
 
+  const stopScaling = watch(uiScale, (scale) => engine?.setZoom(store.zoom * scale));
+
   const stopSaving = watch(
     () => [
       store.songId,
@@ -584,6 +587,7 @@ export function createSession() {
     unmount,
     dispose: () => {
       stopSaving();
+      stopScaling();
       fullScreen.dispose();
       unmount();
     },

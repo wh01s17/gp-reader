@@ -2,7 +2,7 @@ import { KEYBOARD_STYLES, type KeyboardStyle } from '../domain/keyboardFinish';
 import { LAYOUT_IDS, type LayoutId } from '../domain/layout';
 import { NECK_STYLES, type NeckStyle } from '../domain/neckFinish';
 import { THEME_IDS, type ThemeId } from '../domain/themes';
-import { clampVolume, clampZoom, type Notation } from '../domain/view';
+import { clampUiSize, clampVolume, clampZoom, type Notation } from '../domain/view';
 
 export type NoteScope = 'beat' | 'bar' | 'next';
 export type NoteNames = 'none' | 'sounding' | 'all';
@@ -12,6 +12,8 @@ export interface Preferences {
   theme: ThemeId;
   notation: Notation;
   zoom: number;
+  /** Tamaño de toda la interfaz, sobre el normal. No se aplica en un teléfono. */
+  uiSize: number;
   /** Todos los compases en una sola línea horizontal. */
   singleLine: boolean;
   /** En el teléfono el panel se abre aparte sobre la hoja. */
@@ -55,6 +57,7 @@ export const DEFAULT_PREFERENCES: Readonly<Preferences> = {
   theme: 'tokyo-night',
   notation: 'tab',
   zoom: 1,
+  uiSize: 1,
   singleLine: false,
   sidebar: true,
   metronome: false,
@@ -96,6 +99,7 @@ const CHOICES: { [K in keyof Preferences]?: readonly Preferences[K][] } = {
 };
 const CLAMPS: { [K in keyof Preferences]?: (value: number) => number } = {
   zoom: clampZoom,
+  uiSize: clampUiSize,
   songVolume: clampVolume,
   clickVolume: clampVolume,
   masterVolume: clampVolume,

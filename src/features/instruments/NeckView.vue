@@ -145,7 +145,8 @@ const spoken = computed(
 
 <style scoped>
 .neck {
-  min-width: 45rem;
+  /* En píxeles es lo legible: al agrandar la interfaz no necesita más. */
+  min-width: min(45rem, 765px);
 }
 
 .drawing {

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
 import { useSession } from '../../app/session';
+import { MAX_ZOOM, MIN_ZOOM, stepZoom } from '../../domain/view';
 import PositionBar from './PositionBar.vue';
 import SectionStrip from './SectionStrip.vue';
 import TrackMap from './TrackMap.vue';
@@ -8,6 +9,8 @@ import TrackMap from './TrackMap.vue';
 const session = useSession();
 const { store } = session;
 const bars = computed(() => (store.ready ? session.playedBars() : []));
+const zoom = (direction: 1 | -1) =>
+  session.setPreferences({ zoom: stepZoom(store.zoom, direction) });
 const fullScreenLabel = computed(() =>
   store.fullScreen ? 'Salir de pantalla completa' : 'Pantalla completa',
 );
@@ -40,6 +43,12 @@ onBeforeUnmount(() => stop());
     <span ref="time" class="elapsed" data-testid="time">0:00</span>
     <PositionBar />
     <span ref="total" class="duration">0:00</span>
+    <button type="button" class="toggle zoom" aria-label="Alejar la hoja" title="Alejar la hoja" :disabled="store.zoom <= MIN_ZOOM" @click="zoom(-1)">
+      <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M13 13l4 4M6 8.5h5" /><circle cx="8.5" cy="8.5" r="6" /></svg>
+    </button>
+    <button type="button" class="toggle zoom" aria-label="Acercar la hoja" title="Acercar la hoja" :disabled="store.zoom >= MAX_ZOOM" @click="zoom(1)">
+      <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M13 13l4 4M6 8.5h5M8.5 6v5" /><circle cx="8.5" cy="8.5" r="6" /></svg>
+    </button>
     <button type="button" class="toggle" :aria-pressed="store.map" aria-label="Mapa de la canción" title="Mapa de la canción (G)" @click="session.setPreferences({ map: !store.map })">
       <svg class="icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h6M12 5h5M3 10h3M9 10h8M3 15h9M15 15h2" /></svg>
     </button>
@@ -52,7 +61,7 @@ onBeforeUnmount(() => stop());
 <style scoped>
 .timeline {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  grid-template-columns: auto minmax(0, 1fr) repeat(5, auto);
   align-items: center;
   gap: 0.25rem 0.625rem;
   font-variant-numeric: tabular-nums;
@@ -91,6 +100,13 @@ onBeforeUnmount(() => stop());
 
   .elapsed {
     min-width: 2rem;
+  }
+}
+
+/* De pie en un teléfono la barra de posición necesita el ancho: queda en Ajustes. */
+@media (max-width: 480px) {
+  .zoom {
+    display: none;
   }
 }
 

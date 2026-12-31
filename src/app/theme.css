@@ -15,7 +15,8 @@
   scrollbar-color: var(--line) var(--ground);
   scrollbar-width: thin;
   font-family: "Sofia Sans Semi Condensed Variable", sans-serif;
-  font-size: 95.625%;
+  /* --ui-size se elige en Ajustes. Crece hasta donde la barra y la hoja siguen cabiendo. */
+  font-size: min(95.625% * var(--ui-size, 1), max(95.625%, min(2.01vw, 3.2vh)));
   line-height: 1.35;
 }
 

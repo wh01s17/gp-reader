@@ -154,6 +154,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .app {
+  /* Los cortes por ancho van en rem: valen con cualquier tamaño de interfaz. */
+  container: app / inline-size;
   display: flex;
   flex-direction: column;
   height: 100dvh;

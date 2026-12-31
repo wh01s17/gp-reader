@@ -5,10 +5,19 @@ import { KEYBOARD_STYLES, keyboardFinishOf } from '../../domain/keyboardFinish';
 import { LAYOUT_IDS, layoutOf } from '../../domain/layout';
 import { finishOf, NECK_STYLES } from '../../domain/neckFinish';
 import { THEME_IDS, themeOf } from '../../domain/themes';
-import { MAX_ZOOM, MIN_ZOOM, stepZoom } from '../../domain/view';
+import {
+  MAX_UI_SIZE,
+  MAX_ZOOM,
+  MIN_UI_SIZE,
+  MIN_ZOOM,
+  stepUiSize,
+  stepZoom,
+} from '../../domain/view';
 import type { NoteNames, NoteScope } from '../../storage/preferences';
 import ChoiceGroup from '../../ui/ChoiceGroup.vue';
 import PopMenu from '../../ui/PopMenu.vue';
+import { onPhone } from '../../ui/phone';
+import SizeStepper from '../../ui/SizeStepper.vue';
 import KeyboardSample from './KeyboardSample.vue';
 import LayoutSample from './LayoutSample.vue';
 import NeckSample from './NeckSample.vue';
@@ -116,22 +125,20 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
               <LayoutSample :id="layout" />
             </SwatchPicker>
             <p class="hint">En fila, el teclado muestra solo las octavas de la pista. Si no caben, se apilan.</p>
+            <!-- En un teléfono la barra ocupa justo el ancho: no hay cómo agrandarla. -->
+            <template v-if="!onPhone()">
+              <div class="line">
+                <span>Tamaño de la interfaz</span>
+                <SizeStepper of="la interfaz" :value="store.uiSize" :min="MIN_UI_SIZE" :max="MAX_UI_SIZE" @step="set({ uiSize: stepUiSize(store.uiSize, $event) })" @reset="set({ uiSize: 1 })" />
+              </div>
+              <p class="hint">También cambia la hoja. En una ventana chica crece solo hasta donde quepa.</p>
+            </template>
           </template>
 
           <template v-else-if="tab === 'sheet'">
             <div class="line">
               <span>Tamaño</span>
-              <div class="zoom" role="group" aria-label="Tamaño de la hoja">
-                <button type="button" class="step" aria-label="Achicar la hoja" :disabled="store.zoom <= MIN_ZOOM" @click="set({ zoom: stepZoom(store.zoom, -1) })">
-                  <svg class="sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12" /></svg>
-                </button>
-                <button type="button" class="percent" :aria-label="`Tamaño ${Math.round(store.zoom * 100)} %, volver a 100 %`" title="Volver a 100 %" @click="set({ zoom: 1 })">
-                  {{ Math.round(store.zoom * 100) }} %
-                </button>
-                <button type="button" class="step" aria-label="Agrandar la hoja" :disabled="store.zoom >= MAX_ZOOM" @click="set({ zoom: stepZoom(store.zoom, 1) })">
-                  <svg class="sign" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12M10 4v12" /></svg>
-                </button>
-              </div>
+              <SizeStepper of="la hoja" :value="store.zoom" :min="MIN_ZOOM" :max="MAX_ZOOM" @step="set({ zoom: stepZoom(store.zoom, $event) })" @reset="set({ zoom: 1 })" />
             </div>
             <label class="check">
               <input type="checkbox" :checked="store.singleLine" @change="set({ singleLine: checked($event) })" />
@@ -223,33 +230,6 @@ const checked = (event: Event) => (event.target as HTMLInputElement).checked;
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-
-.zoom {
-  display: flex;
-  gap: 0.25rem;
-}
-
-.step {
-  display: grid;
-  place-items: center;
-  width: var(--control);
-  padding: 0;
-}
-
-.sign {
-  width: 1rem;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2.25;
-  stroke-linecap: round;
-}
-
-.percent {
-  width: 4rem;
-  padding: 0;
-  background: none;
-  font-variant-numeric: tabular-nums;
 }
 
 .check {
