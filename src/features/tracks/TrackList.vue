@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { useSession } from '../../app/session';
-import { instrumentIcon, instrumentName } from '../../domain/instruments';
+import { instrumentName } from '../../domain/instruments';
 import { tuningLabel } from '../../domain/pitch';
 import { transposeText } from '../../domain/transpose';
 import type { TrackView } from '../../domain/types';
 import MiniSlider from '../../ui/MiniSlider.vue';
 import PopMenu from '../../ui/PopMenu.vue';
-import InstrumentIcon from './InstrumentIcon.vue';
 import InstrumentList from './InstrumentList.vue';
 import TuningPanel from './TuningPanel.vue';
 
@@ -28,7 +27,11 @@ const pitchLabel = (track: TrackView) => {
     ? `Afinación de ${track.name}: ${[tuningOf(track), tone].filter(Boolean).join(', ')}`
     : `Tono de ${track.name}: ${transposeText(shift)}`;
 };
-const iconOf = (track: TrackView) => (isDrums(track) ? 'drum' : instrumentIcon(programOf(track)));
+const pitchText = (track: TrackView) => {
+  const shift = session.transposeOf(track.index);
+  const tuning = tuningOf(track);
+  return shift || !tuning ? `${tuning} ${transposeText(shift)}`.trim() : tuning;
+};
 const isShown = (track: TrackView) => store.shown.includes(track.index);
 const balanceOf = (track: TrackView) => store.mixes[track.index]?.balance ?? track.balance;
 
@@ -76,6 +79,13 @@ const sharedWith = (track: TrackView) =>
         >
           {{ track.name }}
         </button>
+        <MiniSlider
+          :label="`Volumen: ${track.name}`"
+          :value="store.mixes[track.index]?.volume ?? 1"
+          :text="`${Math.round((store.mixes[track.index]?.volume ?? 1) * 100)} %`"
+          @change="session.setTrackVolume(track.index, $event)"
+          @reset="session.setTrackVolume(track.index, 1)"
+        />
         <button
           type="button"
           class="mix"
@@ -96,62 +106,47 @@ const sharedWith = (track: TrackView) =>
         >
           M
         </button>
-        <!-- El banco de sonidos trae una sola batería: no hay otra que elegir. -->
-        <p v-if="isDrums(track)" class="instrument fixed">
-          <InstrumentIcon :name="iconOf(track)" />
-          <span class="which">{{ instrumentOf(track) }}</span>
-        </p>
-        <div v-else class="sound">
-          <div class="pick">
-            <PopMenu text aside :label="instrumentLabel(track)" title="Cambiar el instrumento">
-              <template #icon>
-                <span class="instrument">
-                  <InstrumentIcon :name="iconOf(track)" />
-                  <span class="line">
-                    <span class="which" :class="{ changed: store.mixes[track.index]?.program !== null }">{{ instrumentOf(track) }}</span>
-                    <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2.5 3.5 3.5-3.5 3.5" /></svg>
-                  </span>
-                </span>
-              </template>
-              <template #default="{ open }">
-                <InstrumentList v-if="open" :program="store.mixes[track.index]?.program ?? null" :original="track.program" @pick="session.setTrackProgram(track.index, $event)" />
-              </template>
-            </PopMenu>
-          </div>
-          <div class="pitch">
-            <PopMenu text aside :label="pitchLabel(track)" :title="track.tuning.length ? 'Cambiar la afinación y el tono' : 'Cambiar el tono'">
-              <template #icon>
-                <span class="tuning" :class="{ changed: store.mixes[track.index]?.tuning }">{{ tuningOf(track) || 'Tono' }}</span>
-                <span v-if="session.transposeOf(track.index)" class="shift">{{ transposeText(session.transposeOf(track.index)) }}</span>
-              </template>
-              <template #default="{ open }">
-                <TuningPanel v-if="open" :track="track" />
-              </template>
-            </PopMenu>
-          </div>
+        <!-- Lo que se ajusta de vez en cuando, solo en la pista elegida. -->
+        <div v-if="track.index === store.track" class="details">
+          <!-- El banco de sonidos trae una sola batería: no hay otra que elegir. -->
+          <template v-if="!isDrums(track)">
+            <span class="name" aria-hidden="true">Sonido</span>
+            <div class="field">
+              <PopMenu text aside :label="instrumentLabel(track)" title="Cambiar el instrumento">
+                <template #icon>
+                  <span class="value" :class="{ changed: store.mixes[track.index]?.program !== null }">{{ instrumentOf(track) }}</span>
+                  <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2.5 3.5 3.5-3.5 3.5" /></svg>
+                </template>
+                <template #default="{ open }">
+                  <InstrumentList v-if="open" :program="store.mixes[track.index]?.program ?? null" :original="track.program" @pick="session.setTrackProgram(track.index, $event)" />
+                </template>
+              </PopMenu>
+            </div>
+            <span class="name" aria-hidden="true">{{ track.tuning.length ? 'Afinación' : 'Tono' }}</span>
+            <div class="field">
+              <PopMenu text aside :label="pitchLabel(track)" :title="track.tuning.length ? 'Cambiar la afinación y el tono' : 'Cambiar el tono'">
+                <template #icon>
+                  <span class="value" :class="{ changed: store.mixes[track.index]?.tuning || session.transposeOf(track.index) }">{{ pitchText(track) }}</span>
+                  <svg class="arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="m4.5 2.5 3.5 3.5-3.5 3.5" /></svg>
+                </template>
+                <template #default="{ open }">
+                  <TuningPanel v-if="open" :track="track" />
+                </template>
+              </PopMenu>
+            </div>
+          </template>
+          <span class="name" aria-hidden="true">Paneo</span>
+          <MiniSlider
+            :label="`Paneo: ${track.name}`"
+            :value="balanceOf(track)"
+            :text="balanceText(balanceOf(track))"
+            :origin="0.5"
+            @change="session.setTrackBalance(track.index, snapToCenter($event))"
+            @reset="session.setTrackBalance(track.index, null)"
+          />
+          <p v-if="track.capo" class="note">Cejilla en el traste {{ track.capo }}</p>
+          <p v-if="track.sharesChannelWith.length" class="note">Suena junto con {{ sharedWith(track) }}</p>
         </div>
-        <svg class="icon speaker" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
-        </svg>
-        <MiniSlider
-          class="volume"
-          :label="`Volumen: ${track.name}`"
-          :value="store.mixes[track.index]?.volume ?? 1"
-          :text="`${Math.round((store.mixes[track.index]?.volume ?? 1) * 100)} %`"
-          @change="session.setTrackVolume(track.index, $event)"
-          @reset="session.setTrackVolume(track.index, 1)"
-        />
-        <MiniSlider
-          class="balance"
-          :label="`Paneo: ${track.name}`"
-          :value="balanceOf(track)"
-          :text="balanceText(balanceOf(track))"
-          :origin="0.5"
-          @change="session.setTrackBalance(track.index, snapToCenter($event))"
-          @reset="session.setTrackBalance(track.index, null)"
-        />
-        <p v-if="track.capo" class="shared">Cejilla en el traste {{ track.capo }}</p>
-        <p v-if="track.sharesChannelWith.length" class="shared">Suena junto con {{ sharedWith(track) }}</p>
       </li>
     </ul>
   </nav>
@@ -163,18 +158,20 @@ const sharedWith = (track: TrackView) =>
 }
 
 .list {
+  display: grid;
+  gap: 2px;
   padding: 0 0.5rem;
   list-style: none;
 }
 
 .track {
-  --mix-size: 1.75rem;
+  --mix-size: 1.625rem;
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr) repeat(2, var(--mix-size));
+  grid-template-columns: 2rem minmax(0, 1fr) 3.25rem repeat(2, var(--mix-size));
   align-items: center;
   gap: 0 0.25rem;
-  padding: 0.375rem 0.5rem 0.375rem 0;
-  border-radius: 8px;
+  padding: 0.125rem 0.375rem 0.125rem 0;
+  border-radius: var(--radius);
 }
 
 .active {
@@ -183,10 +180,11 @@ const sharedWith = (track: TrackView) =>
 
 .select {
   min-width: 0;
-  height: 2.25rem;
-  padding: 0 0.25rem;
+  height: 2rem;
+  padding: 0 0.25rem 0 0;
   overflow: hidden;
   background: none;
+  font-size: var(--small);
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -196,104 +194,61 @@ const sharedWith = (track: TrackView) =>
   font-weight: 700;
 }
 
-.sound {
-  display: flex;
-  grid-column: 1 / -1;
-  /* Con Do Re Mi la afinación puede no caber al lado: baja entera, sin cortar el instrumento. */
-  flex-wrap: wrap;
-  min-width: 0;
-}
-
-.pick {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.pitch {
-  flex: none;
-  margin-left: auto;
-}
-
-/* A la izquierda, una sola columna de iconos: ver, instrumento y volumen. */
-.instrument {
+.details {
   display: grid;
-  grid-column: 1 / -1;
-  grid-template-columns: 2.25rem minmax(0, 1fr);
-  flex: 1;
+  grid-column: 2 / -1;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
   align-items: center;
-  min-width: 0;
-  color: var(--text-dim);
+  padding-bottom: 0.25rem;
   font-size: var(--small);
-  text-align: left;
 }
 
-.instrument > :first-child {
-  justify-self: center;
+.name,
+.note {
+  color: var(--text-dim);
 }
 
-.fixed {
-  height: 2rem;
+.note {
+  grid-column: 1 / -1;
+  padding-top: 0.25rem;
 }
 
-.fixed .which {
-  padding-left: 0.5rem;
+.field {
+  min-width: 0;
 }
 
-.line {
-  display: flex;
-  align-items: center;
-  padding-left: 0.5rem;
+/* El botón entero es la fila: el texto parte donde parten los controles. */
+.field :deep(.trigger) {
+  justify-content: space-between;
+  min-height: 1.75rem;
+  font-size: var(--small);
+}
+
+.value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .changed {
-  color: var(--text);
+  font-weight: 700;
 }
 
 .arrow {
+  flex: none;
   width: 0.75rem;
-  margin-inline: 0.25rem;
   fill: none;
-  stroke: currentColor;
+  stroke: var(--text-dim);
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
-.tuning {
-  padding: 0 0.25rem;
-  color: var(--text-dim);
-  font-size: var(--small);
-}
-
-.tuning.changed {
-  color: var(--text);
-  font-weight: 700;
-}
-
-.shift {
-  padding-right: 0.25rem;
-  font-size: var(--small);
-  color: var(--text);
-  font-weight: 700;
-}
-
-.shared {
-  grid-column: 2 / -1;
-  padding: 0 0.25rem 0.25rem;
-  color: var(--text-dim);
-  font-size: var(--small);
-}
-
-.speaker {
-  justify-self: center;
-  color: var(--text-dim);
-}
-
 .eye {
   display: grid;
   place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2rem;
+  height: 2rem;
   padding: 0;
   background: none;
   color: var(--line);
@@ -305,21 +260,12 @@ const sharedWith = (track: TrackView) =>
 }
 
 .icon {
-  width: 1.25rem;
+  width: 1.125rem;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.75;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.volume {
-  width: auto;
-  margin-inline: 0.25rem 0.5rem;
-}
-
-.balance {
-  grid-column: 3 / 5;
 }
 
 .mix {
@@ -333,10 +279,16 @@ const sharedWith = (track: TrackView) =>
 @media (pointer: coarse), (max-width: 760px), (max-height: 430px) {
   .track {
     --mix-size: 2.25rem;
+    grid-template-columns: 2.25rem minmax(0, 1fr) minmax(4rem, 0.6fr) repeat(2, var(--mix-size));
   }
 
-  .mix {
-    font-size: 1rem;
+  .select,
+  .eye {
+    height: 2.5rem;
+  }
+
+  .field :deep(.trigger) {
+    min-height: 2.25rem;
   }
 }
 

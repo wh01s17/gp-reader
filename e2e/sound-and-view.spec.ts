@@ -104,6 +104,7 @@ test('a track can play with another instrument, live and after reloading', async
   await settled(page);
   const bass = await brightness(page);
 
+  await button(page, 'Bajo').click();
   await instrument(page, 'Instrumento de Bajo: Bajo con dedos').click();
   await expect(
     page.getByRole('radio', { name: 'Bajo con dedos (el de la canción)' }),
@@ -123,6 +124,7 @@ test('a track can play with another instrument, live and after reloading', async
   await page.getByRole('radio', { name: 'Bajo con dedos (el de la canción)' }).check();
   await page.keyboard.press('Escape');
   await expect(instrument(page, 'Instrumento de Bajo: Bajo con dedos')).toBeVisible();
+  await button(page, 'Guitarra').click();
   await expect(instrument(page, 'Instrumento de Guitarra: Guitarra saturada')).toBeVisible();
 });
 

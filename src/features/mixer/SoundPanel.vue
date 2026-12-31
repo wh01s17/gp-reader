@@ -39,38 +39,48 @@ const percent = (value: number) => `${Math.round(value * 100)} %`;
 
 <style scoped>
 .sound {
+  --control: 1.75rem;
   display: grid;
-  gap: 0.25rem;
+  gap: 0.125rem;
   flex: none;
-  margin: 0.5rem 1rem 0;
-  padding: 0.75rem 0;
+  margin: 0.5rem 0.875rem 0;
+  padding: 0.625rem 0;
   border-top: 1px solid var(--surface-hover);
+  font-size: var(--small);
 }
 
 .toggles {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
+  gap: 0.375rem;
   margin-bottom: 0.25rem;
+}
+
+.toggles button {
+  height: 2rem;
+  font-size: var(--small);
 }
 
 .row {
   display: grid;
-  grid-template-columns: 3.5rem 1fr;
+  grid-template-columns: 4rem minmax(0, 1fr);
   align-items: center;
-  color: var(--text-dim);
-  font-size: var(--small);
-}
-.tone {
-  --control: 2rem;
-  color: var(--text);
-}
-
-.tone > :first-child {
+  min-height: 1.625rem;
   color: var(--text-dim);
 }
 
 .tone > :last-child {
-  justify-content: end;
+  justify-content: space-between;
+  color: var(--text);
+}
+
+@media (pointer: coarse), (max-width: 760px), (max-height: 430px) {
+  .sound {
+    --control: 2.25rem;
+  }
+
+  .toggles button {
+    height: 2.5rem;
+  }
 }
 </style>

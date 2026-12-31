@@ -167,7 +167,7 @@ onBeforeUnmount(() => {
 
 .side {
   display: flex;
-  flex: 0 0 18rem;
+  flex: 0 0 19rem;
   flex-direction: column;
 }
 

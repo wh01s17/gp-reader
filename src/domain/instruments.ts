@@ -45,14 +45,3 @@ export function findInstruments(query = ''): InstrumentFamily[] {
       .filter((item) => words.every((word) => plain(`${item.name} ${name}`).includes(word))),
   })).filter((family) => family.instruments.length);
 }
-
-export type InstrumentIcon = 'keys' | 'guitar' | 'strings' | 'voice' | 'wind' | 'synth' | 'drum';
-
-const ICONS: InstrumentIcon[] = [
-  ...(['keys', 'drum', 'keys', 'guitar', 'guitar', 'strings', 'voice', 'wind'] as const),
-  ...(['wind', 'wind', 'synth', 'synth', 'synth', 'guitar', 'drum', 'synth'] as const),
-];
-/** Los conjuntos de cuerdas están en la familia de las voces. */
-const isStringSection = (program: number) => program >= 48 && program <= 51;
-export const instrumentIcon = (program: number): InstrumentIcon =>
-  isStringSection(program) ? 'strings' : (ICONS[Math.floor(program / FAMILY_SIZE)] ?? 'synth');

@@ -6,7 +6,7 @@
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 390 pruebas unitarias y 98 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 389 pruebas unitarias y 98 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, y afinaciones alternativas.
 - Práctica a pantalla completa, lupas para la hoja y tamaño de la interfaz.
@@ -61,6 +61,12 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-30 (panel de pistas)
+
+El usuario encontró el panel izquierdo recargado y con tamaños disparejos. Ahora cada pista es una línea con las mismas columnas; sonido, afinación y paneo aparecen en la pista elegida. El bloque de abajo es más bajo y alineado. También se corrigió el panel de afinación vacío con `pnpm dev` (dos copias de `session.ts` tras recargar en caliente).
+
+Comprobado: `pnpm check`, `pnpm test` (389), `pnpm test:e2e` (98) y capturas con siete pistas a 1910, 1360 y 360 px.
 
 ### 2026-12-30 (afinaciones)
 

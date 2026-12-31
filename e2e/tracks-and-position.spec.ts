@@ -132,17 +132,33 @@ test('the sidebar gives the sheet its space and remembers the desktop choice', a
   await expect(sound).toBeVisible();
 });
 
-test('solo and mute line up with the ends of the pan slider', async ({ page }) => {
-  // Las tres mediciones deben compartir posición aunque se hagan en cuadros distintos.
+test('every track takes one line, and only the chosen one opens its details', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await open(page);
+  const box = async (locator: ReturnType<typeof button>) => {
+    const found = await locator.boundingBox();
+    if (!found) throw new Error('Missing mixer control');
+    return { ...found, middle: found.y + found.height / 2, end: found.x + found.width };
+  };
+  const slider = (name: string) => page.getByRole('slider', { name, exact: true });
+  const columns: number[][] = [];
   for (const track of ['Guitarra', 'Bajo']) {
-    const solo = await button(page, `Solo: ${track}`).boundingBox();
-    const mute = await button(page, `Silenciar: ${track}`).boundingBox();
-    const pan = await page.getByRole('slider', { name: `Paneo: ${track}` }).boundingBox();
-    if (!solo || !mute || !pan) throw new Error('Missing mixer controls');
-    expect(solo.x).toBeCloseTo(pan.x, 0);
-    expect(mute.x + mute.width).toBeCloseTo(pan.x + pan.width, 0);
-    expect(solo.y + solo.height / 2).toBeCloseTo(mute.y + mute.height / 2, 0);
+    const [name, volume, solo, mute] = [
+      await box(button(page, track)),
+      await box(slider(`Volumen: ${track}`)),
+      await box(button(page, `Solo: ${track}`)),
+      await box(button(page, `Silenciar: ${track}`)),
+    ];
+    for (const control of [volume, solo, mute]) expect(control.middle).toBeCloseTo(name.middle, 0);
+    columns.push([name.x, volume.x, solo.x, mute.x].map(Math.round));
   }
+  expect(columns[0]).toEqual(columns[1]);
+
+  await expect(slider('Paneo: Guitarra')).toBeVisible();
+  await expect(slider('Paneo: Bajo')).toHaveCount(0);
+  await button(page, 'Bajo').click();
+  await expect(slider('Paneo: Bajo')).toBeVisible();
+  await expect(slider('Paneo: Guitarra')).toHaveCount(0);
+  const pan = await box(slider('Paneo: Bajo'));
+  expect(pan.end).toBeCloseTo((await box(button(page, 'Silenciar: Bajo'))).end, 0);
 });

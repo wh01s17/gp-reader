@@ -73,10 +73,15 @@ test('a track moves on its own on top of the song, and it is remembered', async 
   await page.keyboard.press('Escape');
   await button(page, 'Bajar un semitono la canción').click();
   await expect(tone('A', '−2')).toBeVisible();
+  await button(page, 'B').click();
   await expect(tone('B', '−1')).toBeVisible();
   await open(page, two);
+  await button(page, 'A').click();
   await expect(tone('A', '−2')).toBeVisible();
+  await button(page, 'B').click();
   await expect(tone('B', '−1')).toBeVisible();
+  await expect(page.getByTestId('neck-note')).toHaveText('D#');
+  await button(page, 'A').click();
   await expect(page.getByTestId('neck-note')).toHaveText('D');
 });
 
