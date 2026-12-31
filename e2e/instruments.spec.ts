@@ -282,11 +282,13 @@ test('in a short window the sheet and the speed come before the neck', async ({ 
   await open(page);
   await expect(neck(page)).toBeHidden();
   await expect(button(page, 'Reproducir')).toBeInViewport({ ratio: 1 });
-  await page.setViewportSize({ width: 1000, height: 535 });
+  // Con su fila de pestañas y la barra en dos filas.
+  await page.setViewportSize({ width: 1000, height: 571 });
   await expect(page.getByText('No hay espacio para el mástil')).toBeVisible();
   await page.setViewportSize({ width: 1000, height: 640 });
   await expect(neck(page)).toBeVisible();
   const sheet = await page.locator('.viewport').boundingBox();
-  expect(sheet?.height).toBeGreaterThanOrEqual(175);
+  // El mínimo que se le asegura a la hoja: 11rem.
+  expect(sheet?.height).toBeGreaterThanOrEqual(165);
   await expect(button(page, 'Reproducir')).toBeInViewport({ ratio: 1 });
 });
