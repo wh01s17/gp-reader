@@ -76,6 +76,8 @@ export interface EditState {
   /** Qué tiempo del compás es, sin contar apoyaturas: el que oye quien toca. */
   step: number;
   isGrace: boolean;
+  /** Los compases copiados, y si se pueden pegar en la pista del cursor. */
+  clip: { text: string; fits: boolean } | null;
   /** Lo del compás del cursor. */
   marks: BarMarks;
   /** La nota de la línea del cursor o la que se escribiría ahí. `null` en la tablatura. */

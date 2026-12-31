@@ -31,7 +31,8 @@ export interface EngineEvents {
   /** Cambia con cada nota de la pista activa, suene o no, y al mover el cursor en pausa. */
   instrumentView: InstrumentView;
   beatClicked: { barIndex: number; tick: number };
-  barsSelected: BarRange;
+  /** Arrastrando sobre la hoja, y en qué pista se empezó. */
+  barsSelected: BarRange & { track: number };
   loopCompleted: undefined;
   /** En modo edición, un clic en la hoja. No sale `beatClicked`. */
   editPicked: EditCursor;
@@ -97,6 +98,8 @@ export interface ScoreEngine {
   currentTick(): number | null;
   /** Compás dibujado en ese punto de la ventana. */
   barFromPoint(clientX: number, clientY: number): number | null;
+  /** Lo mismo con su pista y su pentagrama. */
+  placeFromPoint(clientX: number, clientY: number): EditCursor | null;
   /** Marca compases en la hoja sin cambiar lo que suena. `null` deja a la vista solo el bucle. */
   highlight(range: BarRange | null): void;
   /** Compás que suena en ese momento, contando repeticiones, y dónde empieza. */

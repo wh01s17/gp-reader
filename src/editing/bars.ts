@@ -34,7 +34,8 @@ function link(score: Score): void {
   score.rebuildRepeatGroups();
 }
 
-function emptyBar(like: Bar): Bar {
+/** Con la misma clave y armadura. */
+export function blankBar(like: Bar): Bar {
   const bar = new Bar();
   bar.staff = like.staff;
   bar.clef = like.clef;
@@ -49,36 +50,40 @@ function emptyBar(like: Bar): Bar {
   return bar;
 }
 
-/** Un compás vacío en ese lugar, con el compás, la armadura y el swing del anterior. */
+/** Abre un lugar en todas las pistas, con el compás, la armadura y el swing del anterior. */
+function openBar(score: Score, index: number): void {
+  const like = score.masterBars[index - 1] ?? score.masterBars[index];
+  if (!like) return;
+  const master = new MasterBar();
+  master.score = score;
+  master.timeSignatureNumerator = like.timeSignatureNumerator;
+  master.timeSignatureDenominator = like.timeSignatureDenominator;
+  master.timeSignatureCommon = like.timeSignatureCommon;
+  master.tripletFeel = like.tripletFeel;
+  if (index === 0) {
+    // El tempo inicial es del primer compás, sea cual sea.
+    master.tempoAutomations = like.tempoAutomations.filter((tempo) => !tempo.ratioPosition);
+    like.tempoAutomations = like.tempoAutomations.filter((tempo) => tempo.ratioPosition);
+  }
+  score.masterBars.splice(index, 0, master);
+  for (const { bars } of stavesOf(score)) {
+    const source = bars[index - 1] ?? bars[index];
+    if (source) bars.splice(index, 0, blankBar(source));
+  }
+}
+
+/** Varios compases vacíos en ese lugar. Parte de un comando. */
+export function openBars(score: Score, index: number, count: number): void {
+  if (count <= 0) return;
+  for (let i = 0; i < count; i++) openBar(score, index);
+  link(score);
+}
+
+/** Un compás vacío en ese lugar. */
 export function insertBar(near: Bar, index: number): ScoreCommand {
   const { score } = near.staff.track;
   const label = index < score.masterBars.length ? 'Insertar compás' : 'Agregar compás';
-  return new ScoreCommand(
-    label,
-    near,
-    () => {
-      const like = score.masterBars[index - 1] ?? score.masterBars[index];
-      if (!like) return;
-      const master = new MasterBar();
-      master.score = score;
-      master.timeSignatureNumerator = like.timeSignatureNumerator;
-      master.timeSignatureDenominator = like.timeSignatureDenominator;
-      master.timeSignatureCommon = like.timeSignatureCommon;
-      master.tripletFeel = like.tripletFeel;
-      if (index === 0) {
-        // El tempo inicial es del primer compás, sea cual sea.
-        master.tempoAutomations = like.tempoAutomations.filter((tempo) => !tempo.ratioPosition);
-        like.tempoAutomations = like.tempoAutomations.filter((tempo) => tempo.ratioPosition);
-      }
-      score.masterBars.splice(index, 0, master);
-      for (const { bars } of stavesOf(score)) {
-        const source = bars[index - 1] ?? bars[index];
-        if (source) bars.splice(index, 0, emptyBar(source));
-      }
-      link(score);
-    },
-    around(score, index),
-  );
+  return new ScoreCommand(label, near, () => openBars(score, index, 1), around(score, index));
 }
 
 /** Sin el primero o el último, lo que se repetía se sigue repitiendo. */

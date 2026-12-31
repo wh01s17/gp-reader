@@ -150,7 +150,7 @@ export class EditCursorLayer {
   pick(clientX: number, clientY: number): EditCursor | null {
     const box = this.#host.querySelector('.at-surface')?.getBoundingClientRect();
     const lookup = this.#api.boundsLookup;
-    if (!box || !lookup || !this.#cursor) return null;
+    if (!box || !lookup) return null;
     const x = clientX - box.left;
     const y = clientY - box.top;
     const within = (from: number, size: number, at: number) => at >= from && at <= from + size;
@@ -176,9 +176,11 @@ export class EditCursorLayer {
       staff: bar.staff.index,
       bar: bar.index,
       beat: (near?.beat.index ?? 0) + (past ? 1 : 0),
-      string: tab ? Math.min(lines, Math.max(1, Math.round(spaces) + 1)) : this.#cursor.string,
+      string: tab
+        ? Math.min(lines, Math.max(1, Math.round(spaces) + 1))
+        : (this.#cursor?.string ?? 1),
       on: tab ? 'tab' : 'staff',
-      line: tab ? this.#cursor.line : Math.round(spaces * 2),
+      line: tab ? (this.#cursor?.line ?? 4) : Math.round(spaces * 2),
     };
   }
 }

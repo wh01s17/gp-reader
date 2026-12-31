@@ -255,7 +255,8 @@ Comprobado todo menos MuseScore, que ya no está instalado en este equipo. En su
 - [x] Vista de orquesta: todos los instrumentos a la vez, con nombres y llaves por familia, para leer, escribir e imprimir (1.24).
 - [x] Pistas: crear, borrar y reordenar, y canción nueva con un conjunto (1.26).
 - [ ] Pistas: agregar una batería, editar la afinación del archivo (conservar trastes o conservar notas), cejilla e instrumento.
-- [ ] Selección múltiple, copiar, cortar y pegar entre pistas. Voces 1 y 2 (hasta 4).
+- [x] Marcar compases, copiarlos, cortarlos y pegarlos, también entre pistas y canciones (1.30).
+- [ ] Selección de tiempos sueltos dentro de un compás. Voces 1 y 2 (hasta 4).
 - [x] Escribir en la partitura: por línea o por letra, alteraciones, acordes y ligaduras, también en piano (1.21).
 - [x] Canción nueva desde cero, con una guía y estilos de música que proponen los valores (1.20).
 - [ ] Transponer las notas del documento con deshacer. Texto, letra y marcadores.

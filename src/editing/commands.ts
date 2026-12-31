@@ -106,6 +106,11 @@ export function repitch(note: Note, change: () => void): void {
   const trill = note.isTrill ? note.trillValue - soundOf(note) : null;
   change();
   if (trill !== null) note.trillValue = soundOf(note) + trill;
+  fitHarmonic(note);
+}
+
+/** Un armónico natural depende del traste: en algunos no existe. */
+export function fitHarmonic(note: Note): void {
   if (note.harmonicType !== HarmonicType.Natural) return;
   const node = harmonicNode(note.fret);
   note.harmonicValue = node ?? 0;

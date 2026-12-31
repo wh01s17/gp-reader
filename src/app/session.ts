@@ -139,7 +139,10 @@ export function createSession() {
       // Se borraron compases que el bucle necesitaba.
       if (store.loop && store.loop.end >= info.barCount) clearSelection();
     });
-    engine.on('barsSelected', ({ start, end }) => setLoop(start, end));
+    engine.on('barsSelected', ({ start, end, track }) => {
+      setLoop(start, end);
+      if (store.editing) editing.withEditor((e) => e.moveTo({ track, bar: start, beat: 0 }));
+    });
     engine.on('loopCompleted', () => {
       if (!store.trainerOn) return;
       store.laps += 1;
@@ -389,11 +392,15 @@ export function createSession() {
   function openBarMenu(x: number, y: number, bar?: number): void {
     if (!store.info) return;
     const { loop } = store;
+    const pointed = bar === undefined ? null : engine?.placeFromPoint(x, y);
+    // El cursor va donde se hizo clic, como en cualquier editor.
+    if (pointed && store.editing) editing.withEditor((editor) => editor.moveTo(pointed));
+    const { track, staff } = pointed ?? store.edit?.cursor ?? { track: store.track, staff: 0 };
     const range =
       loop && (bar === undefined || rangeContains(loop, bar))
         ? { ...loop }
         : { start: bar ?? store.bar, end: bar ?? store.bar };
-    store.barMenu = { range, x, y };
+    store.barMenu = { range, x, y, at: { track, staff, bar: bar ?? range.start } };
     engine?.highlight(range);
   }
 
@@ -871,6 +878,8 @@ export function createSession() {
     setEditing: editing.setEditing,
     /** Una acción del editor, si está abierto. */
     edit: editing.withEditor,
+    copyBars: editing.copyBars,
+    pasteBars: editing.pasteBars,
     revertEdits,
     discardEdits: editing.discardAndLeave,
     saveGp: editing.saveGp,

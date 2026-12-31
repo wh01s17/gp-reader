@@ -58,24 +58,32 @@ function copyOf(rules: alphaTab.model.BeamingRules): alphaTab.model.BeamingRules
   return copy;
 }
 
+/** Pone esa cifra en compases seguidos. Parte de un comando. */
+export function writeMeter(score: Score, bars: readonly number[], meter: Meter): void {
+  const { masterBars } = score;
+  const first = bars[0] ?? 0;
+  const next = masterBars[first + bars.length];
+  // Un archivo puede traer su agrupación de corcheas, y cada compás hereda la del anterior.
+  const inherited = beamingAt(score, first + bars.length - 1);
+  if (inherited && next && !next.beamingRules) next.beamingRules = copyOf(inherited);
+  for (const i of bars) {
+    const master = masterBars[i];
+    if (!master) continue;
+    master.timeSignatureNumerator = meter.numerator;
+    master.timeSignatureDenominator = meter.denominator;
+    master.timeSignatureCommon = false;
+    master.beamingRules = inherited && i === first ? beaming(meter) : undefined;
+  }
+}
+
 export function setMeter(bar: Bar, meter: Meter): ScoreCommand {
   return command(bar, `Compás de ${meter.numerator}/${meter.denominator}`, (score, { index }) => {
-    const { masterBars } = score;
-    const meterAt = (i: number) =>
-      `${masterBars[i]?.timeSignatureNumerator}/${masterBars[i]?.timeSignatureDenominator}`;
+    const meterAt = (i: number) => {
+      const master = score.masterBars[i];
+      return `${master?.timeSignatureNumerator}/${master?.timeSignatureDenominator}`;
+    };
     const changed = stretch(score, index, (a, b) => meterAt(a) === meterAt(b));
-    const next = masterBars[index + changed.length];
-    // Un archivo puede traer su agrupación de corcheas, y cada compás hereda la del anterior.
-    const inherited = beamingAt(score, index + changed.length - 1);
-    if (inherited && next && !next.beamingRules) next.beamingRules = copyOf(inherited);
-    for (const i of changed) {
-      const master = masterBars[i];
-      if (!master) continue;
-      master.timeSignatureNumerator = meter.numerator;
-      master.timeSignatureDenominator = meter.denominator;
-      master.timeSignatureCommon = false;
-      master.beamingRules = inherited && i === index ? beaming(meter) : undefined;
-    }
+    writeMeter(score, changed, meter);
   });
 }
 

@@ -16,12 +16,14 @@ import { type Dynamic, type EffectId, isGraceEffect } from '../domain/effects';
 import type { Part } from '../domain/ensembles';
 import type { Meter } from '../domain/metronome';
 import { BOTTOM_LINE, HIGHEST, LOWEST, nearestLine, type Spelling } from '../domain/staff';
+import type { BarRange } from '../domain/types';
 import type { Notation } from '../domain/view';
 import type { EditableEngine, EditContext } from '../engine/editable';
 import { isBlank, isShort } from '../engine/fill';
 import type { ScoreEngine } from '../engine/types';
 import * as barMarks from './barMarks';
 import { insertBar, removeBar } from './bars';
+import { type Clip, canPaste, clearBars, clipText, copyBars, pasteBars } from './clipboard';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
 import { bendAt, effectsAt, setBend, setDynamic, toggleEffect } from './effects';
@@ -62,6 +64,9 @@ function idOf(track: Track): number {
   trackIds.set(track, id);
   return id;
 }
+
+/** Lo copiado. Es de toda la aplicación: se puede pegar en otra canción abierta. */
+let clip: Clip | null = null;
 
 /** Líneas adicionales que se recorren antes de pasar al otro pentagrama del piano. */
 const BETWEEN = 6;
@@ -532,6 +537,31 @@ export class Editor {
     if (this.#run(removeBar(this.#voice.bar))) this.moveTo({ beat: 0 });
   }
 
+  // Copiar y pegar compases enteros. Sin rango, el del cursor. También en la batería.
+
+  /** Los de su instrumento o, con `all`, los de todos. */
+  copyBars(range: BarRange = this.#here, all = false): void {
+    clip = copyBars(this.#context, range, all ? null : this.#staff.track);
+    this.publish();
+  }
+
+  /** Copia y deja esos compases vacíos. */
+  cutBars(range: BarRange = this.#here, all = false): void {
+    this.copyBars(range, all);
+    this.#runAnywhere(clearBars(this.#voice.bar, range, all));
+  }
+
+  /** Desde el compás del cursor, encima de lo que haya o antes de él en compases nuevos. */
+  pasteBars(insert: boolean): void {
+    this.#typing.reset();
+    if (!clip || !this.#runAnywhere(pasteBars(this.#voice.bar, clip, insert))) return;
+    this.moveTo({ beat: 0 });
+  }
+
+  get #here(): BarRange {
+    return { start: this.#cursor.bar, end: this.#cursor.bar };
+  }
+
   // Lo que vale para todos los instrumentos desde el compás del cursor: también en la batería.
 
   setMeter(meter: Meter): void {
@@ -723,6 +753,7 @@ export class Editor {
       step:
         this.#voice.beats.slice(0, this.#cursor.beat).filter((each) => !isGrace(each)).length + 1,
       isGrace: isGrace(beat),
+      clip: clip && { text: clipText(clip), fits: canPaste(clip, this.#voice.bar) },
       marks: barMarks.marksOf(this.#voice.bar),
       locked: this.#locked,
       edited: this.edited,

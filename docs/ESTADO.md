@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 6 en curso: versión 1.29.0. Hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos los efectos y los cambios de compás, tonalidad, tempo y repeticiones; sigue copiar y pegar compases. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 6 en curso: versión 1.30.0. Hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos los efectos y los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; siguen la batería, la afinación del archivo, las voces, y texto y letra. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 501 pruebas unitarias y 155 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 512 pruebas unitarias y 156 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -72,6 +72,16 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (copiar y pegar compases, 1.30)
+
+Lo pidió el usuario: marcar compases, clic derecho, copiarlos con todo y pegarlos en otra sección.
+
+- Lo marcado es la misma selección que usa el bucle. Copiar desde la lectura entra a editar, porque lo copiado es para pegarlo.
+- Probado con todo el corpus: lo pegado queda igual al original y se deshace.
+- Pegar no trae el tempo, la tonalidad ni las repeticiones del original. En compases nuevos sí trae la cifra.
+- La batería se copia y se pega, solo entre baterías. En un fragmento no se puede copiar.
+- Falta: elegir tiempos sueltos dentro de un compás.
 
 ### 2026-12-31 (compás, tonalidad, tempo y repeticiones, 1.29)
 

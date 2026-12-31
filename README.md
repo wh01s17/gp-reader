@@ -91,6 +91,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Efectos: ligados, slides, vibrato, palm mute, dejar sonar, apoyaturas, trinos, armónicos, acentos, rasgueos y más, y la dinámica de cada pasaje.
 - Bends con su curva: elige cuánto suben o arrastra los puntos.
 - Compás, tonalidad, tempo y swing, que pueden cambiar a mitad de la canción, y repeticiones con finales distintos.
+- Copiar, cortar y pegar compases con todo lo que llevan: en otra parte, en otro instrumento o en otra canción.
 - Agrega, inserta y borra compases.
 - Deshacer y rehacer, y los compases que quedan cortos o largos se marcan en rojo, con lo que les falta o les sobra.
 - Los cambios se guardan en el navegador sin tocar tu archivo. Puedes descargarlos como `.gp`.
@@ -153,6 +154,7 @@ De pie o acostado, con la velocidad y el bucle siempre en pantalla. Las pistas y
 | `H`, `S`, `B`, `V`, `G` | Al editar: ligado, slide, bend, vibrato y apoyatura |
 | `I`, `P`, `X`, `O` | Al editar: dejar sonar, palm mute, nota muerta y nota fantasma |
 | `[`, `]` | Al editar: empezar y terminar una repetición |
+| `Ctrl+C`, `Ctrl+X`, `Ctrl+V` | Al editar: copiar, cortar y pegar compases |
 | `Alt+↑` / `Alt+↓` | Al editar: medio tono en la partitura, otra cuerda en la tablatura |
 
 </details>

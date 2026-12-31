@@ -83,6 +83,8 @@ const groups = [
       ['Insert', 'Insertar un tiempo'],
       ['Ctrl + Insert', 'Insertar un compás'],
       ['→ al final', 'Agregar un compás'],
+      ['Ctrl + C / X', 'Copiar o cortar los compases elegidos'],
+      ['Ctrl + V', 'Pegar compases encima'],
       ['[ y ]', 'Empezar y terminar una repetición'],
       ['Ctrl + Z', 'Deshacer'],
       ['Ctrl + Y', 'Rehacer'],

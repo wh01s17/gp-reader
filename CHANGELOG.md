@@ -4,6 +4,18 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.30.0 (2026-12-31)
+
+**Nuevo**
+- Copiar y pegar compases: arrastra sobre la hoja para marcarlos, haz clic derecho y elige Copiar. Van con sus notas, silencios, efectos y dinámica.
+- Se pegan encima de lo que haya o en compases nuevos, en otra parte, en otro instrumento o en otra canción abierta. En otro instrumento se conserva cómo suenan, cambiando de octava si no caben.
+- También puedes copiar todos los instrumentos a la vez, y cortar.
+- Atajos al editar: Ctrl + C, Ctrl + X y Ctrl + V. Las mismas opciones están en el botón Compás.
+
+**Cambia**
+- El menú de clic derecho lleva iconos.
+- Al editar, el clic derecho también mueve el cursor.
+
 ## 1.29.0 (2026-12-31)
 
 **Nuevo**

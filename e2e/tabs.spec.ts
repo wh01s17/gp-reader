@@ -199,15 +199,15 @@ test('the bar menu works on a bar outside the selection and from the keyboard', 
   const more = button(page, 'Opciones de la selección');
   await more.focus();
   await page.keyboard.press('Enter');
-  await expect(item(page, 'Abrir selección en otra pestaña')).toBeFocused();
-  await page.keyboard.press('ArrowDown');
+  await expect(page.getByRole('menuitem', { name: 'Copiar compás' })).toBeFocused();
+  await page.keyboard.press('ArrowUp');
   await expect(item(page, 'Quitar selección')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(more).toBeFocused();
   await expect(button(page, 'Bucle')).toHaveAttribute('aria-pressed', 'false');
 
   await more.click();
-  await expect(item(page, 'Abrir selección en otra pestaña')).toBeFocused();
+  await expect(page.getByRole('menuitem', { name: 'Copiar compás' })).toBeFocused();
   await page.mouse.click(outside.x, outside.y);
   await expect(page.getByRole('menu')).toBeHidden();
 });

@@ -2,7 +2,7 @@ import { stepSpeed } from '../domain/speed';
 import type { Editor } from '../editing/editor';
 import type { Session } from './session';
 
-type Action = (editor: Editor) => void;
+type Action = (editor: Editor, session: Session) => void;
 
 /** Las teclas de Guitar Pro. Con Alt o Ctrl van aparte. */
 const KEYS: Record<string, Action> = {
@@ -43,6 +43,9 @@ const CTRL_KEYS: Record<string, Action> = {
   Insert: (editor) => editor.insertBar(),
   Delete: (editor) => editor.deleteBeat(),
   Backspace: (editor) => editor.deleteBeat(),
+  c: (_, session) => session.copyBars(),
+  x: (_, session) => session.copyBars({ cut: true }),
+  v: (_, session) => session.pasteBars(false),
   z: (editor) => editor.undo(),
   Z: (editor) => editor.redo(),
   y: (editor) => editor.redo(),
@@ -104,6 +107,8 @@ export function handleEditShortcut(event: KeyboardEvent, session: Session): bool
   }
   const action = (ctrlKey ? CTRL_KEYS : altKey ? ALT_KEYS : KEYS)[key];
   if (!action) return false;
-  session.edit(action);
+  // Texto elegido en la página: copiar es del navegador.
+  if (ctrlKey && key === 'c' && getSelection()?.toString()) return false;
+  session.edit((editor) => action(editor, session));
   return true;
 }

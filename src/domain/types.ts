@@ -56,6 +56,13 @@ export interface BarRange {
   end: number;
 }
 
+/** Un compás de un pentagrama. */
+export interface BarPlace {
+  track: number;
+  staff: number;
+  bar: number;
+}
+
 export interface TrackMix {
   mute: boolean;
   solo: boolean;

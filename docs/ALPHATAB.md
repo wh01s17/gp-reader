@@ -104,6 +104,7 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 57. **Cada compás hereda la agrupación de corcheas del anterior** (`beamingRules`), aunque su cifra sea otra. Un `.gp` siempre la trae, así que cambiar el compás obliga a escribir una nueva y a devolver la de antes donde termina el cambio.
 58. **Un `.gp` guarda una sola armadura por compás**, la del primer pentagrama. Las demás salen de su transposición, y una canción que tenía otra cosa vuelve distinta.
 59. **Un final alternativo sigue valiendo en los compases sin marcar** al reproducir, pero su corchete solo cubre los marcados. Una repetición sin inicio vuelve al inicio del grupo, que puede ser el compás 1.
+60. **`JsonConverter` conserva los números internos (`id`) de tiempos y notas.** Si la copia vuelve a la misma canción hay que darles otros, o la hoja y el sonido confunden una nota con la otra.
 
 ## Comprobar con MuseScore
 

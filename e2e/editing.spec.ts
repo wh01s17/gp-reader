@@ -327,6 +327,44 @@ test('meter, key, tempo and repeats are set from the bar panel and reach the sav
   await expect(button(page, 'Deshacer')).toBeDisabled();
 });
 
+test('marked bars are copied with the right button and pasted somewhere else', async ({ page }) => {
+  await open(page);
+  // Marcados arrastrando, sin haber entrado a editar.
+  const spot = (text: string) => page.locator('.at-surface text', { hasText: text }).first();
+  const from = await spot('5').boundingBox();
+  const to = await spot('3').boundingBox();
+  if (!from || !to) throw new Error('No notes');
+  const middle = (box: typeof from) => [box.x + box.width / 2, box.y + box.height / 2] as const;
+  await page.mouse.move(...middle(from));
+  await page.mouse.down();
+  await page.mouse.move(...middle(to), { steps: 8 });
+  await page.mouse.up();
+  await page.mouse.click(...middle(to), { button: 'right' });
+  const item = (name: string) => page.getByRole('menuitem', { name });
+  await expect(page.getByRole('menu', { name: 'Compases 1 a 2' })).toBeVisible();
+  await expect(item('Pegar encima')).toBeDisabled();
+  await item('Copiar compases').click();
+  // El cursor queda donde fue el clic.
+  await expect(editBar(page)).toContainText('Compás 2, tiempo 1');
+
+  await type(page, 'End Control+v');
+  await expect(editBar(page)).toContainText('Compás 4, tiempo 1');
+  // El tercero sigue vacío, y la canción creció para que cupiera el segundo.
+  const pasted = ['3:5/4 3:7/4 r/4 r/4', '4:3/4 r/4 r/4 r/4'];
+  expect(read((await download(page)).bytes)).toEqual([...pasted, 'r/1', ...pasted]);
+
+  await button(page, 'Compás').click();
+  await expect(page.locator('[popover]:popover-open')).toContainText('Copiado: 2 compases');
+  await button(page, 'Pegar en nuevos').click();
+  await page.keyboard.press('Escape');
+  expect(read((await download(page)).bytes)).toEqual([...pasted, 'r/1', ...pasted, ...pasted]);
+  await type(page, 'Control+z Control+z');
+  await expect(button(page, 'Deshacer')).toBeDisabled();
+  await type(page, 'Home Control+x');
+  expect(read((await download(page)).bytes)[1]).toBe(pasted[1]);
+  await expect(editBar(page)).toContainText('Compás 1, tiempo 1');
+});
+
 test('a song keeps its changes and history while another tab is open', async ({ page }) => {
   await open(page);
   await type(page, 'Shift+E 1');

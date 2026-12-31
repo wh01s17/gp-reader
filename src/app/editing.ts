@@ -1,5 +1,7 @@
+import { rangeContains } from '../domain/bars';
 import type { EditState } from '../domain/editing';
 import { rangeInSong } from '../domain/tabs';
+import type { BarPlace, BarRange } from '../domain/types';
 import type { Arrangement, Editor } from '../editing/editor';
 import type { KeptScore, ScoreEngine } from '../engine/types';
 import { deleteDraft, saveDraft } from '../storage/library';
@@ -35,6 +37,7 @@ export function createEditing(
   function onChange(state: EditState): void {
     store.edit = state;
     store.edited = state.edited;
+    store.clip = state.clip?.text ?? null;
     onMove(state.cursor.track, state.cursor.bar);
   }
 
@@ -92,6 +95,35 @@ export function createEditing(
       work(editor);
       if (editor.version !== version) scheduleDraft();
     });
+  }
+
+  /** Lo elegido, si el cursor está ahí. */
+  const selected = (bar: number): BarRange | undefined =>
+    store.loopOn && store.loop && rangeContains(store.loop, bar) ? { ...store.loop } : undefined;
+
+  /** Desde la lectura entra primero a editar: lo copiado es para pegarlo. */
+  async function onBars(at: BarPlace | null, work: (editor: Editor) => void): Promise<void> {
+    if (!store.editing) await setEditing(true);
+    withEditor((editor) => {
+      if (at) editor.moveTo({ ...at, ...(at.bar !== editor.cursor.bar && { beat: 0 }) });
+      work(editor);
+    });
+  }
+
+  /** Copia o corta compases: los del menú o, sin él, los elegidos o el del cursor. */
+  function copyBars({ all = false, cut = false } = {}, menu?: { range: BarRange; at: BarPlace }) {
+    void onBars(menu?.at ?? null, (editor) => {
+      const range = menu?.range ?? selected(editor.cursor.bar);
+      if (cut) editor.cutBars(range, all);
+      else editor.copyBars(range, all);
+    });
+  }
+
+  /** Encima de lo que haya, o antes en compases nuevos. */
+  function pasteBars(insert: boolean, menu?: { range: BarRange; at: BarPlace }): void {
+    void onBars(menu ? { ...menu.at, bar: menu.range.start } : null, (editor) =>
+      editor.pasteBars(insert),
+    );
   }
 
   /** Sale y deja la canción como estaba al empezar a editar. */
@@ -168,6 +200,8 @@ export function createEditing(
     leave,
     discardAndLeave,
     withEditor,
+    copyBars,
+    pasteBars,
     flushDraft,
     discard,
     saveGp,

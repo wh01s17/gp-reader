@@ -499,6 +499,10 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     return beat && barOf(beat);
   }
 
+  placeFromPoint(clientX: number, clientY: number): EditCursor | null {
+    return this.#editCursor.pick(clientX, clientY);
+  }
+
   highlight(range: BarRange | null): void {
     const bars = this.#api.tracks[0]?.staves[0]?.bars;
     const first = range && bars?.[range.start]?.voices[0]?.beats[0];
@@ -826,7 +830,8 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     });
     let dragged = false;
     this.#host.addEventListener('click', ({ clientX, clientY }) => {
-      const place = dragged ? null : this.#editCursor.pick(clientX, clientY);
+      const editing = this.#editCursor.cursor !== null;
+      const place = editing && !dragged ? this.#editCursor.pick(clientX, clientY) : null;
       if (place) this.#emit('editPicked', place);
     });
     this.#host.addEventListener('pointerdown', () => {
@@ -856,7 +861,9 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
         this.#emit('beatClicked', { barIndex: from, tick });
       } else {
         const to = barOf(drag.to);
-        this.#emit('barsSelected', { start: Math.min(from, to), end: Math.max(from, to) });
+        const { track } = drag.from.voice.bar.staff;
+        const [start, end] = [Math.min(from, to), Math.max(from, to)];
+        this.#emit('barsSelected', { start, end, track: track.index });
       }
     });
   }

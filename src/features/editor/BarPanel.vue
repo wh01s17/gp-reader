@@ -12,9 +12,11 @@ import {
   MAX_NUMERATOR,
   MAX_REPEATS,
 } from '../../domain/barMarks';
+import { rangeContains } from '../../domain/bars';
 import { DURATION_NAMES } from '../../domain/editing';
 import { type Meter, meterName } from '../../domain/metronome';
 import { MAX_TEMPO, METERS, MIN_TEMPO } from '../../domain/newSong';
+import { rangeName } from '../../domain/tabs';
 import NumberField from '../../ui/NumberField.vue';
 import PopMenu from '../../ui/PopMenu.vue';
 
@@ -24,6 +26,13 @@ const { store } = session;
 const marks = computed(() => store.edit?.marks);
 const meter = computed(() => marks.value?.meter ?? { numerator: 4, denominator: 4 });
 const bar = computed(() => store.edit?.cursor.bar ?? 0);
+
+/** Lo que se copiaría: lo elegido o el compás del cursor. */
+const chosen = computed(() => {
+  const { loop, loopOn } = store;
+  const inside = loopOn && loop && rangeContains(loop, bar.value);
+  return rangeName(inside ? loop : { start: bar.value, end: bar.value });
+});
 
 const setMeter = (change: Partial<Meter>) =>
   session.edit((editor) => editor.setMeter({ ...meter.value, ...change }));
@@ -57,13 +66,24 @@ const repeatText = computed(() => {
 </script>
 
 <template>
-  <PopMenu solid label="Compás" title="Compás, tonalidad, tempo, swing y repeticiones" :disabled="!marks">
+  <PopMenu solid label="Compás" title="Copiar y pegar, compás, tonalidad, tempo, swing y repeticiones" :disabled="!marks">
     <template #icon>
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v14M21 5v14M12.5 4.5 9 9h5m-1.5-4.5v7M12.5 13 9 17.5h5M12.5 13v7" /></svg>
       Compás
     </template>
     <template #default="{ open }">
       <div v-if="open && marks" class="bar">
+        <section role="group" aria-label="Copiar y pegar">
+          <h3 class="heading">{{ chosen }}</h3>
+          <div class="copy">
+            <button type="button" title="Con sus notas, silencios, efectos y dinámica (Ctrl + C)" @click="session.copyBars()">Copiar</button>
+            <button v-if="store.tracks.length > 1" type="button" title="Copiar en todos los instrumentos" @click="session.copyBars({ all: true })">Copiar todos</button>
+            <button type="button" title="Copiar y dejar vacío (Ctrl + X)" @click="session.copyBars({ cut: true })">Cortar</button>
+            <button type="button" :disabled="!store.edit?.clip?.fits" title="Reemplaza lo que haya desde este compás (Ctrl + V)" @click="session.pasteBars(false)">Pegar encima</button>
+            <button type="button" :disabled="!store.edit?.clip?.fits" title="Agrega compases antes de este y corre los demás" @click="session.pasteBars(true)">Pegar en nuevos</button>
+          </div>
+          <p class="hint" role="status">{{ store.clip ? `Copiado: ${store.clip}.` : 'Arrastra sobre la hoja para elegir varios. El clic derecho también abre estas opciones.' }}</p>
+        </section>
         <section role="group" aria-label="Desde este compás">
           <h3 class="heading">Desde el compás {{ bar + 1 }} hasta el próximo cambio</h3>
           <div class="meters" role="group" aria-label="Compases comunes">
@@ -141,6 +161,19 @@ const repeatText = computed(() => {
   color: var(--text-dim);
   font-size: var(--small);
   font-weight: 400;
+}
+
+.copy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.copy button {
+  flex: 1;
+  height: 2.125rem;
+  padding: 0 0.5rem;
+  white-space: nowrap;
 }
 
 .meters,

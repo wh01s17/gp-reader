@@ -4,7 +4,14 @@ import type { ScaleChoice } from '../domain/scales';
 import type { SoundBank } from '../domain/soundBank';
 import type { TabView } from '../domain/tabs';
 import { DEFAULT_TRAINER } from '../domain/trainer';
-import type { BarRange, ScoreInfo, TrackMix, TrackView, TrainerConfig } from '../domain/types';
+import type {
+  BarPlace,
+  BarRange,
+  ScoreInfo,
+  TrackMix,
+  TrackView,
+  TrainerConfig,
+} from '../domain/types';
 import { DEFAULT_PREFERENCES, type Preferences } from '../storage/preferences';
 
 interface PracticeState extends Preferences {
@@ -14,7 +21,9 @@ interface PracticeState extends Preferences {
   /** La canción de la biblioteca. `null` en un fragmento: sus ajustes no se guardan. */
   songId: string | null;
   /** Menú de compases abierto: sobre qué tramo y en qué punto de la ventana. */
-  barMenu: { range: BarRange; x: number; y: number } | null;
+  barMenu: { range: BarRange; x: number; y: number; at: BarPlace } | null;
+  /** «2 compases de Guitarra»: lo copiado. Sirve también en otra canción. */
+  clip: string | null;
   info: ScoreInfo | null;
   tracks: TrackView[];
   mixes: TrackMix[];
@@ -81,6 +90,7 @@ export const usePracticeStore = defineStore('practice', {
     tab: null,
     songId: null,
     barMenu: null,
+    clip: null,
     info: null,
     tracks: [],
     mixes: [],
