@@ -699,7 +699,8 @@ export function createSession() {
 }
 
 export type Session = ReturnType<typeof createSession>;
-export const sessionKey: InjectionKey<Session> = Symbol('session');
+/** `Symbol.for`: al recargar en caliente, Vite puede dejar dos copias de este módulo a la vez. */
+export const sessionKey: InjectionKey<Session> = Symbol.for('gp-reader:session');
 
 export function useSession(): Session {
   const session = inject(sessionKey);
