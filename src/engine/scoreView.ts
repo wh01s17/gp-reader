@@ -8,7 +8,10 @@ type Track = alphaTab.model.Track;
 
 /** Lo que trae el archivo y aquí se cambia solo para verlo u oírlo. */
 const writtenChannels = new WeakMap<Track, number[]>();
-const writtenView = new WeakMap<alphaTab.model.Staff, { tab: boolean; notes: boolean }>();
+const writtenView = new WeakMap<
+  alphaTab.model.Staff,
+  { tab: boolean; notes: boolean; stringed: boolean }
+>();
 
 function kindOf(track: Track): TrackKind {
   // La percusión también trae seis "cuerdas" en cero: se decide antes que isStringed.
@@ -148,8 +151,12 @@ export function applyNotation(score: alphaTab.model.Score, notation: Notation): 
     const stringed = kindOf(track) === 'stringed';
     for (const staff of track.staves) {
       const hasTab = stringed && staff.isStringed;
-      if (!writtenView.has(staff))
-        writtenView.set(staff, { tab: staff.showTablature, notes: staff.showStandardNotation });
+      const { isStringed, showTablature: tab, showStandardNotation: notes } = staff;
+      const view = writtenView.get(staff);
+      if (!view) writtenView.set(staff, { tab, notes, stringed: isStringed });
+      // Editando se le pusieron o se le quitaron las cuerdas: la tablatura va con ellas.
+      else if (view.stringed !== isStringed)
+        writtenView.set(staff, { tab: isStringed, notes: true, stringed: isStringed });
       staff.showTablature = hasTab && notation !== 'score';
       staff.showStandardNotation = !hasTab || notation !== 'tab';
     }

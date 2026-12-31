@@ -9,6 +9,7 @@ import { CommandBus } from './commandBus';
 import * as commands from './commands';
 import { changeHit, toggleHit } from './drums';
 import { toggleEffect } from './effects';
+import { setCapo, setProgram, setTuning } from './setup';
 import * as staffNotes from './staffNotes';
 
 const settings = new alphaTab.Settings();
@@ -89,6 +90,14 @@ function everyCommand(context: EditContext, bar: number, index: number, track = 
     barMarks.toggleRepeatStart(voice.bar),
     barMarks.setRepeats(voice.bar, 3),
     barMarks.toggleEnding(voice.bar, 2),
+    ...(stringed
+      ? [
+          setTuning(voice.bar, [62, 57, 53, 48, 43, 36], 'frets'),
+          setTuning(voice.bar, [62, 57, 53, 48, 43, 36, 31], 'sound'),
+          setCapo(voice.bar, 3, 'sound'),
+        ]
+      : []),
+    setProgram(voice.bar, 26),
     insertBar(voice.bar, bar),
     insertBar(voice.bar, context.score.masterBars.length),
     removeBar(voice.bar),

@@ -11,7 +11,7 @@ import { rangeInSong, type TabView, tabAfterClosing, tabBeside, tabId } from '..
 import { themeOf } from '../domain/themes';
 import { DEFAULT_TRAINER, normalizeTrainer, speedAfterLaps } from '../domain/trainer';
 import { clampTranspose, totalTranspose } from '../domain/transpose';
-import { tuningChange } from '../domain/tunings';
+import { sameTuning, tuningChange } from '../domain/tunings';
 import {
   type BarRange,
   type InstrumentView,
@@ -22,7 +22,7 @@ import {
   type TrainerConfig,
 } from '../domain/types';
 import type { Notation } from '../domain/view';
-import type { Editor } from '../editing/editor';
+import type { Editor, TrackSetup } from '../editing/editor';
 import type { EngineEvents, ScoreEngine, SheetView } from '../engine/types';
 import { readDraft } from '../storage/library';
 import { type Preferences, readPreferences, writePreferences } from '../storage/preferences';
@@ -136,6 +136,11 @@ export function createSession() {
     engine.on('edited', ({ info, tracks }) => {
       store.info = info;
       store.tracks = tracks;
+      // Al cambiar la afinación de la canción, la de práctica se deja de lado.
+      tracks.forEach(({ tuning, writtenTuning }, i) => {
+        const mix = store.mixes[i];
+        if (mix?.tuning && sameTuning(tuning, writtenTuning)) mix.tuning = null;
+      });
       // Se borraron compases que el bucle necesitaba.
       if (store.loop && store.loop.end >= info.barCount) clearSelection();
     });
@@ -866,6 +871,11 @@ export function createSession() {
     toggleShown,
     setOrchestra,
     addInstrument: (program: number | 'drums') => addInstrument(editing, program),
+    /** Lo que la canción dice del instrumento a la vista. El sonido de práctica lo taparía. */
+    setUpTrack(change: TrackSetup): void {
+      if (change.program !== undefined) setMix(store.track, { program: null });
+      editing.withEditor((editor) => editor.setUpTrack(change));
+    },
     setNotation,
     setZoom,
     seekNear,

@@ -33,6 +33,11 @@ export class ScoreCommand implements EditCommand<EditContext> {
     return this.scope.from !== undefined;
   }
 
+  /** Cambia el nombre, las cuerdas o el instrumento de una pista. */
+  get changesTracks(): boolean {
+    return false;
+  }
+
   execute(context: EditContext): boolean {
     if (this.#change) this.#change.redo(context);
     else this.#change = Change.record(context, this.scope, this.mutate);

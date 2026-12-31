@@ -10,6 +10,7 @@ import { onPhone } from '../../ui/phone';
 import OrchestraButton from '../view/OrchestraButton.vue';
 import AddInstrument from './AddInstrument.vue';
 import InstrumentList from './InstrumentList.vue';
+import TrackSetup from './TrackSetup.vue';
 import TuningPanel from './TuningPanel.vue';
 
 const session = useSession();
@@ -155,6 +156,15 @@ const sharedWith = (track: TrackView) =>
             <button type="button" :disabled="track.index === store.tracks.length - 1" :aria-label="`Bajar ${track.name}`" title="Más abajo en la partitura" @click="session.edit((e) => e.moveTrack(1))">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
             </button>
+            <PopMenu solid aside label="Ajustar instrumento" title="Nombre, instrumento, afinación y cejilla de la canción">
+              <template #icon>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM13.5 7.5l3 3" /></svg>
+                Ajustar
+              </template>
+              <template #default="{ open }">
+                <TrackSetup v-if="open" :track="track" />
+              </template>
+            </PopMenu>
             <button type="button" class="remove" :disabled="store.tracks.length < 2" :aria-label="`Quitar ${track.name}`" title="Quitar el instrumento con su música. Se puede deshacer" @click="session.edit((e) => e.removeTrack())">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg>
               Quitar
@@ -242,7 +252,9 @@ const sharedWith = (track: TrackView) =>
   padding-top: 0.25rem;
 }
 
-.arrange button {
+/* El que abre un panel es de otro componente. */
+.arrange button,
+.arrange > :deep(.trigger) {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -358,7 +370,8 @@ const sharedWith = (track: TrackView) =>
     min-height: 2.25rem;
   }
 
-  .arrange button {
+  .arrange button,
+  .arrange > :deep(.trigger) {
     height: 2.25rem;
   }
 }

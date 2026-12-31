@@ -1,11 +1,10 @@
 import * as alphaTab from '@coderline/alphatab';
-import { positionFor } from '../domain/editing';
 import type { BarRange } from '../domain/types';
 import type { EditContext } from '../engine/editable';
-import { writtenTuning } from '../engine/tuning';
 import { writeMeter } from './barMarks';
 import { blankBar, openBars } from './bars';
-import { fitHarmonic, modelString, ScoreCommand, untie } from './commands';
+import { ScoreCommand, untie } from './commands';
+import { adapt, beatsOf, type Reading, readingOf, sameReading } from './reading';
 
 const { Bar, Beat, JsonConverter, Note, Score, SimileMark, Staff, SustainPedalMarkerType, Track } =
   alphaTab.model;
@@ -15,15 +14,6 @@ type Note = alphaTab.model.Note;
 type Score = alphaTab.model.Score;
 type Staff = alphaTab.model.Staff;
 type Track = alphaTab.model.Track;
-
-/** Cómo se leen las notas de un pentagrama: sin esto, un traste no dice qué altura es. */
-interface Reading {
-  tuning: number[];
-  capo: number;
-  /** Semitonos que se le restan a lo escrito para saber cómo suena. */
-  transposition: number;
-  percussion: boolean;
-}
 
 /** Compases copiados. Son una canción aparte: lo que pase después con la original no los toca. */
 export interface Clip {
@@ -37,16 +27,6 @@ export interface Clip {
 
 /** Hasta dónde llega una ligadura. */
 const TIE_BARS = 4;
-
-const beatsOf = (bars: readonly Bar[]): Beat[] =>
-  bars.flatMap((bar) => bar.voices.flatMap((voice) => voice.beats));
-
-const readingOf = (staff: Staff): Reading => ({
-  tuning: staff.isStringed ? writtenTuning(staff) : [],
-  capo: staff.capo,
-  transposition: staff.transpositionPitch,
-  percussion: staff.isPercussion,
-});
 
 /** Un compás escrito como «igual que antes» se copia con las notas que suenan. */
 function sourceOf(bar: Bar): Bar {
@@ -132,69 +112,6 @@ export const clipText = ({ count, name }: Clip): string =>
 
 export const canPaste = (clip: Clip, near: Bar): boolean => targetsOf(clip, near).length > 0;
 
-const sameReading = (a: Reading, b: Reading): boolean =>
-  a.tuning.join() === b.tuning.join() && a.capo === b.capo && a.transposition === b.transposition;
-
-/** Como está escrita, sin la transposición del instrumento. */
-const writtenIn = (note: Note, { tuning, capo }: Reading): number =>
-  note.isStringed
-    ? note.fret + capo + (tuning[tuning.length - note.string] ?? 0)
-    : note.octave * 12 + note.tone;
-
-/** Octavas que se prueban para que un pasaje entre en otro instrumento. Primero, como suena. */
-const SHIFTS = [0, -12, 12, -24, 24];
-
-/** Dónde van las notas de un tiempo en otro instrumento, y cuáles se pierden. */
-function placesFor(beat: Beat, from: Reading, to: Reading, shift: number) {
-  const taken: number[] = [];
-  return beat.notes.map((note) => {
-    const written = writtenIn(note, from) - from.transposition + to.transposition + shift;
-    if (!to.tuning.length) return { note, written, place: null, lost: written < 0 };
-    const near = note.isStringed ? from.tuning.length - note.string + 1 : 1;
-    const place = positionFor(written, to.tuning, to.capo, near, taken);
-    if (place) taken.push(place.string);
-    return { note, written, place, lost: !place };
-  });
-}
-
-/** Las mismas alturas en un instrumento que se lee distinto. */
-function adapt(beats: Beat[], from: Reading, to: Reading, staff: Staff): void {
-  const lostWith = (shift: number) =>
-    beats.reduce(
-      (sum, beat) => sum + placesFor(beat, from, to, shift).filter(({ lost }) => lost).length,
-      0,
-    );
-  const shift = SHIFTS.map((value) => ({ value, lost: lostWith(value) })).reduce((best, each) =>
-    each.lost < best.lost ? each : best,
-  ).value;
-  for (const beat of beats) {
-    const places = placesFor(beat, from, to, shift);
-    const trills = new Map(
-      beat.notes.map((note) => [note, note.isTrill ? note.trillValue - writtenIn(note, from) : 0]),
-    );
-    beat.notes = [];
-    beat.noteStringLookup.clear();
-    const blank = new Note();
-    for (const { note, written, place, lost } of places) {
-      // Con otras cuerdas los enlaces pueden no calzar: alphaTab los busca de nuevo.
-      note.tieOrigin = null;
-      note.tieDestination = null;
-      note.hammerPullOrigin = null;
-      note.hammerPullDestination = null;
-      note.slideOrigin = null;
-      note.slideTarget = null;
-      if (lost) continue;
-      note.string = place ? modelString(staff, place.string) : blank.string;
-      note.fret = place ? place.fret : blank.fret;
-      note.octave = place ? blank.octave : Math.floor(written / 12);
-      note.tone = place ? blank.tone : written % 12;
-      if (trills.get(note)) note.trillValue = written + (trills.get(note) ?? 0);
-      if (place) fitHarmonic(note);
-      beat.addNote(note);
-    }
-  }
-}
-
 /** Cada batería numera sus golpes a su manera: el 3 de una puede ser el 7 de otra. */
 function rehome(beats: Beat[], track: Track): void {
   for (const note of beats.flatMap((beat) => beat.notes)) {
@@ -269,7 +186,7 @@ export function pasteBars(near: Bar, clip: Clip, insert: boolean): ScoreCommand 
         if (!source || !from) continue;
         const to = readingOf(staff);
         if (from.percussion) rehome(beatsOf(source.bars), staff.track);
-        else if (!sameReading(from, to)) adapt(beatsOf(source.bars), from, to, staff);
+        else if (!sameReading(from, to)) adapt(beatsOf(source.bars), from, to, staff, true);
         for (const [id, chord] of source.chords ?? [])
           if (!staff.hasChord(id)) staff.addChord(id, chord);
         source.bars.forEach((bar, i) => {

@@ -4,6 +4,18 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.32.0 (2026-12-31)
+
+**Nuevo**
+- Botón Ajustar en la pista elegida, al editar: cambia el nombre, el instrumento, la afinación y la cejilla de la canción, y queda guardado en el archivo.
+- Al cambiar las cuerdas o la cejilla eliges qué se mantiene: los trastes, y suena distinto, o el sonido, en otros trastes.
+- Se pueden poner más o menos cuerdas: guitarras de 7 y 8, bajos de 5 y 6, ukelele, charango, mandolina y banjo.
+- Un instrumento sin cuerdas que pasa a ser guitarra o bajo recibe su tablatura.
+
+**Cambia**
+- Al pegar una guitarra en un bajo, las notas caen en la cuerda más parecida.
+- Ctrl + S guarda también mientras escribes en un campo.
+
 ## 1.31.0 (2026-12-31)
 
 **Nuevo**

@@ -30,6 +30,7 @@ import * as commands from './commands';
 import * as drums from './drums';
 import { bendAt, effectsAt, setBend, setDynamic, toggleEffect } from './effects';
 import { firstOf, isGrace } from './grace';
+import * as setup from './setup';
 import * as staffNotes from './staffNotes';
 import { addTrack, moveTrack, removeTrack } from './tracks';
 
@@ -65,6 +66,16 @@ function idOf(track: Track): number {
   const id = trackIds.get(track) ?? ++lastId;
   trackIds.set(track, id);
   return id;
+}
+
+/** Lo que se cambia del instrumento. */
+export interface TrackSetup {
+  name?: string;
+  program?: number;
+  tuning?: readonly number[];
+  capo?: number;
+  /** Qué pasa con lo escrito al cambiar las cuerdas o la cejilla. */
+  keep?: setup.Keep;
 }
 
 /** Lo copiado. Es de toda la aplicación: se puede pegar en otra canción abierta. */
@@ -337,12 +348,18 @@ export class Editor {
   }
 
   /** `track`: dónde estaba el cursor antes del cambio. */
-  #changed({ bar, movesBars }: commands.ScoreCommand, track = this.#cursor.track): void {
+  #changed(
+    { bar, movesBars, changesTracks }: commands.ScoreCommand,
+    track = this.#cursor.track,
+  ): void {
     this.version++;
     if (!this.#arrange(track)) {
       this.#place(this.#cursor);
       // La nota anterior puede enlazarse con la que cambió.
-      this.#engine.refresh(movesBars ? null : Math.max(0, bar.index - 1));
+      this.#engine.refresh(
+        movesBars || changesTracks ? null : Math.max(0, bar.index - 1),
+        changesTracks,
+      );
     }
     this.publish();
   }
@@ -652,6 +669,16 @@ export class Editor {
 
   // Instrumentos.
 
+  /** Cómo es el del cursor en el archivo, y no solo al practicar. */
+  setUpTrack({ name, program, tuning, capo, keep = 'frets' }: TrackSetup): void {
+    this.#typing.reset();
+    const { bar } = this.#voice;
+    if (name !== undefined) this.#run(setup.setName(bar, name));
+    if (program !== undefined) this.#run(setup.setProgram(bar, program));
+    if (tuning) this.#run(setup.setTuning(bar, tuning, keep));
+    if (capo !== undefined) this.#run(setup.setCapo(bar, capo, keep));
+  }
+
   addTrack(part: Part): void {
     this.#typing.reset();
     this.#run(addTrack(this.#voice.bar, part));
@@ -757,7 +784,7 @@ export class Editor {
     this.version++;
     if (!this.#arrange(this.#cursor.track)) {
       this.#place(this.#cursor);
-      this.#engine.refresh(0);
+      this.#engine.refresh(0, true);
     }
     this.publish();
   }

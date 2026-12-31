@@ -414,6 +414,47 @@ test('a drum kit is added and written with numbers, pads and clicks', async ({ p
   expect(tracks[1]?.playbackInfo.primaryChannel).toBe(9);
 });
 
+test('the tuning, the capo, the instrument and the name of the song change and are saved', async ({
+  page,
+}) => {
+  await open(page);
+  // Un sonido y una afinación de práctica no tapan los de la canción.
+  await button(page, /^Afinación de Guitarra/).click();
+  await page
+    .getByRole('combobox', { name: 'Afinación' })
+    .selectOption({ label: 'Drop D: D A D G B E' });
+  await page.keyboard.press('Escape');
+  await type(page, 'Shift+E');
+  await button(page, 'Ajustar instrumento').click();
+  const choose = (name: string, label: string) =>
+    page.getByRole('combobox', { name }).selectOption({ label });
+  await page.getByRole('radio', { name: 'El sonido' }).check();
+  await choose('Afinación', 'Un tono abajo: D G C F A D');
+  await expect(button(page, /^Afinación de Guitarra: D G C F A D/)).toBeVisible();
+  await button(page, 'Subir la cejilla').click();
+  await choose('Instrumento', 'Guitarra distorsionada');
+  await page.getByLabel('Nombre').fill('Solo');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('navigation', { name: 'Pistas' })).toContainText('Solo');
+  await page.keyboard.press('Escape');
+
+  const { bytes } = await download(page);
+  // Un tono abajo son dos trastes más, y la cejilla quita uno.
+  expect(read(bytes)[0]).toBe('3:6/4 3:8/4 r/4 r/4');
+  const [track] = importer.ScoreLoader.loadScoreFromBytes(
+    new Uint8Array(bytes),
+    new Settings(),
+  ).tracks;
+  expect([track?.name, track?.playbackInfo.program, track?.staves[0]?.capo]).toEqual([
+    'Solo',
+    30,
+    1,
+  ]);
+  for (let i = 0; i < 4; i++) await button(page, 'Deshacer').click();
+  await expect(button(page, 'Deshacer')).toBeDisabled();
+  await expect(button(page, /^Afinación de Guitarra: E A D G B E/)).toBeVisible();
+});
+
 test('a bar that does not add up is marked in red, also while practising', async ({ page }) => {
   const wrong = page.locator('.edit-wrong');
   // Un archivo que solo se practica no se juzga.

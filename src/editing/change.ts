@@ -48,6 +48,7 @@ function* partsOf(
   }
   for (const track of score.tracks) {
     yield track;
+    yield track.playbackInfo;
     yield* track.staves;
   }
   // Un calderón se contagia a los tiempos de las demás pistas que caen en el mismo lugar.

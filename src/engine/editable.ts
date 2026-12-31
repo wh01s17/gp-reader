@@ -10,8 +10,11 @@ export interface EditContext {
 export interface EditableEngine {
   /** `null` sin canción abierta. */
   editContext(): EditContext | null;
-  /** Tras cambiar el modelo: redibuja desde ese compás, o todo con `null`, y renueva el audio sin perder el lugar. */
-  refresh(firstBar: number | null): void;
+  /**
+   * Tras cambiar el modelo: redibuja desde ese compás, o todo con `null`, y renueva el audio sin perder el lugar.
+   * Con `tracksToo` avisa de inmediato cómo quedaron las pistas.
+   */
+  refresh(firstBar: number | null, tracksToo?: boolean): void;
   /**
    * El cursor de edición, sobre la hoja. En pausa, la reproducción lo acompaña.
    * `null` sale del modo edición.

@@ -7,7 +7,7 @@ type Bar = alphaTab.model.Bar;
 type Score = alphaTab.model.Score;
 type Track = alphaTab.model.Track;
 
-const CLEFS: Record<Clef, alphaTab.model.Clef> = {
+export const CLEFS: Record<Clef, alphaTab.model.Clef> = {
   n: alphaTab.model.Clef.Neutral,
   g2: alphaTab.model.Clef.G2,
   f4: alphaTab.model.Clef.F4,

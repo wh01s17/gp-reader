@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 6 en curso: versión 1.31.0. Hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; siguen la afinación del archivo, los tiempos sueltos, las voces, y texto y letra. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 6 en curso: versión 1.32.0. Hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; siguen los tiempos sueltos, las voces, y texto y letra. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 523 pruebas unitarias y 156 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 529 pruebas unitarias y 157 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -72,6 +72,14 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (afinación, cejilla, instrumento y nombre, 1.32)
+
+- Van en el panel Ajustar de la pista elegida, solo al editar. Sonido y Afinación siguen siendo de práctica: al cambiar los de la canción, los de práctica se quitan.
+- Manteniendo el sonido, cada nota busca su misma cuerda y, si no alcanza, otra; al final, otra octava. Un acorde que no cabe pierde la nota que sobra.
+- Con otra cantidad de cuerdas siempre se mantiene el sonido.
+- Los diagramas de acorde se ocultan si cambian los trastes: dirían dónde no es. Queda su nombre.
+- Los cambios de instrumento a mitad de la canción se conservan, pero no se editan.
 
 ### 2026-12-31 (batería, 1.31)
 

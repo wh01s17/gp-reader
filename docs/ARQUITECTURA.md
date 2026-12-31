@@ -50,7 +50,7 @@ src/
                 acordes, conjuntos, efectos, golpes de batería, temas, acabados, disposiciones. types.ts, los tipos que comparten todos
   editing/      editor.ts (cursor, historial y qué hace cada acción), commands.ts, change.ts (anota y deshace),
                 relink.ts (enlaces entre notas), bars.ts (insertar y borrar compases), staffNotes.ts (notas por su lugar en el
-                pentagrama), effects.ts (cómo se toca cada nota), grace.ts (apoyaturas), barMarks.ts (compás, tonalidad, tempo, swing y repeticiones), clipboard.ts (copiar y pegar compases), drums.ts (golpes de la batería), tracks.ts (agregar, mover y quitar pistas), commandBus.ts
+                pentagrama), effects.ts (cómo se toca cada nota), grace.ts (apoyaturas), barMarks.ts (compás, tonalidad, tempo, swing y repeticiones), clipboard.ts (copiar y pegar compases), drums.ts (golpes de la batería), tracks.ts (agregar, mover y quitar pistas), setup.ts (nombre, instrumento, afinación y cejilla), reading.ts (las mismas notas en otras cuerdas), commandBus.ts
   store/        practice.ts y library.ts (Pinia)
   storage/      library.ts (IndexedDB: canciones y banco de sonidos), preferences.ts y songSettings.ts (localStorage)
   features/     home/ shell/ tabs/ settings/ library/ export/ view/ score-view/ timeline/ transport/ speed/

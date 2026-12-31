@@ -340,7 +340,12 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     while (this.#drawing === null && this.#afterDrawing.length) this.#afterDrawing.shift()?.();
   }
 
-  refresh(firstBar: number | null): void {
+  refresh(firstBar: number | null, tracksToo = false): void {
+    const { score } = this.#api;
+    if (score && tracksToo) {
+      applyNotation(score, this.#notation);
+      this.#emit('edited', { info: describeScore(score), tracks: describeTracks(score) });
+    }
     this.#draw({
       reuseViewport: true,
       ...(firstBar !== null && { firstChangedMasterBar: firstBar }),

@@ -54,9 +54,12 @@ function handleHome(event: KeyboardEvent): boolean {
 
 /** Lee event.key, no la posición física, para que - y + sirvan en cualquier teclado. */
 export function handleShortcut(event: KeyboardEvent, session: Session): boolean {
-  if (event.metaKey || isTyping(event.target) || document.querySelector('dialog[open]'))
-    return false;
-  if (event.ctrlKey && !event.altKey && event.key === 's') {
+  if (event.metaKey || document.querySelector('dialog[open]')) return false;
+  const saves = event.ctrlKey && !event.altKey && event.key === 's';
+  // Guardar vale también a medio escribir en un campo: soltarlo aplica lo escrito.
+  if (saves && isTyping(event.target)) (event.target as HTMLElement).blur();
+  else if (isTyping(event.target)) return false;
+  if (saves) {
     session.saveGp();
     return true;
   }
