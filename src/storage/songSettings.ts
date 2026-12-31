@@ -12,6 +12,8 @@ export interface SongSettings {
   shown: number[];
   /** Todos los instrumentos juntos, como en una partitura de orquesta. */
   orchestra: boolean;
+  /** Las listas por pista siguen el orden de la canción editada y no el del archivo. */
+  arranged: boolean;
   bar: number;
   loop: BarRange | null;
   loopOn: boolean;
@@ -48,6 +50,7 @@ export function readSongSettings(songId: string): Partial<SongSettings> {
       loop,
       loopOn: Boolean(raw.loopOn && loop),
       orchestra: raw.orchestra === true,
+      arranged: raw.arranged === true,
       ...(raw.scale && { scale: readScale(raw.scale) }),
       ...(Array.isArray(raw.volumes) && { volumes: raw.volumes.map(clampVolume) }),
       ...(Array.isArray(raw.balances) && {

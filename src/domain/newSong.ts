@@ -1,4 +1,5 @@
 import type { NoteValue } from './editing';
+import { ENSEMBLES, type EnsembleId, STANDARD_GUITAR } from './ensembles';
 import type { Meter } from './metronome';
 
 export type Swing = 'none' | 'eighth' | 'sixteenth';
@@ -23,6 +24,8 @@ export interface NewSong {
   figure: Figure;
   key: SongKey;
   bars: number;
+  /** Con qué instrumentos. Los tres que siguen valen con `band`. */
+  ensemble: EnsembleId;
   /** Afinación de cada una; `null` si no está. */
   guitar: number[] | null;
   bass: number[] | null;
@@ -98,9 +101,6 @@ export const STYLES = {
 export type StyleId = keyof typeof STYLES;
 export const STYLE_IDS = Object.keys(STYLES) as StyleId[];
 
-export const STANDARD_GUITAR = [64, 59, 55, 50, 45, 40];
-export const STANDARD_BASS = [43, 38, 33, 28];
-
 export const METERS: Meter[] = [
   [4, 4],
   [3, 4],
@@ -126,6 +126,7 @@ export const newSong = (): NewSong => ({
   artist: '',
   style: 'none',
   ...suggestionOf('none'),
+  ensemble: 'band',
   guitar: STANDARD_GUITAR,
   bass: null,
   piano: false,
@@ -213,10 +214,17 @@ export function toAlphaTex(song: NewSong, mark: string): string {
   const empty = Array(song.bars).fill('()').join(' |\n');
   const strings = (name: string, sound: number, tuning: number[], clef: string) =>
     `\\track ${quote(name)} \\staff {score tabs} \\tuning ${tuning.map(pitch).join(' ')} \\instrument ${sound}\n${meter} ${key} \\clef ${clef}\n${empty}`;
-  const parts: string[] = [];
-  if (song.guitar) parts.push(strings('Guitarra', guitarSound, song.guitar, 'g2'));
-  if (song.bass) parts.push(strings('Bajo', bassSound, song.bass, 'f4'));
-  if (song.piano || !parts.length)
+  const parts = ENSEMBLES[song.ensemble].parts.map(({ name, program, clefs, sounding }) => {
+    const staves = clefs.map(
+      (clef, i) =>
+        `\\staff {score} \\tuning none${i ? '' : ` \\instrument ${program}`}${sounding ? ` \\displaytranspose ${-sounding}` : ''}\n${i ? '' : `${meter} `}${key} \\clef ${clef}\n${empty}`,
+    );
+    return `\\track ${quote(name)} ${staves.join('\n')}`;
+  });
+  const band = !parts.length;
+  if (band && song.guitar) parts.push(strings('Guitarra', guitarSound, song.guitar, 'g2'));
+  if (band && song.bass) parts.push(strings('Bajo', bassSound, song.bass, 'f4'));
+  if ((band && song.piano) || !parts.length)
     parts.push(
       `\\track "Piano" \\staff {score} \\instrument 0\n${meter} ${key} \\clef g2\n${empty}\n\\staff {score}\n${key} \\clef f4\n${empty}`,
     );

@@ -1,6 +1,6 @@
 import type { EditState } from '../domain/editing';
 import { rangeInSong } from '../domain/tabs';
-import type { Editor } from '../editing/editor';
+import type { Arrangement, Editor } from '../editing/editor';
 import type { KeptScore, ScoreEngine } from '../engine/types';
 import { deleteDraft, saveDraft } from '../storage/library';
 import { useLibraryStore } from '../store/library';
@@ -26,6 +26,7 @@ export function createEditing(
   documentOf: () => EditedDocument | undefined,
   /** El cursor cambió de pista o de compás. */
   onMove: (track: number, bar: number) => void,
+  onArrange: (arrangement: Arrangement) => void,
 ) {
   const library = useLibraryStore();
   let arriving: ((editor: Editor) => void)[] = [];
@@ -53,7 +54,7 @@ export function createEditing(
       const { Editor } = await import('../editing/editor');
       // Mientras cargaba se salió o se pasó a otra canción.
       if (documentOf() !== document || !store.editing) return;
-      document.editor ??= new Editor(engine, Boolean(document.draft), onChange);
+      document.editor ??= new Editor(engine, Boolean(document.draft), onChange, onArrange);
     } catch {
       leave();
       store.error = 'No se pudo cargar el editor. Revisa tu conexión.';

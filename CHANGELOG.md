@@ -4,6 +4,15 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.26.0 (2026-12-31)
+
+**Nuevo**
+- «Agregar instrumento», al final de la lista de pistas: elige entre los 128 y se suma vacío, en su clave y en el lugar que le toca en la partitura.
+- Al editar, el instrumento elegido se puede subir, bajar o quitar. Todo se deshace, y su volumen y su paneo lo acompañan.
+- Una canción nueva puede partir con un cuarteto de cuerdas, una orquesta de cuerdas, un quinteto de vientos o de metales, un coro o una orquesta completa.
+
+La batería todavía no se puede agregar.
+
 ## 1.25.0 (2026-12-31)
 
 **Más ordenada**

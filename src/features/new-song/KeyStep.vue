@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useSession } from '../../app/session';
-import { instrumentName } from '../../domain/instruments';
 import {
-  keyName,
-  keySignatureText,
-  type NewSong,
+  ENSEMBLE_IDS,
+  ENSEMBLES,
+  type EnsembleId,
   STANDARD_BASS,
   STANDARD_GUITAR,
-  STYLES,
-} from '../../domain/newSong';
+} from '../../domain/ensembles';
+import { instrumentName } from '../../domain/instruments';
+import { keyName, keySignatureText, type NewSong, STYLES } from '../../domain/newSong';
 import { tuningLabel } from '../../domain/pitch';
 import { presetsFor } from '../../domain/tunings';
 import ChoiceGroup from '../../ui/ChoiceGroup.vue';
@@ -26,6 +26,14 @@ const minor = computed({
   get: () => props.song.key.minor,
   set: (value: boolean) => emit('change', { key: { ...props.song.key, minor: value } }),
 });
+const ensembles = ENSEMBLE_IDS.map((id) => [id, ENSEMBLES[id].name] as const);
+const ensemble = computed({
+  get: () => props.song.ensemble,
+  set: (value: EnsembleId) => emit('change', { ensemble: value }),
+});
+const partNames = computed(() =>
+  ENSEMBLES[props.song.ensemble].parts.map(({ name }) => name).join(', '),
+);
 const roots = computed(() =>
   Array.from(
     { length: 12 },
@@ -67,8 +75,10 @@ const only = computed(
     <ChoiceGroup v-model="root" class="roots" legend="Tónica" :options="roots" row />
     <p class="hint">Armadura: {{ keySignatureText(song.key) }}</p>
   </div>
-  <fieldset class="parts">
-    <legend class="legend">Instrumentos</legend>
+  <ChoiceGroup v-model="ensemble" legend="Instrumentos" :options="ensembles" columns />
+  <p v-if="song.ensemble !== 'band'" class="hint">{{ partNames }}. Se ven todos juntos, y puedes agregar o quitar los que quieras.</p>
+  <fieldset v-else class="parts">
+    <legend class="legend">En la banda</legend>
     <div class="part">
       <label class="check"><input type="checkbox" :checked="Boolean(song.guitar)" :disabled="only && Boolean(song.guitar)" @change="emit('change', { guitar: isOn($event) ? STANDARD_GUITAR : null })" />Guitarra</label>
       <select v-if="song.guitar" aria-label="Afinación de la guitarra" :value="song.guitar.join()" @change="emit('change', { guitar: parse($event) })">

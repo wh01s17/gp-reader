@@ -132,6 +132,8 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
   #addingBank = false;
   /** Se arma al pedirla y se descarta al cambiar de canción o de pista. */
   #timeline: TrackTimeline | null = null;
+  /** Las que tienen algo cambiado en la mezcla. */
+  readonly #mixed = new Set<alphaTab.model.Track>();
   #frame = -1;
   readonly #playhead = new Playhead();
   #animation = 0;
@@ -285,6 +287,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     this.#playWhenReady = false;
     this.#seekTarget = null;
     this.#timeline = null;
+    this.#mixed.clear();
 
     const shown = trackIndexes.filter((index) => score.tracks[index]);
     this.#revealAfterRender = true;
@@ -320,10 +323,14 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
   }
 
   #draw(hints?: alphaTab.rendering.RenderHints): void {
+    this.#startDrawing();
+    this.#api.render(hints);
+  }
+
+  #startDrawing(): void {
     if (this.#drawing !== null) clearTimeout(this.#drawing);
     // Con la hoja oculta el dibujo puede no terminar nunca.
     this.#drawing = setTimeout(() => this.#drawn(), DRAW_LIMIT);
-    this.#api.render(hints);
   }
 
   #drawn(): void {
@@ -338,6 +345,23 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
       reuseViewport: true,
       ...(firstBar !== null && { firstChangedMasterBar: firstBar }),
     });
+    this.#reloadMidiSoon();
+  }
+
+  arrange(shown: number[]): void {
+    const { score } = this.#api;
+    if (!score) return;
+    // El sintetizador recuerda por canal: un solo en una pista quitada callaría a las demás.
+    const gone = [...this.#mixed].filter((track) => !score.tracks.includes(track));
+    for (const track of gone) this.#mixed.delete(track);
+    if (gone.length) {
+      this.#api.changeTrackMute(gone, false);
+      this.#api.changeTrackSolo(gone, false);
+    }
+    applyNotation(score, this.#notation);
+    this.#emit('edited', { info: describeScore(score), tracks: describeTracks(score) });
+    this.#startDrawing();
+    this.showTracks(shown);
     this.#reloadMidiSoon();
   }
 
@@ -548,6 +572,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
   setTrackMix(index: number, mix: TrackMix): void {
     const track = this.#api.score?.tracks[index];
     if (!track) return;
+    this.#mixed.add(track);
     this.#api.changeTrackMute([track], mix.mute);
     this.#api.changeTrackSolo([track], mix.solo);
     this.#api.changeTrackVolume([track], mix.volume);

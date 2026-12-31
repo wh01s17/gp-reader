@@ -21,7 +21,7 @@ import RhythmStep from './RhythmStep.vue';
 const session = useSession();
 const dialog = useTemplateRef<InstanceType<typeof AppDialog>>('dialog');
 const page = useTemplateRef<HTMLElement>('page');
-const STEPS = ['Estilo', 'Ritmo', 'Tono y pistas'];
+const STEPS = ['Estilo', 'Ritmo', 'Tono e instrumentos'];
 const step = shallowRef(0);
 const song = shallowRef<NewSong>(newSong());
 /** Lo elegido a mano: cambiar de estilo ya no lo toca. */

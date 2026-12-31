@@ -8,6 +8,7 @@ import MiniSlider from '../../ui/MiniSlider.vue';
 import PopMenu from '../../ui/PopMenu.vue';
 import { onPhone } from '../../ui/phone';
 import OrchestraButton from '../view/OrchestraButton.vue';
+import AddInstrument from './AddInstrument.vue';
 import InstrumentList from './InstrumentList.vue';
 import TuningPanel from './TuningPanel.vue';
 
@@ -147,11 +148,34 @@ const sharedWith = (track: TrackView) =>
             @change="session.setTrackBalance(track.index, snapToCenter($event))"
             @reset="session.setTrackBalance(track.index, null)"
           />
+          <div v-if="store.editing" class="arrange" role="group" :aria-label="`Lugar de ${track.name}`">
+            <button type="button" :disabled="track.index === 0" :aria-label="`Subir ${track.name}`" title="Más arriba en la partitura" @click="session.edit((e) => e.moveTrack(-1))">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+            </button>
+            <button type="button" :disabled="track.index === store.tracks.length - 1" :aria-label="`Bajar ${track.name}`" title="Más abajo en la partitura" @click="session.edit((e) => e.moveTrack(1))">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" /></svg>
+            </button>
+            <button type="button" class="remove" :disabled="store.tracks.length < 2" :aria-label="`Quitar ${track.name}`" title="Quitar el instrumento con su música. Se puede deshacer" @click="session.edit((e) => e.removeTrack())">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" /></svg>
+              Quitar
+            </button>
+          </div>
           <p v-if="track.capo" class="note">Cejilla en el traste {{ track.capo }}</p>
           <p v-if="track.sharesChannelWith.length" class="note">Suena junto con {{ sharedWith(track) }}</p>
         </div>
       </li>
     </ul>
+    <div v-if="store.songId" class="add">
+      <PopMenu text aside label="Agregar instrumento" title="Suma un instrumento vacío a la canción, para escribirlo">
+        <template #icon>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+          Agregar instrumento
+        </template>
+        <template #default="{ open, close }">
+          <AddInstrument v-if="open" @pick="close(), session.addInstrument($event)" />
+        </template>
+      </PopMenu>
+    </div>
   </nav>
 </template>
 
@@ -208,6 +232,40 @@ const sharedWith = (track: TrackView) =>
   grid-template-columns: 4.25rem minmax(0, 1fr);
   align-items: center;
   padding-bottom: 0.25rem;
+  font-size: var(--small);
+}
+
+.arrange {
+  display: flex;
+  grid-column: 1 / -1;
+  gap: 0.25rem;
+  padding-top: 0.25rem;
+}
+
+.arrange button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  height: 1.75rem;
+  padding: 0 0.5rem;
+  background: var(--surface-hover);
+  font-size: var(--small);
+}
+
+.arrange .remove {
+  margin-inline-start: auto;
+}
+
+.add {
+  padding: 0.25rem 0.5rem;
+}
+
+/* Alineado con los ojos y los nombres de arriba. */
+.add :deep(.trigger) {
+  gap: 0.6875rem;
+  padding: 0 0.4375rem;
+  color: var(--text-dim);
   font-size: var(--small);
 }
 
@@ -295,8 +353,13 @@ const sharedWith = (track: TrackView) =>
     height: 2.5rem;
   }
 
-  .field :deep(.trigger) {
+  .field :deep(.trigger),
+  .add :deep(.trigger) {
     min-height: 2.25rem;
+  }
+
+  .arrange button {
+    height: 2.25rem;
   }
 }
 

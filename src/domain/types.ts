@@ -71,6 +71,17 @@ export interface TrackMix {
   tuning: number[] | null;
 }
 
+/** Como sale del archivo. */
+export const NEW_MIX: Readonly<TrackMix> = {
+  mute: false,
+  solo: false,
+  volume: 1,
+  balance: null,
+  program: null,
+  transpose: 0,
+  tuning: null,
+};
+
 export interface ActiveNote {
   /** 1 = cuerda más aguda (convención de guitarrista). `null` si no hay cuerdas. */
   string: number | null;

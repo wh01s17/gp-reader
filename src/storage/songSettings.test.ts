@@ -10,6 +10,7 @@ test('restores what was saved, per song', () => {
     track: 1,
     shown: [0, 1],
     orchestra: true,
+    arranged: true,
     bar: 5,
     loop: { start: 4, end: 7 },
     loopOn: true,
@@ -39,6 +40,7 @@ test('ignores damaged entries', () => {
     loop: null,
     loopOn: false,
     orchestra: false,
+    arranged: false,
   });
 });
 

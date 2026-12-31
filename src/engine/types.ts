@@ -83,6 +83,8 @@ export interface ScoreEngine {
   keep(): KeptScore | null;
   /** La canción como archivo de Guitar Pro 7, sin los ajustes de práctica. */
   saveGp(): GpFile | null;
+  /** Se agregaron, quitaron o movieron pistas: avisa cuáles hay y muestra esas. */
+  arrange(shown: number[]): void;
   showTracks(indexes: number[]): void;
   /** La pista que siguen `step` y `instrumentView`. */
   setActiveTrack(index: number): void;

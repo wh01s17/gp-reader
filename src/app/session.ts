@@ -16,6 +16,7 @@ import {
   type BarRange,
   type InstrumentView,
   LoadError,
+  NEW_MIX,
   type Section,
   type TrackMix,
   type TrainerConfig,
@@ -32,6 +33,7 @@ import { applyTheme } from '../ui/applyTheme';
 import { onPhone } from '../ui/phone';
 import { saveFile } from '../ui/saveFile';
 import { setUiSize, uiScale } from '../ui/uiScale';
+import { addInstrument, createArranging } from './arranging';
 import { createEditing, type EditedDocument } from './editing';
 import { createFullScreen } from './fullScreen';
 import { createSoundBank } from './soundBank';
@@ -46,6 +48,7 @@ interface Practice {
   track: number;
   shown: number[];
   orchestra: boolean;
+  arranged: boolean;
   speed: number;
   bar: number;
   /** Lugar exacto; si falta, el inicio de `bar`. */
@@ -84,6 +87,12 @@ export function createSession() {
       if (track !== store.track) setActiveTrack(track);
       if (store.loopOn && store.loop && !rangeContains(store.loop, bar)) setLoopOn(false);
     },
+    (arrangement) => arranging.arrange(arrangement),
+  );
+  const arranging = createArranging(
+    store,
+    () => engine,
+    (index) => sendMix(index),
   );
   let resolveEngine: (engine: ScoreEngine) => void = () => {};
   let engineReady = new Promise<ScoreEngine>((resolve) => {
@@ -181,12 +190,12 @@ export function createSession() {
     // Recién abierta el motor aún no llegó a su lugar: vale el que tenía.
     const tick = engine?.currentTick() ?? before?.tick ?? null;
     const bar = engine?.currentTick() == null ? (before?.bar ?? store.bar) : store.bar;
-    const { mixes, transpose, track, shown, orchestra, speed, loop, loopOn } = store;
+    const { mixes, transpose, track, shown, orchestra, arranged, speed, loop, loopOn } = store;
     const { trainer, trainerOn, laps, scale } = store;
     // Copia: el store sigue cambiando.
     return JSON.parse(
       JSON.stringify({
-        ...{ mixes, transpose, track, shown, orchestra, speed, loop, loopOn },
+        ...{ mixes, transpose, track, shown, orchestra, arranged, speed, loop, loopOn },
         ...{ trainer, trainerOn, laps, scale },
         bar,
         tick,
@@ -244,22 +253,12 @@ export function createSession() {
       barMenu: null,
       info,
       tracks,
-      mixes: tracks.map(
-        (_, i) =>
-          practice.mixes?.[i] ?? {
-            mute: false,
-            solo: false,
-            volume: 1,
-            balance: null,
-            program: null,
-            transpose: 0,
-            tuning: null,
-          },
-      ),
+      mixes: tracks.map((_, i) => practice.mixes?.[i] ?? { ...NEW_MIX }),
       transpose: practice.transpose ?? 0,
       track,
       shown: wanted.some((i) => tracks[i]) ? wanted.filter((i) => tracks[i]) : [0],
       orchestra,
+      arranged: Boolean(practice.arranged),
       playing: false,
       speed: practice.speed ?? 1,
       tempo: info.tempo,
@@ -363,7 +362,10 @@ export function createSession() {
       if (!tab || !document) return;
       await editing.discard();
       const { songId, bytes } = document;
-      await show(tab, { songId, bytes, practice: currentPractice(document.practice) });
+      const { mixes, shown, track, arranged, ...practice } = currentPractice(document.practice);
+      // Con otras pistas u otro orden, la mezcla caería en instrumentos equivocados.
+      const same = arranged ? {} : { mixes, shown, track };
+      await show(tab, { songId, bytes, practice: { ...practice, ...same } });
     });
   }
 
@@ -438,6 +440,7 @@ export function createSession() {
     const tex = toAlphaTex({ ...song, title }, `${Date.now()}-${Math.random()}`);
     await open(new Blob([tex]), title);
     if (store.error) return;
+    if (song.ensemble !== 'band') setOrchestra(true);
     const kind = store.tracks[0]?.kind;
     // Sin cuerdas se escribe tocando las teclas.
     if (kind === 'pitched' && !store.keyboard) setPreferences({ keyboard: true });
@@ -789,6 +792,7 @@ export function createSession() {
         track,
         shown,
         orchestra,
+        arranged: store.arranged,
         bar,
         loop,
         loopOn,
@@ -854,6 +858,7 @@ export function createSession() {
     selectTrack,
     toggleShown,
     setOrchestra,
+    addInstrument: (program: number) => addInstrument(editing, program),
     setNotation,
     setZoom,
     seekNear,

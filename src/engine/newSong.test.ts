@@ -1,10 +1,10 @@
 import { importer, Settings } from '@coderline/alphatab';
 import { expect, test } from 'vitest';
+import { ENSEMBLE_IDS, ENSEMBLES, STANDARD_BASS } from '../domain/ensembles';
 import {
   fifthsOf,
   type NewSong,
   newSong,
-  STANDARD_BASS,
   STYLE_IDS,
   STYLES,
   toAlphaTex,
@@ -57,4 +57,23 @@ test('every style and key can be created', () => {
       const bar = create({ ...newSong(), bars: 1, key }).tracks[0]?.staves[0]?.bars[0];
       expect([bar?.keySignature, bar?.keySignatureType]).toEqual([fifthsOf(key), minor ? 1 : 0]);
     }
+});
+
+test('an ensemble starts with its instruments, each written its own way', () => {
+  for (const ensemble of ENSEMBLE_IDS) {
+    if (ensemble === 'band') continue;
+    const { parts } = ENSEMBLES[ensemble];
+    const { tracks } = create({ ...newSong(), ensemble, bars: 2, key: { root: 2, minor: false } });
+    expect(
+      tracks.map(({ name, playbackInfo, staves }) => ({
+        name,
+        program: playbackInfo.program,
+        sounding: staves[0]?.displayTranspositionPitch,
+      })),
+    ).toEqual(parts.map(({ name, program, sounding }) => ({ name, program, sounding })));
+    for (const staff of tracks.flatMap((track) => track.staves)) {
+      expect(staff.isStringed).toBe(false);
+      expect(staff.bars.map((bar) => bar.keySignature)).toEqual([2, 2]);
+    }
+  }
 });

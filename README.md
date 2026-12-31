@@ -68,6 +68,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 **Editar**
 - Canción nueva con una guía: estilo de música, compás, tempo, swing, tonalidad, instrumentos y afinación.
 - Escribe trastes con los números o con un clic en el mástil o el teclado, y cambia figuras, silencios y ligaduras.
+- Agrega, ordena y quita instrumentos, o parte con un cuarteto, un coro o una orquesta.
 - Escribe también en la partitura: con un clic en la línea o con las letras `A` a `G`, y con sostenidos y bemoles.
 - Agrega, inserta y borra compases.
 - Deshacer y rehacer, y los compases que quedan cortos o largos se marcan en rojo, con lo que les falta o les sobra.

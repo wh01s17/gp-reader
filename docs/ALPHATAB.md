@@ -92,6 +92,8 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 45. **`print` dibuja más tarde**, cuando cargan las letras de la ventana: ahí hay que pasarle una copia de la canción.
 46. **El nombre de una pista sin `style` sale del color de lo último dibujado.** Un `TrackStyle` lo arregla.
 47. **Un `.gp` siempre trae cuerdas.** `Gp7Exporter` le pone a una flauta o a un piano la afinación de una guitarra, con la tablatura escondida. `dropMadeUpStrings` las quita al abrir.
+48. **En alphaTex, un pentagrama vacío sin `\tuning none` recibe las cuerdas de una guitarra**, salvo el piano.
+49. **Solo y mute quedan en el sintetizador por canal.** Al quitar una pista en solo hay que apagarlo, o calla a las demás.
 
 ## Comprobar con MuseScore
 

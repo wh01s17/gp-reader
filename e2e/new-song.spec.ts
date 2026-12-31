@@ -103,7 +103,7 @@ test('bars are added, inserted and deleted, with undo', async ({ page }) => {
 
 test('a piano song opens with its keyboard', async ({ page }) => {
   await button(page, 'Nueva').click();
-  await button(page, '3. Tono y pistas').click();
+  await button(page, '3. Tono e instrumentos').click();
   await guide(page).getByLabel('Piano').check();
   await guide(page).getByLabel('Guitarra', { exact: true }).uncheck();
   await expect(guide(page).getByLabel('Piano')).toBeDisabled();
@@ -114,7 +114,7 @@ test('a piano song opens with its keyboard', async ({ page }) => {
 test('a piano being written is still a piano after a reload', async ({ page }) => {
   await button(page, 'Nueva').click();
   await guide(page).getByLabel('Título').fill('Para piano');
-  await button(page, '3. Tono y pistas').click();
+  await button(page, '3. Tono e instrumentos').click();
   await guide(page).getByLabel('Piano', { exact: true }).check();
   await guide(page).getByLabel('Guitarra', { exact: true }).uncheck();
   await start(page, 'Para piano');
@@ -124,4 +124,22 @@ test('a piano being written is still a piano after a reload', async ({ page }) =
   await button(page, /^Para piano/).click();
   await expect(button(page, 'Tono de Piano: 0')).toBeVisible();
   await expect(button(page, 'Tablatura')).toBeDisabled();
+});
+
+test('a string quartet starts with its four instruments together', async ({ page }) => {
+  await button(page, 'Nueva').click();
+  await guide(page).getByLabel('Título').fill('Cuarteto');
+  await button(page, '3. Tono e instrumentos').click();
+  await option(page, 'Cuarteto de cuerdas').check();
+  await start(page, 'Cuarteto');
+  await expect(button(page, 'Orquesta')).toHaveAttribute('aria-pressed', 'true');
+  await type(page, 'c d e f');
+  const score = await save(page);
+  expect(score.tracks.map((track) => track.name)).toEqual([
+    'Violín I',
+    'Violín II',
+    'Viola',
+    'Violonchelo',
+  ]);
+  expect(score.tracks.map((track) => track.staves[0]?.bars[0]?.clef)).toEqual([4, 4, 1, 3]);
 });

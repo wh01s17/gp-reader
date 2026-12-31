@@ -28,3 +28,13 @@ export function abbreviate(name: string): string {
     .map((word) => (word.length > room + 1 ? `${word.slice(0, room)}.` : word))
     .join(' ');
 }
+
+const ORDER: readonly number[] = SECTIONS.flatMap(({ programs }) => [...programs]);
+/** Un sintetizador o un efecto: sobre las cuerdas, donde van los invitados. */
+const GUEST = ORDER.indexOf(40) - 0.5;
+
+/** Lugar de un instrumento en la partitura: menor es más arriba. */
+export function scoreRank(program: number): number {
+  const place = ORDER.indexOf(program);
+  return place < 0 ? GUEST : place;
+}

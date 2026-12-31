@@ -10,6 +10,7 @@ import {
   QUARTER,
   stepDuration,
 } from '../domain/editing';
+import type { Part } from '../domain/ensembles';
 import { BOTTOM_LINE, HIGHEST, LOWEST, nearestLine, type Spelling } from '../domain/staff';
 import type { Notation } from '../domain/view';
 import type { EditableEngine, EditContext } from '../engine/editable';
@@ -19,10 +20,12 @@ import { insertBar, removeBar } from './bars';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
 import * as staffNotes from './staffNotes';
+import { addTrack, moveTrack, removeTrack } from './tracks';
 
 type Beat = alphaTab.model.Beat;
 type Note = alphaTab.model.Note;
 type Staff = alphaTab.model.Staff;
+type Track = alphaTab.model.Track;
 type Voice = alphaTab.model.Voice;
 
 function noteValue(beat: Beat): NoteValue {
@@ -36,6 +39,22 @@ function noteValue(beat: Beat): NoteValue {
   };
 }
 
+/** Cambiaron las pistas o su orden. Cada una conserva su número aunque se quite y vuelva. */
+export interface Arrangement {
+  before: number[];
+  after: number[];
+  /** Dónde quedó el cursor. */
+  track: number;
+}
+
+const trackIds = new WeakMap<Track, number>();
+let lastId = 0;
+function idOf(track: Track): number {
+  const id = trackIds.get(track) ?? ++lastId;
+  trackIds.set(track, id);
+  return id;
+}
+
 /** Líneas adicionales que se recorren antes de pasar al otro pentagrama del piano. */
 const BETWEEN = 6;
 
@@ -43,6 +62,9 @@ const BETWEEN = 6;
 export class Editor {
   readonly #engine: EditableEngine;
   readonly #onChange: (state: EditState) => void;
+  readonly #onArrange: (arrangement: Arrangement) => void;
+  /** Las pistas como quedaron tras el último cambio. */
+  #tracks: Track[] = [];
   readonly #bus = new CommandBus<EditContext, commands.ScoreCommand>();
   readonly #typing = new FretTyping();
   /** Si el último número cambió algo: solo entonces el segundo se suma a ese paso. */
@@ -56,10 +78,16 @@ export class Editor {
   #value: NoteValue = { ...QUARTER };
 
   /** El motor de la aplicación también es editable; nadie más necesita saberlo. */
-  constructor(engine: ScoreEngine, fromDraft: boolean, onChange: (state: EditState) => void) {
+  constructor(
+    engine: ScoreEngine,
+    fromDraft: boolean,
+    onChange: (state: EditState) => void,
+    onArrange: (arrangement: Arrangement) => void,
+  ) {
     this.#engine = engine as ScoreEngine & EditableEngine;
     this.#fromDraft = fromDraft;
     this.#onChange = onChange;
+    this.#onArrange = onArrange;
   }
 
   /** Sube con cada cambio a la canción, también al deshacer. */
@@ -272,19 +300,47 @@ export class Editor {
   // Escribir.
 
   #run(command: commands.ScoreCommand | null, join = false): boolean {
-    if (!command || this.#locked) return false;
+    return !this.#locked && this.#runAnywhere(command, join);
+  }
+
+  /** También en la batería, que se puede mover o quitar aunque no se escriba. */
+  #runAnywhere(command: commands.ScoreCommand | null, join = false): boolean {
+    if (!command) return false;
     command.place = { ...this.#cursor };
     if (!this.#bus.run(command, this.#context, join)) return false;
     this.#changed(command);
     return true;
   }
 
-  #changed({ bar, movesBars }: commands.ScoreCommand): void {
+  /** `track`: dónde estaba el cursor antes del cambio. */
+  #changed({ bar, movesBars }: commands.ScoreCommand, track = this.#cursor.track): void {
     this.version++;
-    this.#place(this.#cursor);
-    // La nota anterior puede enlazarse con la que cambió.
-    this.#engine.refresh(movesBars ? null : Math.max(0, bar.index - 1));
+    if (!this.#arrange(track)) {
+      this.#place(this.#cursor);
+      // La nota anterior puede enlazarse con la que cambió.
+      this.#engine.refresh(movesBars ? null : Math.max(0, bar.index - 1));
+    }
     this.publish();
+  }
+
+  /** Si hay otras pistas u otro orden, el cursor va a la que llegó o sigue en la suya. */
+  #arrange(track: number): boolean {
+    const { tracks } = this.#context.score;
+    const before = this.#tracks;
+    if (tracks.length === before.length && tracks.every((t, i) => t === before[i])) return false;
+    this.#tracks = [...tracks];
+    const arrived = tracks.findIndex((t) => !before.includes(t));
+    const held = before[track];
+    const same = held ? tracks.indexOf(held) : -1;
+    const next = arrived >= 0 ? arrived : same >= 0 ? same : track;
+    this.#place({ ...this.#cursor, track: next, staff: next === track ? this.#cursor.staff : 0 });
+    this.#toNearestNote();
+    this.#onArrange({
+      before: before.map(idOf),
+      after: tracks.map(idOf),
+      track: this.#cursor.track,
+    });
+    return true;
   }
 
   #hear(): void {
@@ -460,6 +516,25 @@ export class Editor {
     if (this.#run(removeBar(this.#voice.bar))) this.moveTo({ beat: 0 });
   }
 
+  // Instrumentos.
+
+  addTrack(part: Part): void {
+    this.#typing.reset();
+    this.#runAnywhere(addTrack(this.#voice.bar, part));
+  }
+
+  /** Quita el instrumento del cursor. */
+  removeTrack(): void {
+    this.#typing.reset();
+    this.#runAnywhere(removeTrack(this.#voice.bar));
+  }
+
+  /** -1: más arriba en la partitura. */
+  moveTrack(direction: 1 | -1): void {
+    this.#typing.reset();
+    this.#runAnywhere(moveTrack(this.#voice.bar, direction));
+  }
+
   /** Cambia el tiempo del cursor. Si está vacío, queda elegido para lo próximo que se escriba. */
   setValue(change: Partial<NoteValue>): void {
     this.#typing.reset();
@@ -500,14 +575,16 @@ export class Editor {
   #travel(command: commands.ScoreCommand | undefined, go: () => void): void {
     if (!command) return;
     this.#typing.reset();
+    const { track } = this.#cursor;
     go();
     if (command.place) this.#cursor = command.place;
-    this.#changed(command);
+    this.#changed(command, track);
   }
 
   /** Desde aquí se cuenta lo que `discard` quita. */
   enter(notation: Notation): void {
     this.#notation = notation;
+    this.#tracks = [...this.#context.score.tracks];
     this.#bus.mark();
     this.#place(this.#cursor);
     this.#toNearestNote();
@@ -518,8 +595,10 @@ export class Editor {
     if (!this.#bus.changedSinceMark) return;
     this.#bus.rollback(this.#context);
     this.version++;
-    this.#place(this.#cursor);
-    this.#engine.refresh(0);
+    if (!this.#arrange(this.#cursor.track)) {
+      this.#place(this.#cursor);
+      this.#engine.refresh(0);
+    }
     this.publish();
   }
 

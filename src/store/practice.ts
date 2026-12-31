@@ -26,6 +26,8 @@ interface PracticeState extends Preferences {
   shown: number[];
   /** Todos los instrumentos juntos, como en una partitura de orquesta. */
   orchestra: boolean;
+  /** Se agregaron, quitaron o movieron pistas: la mezcla ya no calza con la del archivo. */
+  arranged: boolean;
 
   /** Si el navegador está a pantalla completa. */
   fullScreen: boolean;
@@ -86,6 +88,7 @@ export const usePracticeStore = defineStore('practice', {
     track: 0,
     shown: [0],
     orchestra: false,
+    arranged: false,
     fullScreen: false,
     tuner: false,
     loading: false,

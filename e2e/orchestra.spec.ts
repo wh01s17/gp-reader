@@ -70,3 +70,48 @@ test('a song with one instrument has no orchestra to show', async ({ page }) => 
   await open(page, SONG.split('\n').slice(0, 3).join('\n'));
   await expect(button(page, 'Orquesta')).toBeDisabled();
 });
+
+const track = (page: Page, name: string) =>
+  page.getByRole('navigation', { name: 'Pistas' }).getByRole('button', { name, exact: true });
+const listed = (page: Page) =>
+  page.getByRole('navigation', { name: 'Pistas' }).locator('.select').allInnerTexts();
+
+test('instruments are added, moved and removed, each with its own mix', async ({ page }) => {
+  await open(page);
+  const before = await listed(page);
+  const [first = '', second = ''] = before;
+  await button(page, 'Orquesta').click();
+  await button(page, `Silenciar: ${second}`).click();
+  const muted = button(page, `Silenciar: ${second}`);
+  await expect(muted).toHaveAttribute('aria-pressed', 'true');
+
+  // Agregar empieza a editar, y se escribe de inmediato en el nuevo.
+  await button(page, 'Agregar instrumento').click();
+  await page.getByPlaceholder('Buscar instrumento').fill('viola');
+  await page.keyboard.press('Enter');
+  await expect(track(page, 'Viola')).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('.at-surface')).toContainText('Viola');
+  await page.keyboard.press('c');
+  await expect(button(page, 'Deshacer')).toHaveAttribute('title', /Escribir nota/);
+  await expect(muted).toHaveAttribute('aria-pressed', 'true');
+
+  // La mezcla sigue a su pista al moverla y al quitarla, y vuelve con ella.
+  await track(page, second).click();
+  await button(page, `Subir ${second}`).click();
+  await expect.poll(async () => (await listed(page)).slice(0, 2)).toEqual([second, first]);
+  await expect(muted).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, `Silenciar: ${first}`)).toHaveAttribute('aria-pressed', 'false');
+  await button(page, `Quitar ${second}`).click();
+  await expect(track(page, second)).toHaveCount(0);
+  await expect(button(page, `Silenciar: ${first}`)).toHaveAttribute('aria-pressed', 'false');
+  await button(page, 'Deshacer').click();
+  await expect(track(page, second)).toHaveAttribute('aria-current', 'true');
+  await expect(muted).toHaveAttribute('aria-pressed', 'true');
+  const after = await listed(page);
+
+  await expect(page.getByText('Cambios guardados')).toBeVisible();
+  await page.reload();
+  await page.getByRole('list', { name: 'Canciones recientes' }).getByRole('button').first().click();
+  await expect(button(page, 'Reproducir')).toBeEnabled({ timeout: 15_000 });
+  expect(await listed(page)).toEqual(after);
+});
