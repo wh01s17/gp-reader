@@ -14,6 +14,7 @@ const { store } = session;
     </template>
     <template #default="{ close }">
       <div class="items">
+        <button type="button" class="item" @click="close(), session.openTuner()">Afinador</button>
         <button type="button" class="item" data-shortcut="print" @click="close(), session.print()">
           Imprimir o guardar como PDF
         </button>

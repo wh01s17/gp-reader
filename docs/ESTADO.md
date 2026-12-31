@@ -6,7 +6,7 @@
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 394 pruebas unitarias y 102 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 394 pruebas unitarias y 103 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Práctica a pantalla completa, lupas para la hoja y tamaño de la interfaz.
@@ -64,9 +64,9 @@ Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se c
 
 ### 2026-12-30 (afinador)
 
-Afinador con micrófono, con `T` o desde el panel de afinación de la pista. Reconoce la cuerda o se fija una, dice si subir o bajar y cuántos cents, y marca las que ya quedaron. Explica qué hacer si el micrófono está bloqueado, falta o se desconecta.
+Afinador con micrófono, desde Más opciones, el panel de afinación de la pista o con `T`. Reconoce la cuerda o se fija una, dice si subir o bajar y cuántos cents, y marca las que ya quedaron. Explica qué hacer si el micrófono está bloqueado, falta o se desconecta.
 
-Comprobado: `pnpm check`, `pnpm test` (394), `pnpm test:e2e` (102) y capturas a 1360, 568 y 360 px. Con ondas generadas, el error es menor que 1 cent de La#0 a Mi5. **Pendiente: un micrófono y un instrumento reales**; las pruebas usan un micrófono simulado.
+Comprobado: `pnpm check`, `pnpm test` (394), `pnpm test:e2e` (103) y capturas a 1360, 568 y 360 px. Con ondas generadas, el error es menor que 1 cent de La#0 a Mi5. **Pendiente: un micrófono y un instrumento reales**; las pruebas usan un micrófono simulado.
 
 ### 2026-12-30 (panel de pistas)
 
