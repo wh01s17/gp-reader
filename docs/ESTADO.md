@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 6 en curso: versión 1.24.1. Hechas la canción nueva, los compases y la escritura en la partitura; siguen los efectos, las pistas y copiar y pegar. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 6 en curso: versión 1.25.0. Hechas la canción nueva, los compases y la escritura en la partitura; siguen los efectos, las pistas y copiar y pegar. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 463 pruebas unitarias y 147 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 463 pruebas unitarias y 149 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -72,6 +72,10 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (barra de arriba, 1.25)
+
+El usuario encontró la barra recargada, con los ajustes repartidos en varias partes, y pidió que se viera como un programa serio. Quedan dos menús (Archivo y Ajustes) y los botones de la vista en bloques. Las reglas para lo que venga están en [ARQUITECTURA.md](ARQUITECTURA.md).
 
 ### 2026-12-31 (vista de orquesta, 1.24)
 
@@ -182,7 +186,7 @@ Comprobado: `pnpm check`, `pnpm test` (398), `pnpm test:e2e` (107) y capturas a 
 
 ### 2026-12-30 (afinador)
 
-Afinador con micrófono, desde Más opciones, el panel de afinación de la pista o con `T`. Reconoce la cuerda o se fija una, dice si subir o bajar y cuántos cents, y marca las que ya quedaron. Explica qué hacer si el micrófono está bloqueado, falta o se desconecta.
+Afinador con micrófono, desde Ajustes, el panel de afinación de la pista o con `T`. Reconoce la cuerda o se fija una, dice si subir o bajar y cuántos cents, y marca las que ya quedaron. Explica qué hacer si el micrófono está bloqueado, falta o se desconecta.
 
 Comprobado: `pnpm check`, `pnpm test` (394), `pnpm test:e2e` (103) y capturas a 1360, 568 y 360 px. Con ondas generadas, el error es menor que 1 cent de La#0 a Mi5. **Pendiente: un micrófono y un instrumento reales**; las pruebas usan un micrófono simulado.
 

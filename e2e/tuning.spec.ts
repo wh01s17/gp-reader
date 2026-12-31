@@ -25,7 +25,7 @@ async function choose(page: Page, name: RegExp) {
 }
 
 async function wav(page: Page): Promise<Buffer> {
-  await button(page, 'Más opciones').click();
+  await button(page, 'Archivo').click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: /^Exportar audio/ }).click();
   return readFileSync(await (await download).path());

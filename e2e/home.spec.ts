@@ -93,7 +93,7 @@ test('help and about open from the start screen and from a song', async ({ page 
   await expect(about).toBeHidden();
 
   await button(page, 'Probar con un ejercicio').click();
-  await button(page, 'Más opciones').click();
+  await button(page, 'Ajustes').click();
   await button(page, 'Acerca de GP Reader').click();
   await expect(about).toBeVisible();
 });

@@ -14,6 +14,8 @@ defineProps<{
   text?: boolean;
   /** Con texto y del aspecto de los demás botones. */
   solid?: boolean;
+  /** Sin fondo, como el menú de un programa. */
+  flat?: boolean;
   /** Marcado, como un botón pulsado. */
   on?: boolean;
   /** El panel se abre al costado del botón y no debajo. */
@@ -30,7 +32,7 @@ const anchor = `--pop-${id}`;
   <button
     type="button"
     class="trigger"
-    :class="{ text, solid, on }"
+    :class="{ text, solid, flat, on }"
     :style="{ anchorName: anchor }"
     :popovertarget="id"
     :aria-label="label"
@@ -70,6 +72,10 @@ const anchor = `--pop-${id}`;
   gap: 0.5rem;
   width: auto;
   padding: 0 0.75rem;
+}
+
+.trigger.flat:not(:hover) {
+  background: none;
 }
 
 .trigger.solid :deep(svg) {

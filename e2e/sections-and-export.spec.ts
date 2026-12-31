@@ -89,7 +89,7 @@ test('keys reach the ends, the other tracks and the help', async ({ page }) => {
 });
 
 async function save(page: Page, item: RegExp) {
-  await button(page, 'Más opciones').click();
+  await button(page, 'Archivo').click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: item }).click();
   const file = await download;

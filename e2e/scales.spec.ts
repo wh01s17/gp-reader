@@ -99,6 +99,6 @@ test('the button fits in the narrowest phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   await open(page, song());
   await expect(button(page, 'Escala')).toBeInViewport({ ratio: 1 });
-  await expect(button(page, 'Más opciones')).toBeInViewport({ ratio: 1 });
+  await expect(button(page, 'Ajustes')).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });

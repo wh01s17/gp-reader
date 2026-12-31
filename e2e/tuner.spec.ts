@@ -102,12 +102,12 @@ test('needle and strings fit together on a phone on its side', async ({ page }) 
   await expect(button(page, 'Cuerda 5: A')).toBeInViewport({ ratio: 1 });
 });
 
-test('opens from the options menu', async ({ page }) => {
+test('opens from the settings', async ({ page }) => {
   await open(page);
-  await button(page, 'Más opciones').click();
+  await button(page, 'Ajustes').click();
   await button(page, 'Afinador').click();
   await expect(verdict(page)).toHaveText('Toca una cuerda');
-  await expect(button(page, 'Exportar MIDI')).toBeHidden();
+  await expect(button(page, 'Afinador')).toBeHidden();
 });
 
 test('uses the tuning of the track', async ({ page }) => {

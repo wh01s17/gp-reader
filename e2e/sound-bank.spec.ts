@@ -147,7 +147,7 @@ test('exports the audio with the own bank', async ({ page }) => {
   await open(page);
   await button(page, 'Silenciar: Bajo').click();
   const exported = async () => {
-    await button(page, 'Más opciones').click();
+    await button(page, 'Archivo').click();
     const download = page.waitForEvent('download');
     await page.getByRole('button', { name: /^Exportar audio/ }).click();
     return readFileSync(await (await download).path());

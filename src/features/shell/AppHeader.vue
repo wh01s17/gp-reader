@@ -4,8 +4,7 @@ import { useSession } from '../../app/session';
 import { missingIn } from '../../domain/editing';
 import { rangeName } from '../../domain/tabs';
 import type { ScoreInfo } from '../../domain/types';
-import MoreMenu from '../export/MoreMenu.vue';
-import LibraryMenu from '../library/LibraryMenu.vue';
+import FileMenu from '../library/FileMenu.vue';
 import SettingsMenu from '../settings/SettingsMenu.vue';
 import TrackSwitch from '../tracks/TrackSwitch.vue';
 import ViewControls from '../view/ViewControls.vue';
@@ -49,6 +48,7 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
           <path :d="store.sidebar ? 'm17 9-3 3 3 3' : 'm14 9 3 3-3 3'" />
         </svg>
       </button>
+      <FileMenu @pick="$emit('open')" @create="$emit('create')" />
       <div class="song">
         <h1 class="title" :title="info.title">{{ info.title || 'Sin título' }}</h1>
         <p v-if="store.edited" class="edited">Editada</p>
@@ -57,7 +57,7 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
         <p v-if="credits" class="artist" :title="credits">{{ credits }}</p>
       </div>
     </div>
-    <ViewControls />
+    <ViewControls class="view" />
     <TrackSwitch v-model:open="mixing" />
     <button
       type="button"
@@ -70,11 +70,7 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 1-5L16 4l4 4L9 19zM13 7l4 4" /></svg>
       Editar
     </button>
-    <div class="menus">
-      <SettingsMenu />
-      <LibraryMenu @pick="$emit('open')" @create="$emit('create')" />
-      <MoreMenu @help="$emit('help')" @about="$emit('about')" />
-    </div>
+    <div class="settings"><SettingsMenu foot @help="$emit('help')" @about="$emit('about')" /></div>
   </header>
 </template>
 
@@ -82,7 +78,7 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
 .header {
   display: flex;
   align-items: center;
-  gap: 0.5rem 1.5rem;
+  gap: 0.5rem;
   padding: 0.5rem 1rem;
 }
 
@@ -90,7 +86,7 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
   display: flex;
   flex: 1;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.25rem;
   min-width: 0;
 }
 
@@ -100,6 +96,11 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
   place-items: center;
   width: var(--control);
   padding: 0;
+}
+
+/* Como los menús: lo relleno es lo que cambia la hoja. */
+.sidebar:not(:hover) {
+  background: none;
 }
 
 .sidebar svg,
@@ -117,6 +118,7 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
   flex: none;
   align-items: center;
   gap: 0.5rem;
+  margin-inline-start: 1rem;
 }
 
 .editing svg {
@@ -146,10 +148,11 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
   gap: 0 0.75rem;
   flex: 1;
   min-width: 0;
+  margin-inline: 0.75rem;
 }
 
 .title {
-  font-size: var(--large);
+  font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.2;
 }
@@ -163,39 +166,60 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
   white-space: nowrap;
 }
 
+/* Bajo el título: así la barra mide lo mismo con cualquier canción. */
 .artist {
+  flex-basis: 100%;
   color: var(--text-dim);
+  font-size: var(--small);
+  line-height: 1.2;
 }
 
-.menus {
-  display: flex;
-  flex: none;
-  gap: 0.25rem;
-}
-
-@container app (width < 84rem) {
+/* En dos filas: la canción y sus menús arriba, la vista abajo. */
+@container app (width < 82rem) {
   .header {
     flex-wrap: wrap;
   }
 
   .identity {
-    flex: 1 0 calc(100% - 10.5rem);
-    order: -2;
+    flex: 1 1 24rem;
   }
 
-  .menus {
-    order: -1;
+  .view {
+    flex: 1 0 100%;
+    order: 1;
   }
 }
 
 /* Teléfono */
 @media (max-width: 760px), (max-height: 430px) {
-  .sidebar {
+  .sidebar,
+  .header :deep(.word) {
     display: none;
   }
 
-  .header {
-    gap: 0.5rem;
+  .identity {
+    flex: 1 0 calc(100% - 3.5rem);
+  }
+
+  .song {
+    margin-inline: 0.25rem;
+  }
+
+  .settings {
+    order: -1;
+  }
+
+  .identity {
+    order: -2;
+  }
+
+  .view {
+    flex: 1 0 auto;
+    order: 0;
+  }
+
+  .editing {
+    margin: 0;
   }
 
   /* En un fragmento importa más de qué compases es. */
@@ -215,7 +239,11 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
     flex: 1 1 5rem;
   }
 
-  .menus {
+  .view {
+    flex: none;
+  }
+
+  .settings {
     order: 1;
   }
 }

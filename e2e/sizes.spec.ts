@@ -51,7 +51,7 @@ for (const [size, w, h] of [
   test(`every control fits at ${size * 100} % in ${w} × ${h}`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h });
     await open(page, size);
-    for (const name of ['Bucle', 'Reproducir', 'Subir velocidad 5 %', 'Entrenador', 'Más opciones'])
+    for (const name of ['Bucle', 'Reproducir', 'Subir velocidad 5 %', 'Entrenador', 'Ajustes'])
       await expect(button(page, name)).toBeInViewport({ ratio: 1 });
     await expect(page.getByLabel('Vueltas por subida')).toBeInViewport({ ratio: 1 });
     const board = page.locator('[data-practice-neck]');

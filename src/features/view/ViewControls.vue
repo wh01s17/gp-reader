@@ -72,19 +72,47 @@ function toggleBoard(board: 'neck' | 'keyboard') {
 .view {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+  gap: 0.5rem 0.75rem;
 }
 
+/* Un solo bloque por tema: lo elegido se marca adentro. */
 .group {
   display: flex;
-  gap: 0.25rem;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--surface);
 }
 
-.group > button {
+.group > button,
+.group > :deep(.trigger) {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  height: calc(var(--control) - 4px);
+  padding: 0 0.625rem;
+  background: none;
+}
+
+.group > button:not(:disabled),
+.group > :deep(.trigger) {
+  color: var(--text-dim);
+}
+
+.group > button[aria-pressed="true"],
+.group > :deep(.trigger.on) {
+  background: var(--ground);
+  box-shadow: inset 0 -2px var(--text);
+  color: var(--text);
+}
+
+@media (hover: hover) {
+  .group > button:hover:not(:disabled, [aria-pressed="true"]),
+  .group > :deep(.trigger:hover:not(.on)) {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
 }
 
 svg {

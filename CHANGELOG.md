@@ -4,6 +4,15 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.25.0 (2026-12-31)
+
+**Más ordenada**
+- La barra de arriba junta los botones por tema: qué se ve en la hoja, qué instrumento la acompaña y Editar. El título y el autor van en dos líneas.
+- Menú «Archivo», a la izquierda: nueva, elegir archivo, recientes, guardar, imprimir y exportar, cada uno con su icono y su atajo.
+- Todos los ajustes en un solo panel, con las secciones al costado. Ahora incluye el metrónomo, y al pie están el afinador, los atajos y «Acerca de».
+
+El botón «…» ya no está: todo lo que tenía quedó en esos dos menús.
+
 ## 1.24.1 (2026-12-31)
 
 **Corregido**
