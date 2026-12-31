@@ -3,8 +3,9 @@ import * as alphaTab from '@coderline/alphatab';
 import { expect, test } from 'vitest';
 import { QUARTER } from '../domain/editing';
 import type { EditContext } from '../engine/editable';
+import { toGp } from '../engine/saveGp';
 import * as barMarks from './barMarks';
-import { insertBar, removeBar } from './bars';
+import { ensureVoice, insertBar, removeBar } from './bars';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
 import { changeHit, toggleHit } from './drums';
@@ -27,8 +28,8 @@ const staffOf = ({ score }: EditContext, track = 0) => {
   if (!staff) throw new Error('Sin pentagrama');
   return staff;
 };
-const voiceOf = (context: EditContext, bar: number, track = 0) => {
-  const voice = staffOf(context, track).bars[bar]?.voices[0];
+const voiceOf = (context: EditContext, bar: number, track = 0, index = 0) => {
+  const voice = staffOf(context, track).bars[bar]?.voices[index];
   if (!voice) throw new Error('Sin compás');
   return voice;
 };
@@ -46,8 +47,14 @@ const SONG = `:8 5.3{h} 7.3 5.4{sl} 7.4 r 5.5{lr} -.5 r | :4 3.3 -.3 {tu 3} 5.3 
 const EIGHTH = { ...QUARTER, duration: 8 } as const;
 
 /** Todos los comandos sobre un tiempo cualquiera. */
-function everyCommand(context: EditContext, bar: number, index: number, track = 0): Command[] {
-  const voice = voiceOf(context, bar, track);
+function everyCommand(
+  context: EditContext,
+  bar: number,
+  index: number,
+  track = 0,
+  voiceIndex = 0,
+): Command[] {
+  const voice = voiceOf(context, bar, track, voiceIndex);
   const beat = voice.beats[index];
   const note = beat?.notes[0];
   const strings = staffOf(context, track).tuning.length;
@@ -124,6 +131,32 @@ test('every command undone leaves the document as it was, and redone gives the s
         expect(json(context), where).toBe(before);
       }
   expect(tried).toBeGreaterThan(150);
+});
+
+test('a second voice is written apart, undone, and kept in the file', () => {
+  const context = read(':4 0.6 0.6 0.6 0.6 | 3.6 r r r');
+  expect(ensureVoice(staffOf(context), 1)).toBe(true);
+  expect(ensureVoice(staffOf(context), 1)).toBe(false);
+  context.score.finish(settings);
+  const second = voiceOf(context, 0, 0, 1);
+  const before = json(context);
+  for (let index = 0; index < 4; index++)
+    commands.writeFret(second, index, 1, 5 + index, QUARTER).execute(context);
+  for (let index = 0; index <= 4; index++)
+    for (const command of everyCommand(context, 0, index, 0, 1)) {
+      const now = json(context);
+      if (!command?.execute(context)) continue;
+      command.undo(context);
+      expect(json(context), command.label).toBe(now);
+    }
+  expect(json(context)).not.toBe(before);
+  const saved = read(toGp(context.score, settings));
+  const frets = (voice: number) =>
+    voiceOf(saved, 0, 0, voice).beats.map((beat) => beat.notes[0]?.fret);
+  expect([frets(0), frets(1)]).toEqual([
+    [0, 0, 0, 0],
+    [5, 6, 7, 8],
+  ]);
 });
 
 test('a long chain of commands goes back step by step', () => {

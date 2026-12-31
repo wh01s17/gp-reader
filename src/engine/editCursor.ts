@@ -1,5 +1,11 @@
 import type * as alphaTab from '@coderline/alphatab';
-import { type EditCursor, missingIn, type WrongBar } from '../domain/editing';
+import {
+  type EditCursor,
+  missingIn,
+  type PickedPlace,
+  VOICES,
+  type WrongBar,
+} from '../domain/editing';
 
 type BarBounds = alphaTab.rendering.BarBounds;
 type BeatBounds = alphaTab.rendering.BeatBounds;
@@ -8,8 +14,9 @@ type BeatBounds = alphaTab.rendering.BeatBounds;
 const WIDTH = 1.5;
 
 const isTab = (bar: BarBounds) => bar.staffId === 'tab';
-const firstVoice = (bar: BarBounds): BeatBounds[] =>
-  bar.beats.filter((beat) => beat.beat.voice.index === 0);
+/** Los de esa voz. Vacía en ese compás, no se dibuja y no tiene medidas. */
+const beatsIn = (bar: BarBounds, voice: number): BeatBounds[] =>
+  bar.beats.filter((beat) => beat.beat.voice.index === voice);
 
 /** Desde qué ancho cabe «falta 1 negra» en un compás. Más angosto, solo cuántas negras. */
 const ROOM_FOR_TEXT = 84;
@@ -43,8 +50,8 @@ export class EditCursorLayer {
   /** El tiempo bajo el cursor; en el lugar libre, el último del compás. */
   get beat(): alphaTab.model.Beat | null {
     if (!this.#cursor) return null;
-    const { track, staff, bar, beat } = this.#cursor;
-    const beats = this.#api.score?.tracks[track]?.staves[staff]?.bars[bar]?.voices[0]?.beats;
+    const { track, staff, bar, voice, beat } = this.#cursor;
+    const beats = this.#api.score?.tracks[track]?.staves[staff]?.bars[bar]?.voices[voice]?.beats;
     return beats?.[beat] ?? beats?.at(-1) ?? null;
   }
 
@@ -105,11 +112,12 @@ export class EditCursorLayer {
     const bars = this.#barsAt(index, cursor);
     const target = bars.find((bar) => isTab(bar) === (on === 'tab')) ?? bars[0];
     if (!target) return;
-    const beats = firstVoice(target);
+    const beats = beatsIn(target, cursor.voice);
     const found = beats.find((bounds) => bounds.beat.index === beat);
     const last = beats.at(-1);
     const { x: left, w: wide } = target.visualBounds;
-    let x = found?.onNotesX ?? left + wide / 2;
+    // Una voz vacía empieza donde empieza la primera.
+    let x = found?.onNotesX ?? beatsIn(target, 0)[0]?.onNotesX ?? left + wide / 2;
     if (!found && last) {
       // Entre el último tiempo y la barra, sin salirse del compás.
       const end = left + wide;
@@ -147,7 +155,7 @@ export class EditCursorLayer {
   }
 
   /** El lugar de la hoja en ese punto de la ventana. */
-  pick(clientX: number, clientY: number): EditCursor | null {
+  pick(clientX: number, clientY: number): PickedPlace | null {
     const box = this.#host.querySelector('.at-surface')?.getBoundingClientRect();
     const lookup = this.#api.boundsLookup;
     if (!box || !lookup) return null;
@@ -162,11 +170,15 @@ export class EditCursorLayer {
       Math.max(visualBounds.y - y, y - visualBounds.y - visualBounds.h, 0);
     const target = master?.bars.toSorted((a, b) => away(a) - away(b))[0];
     if (!target) return null;
-    const beats = firstVoice(target);
-    const last = beats.at(-1);
-    const near = beats.findLast(({ realBounds }) => realBounds.x <= x) ?? beats[0];
-    // Bien pasado el último tiempo, el lugar libre: si no lo hay, el editor vuelve al último.
-    const past = near && near === last && x > near.onNotesX + target.lineSpacing * WIDTH * 1.5;
+    const beatAt = (voice: number): number => {
+      const beats = beatsIn(target, voice);
+      const near = beats.findLast(({ realBounds }) => realBounds.x <= x) ?? beats[0];
+      if (!near) return 0;
+      // Bien pasado el último tiempo, el lugar libre: si no lo hay, el editor vuelve al último.
+      const past = near === beats.at(-1) && x > near.onNotesX + target.lineSpacing * WIDTH * 1.5;
+      return near.beat.index + (past ? 1 : 0);
+    };
+    const voice = this.#cursor?.voice ?? 0;
     const { bar } = target;
     const lines = bar.staff.tuning.length;
     const spaces = (y - target.firstLineY) / target.lineSpacing;
@@ -175,7 +187,11 @@ export class EditCursorLayer {
       track: bar.staff.track.index,
       staff: bar.staff.index,
       bar: bar.index,
-      beat: (near?.beat.index ?? 0) + (past ? 1 : 0),
+      voice,
+      beat: beatAt(voice),
+      others: Array.from({ length: VOICES }, (_, i) => ({ voice: i, beat: beatAt(i) })).filter(
+        (each) => each.voice !== voice,
+      ),
       string: tab
         ? Math.min(lines, Math.max(1, Math.round(spaces) + 1))
         : (this.#cursor?.string ?? 1),

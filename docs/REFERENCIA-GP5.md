@@ -71,7 +71,7 @@ Los nuestros siguen a GP5 salvo cuando el navegador o el sistema reservan la com
 | Partitura nueva | Ctrl+N | Sin atajo: botón Nueva, en el inicio y en el menú de abrir (el navegador reserva Ctrl+N) |
 | Información | F5 | Sin atajo: está en la cabecera |
 | Preferencias | F12 | Sin atajo: botón Ajustes |
-| Cambiar de voz | Ctrl+1 a 4 | Editor: Alt+1 a 4 |
+| Cambiar de voz | Ctrl+1 a 4 | Editor: Q, o el selector de la barra |
 | Ayuda | F1 | ? |
 | Deshacer / rehacer | Ctrl+Z / Ctrl+Mayús+Z | Editor: igual, y Ctrl+Y |
 

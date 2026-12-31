@@ -1,4 +1,4 @@
-import type { EditCursor, WrongBar } from '../domain/editing';
+import type { EditCursor, PickedPlace, WrongBar } from '../domain/editing';
 import type { Accents, Subdivision } from '../domain/metronome';
 import type { SheetStyle } from '../domain/sheetStyle';
 import type { Theme } from '../domain/themes';
@@ -35,7 +35,7 @@ export interface EngineEvents {
   barsSelected: BarRange & { track: number };
   loopCompleted: undefined;
   /** En modo edición, un clic en la hoja. No sale `beatClicked`. */
-  editPicked: EditCursor;
+  editPicked: PickedPlace;
   /** Con `setBarChecks`, los compases a la vista que tienen música de más o de menos. */
   wrongBars: WrongBar[];
   /** Poco después de editar: los datos de la canción y sus pistas ya cambiados. */

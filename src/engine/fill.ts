@@ -24,18 +24,20 @@ export const isShort = (voice: alphaTab.model.Voice): boolean => {
 export function wrongBars(staff: alphaTab.model.Staff): WrongBar[] {
   const wrong: WrongBar[] = [];
   for (const bar of staff.bars) {
-    const voice = bar.voices[0];
-    if (!voice || bar.simileMark || bar.masterBar.isAnacrusis) continue;
-    if (voice.beats.every(isBlank)) continue;
-    const { has, needs } = fillOf(voice);
-    if (Math.abs(has - needs) > voice.beats.length)
-      wrong.push({
-        track: staff.track.index,
-        staff: staff.index,
-        bar: bar.index,
-        has: has / QUARTER_TICKS,
-        needs: needs / QUARTER_TICKS,
-      });
+    if (bar.simileMark || bar.masterBar.isAnacrusis) continue;
+    for (const voice of bar.voices) {
+      if (voice.beats.every(isBlank)) continue;
+      const { has, needs } = fillOf(voice);
+      if (Math.abs(has - needs) > voice.beats.length)
+        wrong.push({
+          track: staff.track.index,
+          staff: staff.index,
+          bar: bar.index,
+          voice: voice.index,
+          has: has / QUARTER_TICKS,
+          needs: needs / QUARTER_TICKS,
+        });
+    }
   }
   return wrong;
 }

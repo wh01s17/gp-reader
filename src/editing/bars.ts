@@ -50,6 +50,21 @@ export function blankBar(like: Bar): Bar {
   return bar;
 }
 
+/** La voz con esa posición en cada compás del pentagrama: las que falten, vacías. Devuelve si agregó alguna. */
+export function ensureVoice(staff: alphaTab.model.Staff, index: number): boolean {
+  let added = false;
+  for (const bar of staff.bars)
+    while (bar.voices.length <= index) {
+      const voice = new Voice();
+      bar.addVoice(voice);
+      const beat = new Beat();
+      beat.isEmpty = true;
+      voice.addBeat(beat);
+      added = true;
+    }
+  return added;
+}
+
 /** Abre un lugar en todas las pistas, con el compás, la armadura y el swing del anterior. */
 function openBar(score: Score, index: number): void {
   const like = score.masterBars[index - 1] ?? score.masterBars[index];

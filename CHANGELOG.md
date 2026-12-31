@@ -4,6 +4,16 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.33.0 (2026-12-31)
+
+**Nuevo**
+- Hasta cuatro voces por pentagrama: melodías con ritmos distintos que suenan a la vez, como un bajo bajo un arpegio. Elige la voz en la barra de edición o con la tecla Q.
+- Un clic sobre una nota de otra voz pasa a esa voz.
+
+**Cambia**
+- El aviso en rojo revisa todas las voces de cada compás, no solo la primera.
+- Una nota nueva ya no escribe de nuevo la dinámica que venía sonando.
+
 ## 1.32.0 (2026-12-31)
 
 **Nuevo**

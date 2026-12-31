@@ -380,6 +380,33 @@ test('a song keeps its changes and history while another tab is open', async ({ 
   await expect(page.getByText('Editada', { exact: true })).toBeHidden();
 });
 
+test('a second voice is written over the first and a click goes back to it', async ({ page }) => {
+  await open(page);
+  await type(page, 'Shift+E q');
+  await expect(button(page, 'Voz 2')).toHaveAttribute('aria-pressed', 'true');
+  await expect(editBar(page)).toContainText('Compás 1, tiempo 1');
+  await type(page, '- ArrowDown ArrowDown 9 ArrowRight 8');
+  await expect(editBar(page).getByRole('button', { name: /falta/ })).toHaveCount(0);
+  // La nota de la primera voz, dos cuerdas más arriba y en el tiempo 2.
+  await button(page, 'Voz 1').click();
+  await type(page, 'Home ArrowRight');
+  const mark = await page.locator('.edit-cursor').boundingBox();
+  await button(page, 'Voz 2').click();
+  if (!mark) throw new Error('Sin cursor');
+  await page.mouse.click(mark.x + mark.width / 2, mark.y + mark.height / 2);
+  await expect(button(page, 'Voz 1')).toHaveAttribute('aria-pressed', 'true');
+
+  const { bytes } = await download(page);
+  expect(read(bytes)[0]).toBe('3:5/4 3:7/4 r/4 r/4');
+  const [bar] =
+    importer.ScoreLoader.loadScoreFromBytes(new Uint8Array(bytes), new Settings()).tracks[0]
+      ?.staves[0]?.bars ?? [];
+  expect(bar?.voices[1]?.beats.map((beat) => [beat.notes[0]?.fret, beat.duration])).toEqual([
+    [9, 2],
+    [8, 2],
+  ]);
+});
+
 test('a drum kit is added and written with numbers, pads and clicks', async ({ page }) => {
   await open(page);
   await button(page, 'Agregar instrumento').click();

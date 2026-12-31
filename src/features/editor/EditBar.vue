@@ -3,7 +3,7 @@ import { computed } from 'vue';
 import { useSession } from '../../app/session';
 import { peakOf, toneName } from '../../domain/bend';
 import { drumName } from '../../domain/drums';
-import { DURATION_NAMES, DURATIONS, describeWrongBar } from '../../domain/editing';
+import { DURATION_NAMES, DURATIONS, describeWrongBar, VOICES } from '../../domain/editing';
 import { EFFECTS, isBendShape } from '../../domain/effects';
 import { spellingName } from '../../domain/staff';
 import BarPanel from './BarPanel.vue';
@@ -129,6 +129,21 @@ const draft = computed(() => {
       </div>
     </div>
     <p class="status">
+      <span class="voices" role="group" aria-label="Voz" @mousedown.prevent>
+        <span aria-hidden="true">Voz</span>
+        <button
+          v-for="n in VOICES"
+          :key="n"
+          type="button"
+          class="voice"
+          :class="{ used: edit?.voices.includes(n - 1) }"
+          :aria-pressed="edit?.cursor.voice === n - 1"
+          :aria-label="`Voz ${n}`"
+          :title="`Voz ${n}${edit?.voices.includes(n - 1) ? ', con música en este compás' : ''}: una melodía aparte en el mismo pentagrama (Q)`"
+          :disabled="!edit"
+          @click="session.edit((e) => e.setVoice(n - 1))"
+        >{{ n }}</button>
+      </span>
       <span class="place">{{ place }}</span>
       <span v-if="effects" class="current">{{ effects }}</span>
       <button v-if="wrong" type="button" class="wrong" title="Ir a ese compás" @click="session.fixBar(wrong)">{{ describeWrongBar(wrong) }}</button>
@@ -185,6 +200,34 @@ const draft = computed(() => {
   min-height: 1.5rem;
   color: var(--text-dim);
   font-size: var(--small);
+}
+
+.voices {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.voices > span {
+  margin-inline-end: 0.25rem;
+}
+
+.voice {
+  width: 1.625rem;
+  height: 1.625rem;
+  padding: 0;
+  font-size: var(--small);
+}
+
+.voice:not(.used, [aria-pressed="true"]) {
+  color: var(--text-dim);
+}
+
+@media (pointer: coarse), (max-width: 760px) {
+  .voice {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
 }
 
 .place {

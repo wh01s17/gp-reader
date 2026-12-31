@@ -439,10 +439,10 @@ export function createSession() {
   }
 
   /** Va a corregir un compás: el cursor queda donde falta la música. */
-  async function fixBar({ track, staff, bar }: WrongBar): Promise<void> {
+  async function fixBar({ track, staff, bar, voice }: WrongBar): Promise<void> {
     await editing.setEditing(true);
     editing.withEditor((editor) =>
-      editor.moveTo({ track, staff, bar, beat: Number.MAX_SAFE_INTEGER }),
+      editor.moveTo({ track, staff, bar, voice, beat: Number.MAX_SAFE_INTEGER }),
     );
   }
 

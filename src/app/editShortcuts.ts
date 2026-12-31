@@ -1,3 +1,4 @@
+import { VOICES } from '../domain/editing';
 import { stepSpeed } from '../domain/speed';
 import type { Editor } from '../editing/editor';
 import type { Session } from './session';
@@ -28,6 +29,7 @@ const KEYS: Record<string, Action> = {
   o: (editor) => editor.toggleEffect('ghost'),
   r: (editor) => editor.rest(),
   l: (editor) => editor.tie(),
+  q: (editor) => editor.setVoice((editor.cursor.voice + 1) % VOICES),
   '+': (editor) => editor.stepDuration(1),
   '=': (editor) => editor.stepDuration(1),
   '-': (editor) => editor.stepDuration(-1),

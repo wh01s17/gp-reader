@@ -83,7 +83,12 @@ export function ensureBeat(voice: Voice, index: number, value: NoteValue): Beat 
   setValue(beat, value);
   beat.isEmpty = false;
   // Una nota nueva suena tan fuerte como lo que viene sonando.
-  beat.dynamics = dynamicsBefore(voice, beat) ?? beat.dynamics;
+  const main = voice.index ? voice.bar.voices[0] : undefined;
+  const dynamics =
+    dynamicsBefore(voice, beat) ?? main?.beats.find((each) => each.notes.length)?.dynamics;
+  if (dynamics !== undefined) beat.dynamics = dynamics;
+  // Y no hace falta escribirlo de nuevo.
+  if (dynamics !== undefined || main) beat.showDynamics = false;
   return beat;
 }
 

@@ -29,8 +29,9 @@ test('durations step without leaving the list', () => {
 });
 
 test('a wrong bar says what is missing or left over', () => {
-  const wrong = (has: number, needs: number) =>
-    describeWrongBar({ track: 0, staff: 0, bar: 4, has, needs });
+  const wrong = (has: number, needs: number, voice = 0) =>
+    describeWrongBar({ track: 0, staff: 0, bar: 4, voice, has, needs });
+  expect(wrong(3, 4, 1)).toContain('Compás 5, voz 2: falta 1 negra');
   expect(wrong(3, 4)).toBe('Compás 5: falta 1 negra. Agrega notas o un silencio');
   expect(wrong(3.5, 4)).toContain('falta 1 corchea');
   expect(wrong(2.5, 4)).toContain('faltan 3 corcheas');

@@ -9,6 +9,7 @@ import {
   type EditState,
   FretTyping,
   type NoteValue,
+  type PickedPlace,
   positionFor,
   QUARTER,
   stepDuration,
@@ -23,7 +24,7 @@ import type { EditableEngine, EditContext } from '../engine/editable';
 import { isBlank, isShort } from '../engine/fill';
 import type { ScoreEngine } from '../engine/types';
 import * as barMarks from './barMarks';
-import { insertBar, removeBar } from './bars';
+import { ensureVoice, insertBar, removeBar } from './bars';
 import { type Clip, canPaste, clearBars, clipText, copyBars, pasteBars } from './clipboard';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
@@ -97,7 +98,16 @@ export class Editor {
   #typed = false;
   /** Abierta con cambios de otra visita. */
   readonly #fromDraft: boolean;
-  #cursor: EditCursor = { track: 0, staff: 0, bar: 0, beat: 0, string: 1, on: 'tab', line: 4 };
+  #cursor: EditCursor = {
+    track: 0,
+    staff: 0,
+    bar: 0,
+    voice: 0,
+    beat: 0,
+    string: 1,
+    on: 'tab',
+    line: 4,
+  };
   #notation: Notation = 'tab';
   /** Elegida para la próxima nota del pentagrama. */
   #alter: number | null = null;
@@ -143,7 +153,7 @@ export class Editor {
   }
 
   get #voice(): Voice {
-    const voice = this.#staff.bars[this.#cursor.bar]?.voices[0];
+    const voice = this.#staff.bars[this.#cursor.bar]?.voices[this.#cursor.voice];
     if (!voice) throw new Error('No bar to edit');
     return voice;
   }
@@ -184,11 +194,14 @@ export class Editor {
 
   /** Deja el cursor en un lugar que existe. */
   #place(cursor: EditCursor): void {
-    const { tracks } = this.#context.score;
+    const { score, settings } = this.#context;
+    const { tracks } = score;
     const clamp = (value: number, last: number) => Math.min(Math.max(0, value), Math.max(0, last));
     const track = clamp(cursor.track, tracks.length - 1);
     const staff = clamp(cursor.staff, (tracks[track]?.staves.length ?? 1) - 1);
     this.#cursor = { ...cursor, track, staff };
+    // Un archivo solo trae las voces que usa, y deshacer puede quitar las que se agregaron aquí.
+    if (ensureVoice(this.#staff, cursor.voice)) score.finish(settings);
     this.#cursor.bar = clamp(cursor.bar, this.#staff.bars.length - 1);
     this.#cursor.string = clamp(cursor.string - 1, this.#staff.tuning.length - 1) + 1;
     if (!this.#stringed || this.#notation === 'score') this.#cursor.on = 'staff';
@@ -209,11 +222,16 @@ export class Editor {
 
   moveTo(place: Partial<EditCursor>): void {
     this.#typing.reset();
-    const { track, staff, bar, beat } = this.#cursor;
-    this.#place({ ...this.#cursor, ...place });
+    const before = this.#cursor;
+    // En otro pentagrama se parte por la voz principal.
+    const elsewhere =
+      (place.track ?? before.track) !== before.track ||
+      (place.staff ?? before.staff) !== before.staff;
+    this.#place({ ...before, ...(elsewhere && { voice: 0 }), ...place });
     const now = this.#cursor;
-    const moved =
-      now.track !== track || now.staff !== staff || now.bar !== bar || now.beat !== beat;
+    const moved = (['track', 'staff', 'bar', 'voice', 'beat'] as const).some(
+      (key) => now[key] !== before[key],
+    );
     if (moved) this.#alter = null;
     // En otro tiempo, a su nota más cercana. Con una línea pedida, justo ahí.
     if (moved && place.line === undefined) this.#toNearestNote();
@@ -230,12 +248,30 @@ export class Editor {
   }
 
   /** Un clic en la hoja lleva el cursor. En el pentagrama, otro en el mismo lugar escribe la nota. */
-  pick(place: EditCursor): void {
+  pick({ others, ...place }: PickedPlace): void {
     const { track, staff, bar, beat, on, line } = this.#cursor;
     this.moveTo(place);
+    const other = this.#note ? undefined : others.find((each) => this.#noteIn(each));
+    if (other) this.moveTo({ ...other, line: place.line });
     const now = this.#cursor;
     const same = now.track === track && now.staff === staff && now.bar === bar && now.beat === beat;
     if (same && on === 'staff' && now.on === 'staff' && now.line === line) this.writeHere();
+  }
+
+  /** Si otra voz tiene una nota justo donde está el cursor. */
+  #noteIn({ voice, beat }: { voice: number; beat: number }): boolean {
+    const found = this.#voice.bar.voices[voice]?.beats[beat];
+    const { line, string } = this.#cursor;
+    if (this.#onStaff) return Boolean(found?.notes.some((note) => this.#lineOf(note) === line));
+    return commands.noteOn(this.#staff, found, string) !== undefined;
+  }
+
+  /** Pasa a escribir en otra voz, en el mismo momento del compás. */
+  setVoice(voice: number): void {
+    const start = this.#beat?.displayStart ?? 0;
+    this.moveTo({ voice, beat: 0 });
+    const beat = this.#voice.beats.findLastIndex((each) => each.displayStart <= start);
+    this.moveTo({ beat: Math.max(0, beat) });
   }
 
   /** Qué se ve en la hoja: con las dos, se escribe donde esté el cursor. */
@@ -832,6 +868,9 @@ export class Editor {
       isGrace: isGrace(beat),
       clip: clip && { text: clipText(clip), fits: canPaste(clip, this.#voice.bar) },
       marks: barMarks.marksOf(this.#voice.bar),
+      voices: this.#voice.bar.voices
+        .filter((each) => !each.beats.every(isBlank))
+        .map((v) => v.index),
       drums: this.#drums,
       hit: this.#hit,
       edited: this.edited,

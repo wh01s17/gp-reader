@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 6 en curso: versión 1.32.0. Hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; siguen los tiempos sueltos, las voces, y texto y letra. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 6 en curso: versión 1.33.0. Hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; siguen los tiempos sueltos, transponer, y texto y letra. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 529 pruebas unitarias y 157 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 530 pruebas unitarias y 158 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -16,7 +16,7 @@
 - Fase 2: metrónomo, cuenta previa, volúmenes (por pista, de la canción, del metrónomo y general), paneo, notación, zoom, varias pistas en la hoja, vista en una línea, barra de posición, desplazamiento manual y CI. Solo, mute y volumen comprobados midiendo el audio.
 - Fase 3: mástil y teclado de la pista activa, con nota siguiente o compás, nombres (C D E o Do Re Mi), zurdos y tamaño ajustable.
 - Fase 5: modo edición con cursor, deshacer y rehacer, copia automática de los cambios y descarga en `.gp`.
-- De la fase 6: canción nueva con guía y estilos de música; agregar, insertar y borrar compases; escribir en la partitura; agregar, mover y quitar instrumentos; batería; efectos y dinámica; compás, tonalidad, tempo y repeticiones; copiar y pegar compases.
+- De la fase 6: canción nueva con guía y estilos de música; agregar, insertar y borrar compases; escribir en la partitura; agregar, mover y quitar instrumentos; batería; efectos y dinámica; compás, tonalidad, tempo y repeticiones; copiar y pegar compases; afinación, cejilla, instrumento y nombre de cada pista; hasta cuatro voces.
 - Fase 4: biblioteca local, uso sin conexión e instalación, secciones, mapa, ayuda, impresión y exportación a MIDI y WAV.
 - Inicio con un riff en perspectiva que recorre las seis cuerdas y sigue la velocidad elegida y un mástil que responde al puntero, acerca de y animaciones con GSAP.
 - Ajustes en un solo menú: doce temas, trece mástiles, doce teclados, movimiento de cuerdas y teclas, y seis disposiciones del mástil y el teclado, dos de ellas en la misma fila.
@@ -72,6 +72,14 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2026-12-31 (voces, 1.33)
+
+- El cursor lleva la voz. Las que faltan se agregan vacías al elegirlas, en todos los compases del pentagrama: no cuentan como un cambio.
+- Al cambiar de voz el cursor queda en el mismo momento del compás. Al cambiar de pista vuelve a la voz 1.
+- Un clic escribe en la voz elegida, salvo que ahí no haya nota y en otra sí.
+- El compás incompleto se revisa en las cuatro voces, en las que tengan algo.
+- El atajo es `Q`: `Alt+1` a `4`, como estaba previsto, cambia de pestaña en los navegadores de Linux.
 
 ### 2026-12-31 (afinación, cejilla, instrumento y nombre, 1.32)
 

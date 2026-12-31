@@ -88,6 +88,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 - Escribe trastes con los números o con un clic en el mástil o el teclado, y cambia figuras, silencios y ligaduras.
 - Agrega, ordena y quita instrumentos, o parte con un cuarteto, un coro o una orquesta.
 - Batería: escribe los golpes con los números, con un clic en su línea o en las almohadillas, que también se encienden al practicar.
+- Escribe hasta cuatro voces en el mismo pentagrama, cada una con su ritmo.
 - Cambia la afinación, la cejilla, el instrumento y el nombre de cada pista, y decide si se mantienen los trastes o el sonido.
 - Escribe también en la partitura: con un clic en la línea o con las letras `A` a `G`, y con sostenidos y bemoles.
 - Efectos: ligados, slides, vibrato, palm mute, dejar sonar, apoyaturas, trinos, armónicos, acentos, rasgueos y más, y la dinámica de cada pasaje.
@@ -155,6 +156,7 @@ De pie o acostado, con la velocidad y el bucle siempre en pantalla. Las pistas y
 | `A` a `G`, `Enter` | Escribir una nota, al editar en la partitura |
 | `H`, `S`, `B`, `V`, `G` | Al editar: ligado, slide, bend, vibrato y apoyatura |
 | `I`, `P`, `X`, `O` | Al editar: dejar sonar, palm mute, nota muerta y nota fantasma |
+| `Q` | Al editar: siguiente voz del pentagrama |
 | `[`, `]` | Al editar: empezar y terminar una repetición |
 | `Ctrl+C`, `Ctrl+X`, `Ctrl+V` | Al editar: copiar, cortar y pegar compases |
 | `Alt+↑` / `Alt+↓` | Al editar: medio tono en la partitura, otra cuerda en la tablatura |

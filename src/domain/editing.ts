@@ -36,6 +36,8 @@ export interface EditCursor {
   track: number;
   staff: number;
   bar: number;
+  /** De 0 a 3: melodías independientes en el mismo pentagrama. */
+  voice: number;
   /** Igual a la cantidad de tiempos del compás: el lugar libre después del último. */
   beat: number;
   /** 1 = cuerda más aguda. */
@@ -46,11 +48,20 @@ export interface EditCursor {
   line: number;
 }
 
+/** Cuántas caben en un pentagrama. */
+export const VOICES = 4;
+
+/** Un clic en la hoja: con la voz en que se escribe y, en cada una de las demás, el tiempo más cercano. */
+export interface PickedPlace extends EditCursor {
+  others: { voice: number; beat: number }[];
+}
+
 /** Un compás con más o menos música que la que dice su cifra. En negras. */
 export interface WrongBar {
   track: number;
   staff: number;
   bar: number;
+  voice: number;
   has: number;
   needs: number;
 }
@@ -80,6 +91,8 @@ export interface EditState {
   clip: { text: string; fits: boolean } | null;
   /** Lo del compás del cursor. */
   marks: BarMarks;
+  /** Las voces con música en ese compás. */
+  voices: number[];
   /** La nota de la línea del cursor o la que se escribiría ahí. `null` en la tablatura. */
   spelling: Spelling | null;
   /** Si el instrumento alcanza esa nota. */
@@ -149,7 +162,7 @@ export function missingIn({ has, needs }: Pick<WrongBar, 'has' | 'needs'>): stri
 }
 
 export const describeWrongBar = (wrong: WrongBar): string =>
-  `Compás ${wrong.bar + 1}: ${missingIn(wrong)}${wrong.has < wrong.needs ? '. Agrega notas o un silencio' : ''}`;
+  `Compás ${wrong.bar + 1}${wrong.voice ? `, voz ${wrong.voice + 1}` : ''}: ${missingIn(wrong)}${wrong.has < wrong.needs ? '. Agrega notas o un silencio' : ''}`;
 
 /**
  * Dónde tocar una altura con cuerdas: en la más cercana a la del cursor. `taken` son las que ya tienen nota.
