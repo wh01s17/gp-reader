@@ -4,6 +4,11 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.42.2 (2026-12-31)
+
+**Cambia**
+- Barra de arriba más ordenada: Archivo y Ajustes juntos a la izquierda, con los avisos de la canción al lado, y a la derecha todo lo de la hoja, los instrumentos y Editar.
+
 ## 1.42.1 (2026-12-31)
 
 **Cambia**

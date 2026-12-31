@@ -46,13 +46,14 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
         </svg>
       </button>
       <FileMenu @pick="$emit('open')" @create="$emit('create')" />
-      <div class="song">
-        <!-- A la vista está en su pestaña. -->
-        <h1 class="title" :class="{ alone }" :title="store.songTitle">{{ store.songTitle }}</h1>
-        <p v-if="store.edited" class="edited">Editada</p>
-        <button v-if="wrong" type="button" class="wrong" title="Ir a ese compás para corregirlo" @click="session.fixBar(wrong.first)">{{ wrong.text }}</button>
-        <p v-if="alone?.credits" class="artist" :title="alone.credits">{{ alone.credits }}</p>
-      </div>
+      <SettingsMenu foot @help="$emit('help')" @about="$emit('about')" />
+    </div>
+    <div class="song">
+      <!-- A la vista está en su pestaña. -->
+      <h1 class="title" :class="{ alone }" :title="store.songTitle">{{ store.songTitle }}</h1>
+      <p v-if="store.edited" class="edited">Editada</p>
+      <button v-if="wrong" type="button" class="wrong" title="Ir a ese compás para corregirlo" @click="session.fixBar(wrong.first)">{{ wrong.text }}</button>
+      <p v-if="alone?.credits" class="artist" :title="alone.credits">{{ alone.credits }}</p>
     </div>
     <ViewControls class="view" />
     <TrackSwitch v-model:open="mixing" />
@@ -67,7 +68,6 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 1-5L16 4l4 4L9 19zM13 7l4 4" /></svg>
       Editar
     </button>
-    <div class="settings"><SettingsMenu foot @help="$emit('help')" @about="$emit('about')" /></div>
   </header>
 </template>
 
@@ -75,16 +75,15 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
 .header {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.5rem 0.75rem;
   padding: 0.5rem 1rem;
 }
 
 .identity {
   display: flex;
-  flex: 1;
+  flex: none;
   align-items: center;
   gap: 0.25rem;
-  min-width: 0;
 }
 
 .sidebar {
@@ -115,7 +114,6 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
   flex: none;
   align-items: center;
   gap: 0.5rem;
-  margin-inline-start: 1rem;
 }
 
 .editing svg {
@@ -146,7 +144,6 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
   gap: 0 0.75rem;
   flex: 1;
   min-width: 0;
-  margin-inline: 0.75rem;
 }
 
 /* Para lectores de pantalla. */
@@ -163,12 +160,9 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
     flex-wrap: wrap;
   }
 
-  .identity {
-    flex: 1 1 24rem;
-  }
-
   .view {
     flex: 1 0 100%;
+    justify-content: flex-end;
     order: 1;
   }
 }
@@ -180,30 +174,22 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
     display: none;
   }
 
-  .identity {
-    flex: 1 0 5rem;
+  .header {
+    gap: 0.5rem;
   }
 
-  .song {
-    margin-inline: 0.25rem;
-  }
-
-  .settings,
+  .identity,
+  .song,
   .editing {
     order: -1;
   }
 
-  .identity {
-    order: -2;
+  .song {
+    flex: 1 1 4rem;
   }
 
   .view {
     flex: 1 0 100%;
-    order: 0;
-  }
-
-  .editing {
-    margin: 0;
   }
 }
 
@@ -248,15 +234,10 @@ defineEmits<{ open: []; create: []; help: []; about: [] }>();
     padding-block: 0.25rem;
   }
 
-  .identity {
-    flex: 1 1 5rem;
-  }
-
   .view {
     flex: none;
   }
 
-  .settings,
   .editing {
     order: 1;
   }
