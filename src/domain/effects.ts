@@ -1,3 +1,5 @@
+import type { BendShape } from './bend';
+
 /** Cómo se toca una nota, además de su altura y su duración. */
 interface Effect {
   name: string;
@@ -99,6 +101,52 @@ export const EFFECTS = {
     hint: 'Corta y separada de la siguiente',
     icon: 'M8 9a4 3 0 1 0 8 0 4 3 0 0 0-8 0zM12 18h.01',
   },
+  bend: {
+    name: 'Bend',
+    hint: 'Estira la cuerda hasta subir la nota',
+    key: 'B',
+    strings: true,
+    icon: 'M4 19c9 0 12-4 12-14M12 9l4-4 4 4',
+  },
+  bendRelease: {
+    name: 'Bend y soltar',
+    hint: 'Estira la cuerda y la devuelve',
+    strings: true,
+    icon: 'M3 19c5 0 7-5 7-13M7 9l3-3 3 3M10 6c5 0 8 4 8 12M15 15l3 3 3-3',
+  },
+  prebend: {
+    name: 'Pre-bend',
+    hint: 'La cuerda ya está estirada al pulsarla',
+    strings: true,
+    icon: 'M12 20V5M8 9l4-4 4 4',
+  },
+  prebendRelease: {
+    name: 'Pre-bend y soltar',
+    hint: 'Pulsa con la cuerda estirada y la devuelve',
+    strings: true,
+    icon: 'M6 20V5M3 8l3-3 3 3M6 5c7 0 11 4 11 13M14 15l3 3 3-3',
+  },
+  grace: {
+    name: 'Apoyatura',
+    hint: 'Una nota breve justo antes del tiempo',
+    key: 'G',
+    icon: 'M4 17a2.5 2 0 1 0 5 0 2.5 2 0 0 0-5 0zM9 17V6l4 3M5 12l8-6M15 17a3 2.5 0 1 0 6 0 3 2.5 0 0 0-6 0zM21 17V4',
+  },
+  graceOnBeat: {
+    name: 'Apoyatura en el pulso',
+    hint: 'Una nota breve que empieza con el tiempo y retrasa la suya',
+    icon: 'M4 17a2.5 2 0 1 0 5 0 2.5 2 0 0 0-5 0zM9 17V6l4 3M15 17a3 2.5 0 1 0 6 0 3 2.5 0 0 0-6 0zM21 17V4',
+  },
+  trill: {
+    name: 'Trino de medio tono',
+    hint: 'Alterna rápido con la nota de medio tono más arriba',
+    icon: 'M3 6h6M6 3v9q0 3 3 2M12 14V8q1-2 3-1M2 20c2-3 3-3 5 0s3 3 5 0 3-3 5 0 3 3 5 0',
+  },
+  trillTone: {
+    name: 'Trino de un tono',
+    hint: 'Alterna rápido con la nota de un tono más arriba',
+    icon: 'M3 6h6M6 3v9q0 3 3 2M12 14V8q1-2 3-1M18 4v6M15 7h6M2 20c2-3 3-3 5 0s3 3 5 0 3-3 5 0 3 3 5 0',
+  },
   accent: { name: 'Acento', hint: 'Más fuerte que las demás', icon: 'M4 6l16 6-16 6' },
   heavyAccent: { name: 'Acento fuerte', hint: 'Mucho más fuerte', icon: 'M6 19 12 5l6 14' },
   tenuto: { name: 'Tenuto', hint: 'Sostenida en todo su valor', icon: 'M5 12h14' },
@@ -154,19 +202,37 @@ export const EFFECTS = {
 
 export type EffectId = keyof typeof EFFECTS;
 
-export const EFFECT_GROUPS: readonly { name: string; effects: readonly EffectId[] }[] = [
-  {
-    name: 'Unir y deslizar',
-    effects: ['hammer', 'slide', 'shift', 'inBelow', 'inAbove', 'outDown', 'outUp'],
-  },
-  {
-    name: 'Sonido',
-    effects: ['vibrato', 'wideVibrato', 'letRing', 'palmMute', 'dead', 'ghost', 'staccato'],
-  },
-  { name: 'Acento', effects: ['accent', 'heavyAccent', 'tenuto'] },
-  { name: 'Armónicos', effects: ['natural', 'artificial', 'pinch'] },
-  { name: 'Mano derecha', effects: ['tapping', 'slap', 'pop', 'brushDown', 'brushUp'] },
+interface EffectGroup {
+  name: string;
+  effects: readonly EffectId[];
+  /** Nombres cortos: caben los tres en una fila. */
+  inRow?: true;
+}
+/** En las dos columnas del panel. */
+export const EFFECT_GROUPS: readonly (readonly EffectGroup[])[] = [
+  [
+    {
+      name: 'Unir y deslizar',
+      effects: ['hammer', 'slide', 'shift', 'inBelow', 'inAbove', 'outDown', 'outUp'],
+    },
+    {
+      name: 'Sonido',
+      effects: ['vibrato', 'wideVibrato', 'letRing', 'palmMute', 'dead', 'ghost', 'staccato'],
+    },
+    { name: 'Mano derecha', effects: ['tapping', 'slap', 'pop', 'brushDown', 'brushUp'] },
+    { name: 'Acento', effects: ['accent', 'heavyAccent', 'tenuto'], inRow: true },
+  ],
+  [
+    { name: 'Bend', effects: ['bend', 'bendRelease', 'prebend', 'prebendRelease'] },
+    { name: 'Adornos', effects: ['grace', 'graceOnBeat', 'trill', 'trillTone'] },
+    { name: 'Armónicos', effects: ['natural', 'artificial', 'pinch'] },
+  ],
 ];
+
+const SHAPES: readonly string[] = ['bend', 'bendRelease', 'prebend', 'prebendRelease'];
+export const isBendShape = (id: EffectId): id is BendShape => SHAPES.includes(id);
+const GRACES: readonly string[] = ['grace', 'graceOnBeat'];
+export const isGraceEffect = (id: EffectId): boolean => GRACES.includes(id);
 
 export const needsStrings = (id: EffectId): boolean => 'strings' in EFFECTS[id];
 

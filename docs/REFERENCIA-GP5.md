@@ -79,7 +79,7 @@ Los atajos leen `event.key`, no la posición física, para que `-` y `+` funcion
 
 Solo GP Reader: `S` solo, `M` mute, `P` partitura, `F` mástil, `K` teclado, `G` mapa, `T` afinador, `E` escala, `A` acorde que suena. Con el editor, solo en modo lectura.
 
-Editor, igual que GP5. Hechos: 0 a 9, R, L, Ins, H, S, Alt+S, V, P, I, X, O, Ctrl+Ins, Ctrl+Supr y Alt+↑/↓, más `-`/`+` para la figura, `.` puntillo, `/` tresillo y Supr. En la partitura, A a G escriben notas, así que ahí esas letras no son atajos de efectos. Faltan B, C, G, T y F:
+Editor, igual que GP5. Hechos: 0 a 9, R, L, Ins, H, S, Alt+S, V, P, I, X, O, B, G, Ctrl+Ins, Ctrl+Supr y Alt+↑/↓, más `-`/`+` para la figura, `.` puntillo, `/` tresillo y Supr. En la partitura, A a G escriben notas, así que ahí esas letras no son atajos de efectos. Faltan A, C, T y F:
 
 | Tecla | Acción | Tecla | Acción |
 |---|---|---|---|

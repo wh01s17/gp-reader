@@ -1,3 +1,4 @@
+import type { CurvePoint } from './bend';
 import type { EffectId } from './effects';
 import type { Spelling } from './staff';
 
@@ -69,6 +70,11 @@ export interface EditState {
   /** Los que se pueden poner o quitar ahí. */
   effectsHere: EffectId[];
   dynamic: number | null;
+  /** La curva del bend de la nota, si tiene. */
+  bend: CurvePoint[] | null;
+  /** Qué tiempo del compás es, sin contar apoyaturas: el que oye quien toca. */
+  step: number;
+  isGrace: boolean;
   /** La nota de la línea del cursor o la que se escribiría ahí. `null` en la tablatura. */
   spelling: Spelling | null;
   /** Si el instrumento alcanza esa nota. */

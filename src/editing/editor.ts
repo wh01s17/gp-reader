@@ -1,4 +1,5 @@
 import type * as alphaTab from '@coderline/alphatab';
+import { type CurvePoint, sameCurve } from '../domain/bend';
 import {
   DURATIONS,
   type Duration,
@@ -10,7 +11,7 @@ import {
   QUARTER,
   stepDuration,
 } from '../domain/editing';
-import type { Dynamic, EffectId } from '../domain/effects';
+import { type Dynamic, type EffectId, isGraceEffect } from '../domain/effects';
 import type { Part } from '../domain/ensembles';
 import { BOTTOM_LINE, HIGHEST, LOWEST, nearestLine, type Spelling } from '../domain/staff';
 import type { Notation } from '../domain/view';
@@ -20,7 +21,8 @@ import type { ScoreEngine } from '../engine/types';
 import { insertBar, removeBar } from './bars';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
-import { effectsAt, setDynamic, toggleEffect } from './effects';
+import { bendAt, effectsAt, setBend, setDynamic, toggleEffect } from './effects';
+import { firstOf, isGrace } from './grace';
 import * as staffNotes from './staffNotes';
 import { addTrack, moveTrack, removeTrack } from './tracks';
 
@@ -490,13 +492,21 @@ export class Editor {
   deleteBeat(): void {
     this.#typing.reset();
     const beat = this.#beat;
-    if (beat && !(beat.isEmpty && this.#voice.beats.length === 1))
-      this.#run(commands.removeBeat(beat));
+    if (beat && !(beat.isEmpty && this.#voice.beats.length === 1)) this.#dropping(beat);
+  }
+
+  /** Con sus apoyaturas: el cursor queda en lo que venía después. */
+  #dropping(beat: Beat): void {
+    const { beats } = this.#voice;
+    const next = beats[beats.indexOf(beat) + 1];
+    if (!this.#run(commands.removeBeat(beat)) || !next) return;
+    this.moveTo({ beat: this.#voice.beats.indexOf(next) });
   }
 
   insertBeat(): void {
     this.#typing.reset();
-    this.#run(commands.insertBeat(this.#voice, this.#cursor.beat, this.#value));
+    const beat = firstOf(this.#voice, this.#cursor.beat);
+    if (this.#run(commands.insertBeat(this.#voice, beat, this.#value))) this.moveTo({ beat });
   }
 
   /** Al final de la canción. */
@@ -549,7 +559,21 @@ export class Editor {
   /** A la nota del cursor o, si no hay, al acorde. Lo quita si ya lo tenía. */
   toggleEffect(id: EffectId): void {
     this.#typing.reset();
-    if (this.#run(toggleEffect(this.#beat, this.#note, id))) this.#hear();
+    const beat = this.#beat;
+    if (!this.#run(toggleEffect(beat, this.#note, id))) return;
+    // La apoyatura nueva queda bajo el cursor, para cambiarle el traste. Sin ella, vuelve a su nota.
+    if (isGraceEffect(id) && beat && this.#voice.beats.includes(beat) && !isGrace(this.#beat))
+      this.moveTo({ beat: this.#voice.beats.indexOf(beat) });
+    else if (isGraceEffect(id)) this.#follow(this.#beat?.notes[0]);
+    this.#hear();
+  }
+
+  /** La curva del bend que ya tiene la nota. */
+  setBend(points: readonly CurvePoint[]): void {
+    this.#typing.reset();
+    const now = bendAt(this.#beat, this.#note);
+    if (!now || sameCurve(now, points)) return;
+    if (this.#run(setBend(this.#beat, this.#note, points))) this.#hear();
   }
 
   setDynamic(dynamic: Dynamic): void {
@@ -645,6 +669,10 @@ export class Editor {
       effects: on,
       effectsHere: this.#locked ? [] : available,
       dynamic: beat?.notes.length ? beat.dynamics : null,
+      bend: bendAt(beat, this.#note),
+      step:
+        this.#voice.beats.slice(0, this.#cursor.beat).filter((each) => !isGrace(each)).length + 1,
+      isGrace: isGrace(beat),
       locked: this.#locked,
       edited: this.edited,
       changed: this.#bus.changedSinceMark,

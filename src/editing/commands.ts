@@ -6,6 +6,7 @@ import { isBlank } from '../engine/fill';
 import { writtenTuning } from '../engine/tuning';
 import { Change, type Scope } from './change';
 import type { EditCommand } from './commandBus';
+import { firstOf, isGrace, reindex } from './grace';
 
 const { Beat, HarmonicType, Note, SimileMark } = alphaTab.model;
 type Beat = alphaTab.model.Beat;
@@ -93,8 +94,18 @@ export const modelString = (staff: Staff, string: number) => staff.tuning.length
 export const noteOn = (staff: Staff, beat: Beat | undefined, string: number): Note | undefined =>
   beat?.notes.find((note) => note.string === modelString(staff, string));
 
-/** En otro traste, un armónico natural suena en otro punto de la cuerda, o no existe. */
-function retuneHarmonic(note: Note): void {
+/** Como suena, sin armónico: contra eso se mide el trino. */
+export const soundOf = (note: Note): number =>
+  note.isStringed ? note.fret + note.stringTuning : note.calculateRealValue(false, false);
+
+/**
+ * Cambia la altura de una nota y lleva consigo lo que depende de ella: el trino sigue a la misma distancia,
+ * y un armónico natural suena en otro punto de la cuerda, o no existe.
+ */
+export function repitch(note: Note, change: () => void): void {
+  const trill = note.isTrill ? note.trillValue - soundOf(note) : null;
+  change();
+  if (trill !== null) note.trillValue = soundOf(note) + trill;
   if (note.harmonicType !== HarmonicType.Natural) return;
   const node = harmonicNode(note.fret);
   note.harmonicValue = node ?? 0;
@@ -119,8 +130,9 @@ export function writeFret(
       beat.addNote(note);
     }
     untie(note);
-    note.fret = fret;
-    retuneHarmonic(note);
+    repitch(note, () => {
+      note.fret = fret;
+    });
   });
 }
 
@@ -142,12 +154,15 @@ export function writePitch(
   });
 }
 
-/** Sin notas, el tiempo queda como silencio: el compás no se acorta. */
+/** Sin notas, el tiempo queda como silencio: el compás no se acorta. Una apoyatura se va entera. */
 export function removeNote(note: Note): ScoreCommand {
+  if (isGrace(note.beat) && note.beat.notes.length === 1) return removeBeat(note.beat);
   return new ScoreCommand('Borrar nota', note.beat.voice.bar, () => note.beat.removeNote(note));
 }
 
 export function writeRest(voice: Voice, index: number, value: NoteValue): ScoreCommand {
+  const grace = voice.beats[index];
+  if (grace && isGrace(grace)) return removeBeat(grace);
   return new ScoreCommand('Escribir silencio', voice.bar, () => {
     const beat = ensureBeat(voice, index, value);
     for (const note of [...beat.notes]) beat.removeNote(note);
@@ -221,13 +236,7 @@ export function toggleTie(
   return tieTo(voice, index, noteOn(staff, voice.beats[index], string), origin, value);
 }
 
-function reindex(voice: Voice): void {
-  voice.beats.forEach((beat, i) => {
-    beat.index = i;
-  });
-}
-
-/** Un silencio antes del cursor. */
+/** Un silencio antes del cursor, y de las apoyaturas que tenga. */
 export function insertBeat(voice: Voice, index: number, value: NoteValue): ScoreCommand {
   const next = voice.beats[index];
   if (next && isBlank(next)) return writeRest(voice, index, value);
@@ -237,24 +246,26 @@ export function insertBeat(voice: Voice, index: number, value: NoteValue): Score
     beat.voice = voice;
     setValue(beat, value);
     beat.isEmpty = false;
-    voice.beats.splice(index, 0, beat);
+    voice.beats.splice(firstOf(voice, index), 0, beat);
     reindex(voice);
   });
 }
 
-/** Un compás nunca se queda sin tiempos: el último se vacía. */
+/** Con sus apoyaturas. Un compás nunca se queda sin tiempos: el último se vacía. */
 export function removeBeat(beat: Beat): ScoreCommand {
   const { voice } = beat;
   return new ScoreCommand('Borrar tiempo', voice.bar, () => {
     for (const note of [...beat.notes]) beat.removeNote(note);
-    if (voice.beats.length === 1) {
+    const index = voice.beats.indexOf(beat);
+    const first = isGrace(beat) ? index : firstOf(voice, index);
+    if (voice.beats.length === index - first + 1) {
       const empty = new Beat();
       empty.isEmpty = true;
       voice.beats = [];
       voice.addBeat(empty);
       return;
     }
-    voice.beats.splice(voice.beats.indexOf(beat), 1);
+    voice.beats.splice(first, index - first + 1);
     reindex(voice);
   });
 }
@@ -276,9 +287,10 @@ export function moveToString(note: Note, string: number): ScoreCommand | null {
     const { notes } = beat;
     beat.notes = [];
     beat.noteStringLookup.clear();
-    note.string = target;
-    note.fret = fret;
-    retuneHarmonic(note);
+    repitch(note, () => {
+      note.string = target;
+      note.fret = fret;
+    });
     untie(note);
     if (note.tieDestination) {
       note.tieDestination.tieOrigin = null;

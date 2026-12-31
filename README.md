@@ -82,13 +82,14 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 
 ## Editar y componer
 
-![Un riff en tablatura y partitura, con ligados, slides, vibrato, palm mute, un armónico y rasgueos](docs/edicion.png)
+![Un riff en tablatura y partitura, con ligados, slides, un bend, vibrato, palm mute, un armónico y rasgueos](docs/edicion.png)
 
 - Canción nueva con una guía: estilo de música, compás, tempo, swing, tonalidad, instrumentos y afinación.
 - Escribe trastes con los números o con un clic en el mástil o el teclado, y cambia figuras, silencios y ligaduras.
 - Agrega, ordena y quita instrumentos, o parte con un cuarteto, un coro o una orquesta.
 - Escribe también en la partitura: con un clic en la línea o con las letras `A` a `G`, y con sostenidos y bemoles.
-- Efectos: ligados, slides, vibrato, palm mute, dejar sonar, armónicos, acentos, rasgueos y más, y la dinámica de cada pasaje.
+- Efectos: ligados, slides, vibrato, palm mute, dejar sonar, apoyaturas, trinos, armónicos, acentos, rasgueos y más, y la dinámica de cada pasaje.
+- Bends con su curva: elige cuánto suben o arrastra los puntos.
 - Agrega, inserta y borra compases.
 - Deshacer y rehacer, y los compases que quedan cortos o largos se marcan en rojo, con lo que les falta o les sobra.
 - Los cambios se guardan en el navegador sin tocar tu archivo. Puedes descargarlos como `.gp`.
@@ -148,7 +149,8 @@ De pie o acostado, con la velocidad y el bucle siempre en pantalla. Las pistas y
 | `Ctrl+P` | Imprimir |
 | `Ctrl+Insert` | Insertar un compás, al editar |
 | `A` a `G`, `Enter` | Escribir una nota, al editar en la partitura |
-| `H`, `S`, `V`, `I`, `P`, `X`, `O` | Al editar: ligado, slide, vibrato, dejar sonar, palm mute, nota muerta y nota fantasma |
+| `H`, `S`, `B`, `V`, `G` | Al editar: ligado, slide, bend, vibrato y apoyatura |
+| `I`, `P`, `X`, `O` | Al editar: dejar sonar, palm mute, nota muerta y nota fantasma |
 | `Alt+↑` / `Alt+↓` | Al editar: medio tono en la partitura, otra cuerda en la tablatura |
 
 </details>

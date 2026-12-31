@@ -98,6 +98,9 @@ Corpus: 245 archivos de prueba de alphaTab y 22 demos de Guitar Pro 5.
 51. **Tapping, slap, pop y rasgueos son del `Beat`, no de la nota.** Un rasgueo sin `brushDuration` suena como un acorde a la vez.
 52. **`harmonicValue` no sigue al traste.** Un armónico natural necesita el punto exacto de la cuerda (2,4 en el traste 2; 14,7 en el 15), y hay trastes donde no existe.
 53. **La dinámica está en cada `Beat`** y solo se dibuja donde cambia, salvo que `showDynamics` diga otra cosa. Un tiempo nuevo parte en *f*.
+54. **La forma de un bend la deduce `finish`, y simplifica los puntos.** Solo lo hace con `bendType` en `Custom`; quita los que sobran, así que hay que volver a leer la curva después. Entre 0 y 60 va el tiempo, y cada unidad de altura es un cuarto de tono.
+55. **`trillValue` es una altura y no un traste.** Al cambiar el traste, la cuerda o la afinación hay que moverlo, o el trino suena y se escribe a otra distancia.
+56. **Una apoyatura es un `Beat` con `graceType`**, con `displayDuration` 0. La que va antes del pulso se relee con `graceSlash`: sin ponerlo al crearla, cambia el dibujo tras guardar.
 
 ## Comprobar con MuseScore
 

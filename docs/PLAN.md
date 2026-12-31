@@ -249,7 +249,7 @@ Comprobado todo menos MuseScore, que ya no está instalado en este equipo. En su
 ## Fase 6: editor completo
 
 - [x] Efectos: slide, hammer/pull, vibrato, palm mute, let ring, nota muerta y fantasma, staccato, armónicos, tapping, slap/pop, rasgueos, acentos y dinámica (1.27).
-- [ ] Efectos: bend (editor de curva), apoyatura y trino.
+- [x] Efectos: bend (editor de curva), apoyatura y trino (1.28).
 - [x] Compases: agregar, insertar y borrar en todas las pistas (1.20).
 - [ ] Compases: cambiar compás, tonalidad, repeticiones, finales alternativos, tempo y triplet feel.
 - [x] Vista de orquesta: todos los instrumentos a la vez, con nombres y llaves por familia, para leer, escribir e imprimir (1.24).

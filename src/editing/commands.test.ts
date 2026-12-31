@@ -6,6 +6,7 @@ import type { EditContext } from '../engine/editable';
 import { insertBar, removeBar } from './bars';
 import { CommandBus } from './commandBus';
 import * as commands from './commands';
+import { toggleEffect } from './effects';
 import * as staffNotes from './staffNotes';
 
 const settings = new alphaTab.Settings();
@@ -72,6 +73,7 @@ function everyCommand(context: EditContext, bar: number, index: number, track = 
           note ? staffNotes.respell(note, staffNotes.semitone(note, 1)) : null,
           note ? staffNotes.respell(note, staffNotes.semitone(note, -1)) : null,
         ]),
+    ...(['grace', 'bendRelease', 'trill'] as const).map((id) => toggleEffect(beat, note, id)),
     insertBar(voice.bar, bar),
     insertBar(voice.bar, context.score.masterBars.length),
     removeBar(voice.bar),
@@ -105,7 +107,8 @@ test('a long chain of commands goes back step by step', () => {
   const bus = new CommandBus<EditContext>();
   const states = [json(context)];
   for (let step = 0; step < 60; step++) {
-    const bar = step % 4;
+    // Puede haber borrado alguno.
+    const bar = step % context.score.masterBars.length;
     const options = everyCommand(
       context,
       bar,

@@ -120,7 +120,8 @@ const anchor = `--pop-${id}`;
 @supports (anchor-name: --a) {
   .panel {
     inset: auto;
-    margin-top: 0.5rem;
+    /* Al costado, para que uno ancho no quede pegado al borde de la ventana. */
+    margin: 0.5rem 0 0 0.5rem;
     position-area: bottom span-left;
     position-try-fallbacks: flip-inline;
   }

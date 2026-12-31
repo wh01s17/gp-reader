@@ -1,7 +1,7 @@
 import * as alphaTab from '@coderline/alphatab';
 import type { NoteValue } from '../domain/editing';
 import { fingering, keyAlter, lineOf, midiOf, type Spelling, spell, stepAt } from '../domain/staff';
-import { ensureBeat, modelString, ScoreCommand, staffOf, untie } from './commands';
+import { ensureBeat, modelString, repitch, ScoreCommand, staffOf, untie } from './commands';
 
 const { Note, NoteAccidentalMode } = alphaTab.model;
 type Bar = alphaTab.model.Bar;
@@ -149,7 +149,7 @@ export function respell(note: Note, spelling: Spelling): ScoreCommand | null {
       note.tieDestination.tieOrigin = null;
       note.tieDestination = null;
     }
-    pitch(note, voice, midi, place);
+    repitch(note, () => pitch(note, voice, midi, place));
     note.accidentalMode = modeFor(voice.bar, spelling);
     for (const each of notes) beat.addNote(each);
   });

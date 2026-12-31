@@ -50,7 +50,7 @@ src/
                 acordes, conjuntos, efectos, temas, acabados, disposiciones. types.ts, los tipos que comparten todos
   editing/      editor.ts (cursor, historial y qué hace cada acción), commands.ts, change.ts (anota y deshace),
                 relink.ts (enlaces entre notas), bars.ts (insertar y borrar compases), staffNotes.ts (notas por su lugar en el
-                pentagrama), effects.ts (cómo se toca cada nota), tracks.ts (agregar, mover y quitar pistas), commandBus.ts
+                pentagrama), effects.ts (cómo se toca cada nota), grace.ts (apoyaturas), tracks.ts (agregar, mover y quitar pistas), commandBus.ts
   store/        practice.ts y library.ts (Pinia)
   storage/      library.ts (IndexedDB: canciones y banco de sonidos), preferences.ts y songSettings.ts (localStorage)
   features/     home/ shell/ tabs/ settings/ library/ export/ view/ score-view/ timeline/ transport/ speed/
@@ -147,6 +147,9 @@ export interface InstrumentView {
 - **Un comando nuevo** se agrega a `everyCommand` en `commands.test.ts`: la prueba genérica lo deshace y rehace sobre una canción y sobre todo el corpus.
 - **Dos lugares donde escribir:** `EditCursor.on` dice si se escribe en la tablatura (`string`) o en el pentagrama (`line`: 0 es la línea de arriba y crece hacia abajo). Lo decide lo que esté a la vista; con ambas, el último clic. `domain/staff.ts` pasa de línea a altura y de vuelta, y elige cuerda y traste; `staffNotes.ts` agrega lo que depende del modelo: clave, armadura, transposición, 8va y alteraciones anteriores. Su prueba dibuja las notas con alphaTab y compara la línea.
 - **Efectos:** `src/domain/effects.ts` tiene nombre, explicación, tecla y dibujo de cada uno, y de ahí salen el panel y la línea de estado. `src/editing/effects.ts` dice cómo se lee y se escribe cada uno en el modelo; para agregar otro bastan esas dos entradas, y las pruebas exigen que se deshaga y que sobreviva a guardar.
+- **Apoyaturas:** son tiempos aparte, sin duración, delante del suyo. Borrar un tiempo se las lleva, insertar va antes de ellas, y una sin notas desaparece en vez de quedar como silencio. `EditState.step` cuenta los tiempos sin ellas.
+- **Bends:** `domain/bend.ts` tiene las formas y cómo se mueve un punto. La forma no se guarda: la deduce alphaTab de los puntos, así que el panel muestra lo que quedó en el modelo. `BendCurve.vue` avisa al soltar, para que un arrastre sea un solo paso al deshacer.
+- **Cambiar la altura de una nota** pasa por `repitch`, que lleva consigo el trino y el armónico natural.
 - **Pistas agregadas, quitadas o movidas:** el editor le da un número fijo a cada pista y avisa el orden de antes y de después. `src/app/arranging.ts` mueve con eso la mezcla y lo que se ve, y `engine.arrange` redibuja. Fuera de ahí, las listas por pista siguen usando su posición.
 - **Vista de orquesta:** `setSheetView` cambia notación, tamaño y pistas con un solo dibujo. Los nombres, las llaves por familia y las barras largas se ponen en la canción justo antes de cada dibujo (`dressed`) y se quitan después: alphaTab la copia al dibujar, así que no llegan al sonido ni al archivo. La notación y el tamaño de esta vista son preferencias aparte; se leen con `store.sheetNotation` y `store.sheetZoom`.
 - **Compases mal medidos:** los revisa el motor (`engine/fill.ts`) después de cada dibujo, en las pistas a la vista, si `setBarChecks` está activo. La sesión lo activa al editar y en canciones editadas; un archivo ajeno que solo se practica no se revisa. `EditCursorLayer` los pinta y `store.wrongBars` alimenta los avisos.

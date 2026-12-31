@@ -210,6 +210,79 @@ test('effects are put from the panel and the keyboard, and reach the saved file'
   await expect(editBar(page)).not.toContainText('Palm mute');
 });
 
+test('a bend is drawn with the mouse and the keyboard, and reaches the saved file', async ({
+  page,
+}) => {
+  await open(page);
+  await button(page, 'Editar').click();
+  await expect(button(page, 'Efectos')).toBeEnabled();
+  await type(page, 'ArrowDown ArrowDown b');
+  await expect(editBar(page)).toContainText('Bend de 1 tono');
+  await button(page, 'Efectos').click();
+  const panel = page.locator('[popover]:popover-open');
+  const point = (name: string) => panel.getByRole('slider', { name });
+  await expect(panel.getByRole('slider')).toHaveCount(2);
+  await button(page, 'Bend y soltar').click();
+  await expect(panel.getByRole('slider')).toHaveCount(4);
+  await button(page, '2 tonos').click();
+  await expect(point('Punto 2 de 4')).toHaveAttribute(
+    'aria-valuetext',
+    '2 tonos, al 25 % de la nota',
+  );
+
+  // Una vez arrastrado, un solo paso para deshacer.
+  const box = await point('Punto 4 de 4').boundingBox();
+  if (!box) throw new Error('No point');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 40, box.y, { steps: 5 });
+  await page.mouse.move(box.x + 200, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(point('Punto 4 de 4')).toHaveAttribute(
+    'aria-valuetext',
+    '0 tonos, al 100 % de la nota',
+  );
+  await type(page, 'Control+z');
+  await expect(point('Punto 4 de 4')).toHaveAttribute('aria-valuetext', /al 75 %/);
+
+  // Las flechas mueven el punto y no el cursor de la hoja.
+  await point('Punto 3 de 4').focus();
+  await type(page, 'ArrowDown ArrowRight');
+  await expect(point('Punto 2 de 4')).toHaveAttribute('aria-valuetext', /^1 ¾ tonos, al 25 %/);
+  await expect(point('Punto 3 de 4')).toHaveAttribute('aria-valuetext', /^1 ¾ tonos, al 55 %/);
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await expect(editBar(page)).toContainText('tiempo 1, cuerda 3Bend y soltar de 1 ¾ tonos');
+
+  const { bytes } = await download(page);
+  const score = importer.ScoreLoader.loadScoreFromBytes(new Uint8Array(bytes), new Settings());
+  const note = score.tracks[0]?.staves[0]?.bars[0]?.voices[0]?.beats[0]?.notes[0];
+  expect(note?.bendPoints?.map(({ offset, value }) => [offset, value])).toEqual([
+    [0, 0],
+    [15, 7],
+    [33, 7],
+    [45, 0],
+  ]);
+});
+
+test('a grace note takes the cursor to choose its fret, and leaves with the same key', async ({
+  page,
+}) => {
+  await open(page);
+  await button(page, 'Editar').click();
+  await expect(button(page, 'Efectos')).toBeEnabled();
+  await type(page, 'ArrowDown ArrowDown ArrowRight g');
+  await expect(editBar(page)).toContainText('Compás 1, apoyatura del tiempo 2, cuerda 3');
+  await type(page, '9 ArrowRight');
+  await expect(editBar(page)).toContainText('Compás 1, tiempo 2, cuerda 3');
+  const { bytes } = await download(page);
+  expect(read(bytes)[0]).toBe('3:5/4 3:9/8 3:7/4 r/4 r/4');
+  await type(page, 'g');
+  await expect(editBar(page)).toContainText('Compás 1, tiempo 2, cuerda 3');
+  await expect(editBar(page)).not.toContainText('Apoyatura');
+  expect(read((await download(page)).bytes)[0]).toBe('3:5/4 3:7/4 r/4 r/4');
+});
+
 test('a song keeps its changes and history while another tab is open', async ({ page }) => {
   await open(page);
   await type(page, 'Shift+E 1');

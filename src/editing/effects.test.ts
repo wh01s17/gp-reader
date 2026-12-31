@@ -1,10 +1,14 @@
 import * as alphaTab from '@coderline/alphatab';
 import { expect, test } from 'vitest';
-import { EFFECT_GROUPS, EFFECTS, type EffectId } from '../domain/effects';
+import { bendCurve } from '../domain/bend';
+import { EFFECT_GROUPS, EFFECTS, type EffectId, isGraceEffect } from '../domain/effects';
 import type { EditContext } from '../engine/editable';
+import { wrongBars } from '../engine/fill';
 import { toGp } from '../engine/saveGp';
-import { writeFret } from './commands';
-import { effectsAt, setDynamic, toggleEffect } from './effects';
+import { retune } from '../engine/tuning';
+import { insertBeat, moveToString, removeBeat, removeNote, writeFret } from './commands';
+import { bendAt, effectsAt, setBend, setDynamic, toggleEffect } from './effects';
+import { respell, semitone } from './staffNotes';
 
 const settings = new alphaTab.Settings();
 const IDS = Object.keys(EFFECTS) as EffectId[];
@@ -57,7 +61,8 @@ test('every effect undone leaves the document as it was, and redone gives the sa
 });
 
 test('every effect is still there after saving and opening the file', () => {
-  for (const id of IDS) {
+  // Las apoyaturas son un tiempo más: tienen su propia prueba.
+  for (const id of IDS.filter((each) => !isGraceEffect(each))) {
     const context = read(`${HEAD}:4 5.3 7.3 5.3 7.3`);
     expect(toggle(context, 0, id), id).toBe(true);
     expect(at(context, 0), id).toEqual([id]);
@@ -85,6 +90,9 @@ test('effects that exclude each other are swapped', () => {
     ['vibrato', 'wideVibrato'],
     ['accent', 'heavyAccent', 'tenuto'],
     ['natural', 'artificial', 'pinch'],
+    ['bend', 'bendRelease', 'prebend', 'prebendRelease', 'bend'],
+    ['trill', 'trillTone'],
+    ['grace', 'graceOnBeat'],
     ['brushDown', 'brushUp'],
   ];
   for (const ids of swaps) {
@@ -143,5 +151,102 @@ test('a dynamic lasts until the next change, and survives saving', () => {
 });
 
 test('every effect has its place in the panel', () => {
-  expect(EFFECT_GROUPS.flatMap(({ effects }) => effects).toSorted()).toEqual(IDS.toSorted());
+  expect(
+    EFFECT_GROUPS.flat()
+      .flatMap(({ effects }) => effects)
+      .toSorted(),
+  ).toEqual(IDS.toSorted());
+});
+
+const frets = (context: EditContext) =>
+  beatsOf(context).map(
+    (beat) => `${beat.graceType ? 'g' : ''}${beat.notes.map(({ fret }) => fret).join('+') || 'r'}`,
+  );
+
+test('a grace note goes before its beat, is saved, and does not take time from the bar', () => {
+  for (const [id, type] of [
+    ['grace', 2],
+    ['graceOnBeat', 1],
+  ] as const) {
+    const context = read(`${HEAD}:4 5.3 (7.3 9.2) 1.3 7.3`);
+    toggle(context, 1, id);
+    toggle(context, 3, id);
+    expect(frets(context)).toEqual(['5', 'g5', '7+9', 'g3', '1', '7']);
+    expect(wrongBars(beatAt(context, 0).voice.bar.staff)).toEqual([]);
+    // Se ve en la apoyatura y en su nota, y solo ahí.
+    expect([0, 1, 2, 3, 4, 5].map((i) => at(context, i).includes(id))).toEqual([
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+    ]);
+    const saved = read(toGp(context.score, settings));
+    expect(frets(saved)).toEqual(frets(context));
+    expect(beatAt(saved, 1).graceType as number).toBe(type);
+  }
+});
+
+test('grace notes leave with their beat, and with their last note', () => {
+  const context = read(`${HEAD}:4 5.3 7.3 5.3 7.3`);
+  toggle(context, 1, 'grace');
+  const before = json(context);
+  const drop = removeBeat(beatAt(context, 2));
+  drop.execute(context);
+  expect(frets(context)).toEqual(['5', '5', '7']);
+  drop.undo(context);
+  expect(json(context)).toBe(before);
+
+  const rest = insertBeat(beatAt(context, 0).voice, 2, { duration: 4, dots: 0, triplet: false });
+  rest.execute(context);
+  expect(frets(context)).toEqual(['5', 'r', 'g5', '7', '5', '7']);
+  rest.undo(context);
+
+  const [note] = beatAt(context, 1).notes;
+  if (!note) throw new Error('Sin nota');
+  removeNote(note).execute(context);
+  expect(frets(context)).toEqual(['5', '7', '5', '7']);
+});
+
+test('a drawn curve is kept, saved and undone', () => {
+  const context = read(`${HEAD}:4 5.3 7.3 5.3 7.3`);
+  toggle(context, 0, 'bendRelease');
+  const beat = beatAt(context, 0);
+  const before = json(context);
+  const curve = [
+    { at: 3, value: 0 },
+    { at: 21, value: 6 },
+    { at: 36, value: 6 },
+    { at: 54, value: 2 },
+  ];
+  const command = setBend(beat, beat.notes[0], curve);
+  command?.execute(context);
+  expect(bendAt(beat, beat.notes[0])).toEqual(curve);
+  const saved = beatAt(read(toGp(context.score, settings)), 0);
+  expect(bendAt(saved, saved.notes[0])).toEqual(curve);
+  command?.undo(context);
+  expect(json(context)).toBe(before);
+  expect(bendAt(beat, undefined)).toEqual(bendCurve('bendRelease'));
+  expect(setBend(beatAt(context, 1), undefined, curve)).toBeNull();
+});
+
+test('a trill keeps its distance when the note changes', () => {
+  const context = read(`${HEAD}:4 5.3 r r r`);
+  toggle(context, 0, 'trillTone');
+  const beat = beatAt(context, 0);
+  const [note] = beat.notes;
+  if (!note) throw new Error('Sin nota');
+  const value = { duration: 4, dots: 0, triplet: false } as const;
+  writeFret(beat.voice, 0, 3, 9, value).execute(context);
+  expect([note.trillFret, at(context, 0)]).toEqual([11, ['trillTone']]);
+  moveToString(note, 4)?.execute(context);
+  expect([note.trillFret, at(context, 0)]).toEqual([16, ['trillTone']]);
+  respell(note, semitone(note, 1))?.execute(context);
+  expect(at(context, 0)).toEqual(['trillTone']);
+  // Con otra afinación para practicar, el trino baja con su cuerda.
+  retune(beat.voice.bar.staff.track, [62, 57, 53, 48, 43, 38]);
+  expect(at(context, 0)).toEqual(['trillTone']);
+  retune(beat.voice.bar.staff.track, null);
+  expect(at(context, 0)).toEqual(['trillTone']);
 });

@@ -1,4 +1,5 @@
 import * as alphaTab from '@coderline/alphatab';
+import { type BendShape, bendCurve, type CurvePoint, peakOf } from '../domain/bend';
 import {
   DYNAMICS,
   type Dynamic,
@@ -7,17 +8,28 @@ import {
   harmonicNode,
   needsStrings,
 } from '../domain/effects';
-import { ScoreCommand } from './commands';
+import { ScoreCommand, soundOf } from './commands';
+import { dropGraces, graceOf, putGrace } from './grace';
 
-const { AccentuationType, BrushType, HarmonicType, SlideInType, SlideOutType, VibratoType } =
-  alphaTab.model;
+const {
+  AccentuationType,
+  BendPoint,
+  BendType,
+  BrushType,
+  GraceType,
+  HarmonicType,
+  SlideInType,
+  SlideOutType,
+  VibratoType,
+} = alphaTab.model;
 type Beat = alphaTab.model.Beat;
 type Note = alphaTab.model.Note;
 
 /** Un campo con un valor para este efecto. Los que comparten campo se reemplazan entre sí. */
 interface Kind<Target> {
   is(target: Target): boolean;
-  set(target: Target, on: boolean): void;
+  /** `notes`: las del cursor, para lo que es del tiempo pero parte de ellas. */
+  set(target: Target, on: boolean, notes: Note[]): void;
 }
 
 function choice<Target, Key extends keyof Target>(
@@ -67,7 +79,54 @@ const harmonic = (type: alphaTab.model.HarmonicType): Kind<Note> => ({
   },
 });
 
+/** Cómo nombra alphaTab cada forma después de `finish`. Una curva hecha a mano cuenta como bend. */
+function shapeOf(note: Note): BendShape | null {
+  if (!note.hasBend) return null;
+  switch (note.bendType) {
+    case BendType.BendRelease:
+      return 'bendRelease';
+    case BendType.Prebend:
+      return 'prebend';
+    case BendType.PrebendRelease:
+    case BendType.Release:
+      return 'prebendRelease';
+    default:
+      return 'bend';
+  }
+}
+
+const curveOf = (note: Note): CurvePoint[] | null =>
+  note.hasBend ? (note.bendPoints ?? []).map(({ offset, value }) => ({ at: offset, value })) : null;
+
+function setCurve(note: Note, points: readonly CurvePoint[] | null): void {
+  note.bendPoints = null;
+  note.maxBendPoint = null;
+  note.bendType = BendType.None;
+  // Con la forma sin decir, `finish` la deduce de los puntos.
+  for (const { at, value } of points ?? []) note.addBendPoint(new BendPoint(at, value));
+}
+
+const bend = (shape: BendShape): Kind<Note> => ({
+  is: (note) => shapeOf(note) === shape,
+  // Al cambiar de forma sigue subiendo lo mismo.
+  set: (note, on) =>
+    setCurve(note, on ? bendCurve(shape, peakOf(curveOf(note) ?? []) || undefined) : null),
+});
+
+const trill = (semitones: number): Kind<Note> => ({
+  is: (note) => note.isTrill && note.trillValue - soundOf(note) === semitones,
+  set: (note, on) => {
+    note.trillValue = on ? soundOf(note) + semitones : -1;
+  },
+});
+
 const NOTE_KINDS = {
+  bend: bend('bend'),
+  bendRelease: bend('bendRelease'),
+  prebend: bend('prebend'),
+  prebendRelease: bend('prebendRelease'),
+  trill: trill(1),
+  trillTone: trill(2),
   hammer: {
     is: (note) => note.isHammerPullOrigin,
     set: (note, on) => {
@@ -110,8 +169,15 @@ const brush = (type: alphaTab.model.BrushType): Kind<Beat> => ({
   },
 });
 
+const grace = (type: alphaTab.model.GraceType): Kind<Beat> => ({
+  is: (beat) => graceOf(beat)?.graceType === type,
+  set: (beat, on, notes) => (on ? putGrace(beat, notes, type) : dropGraces(beat)),
+});
+
 /** Los que son de todo el tiempo y no de una nota. */
 const BEAT_KINDS = {
+  grace: grace(GraceType.BeforeBeat),
+  graceOnBeat: grace(GraceType.OnBeat),
   tapping: choice('tap', true, false),
   slap: choice('slap', true, false),
   pop: choice('pop', true, false),
@@ -161,10 +227,29 @@ export function toggleEffect(
     `${on ? 'Quitar' : 'Poner'} ${name.toLowerCase()}`,
     beat.voice.bar,
     () => {
-      if (isOfNote(id)) for (const each of notes) NOTE_KINDS[id].set(each, !on);
-      else BEAT_KINDS[id].set(beat, !on);
+      if (isOfNote(id)) for (const each of notes) NOTE_KINDS[id].set(each, !on, notes);
+      else BEAT_KINDS[id].set(beat, !on, notes);
     },
   );
+}
+
+/** La curva de la nota del cursor o de la primera del acorde que tenga. */
+export function bendAt(beat: Beat | undefined, note: Note | undefined): CurvePoint[] | null {
+  const bent = targetsOf(beat, note).find((each) => each.hasBend);
+  return bent ? curveOf(bent) : null;
+}
+
+/** Cambia la curva de las que ya tienen bend. */
+export function setBend(
+  beat: Beat | undefined,
+  note: Note | undefined,
+  points: readonly CurvePoint[],
+): ScoreCommand | null {
+  const bent = targetsOf(beat, note).filter((each) => each.hasBend);
+  if (!beat || !bent.length) return null;
+  return new ScoreCommand('Cambiar bend', beat.voice.bar, () => {
+    for (const each of bent) setCurve(each, points);
+  });
 }
 
 /** Desde ese tiempo hasta el próximo cambio de dinámica, como se lee en una partitura. */

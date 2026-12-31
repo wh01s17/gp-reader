@@ -11,7 +11,7 @@ const HEAD = '\\artist "GP Reader" \\tempo 92 .';
 const RIFF = `\\title "Riff en La menor" ${HEAD}
 \\track "Guitarra" \\staff {score tabs} \\tuning e4 b3 g3 d3 a2 e2 \\instrument 27
 \\ts 4 4 :8 5.4{h} 7.4 5.3{sl} 7.3 :4 5.2{v} 5.1 | :8 0.6{pm} 0.6{pm} 3.6 0.6{pm} 5.6{pm} 0.6{pm} 3.6 2.6 |
-:8 8.2{h} 10.2 8.2 7.3 :4 5.3{v} 12.3{nh} | (0.5 2.4 2.3 1.2).4{bd dy mf} (3.5 2.4 0.3 1.2).4{bd} (0.5{lr} 2.4{lr} 2.3{lr} 1.2{lr}).2{dy p}`;
+:8 8.2{h} 10.2 8.2 7.3 :4 7.3{b (0 4)} 12.3{nh} | (0.5 2.4 2.3 1.2).4{bd dy mf} (3.5 2.4 0.3 1.2).4{bd} (0.5{lr} 2.4{lr} 2.3{lr} 1.2{lr}).2{dy p}`;
 
 /** Cuatro acordes, Sol, Mi menor, Do y Re, repartidos entre las familias. */
 const PARTS = [

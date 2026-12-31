@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useSession } from '../../app/session';
+import { peakOf, toneName } from '../../domain/bend';
 import { DURATION_NAMES, DURATIONS, describeWrongBar } from '../../domain/editing';
-import { EFFECTS } from '../../domain/effects';
+import { EFFECTS, isBendShape } from '../../domain/effects';
 import { spellingName } from '../../domain/staff';
 import DiscardMenu from './DiscardMenu.vue';
 import EffectsMenu from './EffectsMenu.vue';
@@ -22,8 +23,9 @@ const wrong = computed(() => {
   return all.find(({ bar }) => bar === edit.value?.cursor.bar) ?? all[0];
 });
 const place = computed(() => {
-  const { bar, beat, string } = edit.value?.cursor ?? { bar: 0, beat: 0, string: 1 };
-  const where = `Compás ${bar + 1}, tiempo ${beat + 1}`;
+  const { bar, string } = edit.value?.cursor ?? { bar: 0, string: 1 };
+  const step = edit.value?.step ?? 1;
+  const where = `Compás ${bar + 1}, ${edit.value?.isGrace ? 'apoyatura del ' : ''}tiempo ${step}`;
   const { spelling, hasNote, reachable } = edit.value ?? {};
   if (!spelling) return stringed.value ? `${where}, cuerda ${string}` : where;
   const name = `${where}, ${spellingName(spelling, store.latinNames)}`;
@@ -34,7 +36,12 @@ const place = computed(() => {
 });
 /** Lo que tiene la nota, sin abrir el panel. */
 const effects = computed(() =>
-  (edit.value?.effects ?? []).map((id) => EFFECTS[id].name).join(', '),
+  (edit.value?.effects ?? [])
+    .map((id) => {
+      const { name } = EFFECTS[id];
+      return isBendShape(id) ? `${name} de ${toneName(peakOf(edit.value?.bend ?? []))}` : name;
+    })
+    .join(', '),
 );
 const draft = computed(() => {
   if (store.draft === 'failed') return 'No caben en el navegador: guarda el archivo';
