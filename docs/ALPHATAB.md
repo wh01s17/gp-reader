@@ -145,7 +145,7 @@ Medido en Chromium con un `.gp5` real de 4 pistas y 186 compases (script no guar
 
 ## Sin comprobar
 
-- Safari. En Firefox se midió la posición (trampa 23) y se probó a mano lo básico; el resto, solo en Chromium.
+- Safari. En Firefox 162 pasa la suite de navegador (`pnpm test:firefox`), salvo los archivos de prueba de alphaTab, que solo se abren en Chromium.
 - Rendimiento con temas de más de 500 compases.
 - Compatibilidad de los `.gp` exportados con Guitar Pro 7/8 real.
 

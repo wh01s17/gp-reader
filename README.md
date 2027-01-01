@@ -187,6 +187,7 @@ pnpm dev
 | `pnpm check` | Tipos y lint |
 | `pnpm test` | Pruebas unitarias |
 | `pnpm test:e2e` | Pruebas de navegador |
+| `pnpm test:firefox` | Las mismas, en Firefox |
 | `node tools/fetch-corpus.mjs` y `pnpm test:corpus` | Descarga los archivos de prueba de alphaTab y los abre todos en la aplicación |
 | `node tools/screenshots.mjs` | Rehace estas capturas, con `pnpm build` y `pnpm preview` en marcha |
 
