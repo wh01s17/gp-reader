@@ -199,7 +199,7 @@ export interface InstrumentView {
 
 **Mezcla:** `session.setMix` cambia la pista y las que comparten su canal → el volumen que recibe el motor es el de la pista por el de la canción (`songVolume`) → `engine.setTrackMix`. El tono es la suma de `store.transpose` (canción) y `mix.transpose` (pista), siempre 0 en la batería; la hoja y los trastes siguen como están escritos, y el mástil y el teclado reciben las alturas que se oyen (`domain/transpose.ts`). La afinación (`mix.tuning`, `null` = la del archivo) sí cambia el `Score`: `engine.setTuning` conserva los trastes, regenera el MIDI y sigue desde el mismo lugar sin repetir la cuenta. Por eso también vale en la partitura y en el MIDI exportado. Al exportar audio se usa la mezcla de las pistas, sin `songVolume` ni el general.
 
-**Salida:** alphaTab → ganancia → limitador → parlantes (`src/engine/speaker.ts`). Todo lo que hace sonar algo pasa por `Speaker.play` o `Speaker.playBeat`, que mantienen despierta la salida. Exportar a WAV no pasa por ahí: `amplify` sube las muestras ya calculadas.
+**Salida:** alphaTab → ganancia → curva que redondea los picos → parlantes (`src/engine/speaker.ts`). Todo lo que hace sonar algo pasa por `Speaker.play` o `Speaker.playBeat`, que mantienen despierta la salida. Exportar a WAV no pasa por ahí: `amplify` sube las muestras ya calculadas.
 
 **Velocidad:** tecla o clic → `session.setSpeed` → `store.speed` (redondeado a 1 % y limitado de 0,25 a 2) → `engine.setSpeed` → se guarda para la canción. No pausa ni regenera el MIDI. Los BPM mostrados son el tempo del compás actual por la velocidad.
 

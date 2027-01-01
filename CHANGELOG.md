@@ -4,6 +4,13 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.45.2 (2027-01-01)
+
+**Corrige**
+- En Firefox, recargar la página mientras sonaba una canción podía dejarla congelada, con «Reproducir» desactivado.
+- En Firefox, la letra y los textos escritos en la edición podían perderse al cerrar el panel con Escape.
+- El acento del metrónomo vuelve a distinguirse del resto de los pulsos, y el primer golpe suena completo. La 1.45.1 los había emparejado al subir el volumen.
+
 ## 1.45.1 (2026-12-31)
 
 **Corrige**

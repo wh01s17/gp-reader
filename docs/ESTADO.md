@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 7 terminada: versión 1.45.1. Hechos los acordes, el buscador de escalas, la digitación automática, tocar con una grabación, escribir con un teclado MIDI y abrir archivos MIDI. De la fase 6 quedaron hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; elegir tiempos y transponer; texto, letra y secciones. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 7 terminada: versión 1.45.2. Hechos los acordes, el buscador de escalas, la digitación automática, tocar con una grabación, escribir con un teclado MIDI y abrir archivos MIDI. De la fase 6 quedaron hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; elegir tiempos y transponer; texto, letra y secciones. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 603 pruebas unitarias y 176 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 606 pruebas unitarias y 176 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -61,17 +61,26 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Sin comprobar
 
 - Los `.gp` guardados, en Guitar Pro 7 u 8 y en MuseScore, que ya no está instalado en este equipo.
-- El editor en Firefox y en un teléfono de verdad. En el teléfono se escribe tocando el mástil; no hay teclado de números en pantalla.
+- El editor en un teléfono de verdad. En el teléfono se escribe tocando el mástil; no hay teclado de números en pantalla.
 - SoundFonts grandes, de cientos de MB: se probaron de hasta 4,3 MB.
 - El afinador con un micrófono y un instrumento reales: las pruebas usan un micrófono simulado.
 - MusicXML, TablEdit y Capella con canciones reales de usuarios: se probaron los archivos de alphaTab, casi todos cortos, y de Capella hay uno solo.
 - Mantener el dedo sobre un compás para abrir el menú, en un teléfono de verdad. En iOS no se espera que funcione; queda el botón junto a Bucle.
 - Safari y teléfonos reales. Las pruebas de navegador incluyen teléfonos emulados en Chromium desde 360 × 640 de pie y 568 × 320 acostados.
-- Firefox, que es el navegador del usuario. Falta repetir en escritorio el recorrido con teclado que falló en Firefox 162 sin interfaz gráfica y probar el resto de la suite. La integración continua solo usa Chromium.
+- Firefox instalado, el del usuario, a mano y con sonido: la suite (`pnpm test:firefox`) usa el Firefox 162 de Playwright, sin ventana. Ahí la disposición en teléfono se prueba sin emulación y la pantalla completa en teléfono no se prueba. La integración continua solo usa Chromium.
 
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2027-01-01 (Firefox, 1.45.2)
+
+- Pedido del usuario: la suite completa en Firefox. Fallaron 17 de 176; tres causas eran de la aplicación y el resto, de las pruebas.
+- **Página congelada al recargar mientras suena** (una de cada doce veces, más o menos). Es el botón Reproducir desactivado que ya se había visto en Firefox 162 sin explicación. La pila del proceso muestra un interbloqueo en la consulta nativa de `outputLatency`, y se repite sin alphaTab ni la aplicación. `src/engine/outputLatency.ts` da un valor fijo en Firefox: cero cuelgues en 85 recargas. Se probó medirlo en otro contexto, con igual y con otra frecuencia, y también se congela.
+- Costo: con audífonos Bluetooth en Firefox el cursor ya no compensa su retardo.
+- **Texto perdido con Escape:** si el panel se cierra con el campo enfocado, Firefox no siempre lanza `change`. `TextField` guarda también con Escape.
+- **Acentos del metrónomo:** el `DynamicsCompressorNode` de la 1.45.1 dejaba el acento en 0,36 contra 0,30 del pulso en Firefox, y el primer golpe en una fracción en ambos navegadores. Ahora es una curva fija (`WaveShaperNode`): 0,73 contra 0,42, igual en los dos.
+- Nuevo `pnpm test:firefox`. Pruebas adaptadas: nada de arrastrar fuera de la ventana, micrófono simulado, `route` con service worker y emulación de teléfono.
 
 ### 2026-12-31 (más volumen, 1.45.1)
 

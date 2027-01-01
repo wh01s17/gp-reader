@@ -236,7 +236,8 @@ test('a bend is drawn with the mouse and the keyboard, and reaches the saved fil
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + 40, box.y, { steps: 5 });
-  await page.mouse.move(box.x + 200, box.y + box.height / 2, { steps: 5 });
+  // Más allá del final de la curva, pero dentro de la ventana: Firefox no informa lo de fuera.
+  await page.mouse.move(box.x + 120, box.y + box.height / 2, { steps: 5 });
   await page.mouse.up();
   await expect(point('Punto 4 de 4')).toHaveAttribute(
     'aria-valuetext',

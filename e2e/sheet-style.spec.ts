@@ -60,13 +60,17 @@ test('rhythm and spacing change how the bars are laid out', async ({ page }) => 
   await expect.poll(() => sheetHeight(page)).toBeGreaterThan(plain);
 });
 
-test('without the font the sheet stays as it was and says so', async ({ page, context }) => {
-  await context.route('**/fonts/Leland.woff2', (route) => route.abort());
-  await openExercise(page);
-  await openSheetSettings(page);
-  await page.getByRole('radio', { name: 'Leland' }).check();
-  await expect(page.getByText('No se pudo cargar el estilo de la hoja.')).toBeVisible();
-  expect(await symbolFont(page)).toContain('Sheet Bravura');
+test.describe('with no font', () => {
+  // En Firefox lo que pide el service worker no pasa por `route`.
+  test.use({ serviceWorkers: 'block' });
+  test('without the font the sheet stays as it was and says so', async ({ page, context }) => {
+    await context.route('**/fonts/Leland.woff2', (route) => route.abort());
+    await openExercise(page);
+    await openSheetSettings(page);
+    await page.getByRole('radio', { name: 'Leland' }).check();
+    await expect(page.getByText('No se pudo cargar el estilo de la hoja.')).toBeVisible();
+    expect(await symbolFont(page)).toContain('Sheet Bravura');
+  });
 });
 
 test('prints with the chosen look', async ({ page }) => {

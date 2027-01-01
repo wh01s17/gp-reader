@@ -1,5 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
 
+/** Playwright no emula un teléfono en Firefox: ahí quedan el tamaño y el toque. */
+const onChromium = process.env.BROWSER !== 'firefox';
+
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 /** Lo que sobra de página: en un teléfono todo cabe en la pantalla. */
 const overflow = (page: Page) =>
@@ -16,7 +19,7 @@ async function practice(page: Page) {
   await expect(button(page, 'Reproducir')).toBeEnabled({ timeout: 15_000 });
 }
 
-test.use({ isMobile: true, hasTouch: true });
+test.use({ isMobile: onChromium, hasTouch: true });
 
 for (const [name, width, height] of [
   ['a small phone', 360, 640],

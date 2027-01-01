@@ -1,5 +1,8 @@
 import { expect, type Page, test } from '@playwright/test';
 
+/** Playwright no emula un teléfono en Firefox: ahí quedan el tamaño y el toque. */
+const onChromium = process.env.BROWSER !== 'firefox';
+
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const speed = (page: Page) => page.getByLabel('Velocidad en porcentaje');
 const tick = (page: Page) => page.getByTestId('time').getAttribute('data-tick').then(Number);
@@ -88,12 +91,13 @@ test('without permission nothing changes, and without support there is no button
 });
 
 test.describe('on a phone', () => {
-  test.use({ isMobile: true, hasTouch: true });
+  test.use({ isMobile: onChromium, hasTouch: true });
   for (const [width, tall] of [
     [360, 640],
     [568, 320],
   ] as const)
     test(`everything stays in ${width} × ${tall}`, async ({ page }) => {
+      test.skip(!onChromium, 'Sin emular el teléfono, Firefox llena el monitor.');
       await page.setViewportSize({ width, height: tall });
       await practice(page);
       const all = await controls(page);

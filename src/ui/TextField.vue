@@ -20,6 +20,7 @@ watch(
     text.value = value;
   },
 );
+/** También con Escape: si eso cierra el panel, Firefox puede no avisar del cambio. */
 function commit(): void {
   if (text.value !== props.value) emit('commit', text.value);
 }
@@ -28,8 +29,8 @@ function commit(): void {
 <template>
   <label class="field">
     <span v-if="caption" class="caption">{{ caption }}</span>
-    <textarea v-if="rows" v-model="text" class="text area" :rows="rows" spellcheck="false" :aria-label="label" :disabled="disabled" @change="commit" />
-    <input v-else v-model="text" class="text" type="text" autocomplete="off" :aria-label="label" :disabled="disabled" :placeholder="placeholder" @change="commit" @keydown.enter="commit" />
+    <textarea v-if="rows" v-model="text" class="text area" :rows="rows" spellcheck="false" :aria-label="label" :disabled="disabled" @change="commit" @keydown.esc="commit" />
+    <input v-else v-model="text" class="text" type="text" autocomplete="off" :aria-label="label" :disabled="disabled" :placeholder="placeholder" @change="commit" @keydown.esc="commit" @keydown.enter="commit" />
   </label>
 </template>
 

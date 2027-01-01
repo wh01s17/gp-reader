@@ -1,7 +1,7 @@
 {
   "name": "gp-reader",
   "private": true,
-  "version": "1.45.1",
+  "version": "1.45.2",
   "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@12.25.1",
@@ -13,6 +13,7 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:firefox": "BROWSER=firefox playwright test",
     "test:corpus": "CORPUS=1 vitest run excerpt commands saveGp staffNotes && CORPUS=1 playwright test corpus --workers=6"
   },
   "dependencies": {

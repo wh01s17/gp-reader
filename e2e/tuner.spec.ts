@@ -21,6 +21,13 @@ declare global {
 async function fakeMicrophone(page: Page) {
   await page.addInitScript(() => {
     const tracks: MediaStreamTrack[] = [];
+    // Firefox no entrega a una pista los eventos que no lanza él mismo.
+    let ended: (() => void) | undefined;
+    const listen = MediaStreamTrack.prototype.addEventListener;
+    MediaStreamTrack.prototype.addEventListener = function (...args: unknown[]) {
+      if (args[0] === 'ended') ended = args[1] as () => void;
+      return (listen as (...a: unknown[]) => void).apply(this, args);
+    };
     let oscillator: OscillatorNode;
     let gain: GainNode;
     window.mic = {
@@ -30,7 +37,7 @@ async function fakeMicrophone(page: Page) {
         if (hz) oscillator.frequency.value = hz;
       },
       live: () => tracks.filter((track) => track.readyState === 'live').length,
-      unplug: () => tracks.at(-1)?.dispatchEvent(new Event('ended')),
+      unplug: () => ended?.(),
     };
     navigator.mediaDevices.getUserMedia = async () => {
       if (window.mic.deny) throw new DOMException('no', 'NotAllowedError');

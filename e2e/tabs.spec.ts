@@ -1,6 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 
+/** Playwright no emula un teléfono en Firefox: ahí quedan el tamaño y el toque. */
+const onChromium = process.env.BROWSER !== 'firefox';
+
 const exercise = readFileSync('public/ejercicio.alphatex', 'utf8');
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const field = (page: Page, name: string) => page.getByLabel(name, { exact: true });
@@ -290,7 +293,7 @@ test('the practice bar is even around play and stop', async ({ page }) => {
 });
 
 test.describe('on a phone', () => {
-  test.use({ isMobile: true, hasTouch: true });
+  test.use({ isMobile: onChromium, hasTouch: true });
   for (const [width, height] of [
     [360, 640],
     [568, 320],

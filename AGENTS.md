@@ -47,6 +47,7 @@ La instalación en Wine es **solo referencia de comportamiento**. La carpeta `Gu
 | `pnpm format` | Formato y arreglos automáticos de Biome |
 | `pnpm test` | Pruebas unitarias (Vitest) |
 | `pnpm test:e2e` | Pruebas de navegador contra el build de producción (Playwright) |
+| `pnpm test:firefox` | Las mismas, en Firefox (antes: `pnpm exec playwright install firefox`). Repítelas si cambia el audio o el editor |
 | `pnpm test:corpus` | Abre los archivos de prueba de alphaTab en la aplicación y prueba fragmentos de cada uno (antes: `node tools/fetch-corpus.mjs`). Repítelo si cambia `src/engine/` |
 | `pnpm build` | Build estático en `dist/` |
 | `node tools/screenshots.mjs` | Rehace las capturas del README y `public/portada.png`, con `pnpm build` y `pnpm preview` en marcha. Acepta la dirección y los nombres de las que se quieran |
