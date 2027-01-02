@@ -2,7 +2,7 @@ import { readScale, type ScaleChoice } from '../domain/scales';
 import { clampSpeed } from '../domain/speed';
 import { normalizeTrainer } from '../domain/trainer';
 import { clampTranspose } from '../domain/transpose';
-import type { BarRange, TrainerConfig } from '../domain/types';
+import type { LoopRange, TrainerConfig } from '../domain/types';
 import { clampVolume } from '../domain/view';
 
 export interface SongSettings {
@@ -15,7 +15,7 @@ export interface SongSettings {
   /** Las listas por pista siguen el orden de la canción editada y no el del archivo. */
   arranged: boolean;
   bar: number;
-  loop: BarRange | null;
+  loop: LoopRange | null;
   loopOn: boolean;
   scale: ScaleChoice | null;
   trainer: TrainerConfig;

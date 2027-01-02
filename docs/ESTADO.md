@@ -1,12 +1,12 @@
 # Estado
 
-**Fase actual:** 7 terminada: versión 1.45.2. Hechos los acordes, el buscador de escalas, la digitación automática, tocar con una grabación, escribir con un teclado MIDI y abrir archivos MIDI. De la fase 6 quedaron hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; elegir tiempos y transponer; texto, letra y secciones. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
+**Fase actual:** 7 terminada: versión 1.46.0. En práctica se puede arrastrar de nota a nota para repetir un pasaje dentro de un compás o entre varios. Hechos los acordes, el buscador de escalas, la digitación automática, tocar con una grabación, escribir con un teclado MIDI y abrir archivos MIDI. De la fase 6 quedaron hechas la canción nueva, los compases, la escritura en la partitura, los instrumentos, la batería, los efectos, los cambios de compás, tonalidad, tempo y repeticiones, y copiar y pegar compases; la afinación, la cejilla y el instrumento del archivo; las voces; elegir tiempos y transponer; texto, letra y secciones. Publicado en https://gp-reader-six.vercel.app; cada push a `main` despliega.
 **Próximas mejoras:** [plan de práctica para la 1.x](PLAN.md#próximas-mejoras-de-práctica-en-la-1x). Pestañas, fragmentos, pantalla completa, afinación, transposición, escalas y acordes están hechos (1.11 a 1.15), el metrónomo con subdivisiones y acentos (1.16) y los SoundFonts propios (1.17). Con eso queda terminado el plan de práctica; el EQ por pista se descartó.
 **Bloqueos:** ninguno.
 
 ## Hecho
 
-- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 606 pruebas unitarias y 176 de navegador.
+- Versión para practicar (fases 0 y 1) y mejoras posteriores, con 608 pruebas unitarias y 178 de navegador.
 - Varias tablaturas en pestañas, menú de compases y fragmentos en su propia pestaña.
 - Transposición de la canción o de una pista, afinaciones alternativas y afinador con micrófono.
 - Escalas, intervalos y acordes en el mástil y el teclado.
@@ -72,6 +72,12 @@ El usuario puede cambiarlos. Hasta entonces son válidos.
 ## Registro
 
 Una entrada por sesión, la más reciente arriba: fecha, qué cambió, qué se comprobó y qué quedó pendiente.
+
+### 2027-01-01 (bucle por notas, 1.46.0)
+
+- Al practicar, el arrastre elige desde el ataque de la primera nota hasta el final de la última. Se guardan los ticks relativos a sus compases. Los campos numéricos siguen eligiendo compases completos y en edición se mantiene la selección de tiempos.
+- Chromium y Firefox pasaron las pruebas de arrastre entre compases, arrastre inverso dentro de uno y recuperación al reabrir y desde el menú. La prueba de pegar tiempos en el editor falló en la tanda de Chromium y pasó al repetirla por separado.
+- Se comprobó con `pnpm check` y las pruebas unitarias. En Firefox se ejecutaron las tres pruebas de selección del bucle.
 
 ### 2027-01-01 (Firefox, 1.45.2)
 

@@ -24,6 +24,7 @@ import {
   type BarRange,
   type InstrumentView,
   LoadError,
+  type LoopRange,
   NEW_MIX,
   type Section,
   type TrackMix,
@@ -62,7 +63,7 @@ interface Practice {
   bar: number;
   /** Lugar exacto; si falta, el inicio de `bar`. */
   tick: number | null;
-  loop: BarRange | null;
+  loop: LoopRange | null;
   loopOn: boolean;
   scale: ScaleChoice | null;
   trainer: TrainerConfig;
@@ -132,8 +133,9 @@ export function createSession() {
       positions.emit(position);
     });
     engine.on('instrumentView', instrumentViews.emit);
-    engine.on('beatClicked', ({ barIndex, tick }) => {
-      if (store.loopOn && store.loop && !rangeContains(store.loop, barIndex)) setLoopOn(false);
+    engine.on('beatClicked', ({ tick }) => {
+      const span = store.loopOn && store.loop && engine?.ticksOf(store.loop);
+      if (span && (tick < span.start || tick >= span.end)) setLoopOn(false);
       engine?.seekTick(tick);
     });
     engine.on('editPicked', ({ place, extend }) => {
@@ -160,9 +162,10 @@ export function createSession() {
       // Se borraron compases que el bucle necesitaba.
       if (store.loop && store.loop.end >= info.barCount) clearSelection();
     });
-    engine.on('barsSelected', ({ start, end, track }) => {
-      setLoop(start, end);
-      if (store.editing) editing.withEditor((e) => e.moveTo({ track, bar: start, beat: 0 }));
+    engine.on('barsSelected', ({ track, ...range }) => {
+      store.loop = range;
+      setLoopOn(true);
+      if (store.editing) editing.withEditor((e) => e.moveTo({ track, bar: range.start, beat: 0 }));
     });
     engine.on('loopCompleted', () => {
       if (!store.trainerOn) return;
@@ -263,7 +266,10 @@ export function createSession() {
 
     const track = tracks[practice.track ?? 0] ? (practice.track ?? 0) : 0;
     const loop = practice.loop
-      ? normalizeRange(practice.loop.start, practice.loop.end, info.barCount)
+      ? {
+          ...practice.loop,
+          ...normalizeRange(practice.loop.start, practice.loop.end, info.barCount),
+        }
       : null;
     const bar = Math.min(practice.bar ?? 0, info.barCount - 1);
     const loopOn = Boolean(loop && practice.loopOn);
@@ -428,7 +434,7 @@ export function createSession() {
     const { track, staff } = pointed ?? store.edit?.cursor ?? { track: store.track, staff: 0 };
     const range =
       loop && (bar === undefined || rangeContains(loop, bar))
-        ? { ...loop }
+        ? { start: loop.start, end: loop.end }
         : { start: bar ?? store.bar, end: bar ?? store.bar };
     store.barMenu = { range, x, y, at: { track, staff, bar: bar ?? range.start } };
     engine?.highlight(range);
@@ -616,7 +622,7 @@ export function createSession() {
     store.loopOn = on;
     if (!on) store.trainerOn = false;
     engine?.setLoop(on ? store.loop : null);
-    if (on && store.loop && !rangeContains(store.loop, store.bar))
+    if (on && store.loop && (store.loop.offsets || !rangeContains(store.loop, store.bar)))
       engine?.seekBar(store.loop.start);
   }
 
@@ -954,7 +960,7 @@ export function createSession() {
     saveMidi: () => engine?.saveMidi(),
     saveAudio,
     cancelExport: () => exporting?.abort(),
-    ticksOf: (range: BarRange) => engine?.ticksOf(range) ?? null,
+    ticksOf: (range: LoopRange) => engine?.ticksOf(range) ?? null,
     toggleMix: (index: number, key: 'mute' | 'solo') =>
       setMix(index, { [key]: !store.mixes[index]?.[key] }),
     setTrackVolume: (index: number, volume: number) => setMix(index, { volume }),

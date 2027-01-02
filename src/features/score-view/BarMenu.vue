@@ -127,7 +127,7 @@ onBeforeUnmount(() => {
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V8h7l2-3h9v15zM12 11v6m-3-3h6" /></svg>
       <span>Abrir selección en otra pestaña</span>
     </button>
-    <button type="button" role="menuitem" class="item" :disabled="selected && store.loopOn" @click="run(() => session.setLoop(range.start, range.end))">
+    <button type="button" role="menuitem" class="item" :disabled="selected && store.loopOn" @click="run(selected ? session.toggleLoop : () => session.setLoop(range.start, range.end))">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11V9a4 4 0 0 1 4-4h12m-3-3 3 3-3 3M21 13v2a4 4 0 0 1-4 4H5m3 3-3-3 3-3" /></svg>
       <span>Repetir selección</span>
     </button>

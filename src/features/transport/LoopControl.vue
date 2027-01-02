@@ -21,7 +21,7 @@ function openMenu(event: MouseEvent) {
 <template>
   <div class="loop" :class="{ on: store.loopOn }" role="group" aria-label="Bucle">
     <div class="switch">
-    <button type="button" class="mode" :aria-pressed="store.loopOn" title="Repetir compases (L)" @click="session.toggleLoop()">
+    <button type="button" class="mode" :aria-pressed="store.loopOn" title="Bucle (L). Arrastra de una nota a otra para repetir ese tramo." @click="session.toggleLoop()">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M3 11V9a4 4 0 0 1 4-4h12m-3-3 3 3-3 3M21 13v2a4 4 0 0 1-4 4H5m3 3-3-3 3-3" />
       </svg>

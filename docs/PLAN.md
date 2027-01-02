@@ -81,7 +81,8 @@ Lo primero que se usa de verdad. Si una tarea no ayuda a practicar una canción 
 - [x] Elegir pista. Solo y mute por pista.
 - [x] Reproducir/pausa, volver al inicio, clic en un tiempo para mover el cursor y desplazamiento automático.
 - [x] **Velocidad junto al play:** `−`, porcentaje y `+`, en pasos de 5 %, de 25 % a 200 %. Clic en el porcentaje para escribirlo. Muestra también los BPM resultantes. Se aplica mientras suena.
-- [x] **Bucle:** arrastrar sobre la partitura para elegir compases, y activar o quitar con una tecla.
+- [x] **Bucle:** arrastrar sobre la partitura para elegir un tramo y activar o quitar con una tecla.
+- [x] **Bucle por notas (1.46):** repetir desde una nota hasta otra incluida, incluso dentro del mismo compás y al arrastrar hacia atrás. Recuperar el tramo al reabrir la canción.
 - [x] **Entrenador:** velocidad inicial, final, incremento y cada cuántas vueltas sube. Se configura junto a la velocidad, no en un diálogo aparte.
 - [x] Recordar por canción la velocidad, el bucle, la pista y la posición. La canción se identifica por el hash de su contenido.
 - [x] Atajos de práctica (tabla en REFERENCIA-GP5): `Espacio`, `-`, `+`, `0`, `L`, `Mayús+L`.

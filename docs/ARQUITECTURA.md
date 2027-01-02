@@ -205,7 +205,7 @@ export interface InstrumentView {
 
 **Entrenador:** evento `loopCompleted` → `domain/trainer` calcula la velocidad siguiente (función pura) → mismo camino que la velocidad. Cambiarla a mano o apagar el bucle detiene el entrenador.
 
-**Bucle:** arrastre en la partitura, tecla `L` o campos numéricos → siempre compases completos. Un clic fuera del bucle lo apaga, pero el rango se recuerda para volver a activarlo.
+**Bucle:** al practicar, el arrastre guarda en `LoopRange.offsets` los ticks de inicio y fin respecto a sus respectivos compases. El fin queda justo después de la última nota. Los campos numéricos, las secciones y el arrastre entre compases en edición usan compases completos. Un clic fuera del bucle lo apaga, pero el rango se recuerda para volver a activarlo.
 
 **Ajustes por canción:** `domain/songId` calcula un hash del contenido → `storage/songSettings` guarda velocidad, pista activa y pistas a la vista, compás, bucle, entrenador, volúmenes, paneos, instrumentos, afinaciones, tonos y escala en `localStorage`. Lo que vale para todas las canciones (tema, disposición, notación, zoom, tamaño de la interfaz, intervalos, acorde, metrónomo, volúmenes de la canción, del clic y general) va en `storage/preferences`.
 

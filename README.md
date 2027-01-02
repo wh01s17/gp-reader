@@ -51,7 +51,7 @@ Un archivo sin tablatura se ve como partitura y en el teclado, pero no en el má
 ![GP Reader con un ejercicio: la escala de Mi menor en el mástil y el acorde E5 con su digitación](docs/captura.png)
 
 - Velocidad de 25 % a 200 %, o escrita en BPM, que cambia mientras suena.
-- Bucle por compases o secciones, y un entrenador que sube la velocidad en cada vuelta.
+- Para repetir un pasaje, arrastra desde la primera nota hasta la última, incluida. Puedes hacerlo dentro de un compás o cruzar varios. Los campos del bucle permiten elegir compases completos. El entrenador sube la velocidad en cada vuelta.
 - Metrónomo con subdivisiones y acentos a elección, y cuenta previa.
 - Tu grabación de la canción (MP3, OGG, WAV y otros) sonando con la hoja: marcas dónde empieza cada compás y el bucle y la velocidad la siguen. La grabación no sale del navegador.
 - Avance y retroceso por compases. Para saltar a uno, pulsa el número de compás y escribe el destino.
@@ -130,7 +130,7 @@ De pie o acostado, con la velocidad y el bucle siempre en pantalla. Las pistas y
 | `-` / `+` | Bajar o subir la velocidad 5 % |
 | `0` | Velocidad original |
 | `←` / `→` | Retroceder o avanzar: una nota en pausa, un compás sonando |
-| `L` | Bucle. También puedes arrastrar sobre la tablatura |
+| `L` | Activar o desactivar el bucle. Arrastra de una nota a otra para elegir el tramo |
 | `S` / `M` | Solo o silencio de la pista activa |
 | `F` / `K` | Mostrar u ocultar el mástil o el teclado |
 | `,` / `.` | Pestaña anterior o siguiente |

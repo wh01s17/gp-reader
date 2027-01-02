@@ -8,6 +8,7 @@ import type {
   BarRange,
   InstrumentView,
   LoadError,
+  LoopRange,
   PlayedBar,
   ScoreInfo,
   TrackMix,
@@ -34,7 +35,7 @@ export interface EngineEvents {
   instrumentView: InstrumentView;
   beatClicked: { barIndex: number; tick: number };
   /** Arrastrando sobre la hoja, y en qué pista se empezó. */
-  barsSelected: BarRange & { track: number };
+  barsSelected: LoopRange & { track: number };
   loopCompleted: undefined;
   /** En modo edición, un clic en la hoja. No sale `beatClicked`. */
   /** `extend`: con Mayús, elige hasta ahí. */
@@ -123,12 +124,12 @@ export interface ScoreEngine {
   barAt(tick: number): { barIndex: number; start: number };
   /** Vacío hasta que `ready` sea `true`. */
   playedBars(): PlayedBar[];
-  ticksOf(range: BarRange): { start: number; end: number } | null;
+  ticksOf(range: LoopRange): { start: number; end: number } | null;
   /** Avanza o retrocede una nota de la pista activa o un compás, sin salir del bucle. */
   step(unit: 'beat' | 'bar', direction: 1 | -1): void;
   /** Se aplica en vivo, sin pausar. */
   setSpeed(multiplier: number): void;
-  setLoop(range: BarRange | null): void;
+  setLoop(range: LoopRange | null): void;
   setTrackMix(index: number, mix: TrackMix): void;
   /** Conserva los trastes, el lugar y la reproducción. Devuelve las pistas con sus alturas nuevas. */
   setTuning(index: number, tuning: number[] | null): TrackView[];
@@ -165,7 +166,7 @@ export interface ScoreEngine {
   /** Con la mezcla indicada y a la velocidad original. Rechaza con AbortError si se cancela. */
   renderWav(
     mixes: TrackMix[],
-    range: BarRange | null,
+    range: LoopRange | null,
     onProgress: (fraction: number) => void,
     signal: AbortSignal,
   ): Promise<Blob>;

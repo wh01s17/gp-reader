@@ -7,6 +7,7 @@ import { DEFAULT_TRAINER } from '../domain/trainer';
 import type {
   BarPlace,
   BarRange,
+  LoopRange,
   ScoreInfo,
   TrackMix,
   TrackView,
@@ -53,7 +54,7 @@ interface PracticeState extends Preferences {
   /** BPM del compás actual, sin aplicar la velocidad. */
   tempo: number;
   bar: number;
-  loop: BarRange | null;
+  loop: LoopRange | null;
   /** Marcada en el mástil y el teclado. */
   scale: ScaleChoice | null;
   loopOn: boolean;

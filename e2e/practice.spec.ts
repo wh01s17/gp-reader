@@ -232,7 +232,7 @@ test('loop returns to its first bar and the trainer stops at the target', async 
   await expect(trainer(page)).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('dragging over the tab loops whole bars, clicking outside leaves the loop', async ({
+test('dragging over the tab loops across bars, clicking outside leaves the loop', async ({
   page,
 }) => {
   await openFile(page);
@@ -283,4 +283,42 @@ test('solo and mute from the keyboard act on the active track', async ({ page })
     'aria-pressed',
     'false',
   );
+});
+
+test('a backward drag loops notes two through four within a bar', async ({ page }) => {
+  await openFile(page);
+  const fret = (n: number) =>
+    page.locator('.at-surface text', { hasText: new RegExp(`^${n}$`) }).first();
+  const tick = () => page.getByTestId('time').getAttribute('data-tick').then(Number);
+  await fret(2).dragTo(fret(3), { steps: 10 });
+  await expect(loop(page)).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(tick).toBe(480);
+  await page.keyboard.press('Space');
+  await expect.poll(tick).toBeGreaterThan(1440);
+  await expect.poll(tick).toBeLessThan(960);
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Home');
+  await expect.poll(tick).toBe(480);
+  await fret(0).click();
+  await expect(loop(page)).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('l');
+  await expect.poll(tick).toBe(480);
+});
+
+test('the note loop survives reopening and repeating from the selection menu', async ({ page }) => {
+  await openFile(page);
+  const fret = (n: number) =>
+    page.locator('.at-surface text', { hasText: new RegExp(`^${n}$`) }).first();
+  const tick = () => page.getByTestId('time').getAttribute('data-tick').then(Number);
+  await fret(3).dragTo(fret(2), { steps: 10 });
+  await expect.poll(tick).toBe(480);
+  await page.reload();
+  await openFile(page);
+  await expect.poll(tick).toBe(480);
+  await loop(page).click();
+  await page.keyboard.press('Home');
+  await expect.poll(tick).toBe(0);
+  await page.getByRole('button', { name: 'Opciones de la selección' }).click();
+  await page.getByRole('menuitem', { name: 'Repetir selección' }).click();
+  await expect.poll(tick).toBe(480);
 });

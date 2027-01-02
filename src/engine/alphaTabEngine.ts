@@ -6,7 +6,13 @@ import type { HeardNotes } from '../domain/scaleFinder';
 import { SHEET_STYLE_KEYS, type SheetStyle } from '../domain/sheetStyle';
 import { nextStart } from '../domain/steps';
 import type { Theme } from '../domain/themes';
-import { type BarRange, LoadError, type PlayedBar, type TrackMix } from '../domain/types';
+import {
+  type BarRange,
+  LoadError,
+  type LoopRange,
+  type PlayedBar,
+  type TrackMix,
+} from '../domain/types';
 import type { Notation } from '../domain/view';
 import { placeClicks } from './clicks';
 import type { EditableEngine, EditContext } from './editable';
@@ -17,6 +23,7 @@ import { wrongBars } from './fill';
 import { TrackTimeline } from './frames';
 import { heardNotes } from './heard';
 import { toLoadError } from './loadError';
+import { beatLoop, loopTicks } from './loop';
 import { fromMidi, isMidi } from './midiImport';
 import { dressed } from './orchestraSheet';
 import { dropMadeUpStrings } from './pitched';
@@ -53,7 +60,7 @@ function createSettings(scrollParent: HTMLElement): alphaTab.Settings {
   settings.player.scrollElement = scrollParent;
   settings.player.scrollMode = alphaTab.ScrollMode.OffScreen;
   settings.player.scrollOffsetY = -24;
-  // El clic y el arrastre los maneja este motor para que el bucle sea por compases completos.
+  // El clic y el arrastre los maneja este motor para distinguir práctica y edición.
   settings.player.enableSeekToClick = false;
   settings.player.enablePlaybackRangeSelection = false;
 
@@ -118,7 +125,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
 
   // Lo pedido antes de que el sintetizador esté listo se guarda y se aplica en #applyPlayback.
   #speed = 1;
-  #loop: BarRange | null = null;
+  #loop: LoopRange | null = null;
   #pendingTick: number | null = null;
   #pendingBar: number | null = null;
   #midiReady = false;
@@ -569,6 +576,8 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
       this.#pendingTick = tick;
       return;
     }
+    const span = this.#loop?.offsets && this.ticksOf(this.#loop);
+    if (span && (tick < span.start || tick >= span.end)) tick = span.start;
     this.#seekTarget = tick;
     this.#api.tickPosition = tick;
   }
@@ -629,10 +638,8 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     }));
   }
 
-  ticksOf(range: BarRange): { start: number; end: number } | null {
-    const first = this.#barSpan(range.start);
-    const last = this.#barSpan(range.end);
-    return first && last && { start: first.start, end: last.end };
+  ticksOf(range: LoopRange): { start: number; end: number } | null {
+    return loopTicks(range, this.#barSpan(range.start), this.#barSpan(range.end));
   }
 
   /** alphaTab solo desplaza la hoja al reproducir. No hace nada si el compás ya se ve. */
@@ -656,6 +663,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     const playing = this.#api.playerState === alphaTab.synth.PlayerState.Playing;
     const grace = unit === 'bar' && playing ? QUARTER_TICKS : 0;
     const from = this.#seekTarget ?? this.#api.tickPosition;
+    if (range && starts[0] !== range.startTick) starts.unshift(range.startTick);
     const tick = nextStart(starts, from, direction, grace);
     if (tick !== undefined) this.seekTick(tick);
   }
@@ -665,7 +673,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
     this.#api.playbackSpeed = multiplier;
   }
 
-  setLoop(range: BarRange | null): void {
+  setLoop(range: LoopRange | null): void {
     this.#loop = range;
     if (this.#midiReady) this.#applyLoop();
   }
@@ -876,7 +884,7 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
 
   renderWav(
     mixes: TrackMix[],
-    range: BarRange | null,
+    range: LoopRange | null,
     onProgress: (fraction: number) => void,
     signal: AbortSignal,
   ): Promise<Blob> {
@@ -980,9 +988,9 @@ export class AlphaTabEngine implements ScoreEngine, EditableEngine {
         const to = barOf(drag.to);
         // Editando, dentro de un compás se eligen sus tiempos, y eso llega con el clic.
         if (this.#editCursor.cursor && from === to) return;
-        const { track } = drag.from.voice.bar.staff;
-        const [start, end] = [Math.min(from, to), Math.max(from, to)];
-        this.#emit('barsSelected', { start, end, track: track.index });
+        const range = beatLoop(this.#api.tickCache, drag.from, drag.to);
+        if (this.#editCursor.cursor) delete range.offsets;
+        this.#emit('barsSelected', { ...range, track: drag.from.voice.bar.staff.track.index });
       }
     });
   }

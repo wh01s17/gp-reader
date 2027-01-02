@@ -58,6 +58,11 @@ export interface BarRange {
   end: number;
 }
 
+export interface LoopRange extends BarRange {
+  /** Ticks desde el inicio de cada compás extremo. El final es exclusivo. */
+  offsets?: { start: number; end: number };
+}
+
 /** Un compás de un pentagrama. */
 export interface BarPlace {
   track: number;

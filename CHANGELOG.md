@@ -4,6 +4,10 @@ Qué trajo cada versión, la más reciente arriba. El número del medio sube con
 
 De la 1.10 a la 1.15 el número se asignó después, el 2026-12-31: `package.json` pasó directo de 1.9.2 a 1.15.0.
 
+## 1.46.0 (2027-01-01)
+
+- Al practicar, arrastra desde la primera nota que quieras repetir hasta la última. El bucle incluye ambas, aunque estén en el mismo compás. Con `L` puedes apagarlo y volver al mismo tramo. Los campos numéricos siguen eligiendo compases completos.
+
 ## 1.45.2 (2027-01-01)
 
 **Corrige**
